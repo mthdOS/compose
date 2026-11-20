@@ -1,0 +1,181 @@
+/* Glide static instances, one file per weight. Use only if variable fonts are unsupported. */
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Thin.woff2") format("woff2"),
+       url("../fonts/static/Glide-Thin.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 100;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ThinItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-ThinItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ExtraLight.woff2") format("woff2"),
+       url("../fonts/static/Glide-ExtraLight.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 200;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ExtraLightItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-ExtraLightItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Light.woff2") format("woff2"),
+       url("../fonts/static/Glide-Light.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-LightItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-LightItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Regular.woff2") format("woff2"),
+       url("../fonts/static/Glide-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Italic.woff2") format("woff2"),
+       url("../fonts/static/Glide-Italic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Medium.woff2") format("woff2"),
+       url("../fonts/static/Glide-Medium.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-MediumItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-MediumItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-SemiBold.woff2") format("woff2"),
+       url("../fonts/static/Glide-SemiBold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-SemiBoldItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-SemiBoldItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Bold.woff2") format("woff2"),
+       url("../fonts/static/Glide-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-BoldItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-BoldItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ExtraBold.woff2") format("woff2"),
+       url("../fonts/static/Glide-ExtraBold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ExtraBoldItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-ExtraBoldItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-Black.woff2") format("woff2"),
+       url("../fonts/static/Glide-Black.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-BlackItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-BlackItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: normal;
+  font-weight: 950;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ExtraBlack.woff2") format("woff2"),
+       url("../fonts/static/Glide-ExtraBlack.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Glide";
+  font-style: italic;
+  font-weight: 950;
+  font-display: swap;
+  src: url("../fonts/woff2/static/Glide-ExtraBlackItalic.woff2") format("woff2"),
+       url("../fonts/static/Glide-ExtraBlackItalic.ttf") format("truetype");
+}
