@@ -31,6 +31,9 @@
   ],
   "scripts": {
     "build": "python3 scripts/build-woff2.py",
+    "build:fonts": "uv run --script scripts/build-fonts.py",
+    "build:ideas": "uv run --script scripts/build-fonts.py --try",
+    "proof": "python3 -m http.server 4173 --bind 127.0.0.1",
     "pack": "bun pm pack --dry-run"
   },
   "packageManager": "bun@1.4.4",
