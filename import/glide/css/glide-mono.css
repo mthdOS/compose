@@ -1,9 +1,0 @@
-/* Glide Mono (single weight, 400). */
-@font-face {
-  font-family: "Glide Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/woff2/mono/glide-mono.woff2") format("woff2"),
-       url("../fonts/mono/glide-mono.ttf") format("truetype");
-}
