@@ -1,0 +1,17 @@
+{
+  "icons": 4357,
+  "errors": 512,
+  "warnings": 4902,
+  "cohortSplits": 135,
+  "rules": {
+    "bleed": 235,
+    "centred": 434,
+    "cohort-align": 277,
+    "density": 53,
+    "gap": 781,
+    "keyline": 2314,
+    "off-axis": 1320
+  },
+  "recurringElements": 201,
+  "disagreeingElements": 45
+}
