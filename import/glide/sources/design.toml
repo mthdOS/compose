@@ -1,0 +1,22 @@
+# Design settings applied to every master at build time.
+# Edit, then run: bun run build:fonts
+
+family = "Kyomi Glide"
+version = "0.200"
+
+# Bowl squareness. 1.0 = as drawn, higher = squarer, lower = rounder.
+# Stay between 0.92 and 1.12; applies to letters and digits only.
+curve = 1.10
+
+# Sans alternates switched on by default (OpenType feature tags).
+# cv05 = l with a tail, so I, l and 1 are easy to tell apart.
+# Others to try: cv11 single-storey a, cv08 I with serifs, cv10 G with spur.
+sans_defaults = ["cv05"]
+
+# Signature ideas from scripts/quirks.py to switch on. Combine any of:
+# "arrow-ends", "lift-off", "long-landing", "swept-a", "straight-A", "flick-x", "tilted-e",
+# "half-foot" (mono only: the feet of r and l)
+quirks = ["arrow-ends", "lift-off", "long-landing", "swept-a", "straight-A", "flick-x", "half-foot"]
+
+# Mono size relative to its source, so x-height and caps match the sans.
+mono_scale = 1.0247
