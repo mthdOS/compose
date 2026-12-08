@@ -25,6 +25,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = Path(__file__).resolve().parent.parent
 OPEN = 1.0  # how far each terminal is cut back, as a share of the stroke's thickness: 0 leaves the mouths as they are
 MORE = {"e": 1.7}  # letters whose mouth is small to begin with are cut further: the e is the tightest
+MIN_ANGLE = 82  # degrees: no terminal ends in a corner sharper than this, so none turns into a beak
+STAY = 700      # how strongly each terminal resists being cut shorter or longer than its nominal distance
+GRID = [0.55 + 0.05 * i for i in range(0, 28)]  # cut distances tried, as a share of the nominal distance
 MARK = "Apertures opened."
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
 
@@ -87,20 +90,47 @@ def cut_back(coords, ring, end, neighbour, distance):
     return point(t), lerp(start, control, t)
 
 
-def open_mouths(coords, glyph, gname, amount):
+def corner(point, control, other):
+    """Degrees between the cut edge (point -> other) and the outline running on from point toward its control."""
+    ux, uy = other[0] - point[0], other[1] - point[1]
+    vx, vy = control[0] - point[0], control[1] - point[1]
+    return abs(math.degrees(math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)))
+
+
+def choose(coords, ring_of, site, amount):
+    """The cut distances for one mouth, as shares of the nominal one: as close to 1 as the corners allow."""
+    a, a_nb, _, b, b_nb = site
+    ends_a = {f: cut_back(coords, ring_of[a], a, a_nb, amount * f) for f in GRID}
+    ends_b = {f: cut_back(coords, ring_of[b], b, b_nb, amount * f) for f in GRID}
+    best, pick = None, (1.0, 1.0)
+    for fa, (pa, ca) in ends_a.items():
+        for fb, (pb, cb) in ends_b.items():
+            deficit = sum(max(0.0, MIN_ANGLE - corner(p, c, o)) ** 2 for p, c, o in ((pa, ca, pb), (pb, cb, pa)))
+            cost = deficit + STAY * ((fa - 1) ** 2 + (fb - 1) ** 2)
+            if best is None or cost < best:
+                best, pick = cost, (fa, fb)
+    return pick
+
+
+def open_mouths(coords, glyph, gname, amount, shares=None):
+    """Cut every mouth of the glyph. `shares` (one pair per mouth) comes from the Regular master so all weights agree."""
     new = list(coords)
     rings = split(glyph)
     ring_of = {p: r for r in rings for p in r}
-    for a, a_nb, cut, b, b_nb in SITES[gname]:
+    chosen = []
+    for n, site in enumerate(SITES[gname]):
+        a, a_nb, cut, b, b_nb = site
+        fa, fb = shares[n] if shares else choose(coords, ring_of, site, amount)
+        chosen.append((fa, fb))
         moved = {}
-        for end, nb in ((a, a_nb), (b, b_nb)):
-            point, control = cut_back(coords, ring_of[end], end, nb, amount)
+        for end, nb, f in ((a, a_nb, fa), (b, b_nb, fb)):
+            point, control = cut_back(coords, ring_of[end], end, nb, amount * f)
             moved[end], moved[nb] = point, control
         for p, q in moved.items():
             new[p] = q
         for k, p in enumerate(cut):  # the cut edge runs straight between its two ends, with no bend or nick
             new[p] = lerp(moved[a], moved[b], (k + 1) / (len(cut) + 1))
-    return new
+    return new, chosen
 
 
 def aperture(path):
@@ -114,12 +144,14 @@ def aperture(path):
     heft = {key: thickness(g["o"]) for key, g in masters.items()}
     for gname in SITES:
         old = {tuple(v.axes["wght"]): v for v in gvar.variations[gname] if "wght" in v.axes}
-        shifted = {}
-        for key, g in masters.items():
+        shifted, shares = {}, None
+        for key in ("regular", "thin", "black"):  # Regular decides how far each terminal is cut; the others follow
+            g = masters[key]
             coords = [(float(x), float(y)) for x, y in g[gname].coordinates]
             # A heavy weight is not cut back in proportion to its stroke: that would take most of a terminal away.
             eased = heft["regular"] * (heft[key] / heft["regular"]) ** 0.5
-            shifted[key] = open_mouths(coords, g[gname], gname, OPEN * MORE.get(gname, 1) * eased)
+            shifted[key], chosen = open_mouths(coords, g[gname], gname, OPEN * MORE.get(gname, 1) * eased, shares)
+            shares = shares or chosen
         glyph = glyf[gname]
         glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in shifted["regular"]])
         glyph.recalcBounds(glyf)

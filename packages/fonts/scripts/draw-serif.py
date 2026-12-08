@@ -20,6 +20,8 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
+from masters import repair
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "base"
 
@@ -36,6 +38,7 @@ FLAG_TIP = 0.30    # thickness of the flag's tip, as a share of a horizontal str
 FLAG_BRACKET = 0.50  # how far the hollow underneath runs down the stem, as a share of the stem width
 FLAG_APEX = 10     # how soft the corner at the top of the stem is
 SHARE = 0.36       # serifs facing each other inside a letter may use this share of the gap
+DIAGONAL_SHARE = 0.20  # the same for the ends of diagonal strokes, which are wide and must stay clearly apart
 
 DIAGONAL = set("AKMNVWXYZkvwxyz")           # letters with diagonals: contrast would change their weight
 NO_FOOT = {"a": -1, "d": -1, "u": -1, "b": 1, "r": 1}  # sides where a foot would hit the bowl
@@ -64,10 +67,10 @@ def measure(coords, flags, ends_of, names):
 
 
 class Master:
-    """One static instance of the font, plus the letters' coordinates in it."""
+    """One static instance of the font (a loaded TTFont), plus the letters' coordinates in it."""
 
     def __init__(self, source, wght):
-        self.font = instantiateVariableFont(TTFont(source), {"wght": wght}, inplace=False)
+        self.font = instantiateVariableFont(source, {"wght": wght}, inplace=False)
         self.glyf, self.cmap = self.font["glyf"], self.font.getBestCmap()
         self.coords, self.flags, self.advance = {}, {}, {}
         for char in LETTERS:
@@ -124,6 +127,52 @@ def find(master, name, levels):
     return found
 
 
+def find_diagonal(master, name, levels):
+    """Flat cuts at the ends of diagonal strokes (the feet of x and A, the tops of v w x y V W X Y).
+
+    A stroke end counts when its cut is flat at a baseline, x-height or cap height and both edges leaving it run in
+    the same diagonal direction. An apex, where the two edges lean apart, is left plain. Each result is
+    (contour, index of the cut's first point, kind, side, index of the far end of the edge on that side, the edge's
+    slope dx/dy on the Regular master, which every weight uses so a heavy master's crowded outline cannot skew it)."""
+    glyph, coords = master.glyf[name], master.coords[name]
+    stem = master.stem
+    found = []
+    for k, idx in enumerate(contours(glyph)):
+        flags = master.flags[name]
+        pts = [(*coords[i], flags[i] & 1) for i in idx]
+        if area([(x, y) for x, y, _ in pts]) > 0:
+            continue
+        n = len(pts)
+        for i in range(n):
+            b, c = pts[i], pts[(i + 1) % n]
+            if not (b[2] and c[2]) or abs(b[1] - c[1]) > 2:
+                continue
+            if not 0.9 * stem <= abs(c[0] - b[0]) <= 3.2 * stem:
+                continue
+            bottom = c[0] < b[0]
+            level = min(levels, key=lambda v: abs(v - b[1]))
+            if abs(level - b[1]) > 4 or (level in master.low) != bottom:
+                continue
+            up = 1 if bottom else -1
+            left, right = (c, b) if bottom else (b, c)
+            far_left, far_right = ((i + 2) % n, (i - 1) % n) if bottom else ((i - 1) % n, (i + 2) % n)
+
+            def lean(corner, far):
+                dy = (pts[far][1] - corner[1]) * up
+                if dy < stem * 0.6 or not pts[far][2]:
+                    return None
+                return (pts[far][0] - corner[0]) / (pts[far][1] - corner[1])
+
+            m_left, m_right = lean(left, far_left), lean(right, far_right)
+            if m_left is None or m_right is None or m_left * m_right <= 0:
+                continue
+            if min(abs(m_left), abs(m_right)) < 0.2 or max(abs(m_left), abs(m_right)) > 2.5 or abs(m_left - m_right) > 0.4:
+                continue
+            kind = "foot" if bottom else "head"
+            found += [(k, i, kind, -1, far_left, m_left), (k, i, kind, 1, far_right, m_right)]
+    return found
+
+
 def add_contrast(masters, name):
     thin = masters["thin"].coords[name]
     for m in masters.values():
@@ -177,11 +226,13 @@ def edge_at(pts, y, near):
     return min(hits, key=lambda h: abs(h[0] - near)) if hits else None
 
 
-def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None):
+def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
     """A stem's foot (or a capital's head), in the same hand as the flag: a thin rounded tip on a flat edge, and one
     hollow bracket sweeping from the tip up into the stem. `up` is 1 for a foot and -1 for a head."""
     tip = bar * FOOT_TIP + 4
     height = tip + stem * FOOT_BRACKET                  # how far up the stem the bracket reaches
+    if run:  # an edge that is short (it ends at a crotch or a bend) must not be followed past its straight run
+        height = min(height, max(tip * 1.5, run * 0.4))
     lean = slant * up                                    # a slanted stem moves sideways as it goes up
     far = (x + side * reach, y)
     top = (far[0], y + up * tip)
@@ -225,29 +276,56 @@ def flag(x, y, side, reach, inner, bar, stem, slant, edge=None):
             (*cove, 0), (*root, 1), (inner + shift, root[1], 1)]
 
 
-def grow(master, name, serifs, caps):
+def crosses(shape):
+    """True when the straight-line chain through the shape's points crosses itself."""
+    pts = [(x, y) for x, y, _ in shape]
+    n = len(pts)
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        for j in range(i + 2, n):
+            if (j + 1) % n == i:
+                continue
+            c, d = pts[j], pts[(j + 1) % n]
+            if side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
+                return True
+    return False
+
+
+def grow(master, name, serifs, caps, bad=None):
     """New contours for one master."""
     coords, flags = master.coords[name], master.flags[name]
     glyph = master.glyf[name]
     idx = contours(glyph)
     drawn = []
-    for k, i, kind, side in serifs:
+    for k, i, kind, side, *far in serifs:
         n = len(idx[k])
         b, c = coords[idx[k][i]], coords[idx[k][(i + 1) % n]]
         corner = (b if kind == "head" else c) if side < 0 else (c if kind == "head" else b)
         x, y = corner
         gap = [abs(px - x) for j, (px, py) in enumerate(coords) if flags[j] & 1 and abs(py - y) < 3
                and (px - x) * side > 1]
-        reach = min([REACH] + [g * SHARE for g in gap])
+        reach = min([REACH] + [g * (DIAGONAL_SHARE if far else SHARE) for g in gap])
         inner = x - side * min(abs(c[0] - b[0]) - 3, master.stem * 0.6)
+        slant = master.slant
+        if far:  # a diagonal stroke's end: the serif joins along the stroke's own edge
+            slant = far[1]
         outline = [(*coords[j], flags[j] & 1) for j in idx[k]]
         edge = lambda at, near, outline=outline: edge_at(outline, at, near)
+        run = abs(coords[idx[k][far[0]]][1] - y) if far else None
         if kind == "foot":
-            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, master.slant, edge)
-        elif caps:
-            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, master.slant, edge)
+            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, slant, edge, run)
+        elif caps or far:
+            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, slant, edge, run)
         else:
             shape = flag(x, y, side, reach, inner, master.bar, master.stem, master.slant, edge)
+        flat = abs(b[1] - c[1]) <= 2  # the cut must still be flat at this weight, or the master's outline differs
+        short = far and run < 1.8 * (master.bar * FOOT_TIP + 4)  # no room for a bracket before the edge ends
+        if far and bad is not None and (crosses(shape) or not flat or short or not 0.2 <= abs(slant) <= 2.5):
+            bad.add(len(drawn))  # a diagonal serif that does not hold together at this weight is dropped everywhere
         if area(shape) > 0:
             shape.reverse()
         drawn.append(shape)
@@ -274,7 +352,8 @@ def room(master, name, shapes, char):
 
 def build(source, out_stem, italic):
     font = TTFont(source)
-    masters = {key: Master(source, w) for key, w in MASTERS.items()}
+    repair(font)  # the base's masters number some glyphs' points differently, which would fold them at mid weights
+    masters = {key: Master(font, w) for key, w in MASTERS.items()}
     regular = masters["regular"]
     for m in masters.values():
         m.slant = math.tan(math.radians(-font["post"].italicAngle))
@@ -292,17 +371,26 @@ def build(source, out_stem, italic):
         if name not in regular.coords:
             continue
         serifs = find(regular, name, levels)
+        if char in DIAGONAL:
+            have = {(k, i, side) for k, i, _, side, *_ in serifs}  # a slanted stem is not also a diagonal stroke
+            serifs += [d for d in find_diagonal(regular, name, levels) if (d[0], d[1], d[3]) not in have]
         if name not in flat_names:
             add_contrast(masters, name)
         caps = char.isupper()
         sides = NO_FOOT.get(char)
         serifs = [s for s in serifs if not (s[2] == "foot" and s[3] == sides)]
         if not caps:
-            serifs = [s for s in serifs if s[2] == "foot" or s[3] == -1]
+            serifs = [s for s in serifs if s[2] == "foot" or s[3] == -1 or len(s) > 4]
+        broken = set()
+        for m in masters.values():
+            grow(m, name, serifs, caps, broken)
+        if broken:
+            serifs = [x for n, x in enumerate(serifs) if n not in broken]
+            build.dropped = getattr(build, "dropped", 0) + len(broken)
         shapes = {key: grow(m, name, serifs, caps) for key, m in masters.items()}
         moves = {key: room(m, name, shapes[key], char) for key, m in masters.items()}
         changed[name] = (shapes, moves, len(serifs))
-        detail[name] = " ".join(f"{kind[0]}{'-' if side < 0 else '+'}" for _, _, kind, side in serifs)
+        detail[name] = " ".join(f"{kind[0]}{'-' if side < 0 else '+'}" for _, _, kind, side, *_ in serifs)
         for key, m in masters.items():
             left, wider = moves[key]
             old = [(x + left, y) for x, y in m.coords[name]]
@@ -363,7 +451,9 @@ def main():
             font.flavor = flavor
             font.save(path)
             print(path.relative_to(ROOT))
-        print(f"{sum(1 for v in changed.values() if v[2])} letters with serifs, {len(changed)} with changes")
+        print(f"{sum(1 for v in changed.values() if v[2])} letters with serifs, {len(changed)} with changes"
+              f", {getattr(build, 'dropped', 0)} diagonal serifs dropped")
+        build.dropped = 0
         print("  serifs on:", "; ".join(f"{k}: {build.detail[k]}" for k, v in sorted(changed.items()) if v[2]))
 
 
