@@ -20,7 +20,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
-from masters import repair
+from masters import prepare
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "base"
@@ -102,7 +102,8 @@ def find(master, name, levels):
             if not (b[2] and c[2]) or abs(b[1] - c[1]) > 2:
                 continue
             width = abs(c[0] - b[0])
-            if not 0.7 * stem <= width <= 1.4 * stem:
+            wide = width > 1.4 * stem  # a bar that runs on from the stem (B D E F P R): only its outer-left end can have a serif
+            if width < 0.7 * stem:
                 continue
             bottom = c[0] < b[0]  # a clockwise outline runs leftwards along its bottom edges
             level = min(levels, key=lambda v: abs(v - b[1]))
@@ -114,6 +115,8 @@ def find(master, name, levels):
             # through several points, and gentle curves, before it ends (d, u, q, a).
             for side, corner, first in ((-1, left, i + 2 if bottom else i - 1),
                                         (1, right, i - 1 if bottom else i + 2)):
+                if wide and side > 0:
+                    continue
                 step = 1 if first > i else -1
                 run = 0
                 for j in range(first, first + step * n, step):
@@ -173,12 +176,26 @@ def find_diagonal(master, name, levels):
     return found
 
 
-def add_contrast(masters, name):
+def flat_edges(master, name):
+    """Indices of the points that end a horizontal edge: the cuts and bars whose thickness contrast changes."""
+    coords, flags, found = master.coords[name], master.flags[name], set()
+    for idx in contours(master.glyf[name]):
+        for a, b in zip(idx, idx[1:] + idx[:1]):
+            if flags[a] & 1 and flags[b] & 1 and abs(coords[a][1] - coords[b][1]) <= 2 \
+                    and abs(coords[a][0] - coords[b][0]) > master.stem * 0.3:
+                found |= {a, b}
+    return found
+
+
+def add_contrast(masters, name, only=None):
+    """Thin the horizontal strokes by pulling each master toward the thin one. `only` limits it to those points: a
+    diagonal letter's slanted edges keep their weight, but its cuts and bars still land at the same heights as everyone's."""
     thin = masters["thin"].coords[name]
     for m in masters.values():
         if m is masters["thin"]:
             continue
-        m.coords[name] = [(x, y + (ty - y) * CONTRAST) for (x, y), (_, ty) in zip(m.coords[name], thin)]
+        m.coords[name] = [(x, y + (ty - y) * CONTRAST) if only is None or i in only else (x, y)
+                          for i, ((x, y), (_, ty)) in enumerate(zip(m.coords[name], thin))]
     masters["thin"].coords[name] = [(x, y) for x, y in thin]
 
 
@@ -352,7 +369,7 @@ def room(master, name, shapes, char):
 
 def build(source, out_stem, italic):
     font = TTFont(source)
-    repair(font)  # the base's masters number some glyphs' points differently, which would fold them at mid weights
+    prepare(font)  # the base's masters number some glyphs' points differently, which would fold them at mid weights
     masters = {key: Master(font, w) for key, w in MASTERS.items()}
     regular = masters["regular"]
     for m in masters.values():
@@ -374,8 +391,7 @@ def build(source, out_stem, italic):
         if char in DIAGONAL:
             have = {(k, i, side) for k, i, _, side, *_ in serifs}  # a slanted stem is not also a diagonal stroke
             serifs += [d for d in find_diagonal(regular, name, levels) if (d[0], d[1], d[3]) not in have]
-        if name not in flat_names:
-            add_contrast(masters, name)
+        add_contrast(masters, name, flat_edges(regular, name) if name in flat_names else None)
         caps = char.isupper()
         sides = NO_FOOT.get(char)
         serifs = [s for s in serifs if not (s[2] == "foot" and s[3] == sides)]
@@ -399,8 +415,6 @@ def build(source, out_stem, italic):
             m.new[name] = (old + [(x + left, y) for x, y, _ in flat], wider)
     # Write the default (Regular) glyphs, then the two sets of deltas against it.
     for name, (shapes, moves, count) in changed.items():
-        if not count and name in flat_names:  # nothing changed: leave the base glyph
-            continue
         base = masters["regular"].new[name][0]
         glyph = glyf[name]
         flags = list(glyph.flags)

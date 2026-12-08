@@ -77,14 +77,47 @@ def contours(glyph, glyf):
     return rows
 
 
+def put(font, name, new, advances=None):
+    """Write a simple glyph from its contours in the three masters: new is a list of (regular, thin, heavy) contours.
+    advances is None to keep the glyph's phantom-point deltas, else the (regular, thin, heavy) advance widths."""
+    glyf, gvar = font["glyf"], font["gvar"]
+    rows = [[p for c in new for p in c[k]] for k in range(3)]
+    ends, total = [], -1
+    for c in new:
+        total += len(c[0])
+        ends.append(total)
+    fresh = Glyph()
+    fresh.numberOfContours = len(ends)
+    fresh.coordinates = GlyphCoordinates([(x, y) for x, y, _ in rows[0]])
+    fresh.flags = bytearray(on for _, _, on in rows[0])
+    fresh.endPtsOfContours = ends
+    fresh.program = ttProgram.Program()
+    fresh.program.fromBytecode(b"")
+    fresh.recalcBounds(glyf)
+    phantoms = {tuple(t.axes["wght"]): t.coordinates[-4:] for t in gvar.variations[name]}
+    glyf[name] = fresh
+    if advances:
+        font["hmtx"][name] = (round(advances[0]), round(fresh.xMin))
+        phantoms = {key: [None, (round(adv - advances[0]), 0), None, None]
+                    for key, adv in (((-1.0, -1.0, 0.0), advances[1]), ((0.0, 1.0, 1.0), advances[2]))}
+    gvar.variations[name] = [
+        TupleVariation({"wght": key}, [(round(x - x0), round(y - y0)) for (x, y, _), (x0, y0, _) in zip(rowset, rows[0])]
+                       + list(phantoms[key]))
+        for key, rowset in (((-1.0, -1.0, 0.0), rows[1]), ((0.0, 1.0, 1.0), rows[2]))]
+
+
+def split_masters(font):
+    axes = {a.axisTag: a for a in font["fvar"].axes}
+    pins = {tag: a.defaultValue for tag, a in axes.items()}
+    return [instantiateVariableFont(font, {**pins, "wght": axes["wght"].minValue if k == 0 else axes["wght"].maxValue},
+                                    inplace=False) for k in (0, 1)]
+
+
 def repair(font):
     """Renumber the outline points of glyphs whose masters disagree. Returns the names it changed."""
     if "gvar" not in font or "wght" not in {a.axisTag for a in font["fvar"].axes}:
         return []
-    axes = {a.axisTag: a for a in font["fvar"].axes}
-    pins = {tag: a.defaultValue for tag, a in axes.items()}
-    thin, heavy = (instantiateVariableFont(font, {**pins, "wght": axes["wght"].minValue if k == 0 else axes["wght"].maxValue},
-                                           inplace=False) for k in (0, 1))
+    thin, heavy = split_masters(font)
     glyf, gvar = font["glyf"], font["gvar"]
     fixed = []
     for name in font.getGlyphOrder():
@@ -111,24 +144,106 @@ def repair(font):
             new.append((r, t, b))
         if not ok:
             continue
-        rows = [[p for c in new for p in c[k]] for k in range(3)]
-        ends, total = [], -1
-        for c in new:
-            total += len(c[0])
-            ends.append(total)
-        fresh = Glyph()
-        fresh.numberOfContours = len(ends)
-        fresh.coordinates = GlyphCoordinates([(x, y) for x, y, _ in rows[0]])
-        fresh.flags = bytearray(on for _, _, on in rows[0])
-        fresh.endPtsOfContours = ends
-        fresh.program = ttProgram.Program()
-        fresh.program.fromBytecode(b"")
-        fresh.recalcBounds(glyf)
-        phantoms = {tuple(t.axes["wght"]): t.coordinates[-4:] for t in tuples}
-        glyf[name] = fresh
-        gvar.variations[name] = [
-            TupleVariation({"wght": key}, [(round(x - x0), round(y - y0)) for (x, y, _), (x0, y0, _) in zip(rowset, rows[0])]
-                           + list(phantoms[key]))
-            for key, rowset in (((-1.0, -1.0, 0.0), rows[1]), ((0.0, 1.0, 1.0), rows[2]))]
+        put(font, name, new)
         fixed.append(name)
     return fixed
+
+
+TAILED = ("l", "lacute", "lcaron", "ldot", "ldot.latn_CAT")  # an l with a plain bar is too much like I and 1
+
+
+def is_bar(rows, height):
+    """A four-point contour standing on the baseline: the base's plain l."""
+    ys = sorted(p[1] for p in rows)
+    return len(rows) == 4 and all(p[2] for p in rows) and ys[1] < 3 and ys[2] > height - 8
+
+
+def tailed(rows):
+    """The l's bar with its foot turned into a tail running to the right, drawn in one master.
+    rows: (bottom-left, top-left, top-right, bottom-right). Returns the new contour and the right edge of the glyph."""
+    (x0, _, _), (xt, top, _), (x1t, _, _), (x1, _, _) = rows
+    width = x1 - x0
+    lean = (xt - x0) / top                      # an italic bar leans: x grows by this much per unit of height
+    thick = 0.93 * width                        # the same as the letters' own horizontal strokes
+    inner = 0.45 * width                        # radius on the inside of the turn
+    outer = inner + width
+    end = x1 + inner + 0.2 * width              # where the tail stops, measured on the baseline
+    at = lambda x, y: (x + lean * y, y)         # a point of the upright drawing, leaned
+    pts = [(xt, top, 1), (x1t, top, 1),
+           (*at(x1, thick + inner), 1), (*at(x1, thick), 0), (*at(x1 + inner, thick), 1),
+           (*at(end, thick), 1), (*at(end, 0), 1),
+           (*at(x0 + outer, 0), 1), (*at(x0, 0), 0), (*at(x0, outer), 1)]
+    return pts, end + lean * thick
+
+
+def tail(font):
+    """Give l a tail so it cannot be mistaken for a capital I or a figure 1. Returns the names it changed."""
+    if "gvar" not in font or "wght" not in {a.axisTag for a in font["fvar"].axes}:
+        return []
+    thin, heavy = split_masters(font)
+    glyf = font["glyf"]
+    height = max(p[1] for p in contours(glyf["l"], glyf)[0])
+    drops, fixed = {}, []
+    for name in TAILED:
+        if name not in glyf.keys() or glyf[name].isComposite():
+            continue
+        both = [contours(m["glyf"][name], m["glyf"]) for m in (font, thin, heavy)]
+        hit = [k for k, c in enumerate(both[0]) if is_bar(c, height)]
+        if len(hit) != 1 or any(len(c) != len(both[0]) for c in both):
+            continue
+        k, new, edges = hit[0], [], []
+        for c in zip(*both):
+            new.append(c)
+        pairs = [tailed(both[m][k]) for m in range(3)]
+        new[k] = tuple(p[0] for p in pairs)
+        old = [m["hmtx"][name][0] for m in (font, thin, heavy)]
+        before = [max(x for x, _, _ in both[m][k]) for m in range(3)]
+        # the new right edge, with half of the old space beyond it
+        advances = [pairs[m][1] + 0.5 * (old[m] - before[m]) for m in range(3)]
+        if name == "l":
+            drops = [a - o for a, o in zip(advances, old)]
+        else:  # every l-based glyph widens by the l's own change
+            advances = [o + d for o, d in zip(old, drops)]
+        put(font, name, new, advances)
+        fixed.append(name)
+    if fixed and "HVAR" in font:
+        del font["HVAR"]  # advances now live in gvar's phantom points; the two agree wherever both exist
+    return fixed
+
+
+COMMAS = (("tcommaaccent", "t"), ("uni021B", "t"), ("Tcommaaccent", "T"))  # glyph, the letter it is made on
+
+
+def commas(font):
+    """The base draws these as one merged outline whose comma runs into the letter at weights between the masters.
+    Redraw each as the letter plus the comma from uni021A (T with comma), moved under the letter. Returns the names."""
+    if "gvar" not in font or "uni021A" not in font["glyf"].keys():
+        return []
+    thin, heavy = split_masters(font)
+    sources = (font, thin, heavy)
+    fixed = []
+    for name, letter in COMMAS:
+        if name not in font["glyf"].keys() or font["glyf"][name].isComposite():
+            continue
+        new = []
+        marked = [contours(m["glyf"]["uni021A"], m["glyf"]) for m in sources]
+        if any(len(c) != 2 for c in marked):
+            continue
+        base = [contours(m["glyf"][letter], m["glyf"]) for m in sources]
+        centre = lambda rows: (min(p[0] for c in rows for p in c) + max(p[0] for c in rows for p in c)) / 2
+        low = lambda rows: min(range(len(rows)), key=lambda j: min(p[1] for p in rows[j]))  # the comma hangs below the baseline
+        mark = [low(marked[k]) for k in range(3)]
+        if len(set(mark)) != 1:
+            continue
+        bar = [[c for j, c in enumerate(marked[k]) if j != mark[k]] for k in range(3)]  # the T it hangs from
+        shift = [centre(base[k]) - centre(bar[k]) for k in range(3)]
+        comma = [[(x + shift[k], y, on) for x, y, on in marked[k][mark[k]]] for k in range(3)]
+        new = [tuple(base[k][j] for k in range(3)) for j in range(len(base[0]))] + [tuple(comma[k] for k in range(3))]
+        put(font, name, new)
+        fixed.append(name)
+    return fixed
+
+
+def prepare(font):
+    """Everything a base font needs before any drawing is done on it. Returns the names it changed."""
+    return repair(font) + tail(font) + commas(font)

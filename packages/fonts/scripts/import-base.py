@@ -6,14 +6,14 @@
 """Release Compose Sans and Compose Mono from the compiled base fonts in sources/base/.
 
 The name table changes, and glyphs whose heavy master numbers its outline points differently from the Regular
-master are renumbered to match (see masters.py). Metrics and features are the base fonts' as shipped.
+master are renumbered to match, and `l` gets a tail so it is not mistaken for I or 1 (see masters.py). Metrics and features are the base fonts' as shipped.
 Writes fonts/<Family>/variable/*.ttf and fonts/<Family>/webfonts/*.woff2.
 """
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from masters import repair
+from masters import prepare
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "base"
@@ -48,7 +48,7 @@ def rename(font, family, italic):
 def release(src, family, italic, axes):
     font = TTFont(SRC / src)
     rename(font, family, italic)
-    print(f"{src}: renumbered {' '.join(repair(font)) or 'nothing'}")
+    print(f"{src}: prepared {' '.join(prepare(font)) or 'nothing'}")
     ps, folder = family.replace(" ", ""), ROOT / "fonts" / family.replace(" ", "")
     stem = f"{ps}{'-Italic' if italic else ''}"
     ttf = folder / "variable" / (f"{stem}[{axes}].ttf" if axes else f"{stem}.ttf")

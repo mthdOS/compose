@@ -3,14 +3,17 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["fonttools==4.69.1", "brotli==1.2.1", "numpy"]
 # ///
-"""Kern Compose Serif so every pair of letters sits as far apart as the same pair does in Compose Sans.
+"""Kern Compose Serif like Compose Sans, and tighten the pairs both leave loose.
 
 The base font's kerning was drawn for the Sans, and its letter spacing is the reference here. Serif has other shapes
 at the letter edges (serifs, thinner horizontals), so the same pairs end up looser or tighter than they should.
-This pass measures the optical gap of every pair of letters in both families (the mean distance between the two
-outlines over the rows both letters occupy, each distance capped at half an x-height) and adds one correcting kern
-lookup to the Serif for the pairs where the two differ. The Serif's own kerning stays; the correction goes on top.
-Sans is not changed.
+This pass measures the optical gap of every pair of letters (the mean distance between the two outlines over the
+rows both letters occupy, each distance capped at half an x-height) and adds one correcting kern lookup. Two
+corrections, in this order:
+  1. Serif pairs are brought to the gap the same pair has in Sans.
+  2. In both families, a pair whose gap is more than a tenth wider than the font's own n-n (lowercase) or H-H
+     (capitals) gap is tightened to a sixteenth wider, so open pairs like AV, LT and wa do not leave holes in a line.
+The font's own kerning stays; the correction goes on top.
 
 Pairs are measured at Regular and the values apply to every weight. Capitals followed by lowercase are measured over
 the x-height only, so a capital's overhang is not mistaken for space. Corrections are limited, never leave a pair
@@ -35,11 +38,14 @@ UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 AFTER_LETTER = {"A": ".,", "F": ".,", "L": ".,", "P": ".,", "T": ".,", "V": ".,", "W": ".,", "Y": ".,", "r": ".,",
                 "v": ".,", "w": ".,", "y": ".,", "f": "?!"}
 LEAST = 6          # corrections smaller than this many units are dropped
-MOST_TIGHT = -120  # largest tightening, in units at 1000 per em
+MOST_TIGHT = -200  # largest tightening, in units at 1000 per em
 MOST_LOOSE = 40    # largest loosening
 LEAVE = 0.06       # a correction never leaves less than this (in x-heights) between the outlines
+STEMS = {"lc": "nhmulibo", "uc": "HIELO"}  # letters whose mutual spacing is the rhythm of a line
+LOOSE = 1.10       # a pair wider than this many times the font's own n-n or H-H gap counts as loose
+TARGET = 1.06      # and is tightened to this many times
 MARK = "Kerning balanced."
-FAMILIES = ("ComposeSerif",)
+FAMILIES = ("ComposeSans", "ComposeSerif")
 
 
 def load_audit():
@@ -60,18 +66,45 @@ def measure(audit, face, a, b):
     return audit.gap(face, ga, gb, adv, 0, hi), ga, gb, adv, hi
 
 
-def corrections(audit, face, reference):
+def tighten(value, base):
+    return min(value, TARGET * base) if value > LOOSE * base else value
+
+
+def solve(audit, face, ga, gb, adv, hi, target):
+    """The change of advance, within the limits, that gives the pair this optical gap. The gap is capped per row, so
+    it falls more slowly than the advance does while the letters are far apart: it is found by bisection."""
+    gap = lambda units: audit.gap(face, ga, gb, adv + units, 0, hi)[0]
+    low, high = MOST_TIGHT, MOST_LOOSE
+    if gap(low) >= target:
+        return low
+    if gap(high) <= target:
+        return high
+    for _ in range(14):
+        mid = (low + high) / 2
+        low, high = (mid, high) if gap(mid) < target else (low, mid)
+    return (low + high) / 2
+
+
+def corrections(audit, face, reference=None):
     xh = face.xh
     pairs = [(a, b) for a in LOWER for b in LOWER] + [(a, b) for a in UPPER for b in UPPER + LOWER]
     pairs += [(a, p) for a, ps in AFTER_LETTER.items() for p in ps]
+    base = {"lc": measure(audit, face, "n", "n")[0][0], "uc": measure(audit, face, "H", "H")[0][0]}
+    ref_base = {"lc": measure(audit, reference, "n", "n")[0][0], "uc": measure(audit, reference, "H", "H")[0][0]} \
+        if reference else base
     out = {}
     for a, b in pairs:
-        got, want = measure(audit, face, a, b), measure(audit, reference, a, b)
+        got = measure(audit, face, a, b)
+        want = measure(audit, reference, a, b) if reference else got
         if got is None or want is None:
             continue
         (value, _), ga, gb, adv, hi = got
-        units = (want[0][0] - value) * xh
-        units = min(MOST_LOOSE, max(MOST_TIGHT, units))
+        kind = "lc" if a.islower() and b.islower() else "uc"
+        # the reference's gap (this font's own, without one), then tightened if it is loose
+        target = want[0][0] * base[kind] / ref_base[kind]
+        if not (a in STEMS[kind] and b in STEMS[kind]):  # straight-sided pairs are spaced by their bearings alone
+            target = tighten(target, base[kind])
+        units = solve(audit, face, ga, gb, adv, hi, target)
         while units < 0:  # never leave the pair touching
             after, hit = audit.gap(face, ga, gb, adv + units, 0, hi)
             if not hit and after >= LEAVE:
@@ -98,8 +131,9 @@ def apply(path, audit):
     if MARK in (name.getDebugName(10) or ""):
         sys.exit(f"{path.name} is already balanced: rebuild it first (bun run build)")
     sans = ROOT / "fonts" / "ComposeSans" / "variable" / path.name.replace("ComposeSerif", "ComposeSans")
-    face = static_face(audit, path, "serif", "serif")
-    fixes = corrections(audit, face, static_face(audit, sans, "sans", "sans"))
+    face = static_face(audit, path, "serif" if "Serif" in path.name else "sans", "serif" if "Serif" in path.name else "sans")
+    reference = static_face(audit, sans, "sans", "sans") if "Serif" in path.name else None
+    fixes = corrections(audit, face, reference)
     order = font.getReverseGlyphMap()
     pairs = {pair: (otl.buildValue({"XAdvance": units}), None) for pair, units in fixes.items()}
     if pairs:

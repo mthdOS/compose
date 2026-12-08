@@ -402,9 +402,9 @@ def measure(face):
         r = f.runs(f.name(c), (b[0] + b[2]) / 2, vertical=True)
         if len(r) >= 3:
             bars.append(r[1][1] - r[1][0])
-    for c in "TEz":
+    for c in "TEz":  # E's stem and serifs fill the left of its box, so its bottom bar is read to the right of them
         b = f.bounds(f.name(c))
-        r = f.runs(f.name(c), b[0] + 0.3 * (b[2] - b[0]), vertical=True)
+        r = f.runs(f.name(c), b[0] + (0.65 if c == "E" else 0.3) * (b[2] - b[0]), vertical=True)
         if r:
             bars.append(r[-1][1] - r[-1][0])
     stems = [s for s in stems if s == s]
