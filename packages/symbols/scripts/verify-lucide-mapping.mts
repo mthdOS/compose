@@ -30,7 +30,7 @@ const blodeSvgDir = path.join(packageRoot, "icons-svg");
 const require = createRequire(import.meta.url);
 const lucideSvgDir = path.join(
   path.dirname(require.resolve("lucide-static/package.json")),
-  "icons"
+  "icons",
 );
 
 /** Render size. Small enough to be fast, big enough to keep strokes distinct. */
@@ -87,14 +87,12 @@ async function loadMappings(): Promise<Mapping[]> {
   const loaded: unknown = await import(pathToFileURL(mappingPath).href);
   const raw = isRecord(loaded) ? loaded.mappings : undefined;
   if (!Array.isArray(raw)) {
-    throw new TypeError(
-      `${path.basename(mappingPath)} does not export a \`mappings\` array.`
-    );
+    throw new TypeError(`${path.basename(mappingPath)} does not export a \`mappings\` array.`);
   }
   return (raw as unknown[]).map((entry, index) => {
     if (!isMapping(entry)) {
       throw new Error(
-        `${path.basename(mappingPath)}: mappings[${index}] is not a complete mapping row.`
+        `${path.basename(mappingPath)}: mappings[${index}] is not a complete mapping row.`,
       );
     }
     return {
@@ -116,13 +114,12 @@ function pascalToKebab(name: string): string {
 
 /** Alias → canonical, so an alias resolves to the SVG file Lucide ships. */
 function loadAliasMap(): Record<string, string> {
-  const declarationPath =
-    require.resolve("lucide-static/dist/lucide-static.d.ts");
+  const declarationPath = require.resolve("lucide-static/dist/lucide-static.d.ts");
   const declaration = fs.readFileSync(declarationPath, "utf-8");
   const block = declaration.match(/export \{([^}]*)\};?\s*$/m);
   if (!block) {
     throw new Error(
-      `Could not find the export list in ${declarationPath}. The lucide-static layout changed; update this parser.`
+      `Could not find the export list in ${declarationPath}. The lucide-static layout changed; update this parser.`,
     );
   }
   const aliases: Record<string, string> = {};
@@ -147,9 +144,7 @@ async function inkVector(svgPath: string): Promise<Float64Array> {
   if (cached) {
     return cached;
   }
-  const svg = fs
-    .readFileSync(svgPath, "utf-8")
-    .replaceAll("currentColor", "#000");
+  const svg = fs.readFileSync(svgPath, "utf-8").replaceAll("currentColor", "#000");
 
   const raw = await sharp(Buffer.from(svg), { density: 200 })
     .resize(SIZE, SIZE, { background: "#fff", fit: "contain" })
@@ -190,10 +185,7 @@ function percentile(sorted: number[], p: number): number {
   if (sorted.length === 0) {
     return Number.NaN;
   }
-  const index = Math.min(
-    sorted.length - 1,
-    Math.max(0, Math.floor((p / 100) * sorted.length))
-  );
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.floor((p / 100) * sorted.length)));
   return sorted[index];
 }
 
@@ -201,13 +193,13 @@ function percentile(sorted: number[], p: number): number {
  *  never reach here — they keep the name verdict, so they never move. */
 function report(entries: Scored[], worstFirst: boolean): void {
   const rendered = entries.filter(
-    (entry): entry is Scored & { score: number } => entry.score !== null
+    (entry): entry is Scored & { score: number } => entry.score !== null,
   );
   for (const entry of rendered
     .toSorted((a, b) => (worstFirst ? a.score - b.score : b.score - a.score))
     .slice(0, 6)) {
     console.log(
-      `      ${entry.lucideName} → ${entry.blodeName} (${entry.score.toFixed(2)}${worstFirst ? `, ${entry.match}` : ""})`
+      `      ${entry.lucideName} → ${entry.blodeName} (${entry.score.toFixed(2)}${worstFirst ? `, ${entry.match}` : ""})`,
     );
   }
 }
@@ -226,10 +218,7 @@ async function main(): Promise<void> {
 
     // Aliases have no SVG of their own; Lucide ships the canonical drawing.
     const canonical = aliasToCanonical[entry.lucideName] ?? entry.lucideName;
-    const lucidePath = path.join(
-      lucideSvgDir,
-      `${pascalToKebab(canonical)}.svg`
-    );
+    const lucidePath = path.join(lucideSvgDir, `${pascalToKebab(canonical)}.svg`);
 
     if (!(fs.existsSync(blodePath) && fs.existsSync(lucidePath))) {
       missing++;
@@ -237,15 +226,12 @@ async function main(): Promise<void> {
       continue;
     }
 
-    const [a, b] = await Promise.all([
-      inkVector(blodePath),
-      inkVector(lucidePath),
-    ]);
+    const [a, b] = await Promise.all([inkVector(blodePath), inkVector(lucidePath)]);
     scored.push({ ...entry, score: cosine(a, b) });
   }
 
   const withScore = scored.filter(
-    (entry): entry is Scored & { score: number } => entry.score !== null
+    (entry): entry is Scored & { score: number } => entry.score !== null,
   );
   const exactScores = withScore
     .filter((entry) => entry.match === "exact")
@@ -254,10 +240,10 @@ async function main(): Promise<void> {
 
   console.log(`Scored ${withScore.length} pairs (${missing} missing an SVG)`);
   console.log(
-    `Exact-name pairs: p5=${percentile(exactScores, 5).toFixed(3)} p25=${percentile(exactScores, 25).toFixed(3)} median=${percentile(exactScores, 50).toFixed(3)}`
+    `Exact-name pairs: p5=${percentile(exactScores, 5).toFixed(3)} p25=${percentile(exactScores, 25).toFixed(3)} median=${percentile(exactScores, 50).toFixed(3)}`,
   );
   console.log(
-    `Veto below ${VETO_SCORE} (named pairs), rescue at/above ${RESCUE_SCORE} (fuzzy guesses)\n`
+    `Veto below ${VETO_SCORE} (named pairs), rescue at/above ${RESCUE_SCORE} (fuzzy guesses)\n`,
   );
 
   const finalEntries: Scored[] = scored.map((entry) => {
@@ -267,31 +253,21 @@ async function main(): Promise<void> {
     }
     return {
       ...entry,
-      hasMatch: entry.hasMatch
-        ? entry.score >= VETO_SCORE
-        : entry.score >= RESCUE_SCORE,
+      hasMatch: entry.hasMatch ? entry.score >= VETO_SCORE : entry.score >= RESCUE_SCORE,
     };
   });
 
   const exported = finalEntries.filter((entry) => entry.hasMatch);
   console.log(
-    `\n${exported.length} of ${finalEntries.length} pairs export after visual verification`
+    `\n${exported.length} of ${finalEntries.length} pairs export after visual verification`,
   );
 
-  const promoted = finalEntries.filter(
-    (entry, i) => entry.hasMatch && !scored[i].hasMatch
-  );
-  const demoted = finalEntries.filter(
-    (entry, i) => !entry.hasMatch && scored[i].hasMatch
-  );
+  const promoted = finalEntries.filter((entry, i) => entry.hasMatch && !scored[i].hasMatch);
+  const demoted = finalEntries.filter((entry, i) => !entry.hasMatch && scored[i].hasMatch);
 
-  console.log(
-    `  +${promoted.length} rescued (fuzzy guess, but the drawings really match)`
-  );
+  console.log(`  +${promoted.length} rescued (fuzzy guess, but the drawings really match)`);
   report(promoted, false);
-  console.log(
-    `  -${demoted.length} vetoed (name said yes, the drawings are unrelated)`
-  );
+  console.log(`  -${demoted.length} vetoed (name said yes, the drawings are unrelated)`);
   report(demoted, true);
 
   if (!apply) {
@@ -308,7 +284,7 @@ async function main(): Promise<void> {
     lucideName: "${entry.lucideName}",
     match: "${entry.match}",
     visualScore: ${entry.score === null ? "null" : Number(entry.score.toFixed(3))},
-  },`
+  },`,
     )
     .join("\n");
 
@@ -339,7 +315,7 @@ ${body}
 ];
 
 export const categories = [...new Set(mappings.map((m) => m.category))];
-`
+`,
   );
   console.log(`\nRewrote ${path.basename(mappingPath)}`);
 }

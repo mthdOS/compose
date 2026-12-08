@@ -1,5 +1,5 @@
 /**
- * Generate packages/blode-icons-react/scripts/lucide-mapping.ts covering every
+ * Generate packages/symbols/scripts/lucide-mapping.ts covering every
  * Lucide canonical icon name (+ historical aliases) with a Blode counterpart.
  *
  * Matching priority:
@@ -526,9 +526,7 @@ const CURATED: Record<string, string> = {
   AirVent: "airplay",
 };
 
-async function loadExistingMappings(
-  sourcePath: string
-): Promise<Map<string, SeedEntry>> {
+async function loadExistingMappings(sourcePath: string): Promise<Map<string, SeedEntry>> {
   if (!fs.existsSync(sourcePath)) {
     return new Map();
   }
@@ -537,15 +535,13 @@ async function loadExistingMappings(
   const loaded: unknown = await import(pathToFileURL(sourcePath).href);
   const raw = isRecord(loaded) ? loaded.mappings : undefined;
   if (!Array.isArray(raw)) {
-    throw new TypeError(
-      `${path.basename(sourcePath)} does not export a \`mappings\` array.`
-    );
+    throw new TypeError(`${path.basename(sourcePath)} does not export a \`mappings\` array.`);
   }
   return new Map(
     (raw as unknown[])
       .filter(isSeedEntry)
       .filter((entry) => entry.hasMatch)
-      .map((entry) => [entry.lucideName, entry] as const)
+      .map((entry) => [entry.lucideName, entry] as const),
   );
 }
 
@@ -569,13 +565,12 @@ function loadLucideCatalog(): {
   // lucide-static's declaration file ends in one `export { ... }` listing every
   // public name. Historical aliases appear there as `Canonical as Alias`, which
   // is the only machine-readable alias map Lucide publishes.
-  const declarationPath =
-    require.resolve("lucide-static/dist/lucide-static.d.ts");
+  const declarationPath = require.resolve("lucide-static/dist/lucide-static.d.ts");
   const declaration = fs.readFileSync(declarationPath, "utf-8");
   const exportBlock = declaration.match(/export \{([^}]*)\};?\s*$/m);
   if (!exportBlock) {
     throw new Error(
-      `Could not find the export list in ${declarationPath}. The lucide-static layout changed; update this parser.`
+      `Could not find the export list in ${declarationPath}. The lucide-static layout changed; update this parser.`,
     );
   }
 
@@ -588,10 +583,9 @@ function loadLucideCatalog(): {
   }
 
   const pkg: unknown = require("lucide-static/package.json");
-  const version =
-    isRecord(pkg) && typeof pkg.version === "string" ? pkg.version : "unknown";
+  const version = isRecord(pkg) && typeof pkg.version === "string" ? pkg.version : "unknown";
   console.log(
-    `Lucide catalog: ${canonicalPascal.length} canonical names, ${Object.keys(aliasToCanonical).length} historical aliases (lucide-static ${version})`
+    `Lucide catalog: ${canonicalPascal.length} canonical names, ${Object.keys(aliasToCanonical).length} historical aliases (lucide-static ${version})`,
   );
 
   return { aliasToCanonical, canonicalPascal, tags };
@@ -636,10 +630,7 @@ function loadBlodeDocs(): {
   return { bySlug, docs, slugSet: new Set(baseSlugs) };
 }
 
-function resolveSlug(
-  candidate: string | undefined,
-  slugSet: Set<string>
-): string | null {
+function resolveSlug(candidate: string | undefined, slugSet: Set<string>): string | null {
   if (!candidate) {
     return null;
   }
@@ -652,9 +643,7 @@ function resolveSlug(
 async function main(): Promise<void> {
   // Seed from the original curated file when present; otherwise from current.
   const seedPath = path.join(__dirname, "lucide-mapping.seed.ts");
-  const existing = await loadExistingMappings(
-    fs.existsSync(seedPath) ? seedPath : mappingOut
-  );
+  const existing = await loadExistingMappings(fs.existsSync(seedPath) ? seedPath : mappingOut);
   const { aliasToCanonical, canonicalPascal, tags } = loadLucideCatalog();
   const { bySlug, docs, slugSet } = loadBlodeDocs();
 
@@ -673,12 +662,7 @@ async function main(): Promise<void> {
 
   const out = new Map<string, Mapping>();
 
-  const setMapping = (
-    lucideName: string,
-    slug: string,
-    match: string,
-    force = false
-  ): void => {
+  const setMapping = (lucideName: string, slug: string, match: string, force = false): void => {
     if (out.has(lucideName) && !force) {
       return;
     }
@@ -781,8 +765,7 @@ async function main(): Promise<void> {
       continue;
     }
     const slug = pascalToKebab(canonicalEntry.blodeName.replace(/Icon$/, ""));
-    const doc =
-      bySlug.get(slug) || docs.find((d) => d.name === canonicalEntry.blodeName);
+    const doc = bySlug.get(slug) || docs.find((d) => d.name === canonicalEntry.blodeName);
     if (!doc) {
       continue;
     }
@@ -795,9 +778,7 @@ async function main(): Promise<void> {
     setMapping("X", "cross-medium", "curated", true);
   }
 
-  const entries = [...out.values()].toSorted((a, b) =>
-    a.lucideName.localeCompare(b.lucideName)
-  );
+  const entries = [...out.values()].toSorted((a, b) => a.lucideName.localeCompare(b.lucideName));
 
   const counts = entries.reduce<Record<string, number>>((acc, e) => {
     acc[e.match] = (acc[e.match] || 0) + 1;
@@ -833,7 +814,7 @@ async function main(): Promise<void> {
     hasMatch: ${entry.hasMatch},
     lucideName: "${entry.lucideName}",
     match: "${entry.match}",
-  },`
+  },`,
     )
     .join("\n");
 
@@ -846,10 +827,10 @@ export const categories = [...new Set(mappings.map((m) => m.category))];
 
   fs.writeFileSync(mappingOut, output);
   console.log(
-    `Wrote ${entries.length} mappings (${JSON.stringify(counts)}; fuzzy=${fuzzyCount}; aliases=${aliasCount})`
+    `Wrote ${entries.length} mappings (${JSON.stringify(counts)}; fuzzy=${fuzzyCount}; aliases=${aliasCount})`,
   );
   console.log(
-    `  ${exported.length} export (hasMatch: true); ${entries.length - exported.length} held back as unverified guesses`
+    `  ${exported.length} export (hasMatch: true); ${entries.length - exported.length} held back as unverified guesses`,
   );
 }
 

@@ -2,32 +2,32 @@
 
 ## Public Entrypoints
 
-- `blode-icons-react` Exports the full icon library as named components with the `Icon` suffix, Lucide-compatible aliases from the mapping file, and the `LucideProps` and `LucideIcon` types.
-- `blode-icons-react/icons/<kebab-name>` Exports a single icon component as the default export for that file.
-- `blode-icons-react/dynamic` Exports `DynamicIcon` for client-side lazy loading by export name.
-- `blode-icons-react/dynamicIconImports` Exports the generated import map keyed by root export names.
+- `@compose/symbols` Exports the full icon library as named components with the `Icon` suffix, Lucide-compatible aliases from the mapping file, and the `LucideProps` and `LucideIcon` types.
+- `@compose/symbols/icons/<kebab-name>` Exports a single icon component as the default export for that file.
+- `@compose/symbols/dynamic` Exports `DynamicIcon` for client-side lazy loading by export name.
+- `@compose/symbols/dynamicIconImports` Exports the generated import map keyed by root export names.
 
 ## Naming Rules
 
 - Full-library exports use PascalCase with the `Icon` suffix, for example `SearchIcon`, `AirplaneIcon`, or `ChevronDownIcon`.
-- Lucide-compatible aliases come from `packages/blode-icons-react/scripts/lucide-mapping.ts` and omit the suffix, for example `Search` or `ChevronDown`.
+- Lucide-compatible aliases come from `packages/symbols/scripts/lucide-mapping.ts` and omit the suffix, for example `Search` or `ChevronDown`.
 - `DynamicIcon` names come from the keys in `dynamicIconImports`, so both mapped aliases and full `*Icon` names can appear there.
-- Individual icon file paths are kebab-case, for example `blode-icons-react/icons/airplane`.
+- Individual icon file paths are kebab-case, for example `@compose/symbols/icons/airplane`.
 
 ## Public API Files To Check
 
 When validating or changing the API, inspect these files first:
 
-- `packages/blode-icons-react/package.json` for exported subpaths
-- `packages/blode-icons-react/scripts/build.mts` for generated wrappers and dynamic import behavior
-- `packages/blode-icons-react/src/all-icons.ts` or `packages/blode-icons-react/dist/all-icons.d.ts` for actual root exports
-- `packages/blode-icons-react/dist/dynamicIconImports.js` for real dynamic keys
+- `packages/symbols/package.json` for exported subpaths
+- `packages/symbols/scripts/build.mts` for generated wrappers and dynamic import behavior
+- `packages/symbols/src/all-icons.ts` or `packages/symbols/dist/all-icons.d.ts` for actual root exports
+- `packages/symbols/dist/dynamicIconImports.js` for real dynamic keys
 
 ## Canonical Import Shapes
 
 ```tsx
-import { SearchIcon, type LucideProps } from "blode-icons-react";
-import { DynamicIcon } from "blode-icons-react/dynamic";
-import dynamicIconImports from "blode-icons-react/dynamicIconImports";
-import AirplaneIcon from "blode-icons-react/icons/airplane";
+import { SearchIcon, type LucideProps } from "@compose/symbols";
+import { DynamicIcon } from "@compose/symbols/dynamic";
+import dynamicIconImports from "@compose/symbols/dynamicIconImports";
+import AirplaneIcon from "@compose/symbols/icons/airplane";
 ```

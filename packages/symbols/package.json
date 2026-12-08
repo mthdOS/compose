@@ -1,7 +1,8 @@
 {
-  "name": "blode-icons-react",
+  "name": "@compose/symbols",
   "version": "1.0.1",
-  "description": "Blode icons for React, with verified Lucide-compatible names and props",
+  "private": true,
+  "description": "Compose Symbols: React icons with Lucide-compatible names and props",
   "keywords": [
     "blode",
     "component",
@@ -12,20 +13,12 @@
     "svg",
     "ui"
   ],
-  "homepage": "https://blode.co/icons",
-  "bugs": {
-    "url": "https://github.com/mblode/icons/issues"
-  },
   "license": "MIT",
   "author": "Matthew Blode",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mblode/icons.git",
-    "directory": "packages/blode-icons-react"
-  },
   "files": [
     "dist"
   ],
+  "type": "module",
   "sideEffects": false,
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -47,36 +40,29 @@
       "import": "./dist/dynamicIconImports.js"
     }
   },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
   "scripts": {
+    "build": "node scripts/build.mts && vp pack",
+    "check:types": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+    "validate": "node scripts/validate-icons.mts && node scripts/validate-icons-data.mts",
     "audit": "node scripts/audit-icons.mts",
     "audit:update": "node scripts/audit-icons.mts --update",
-    "build": "node scripts/build.mts",
-    "check:types": "tsc --noEmit && tsc -p tsconfig.scripts.json",
     "enrich": "node scripts/enrich-icons-data.mts",
-    "format": "ultracite fix",
-    "format:check": "ultracite check",
     "generate:lucide-mapping": "node scripts/generate-lucide-mapping.mts",
-    "lint": "ultracite check",
-    "lint:fix": "ultracite fix",
-    "prepublishOnly": "node scripts/build.mts",
-    "validate": "node scripts/validate-icons.mts",
-    "validate:icons-data": "node scripts/validate-icons-data.mts",
     "verify:lucide-mapping": "node scripts/verify-lucide-mapping.mts"
   },
   "devDependencies": {
     "@svgr/core": "^8.1.0",
     "@svgr/plugin-jsx": "^8.1.0",
     "@svgr/plugin-svgo": "^8.1.0",
+    "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
+    "fuse.js": "^7.5.0",
     "lucide-static": "^1.61.0",
+    "react": "19.2.3",
     "sharp": "^0.35.5",
     "svgo": "^4.1.0",
-    "typescript": "6.0.3",
-    "ultracite": "8.1.0"
+    "typescript": "^7.0.2",
+    "vite-plus": "1.9.0"
   },
   "peerDependencies": {
     "react": ">=16.8.0"

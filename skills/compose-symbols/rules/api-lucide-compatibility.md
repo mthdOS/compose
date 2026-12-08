@@ -11,7 +11,7 @@ Blode Icons React intentionally supports Lucide-style usage, but the compatibili
 **Incorrect (file-name keys and unverified prop claims):**
 
 ```tsx
-import { DynamicIcon } from "blode-icons-react/dynamic";
+import { DynamicIcon } from "@compose/symbols/dynamic";
 
 <DynamicIcon name="airplane" absoluteStrokeWidth />;
 ```
@@ -19,8 +19,8 @@ import { DynamicIcon } from "blode-icons-react/dynamic";
 **Correct (real export keys and verified wrapper props):**
 
 ```tsx
-import { Search, SearchIcon } from "blode-icons-react"
-import { DynamicIcon } from "blode-icons-react/dynamic"
+import { Search, SearchIcon } from "@compose/symbols"
+import { DynamicIcon } from "@compose/symbols/dynamic"
 
 <Search size={20} />
 <SearchIcon color="red" strokeWidth={1.5} />

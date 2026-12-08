@@ -6,29 +6,29 @@ tags: imports, exports, package-surface
 
 ## Use Only Public Import Paths
 
-`blode-icons-react` exposes a small public surface. Docs, examples, and consuming code should stay on that surface instead of reaching into generated files.
+`@compose/symbols` exposes a small public surface. Docs, examples, and consuming code should stay on that surface instead of reaching into generated files.
 
 **Incorrect (private paths and wrong module shapes):**
 
 ```tsx
-import { SearchIcon } from "blode-icons-react/dist/all-icons";
-import { AirplaneIcon } from "blode-icons-react/icons/airplane";
-import { DynamicIcon } from "blode-icons-react/src/dynamic";
+import { SearchIcon } from "@compose/symbols/dist/all-icons";
+import { AirplaneIcon } from "@compose/symbols/icons/airplane";
+import { DynamicIcon } from "@compose/symbols/src/dynamic";
 ```
 
 **Correct (use exported entrypoints and module shapes):**
 
 ```tsx
-import { SearchIcon, type LucideProps } from "blode-icons-react";
-import { DynamicIcon } from "blode-icons-react/dynamic";
-import dynamicIconImports from "blode-icons-react/dynamicIconImports";
-import AirplaneIcon from "blode-icons-react/icons/airplane";
+import { SearchIcon, type LucideProps } from "@compose/symbols";
+import { DynamicIcon } from "@compose/symbols/dynamic";
+import dynamicIconImports from "@compose/symbols/dynamicIconImports";
+import AirplaneIcon from "@compose/symbols/icons/airplane";
 ```
 
 Use these import rules:
 
 - Root entrypoint for named icon exports and type exports
-- `blode-icons-react/icons/<kebab-name>` for per-icon default imports only
-- `blode-icons-react/dynamic` for `DynamicIcon`
-- `blode-icons-react/dynamicIconImports` only when the raw generated map is required
+- `@compose/symbols/icons/<kebab-name>` for per-icon default imports only
+- `@compose/symbols/dynamic` for `DynamicIcon`
+- `@compose/symbols/dynamicIconImports` only when the raw generated map is required
 - Never document `src/*` or `dist/*` imports as public API

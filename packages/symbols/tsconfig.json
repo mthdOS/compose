@@ -5,14 +5,10 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "declaration": true,
-    "sourceMap": false,
-    "outDir": "dist",
-    "rootDir": "src",
     "strict": true,
+    "skipLibCheck": true,
     "esModuleInterop": true,
-    "incremental": true,
-    "tsBuildInfoFile": ".tsbuildinfo"
+    "rootDir": "src"
   },
-  "include": ["src"],
-  "exclude": ["node_modules"]
+  "include": ["src"]
 }

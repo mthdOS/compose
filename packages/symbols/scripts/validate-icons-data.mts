@@ -29,12 +29,7 @@ function loadCategories(): Set<string> {
   const file = path.join(DATA_DIR, "_categories.json");
   const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
   const categories = isRecord(parsed) ? parsed.categories : undefined;
-  if (
-    !(
-      Array.isArray(categories) &&
-      categories.every((c) => typeof c === "string")
-    )
-  ) {
+  if (!(Array.isArray(categories) && categories.every((c) => typeof c === "string"))) {
     throw new Error(`${file}: "categories" must be an array of strings.`);
   }
   return new Set(categories);
@@ -59,14 +54,14 @@ function checkCoverage(slugs: Set<string>, errors: string[]): void {
   const undocumented = outlines.filter((s) => !slugs.has(s)).toSorted();
   if (undocumented.length) {
     errors.push(
-      `${undocumented.length} outline SVG(s) have no icons-data record: ${undocumented.slice(0, MAX_LISTED).join(", ")}${undocumented.length > MAX_LISTED ? ", …" : ""}`
+      `${undocumented.length} outline SVG(s) have no icons-data record: ${undocumented.slice(0, MAX_LISTED).join(", ")}${undocumented.length > MAX_LISTED ? ", …" : ""}`,
     );
   }
 
   const orphaned = [...slugs].filter((s) => !outlineSet.has(s)).toSorted();
   if (orphaned.length) {
     errors.push(
-      `${orphaned.length} icons-data record(s) have no outline SVG: ${orphaned.slice(0, MAX_LISTED).join(", ")}${orphaned.length > MAX_LISTED ? ", …" : ""}`
+      `${orphaned.length} icons-data record(s) have no outline SVG: ${orphaned.slice(0, MAX_LISTED).join(", ")}${orphaned.length > MAX_LISTED ? ", …" : ""}`,
     );
   }
 }
@@ -91,7 +86,7 @@ function checkConcepts(slugs: Set<string>, errors: string[]): number {
     const key = match[1];
     if (seen.has(key) && key in concepts) {
       errors.push(
-        `_concepts.json: concept "${key}" has more than one answer; a concept takes exactly one.`
+        `_concepts.json: concept "${key}" has more than one answer; a concept takes exactly one.`,
       );
     }
     seen.add(key);
@@ -103,11 +98,11 @@ function checkConcepts(slugs: Set<string>, errors: string[]): number {
     }
     if (typeof target !== "string") {
       errors.push(
-        `_concepts.json: concept "${concept}" must name a single icon slug, got ${JSON.stringify(target)}.`
+        `_concepts.json: concept "${concept}" must name a single icon slug, got ${JSON.stringify(target)}.`,
       );
     } else if (!slugs.has(target)) {
       errors.push(
-        `_concepts.json: concept "${concept}" points at "${target}", which is not an icon.`
+        `_concepts.json: concept "${concept}" points at "${target}", which is not an icon.`,
       );
     }
   }
@@ -118,9 +113,7 @@ function checkConcepts(slugs: Set<string>, errors: string[]): number {
 function main(): void {
   const categories = loadCategories();
 
-  const files = fs
-    .readdirSync(DATA_DIR)
-    .filter((f) => f.endsWith(".json") && !f.startsWith("_"));
+  const files = fs.readdirSync(DATA_DIR).filter((f) => f.endsWith(".json") && !f.startsWith("_"));
 
   const errors: string[] = [];
   for (const file of files) {
@@ -131,7 +124,7 @@ function main(): void {
       data = JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf-8"));
     } catch (error) {
       errors.push(
-        `${where}: invalid JSON (${error instanceof Error ? error.message : String(error)})`
+        `${where}: invalid JSON (${error instanceof Error ? error.message : String(error)})`,
       );
       continue;
     }
@@ -151,7 +144,7 @@ function main(): void {
       errors.push(`${where}: "category" must be a string.`);
     } else if (data.category !== "" && !categories.has(data.category)) {
       errors.push(
-        `${where}: unknown category "${data.category}" (add it to _categories.json if intended).`
+        `${where}: unknown category "${data.category}" (add it to _categories.json if intended).`,
       );
     }
     if (Array.isArray(data.tags)) {
@@ -174,16 +167,14 @@ function main(): void {
   const conceptCount = checkConcepts(slugs, errors);
 
   if (errors.length) {
-    console.error(
-      `\nicons-data validation FAILED — ${errors.length} error(s):`
-    );
+    console.error(`\nicons-data validation FAILED — ${errors.length} error(s):`);
     for (const e of errors.slice(0, 50)) {
       console.error(`  ✗ ${e}`);
     }
     process.exit(1);
   }
   console.log(
-    `icons-data OK — ${files.length} files, ${categories.size} categories, ${conceptCount} concepts.`
+    `icons-data OK — ${files.length} files, ${categories.size} categories, ${conceptCount} concepts.`,
   );
 }
 

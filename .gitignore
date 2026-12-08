@@ -1,2 +1,14 @@
 .DS_Store
 .claude/
+node_modules/
+dist/
+build/
+__pycache__/
+*.tsbuildinfo
+*.tgz
+.env
+.env*.local
+
+# Generated from packages/symbols/icons-svg by the icon build
+packages/symbols/src/
+.cache-manifest.json

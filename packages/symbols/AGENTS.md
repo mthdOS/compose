@@ -1,22 +1,21 @@
-# blode-icons-react
+# @compose/symbols
 
-React icon components generated from `../../icons-svg/` and `../../icons-data/`, published to npm as `blode-icons-react`. Run these from this directory (or `npm run <script> --workspace blode-icons-react` from the repo root).
+React icon components generated from `icons-svg/` and `icons-data/`. Run these from this directory.
 
 ## Commands
 
-- `npm run build`: regenerates `src/` from `icons-svg/`, appends Lucide aliases, compiles to `dist/`
-- `npm run check:types`: `tsc --noEmit` over `src/` plus the build scripts
-- `npm run validate`: checks every SVG's slug, filled sibling and `viewBox`
-- `npm run validate:icons-data`: checks `icons-data/` metadata (categories, concepts)
-- `npm run verify:lucide-mapping`: dry-run scoring of Lucide-name pairs against `scripts/lucide-mapping.ts`; pass `--apply` to rewrite it (not verified here)
-
-Not verified here: `lint`/`format:check` (both currently fail on a pre-existing `oxc(approx-constant)` finding in `scripts/lucide-mapping.ts`, unrelated to this change) and `audit` (needs a sibling `mblode/iconsmith-internal` checkout with its own `npm install`, per the root `AGENTS.md` Cohorts section).
+- `bun run build`: regenerates `src/` from `icons-svg/`, appends Lucide aliases, compiles `dist/` with `vp pack`
+- `bun run check:types`: `tsc` over `src/` and the build scripts (build first)
+- `bun run validate`: checks every SVG's slug, filled sibling and `viewBox`, and the `icons-data/` metadata
+- `bun run verify:lucide-mapping`: dry-run scoring of Lucide-name pairs against `scripts/lucide-mapping.ts`; `--apply` rewrites it
+- `bun run audit`: needs a sibling checkout of `mblode/iconsmith-internal`
 
 ## Boundary
 
-- Exports (see `package.json` `exports`): the barrel `.` (all icon components + Lucide aliases), `./icons/*` (one component per icon, for tree-shaking), `./dynamic` (`DynamicIcon`), `./dynamicIconImports` (the name → lazy-import map `DynamicIcon` uses)
-- Consumers: `apps/docs` depends on it as a workspace package (`"blode-icons-react": "*"`) and imports from the public entry points above; nothing else in the repo imports it
-- It has no runtime `dependencies`, only a `react >=16.8.0` peerDependency — never add a dependency on `apps/docs`, another workspace, or any other UI framework
-- `src/` and `dist/` are generated and gitignored; never hand-edit files there, edit `icons-svg/`, `icons-data/`, or `scripts/` instead
+- Exports: `.` (all icons and Lucide aliases), `./icons/*` (one default export per icon), `./dynamic` (`DynamicIcon`), `./dynamicIconImports`
+- No runtime dependencies, only a `react` peer dependency
+- `src/` and `dist/` are generated and gitignored: edit `icons-svg/`, `icons-data/` or `scripts/` instead
 
-See the root `AGENTS.md` for repo-wide conventions (npm workspaces, changesets, running from root).
+## Cohorts
+
+`icons-data/_cohorts.json` lists icons that swap for each other in one UI slot (toggle states, status sets), so they can be checked for a shared bounding box. Keys prefixed `solo:` state that an icon sharing a name prefix is not in the family.

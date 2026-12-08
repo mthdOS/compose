@@ -1,0 +1,35 @@
+import { defineConfig } from "vite-plus";
+
+// Written by tools, or kept byte-for-byte: never formatted or linted.
+const generated = [
+  "**/CHANGELOG.md",
+  "**/LICENSE*",
+  "**/OFL.txt",
+  "**/AGENTS.md",
+  "packages/fonts/sources/**",
+  "packages/symbols/icons-data/**",
+  "packages/symbols/icons-svg/**",
+  "packages/symbols/src/**",
+  "packages/symbols/audit-baseline.json",
+  "packages/symbols/scripts/lucide-mapping.ts",
+];
+
+export default defineConfig({
+  fmt: {
+    ignorePatterns: generated,
+  },
+  lint: {
+    ignorePatterns: generated,
+    plugins: ["typescript", "import", "unicorn", "react"],
+    categories: { correctness: "error" },
+    rules: {
+      "import/no-cycle": "error",
+      "import/no-duplicates": "warn",
+      "typescript/no-explicit-any": "warn",
+      // React Compiler diagnostics that existing components still trip.
+      "react/immutability": "warn",
+      "react/refs": "warn",
+      "react/set-state-in-effect": "warn",
+    },
+  },
+});

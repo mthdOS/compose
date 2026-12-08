@@ -100,15 +100,10 @@ interface Subpath {
   start: [number, number];
 }
 
-const forgeSrc = path.resolve(
-  ROOT,
-  process.env.FORGE_SRC ?? "../../../icon-forge"
-);
+const forgeSrc = path.resolve(ROOT, process.env.FORGE_SRC ?? "../../../icon-forge");
 const forgeEntry = path.join(forgeSrc, "src", "index.ts");
 if (!fs.existsSync(forgeEntry)) {
-  throw new Error(
-    `No icon-forge checkout at ${forgeSrc}. Set FORGE_SRC to point at one.`
-  );
+  throw new Error(`No icon-forge checkout at ${forgeSrc}. Set FORGE_SRC to point at one.`);
 }
 const forge = (await import(forgeEntry)) as Forge;
 
@@ -143,22 +138,15 @@ const trace = (svg: string): Traced[] =>
         closed: sp.closed,
         fp,
         sp,
-        poly: fp.norm.map(([x, y]): Point => [
-          x * fp.size + cx,
-          y * fp.size + cy,
-        ]),
+        poly: fp.norm.map(([x, y]): Point => [x * fp.size + cx, y * fp.size + cy]),
       };
-    })
+    }),
   );
 
 const polyDelta = (a: Point[], b: Point[]): number => {
   let worst = 0;
   for (let i = 0; i < a.length; i += 1) {
-    worst = Math.max(
-      worst,
-      Math.abs(a[i][0] - b[i][0]),
-      Math.abs(a[i][1] - b[i][1])
-    );
+    worst = Math.max(worst, Math.abs(a[i][0] - b[i][0]), Math.abs(a[i][1] - b[i][1]));
   }
   return worst;
 };
@@ -261,14 +249,7 @@ interface Step {
  * six literals are touched, listed rather than matched by a rule, because a
  * rule like "within 0.25 of 2" would also eat the deliberate `1.9` and `2.2`.
  */
-const RESIDUE_WIDTHS = [
-  "1.995",
-  "1.90004",
-  "1.90026",
-  "1.92857",
-  "2.05556",
-  "2.22222",
-];
+const RESIDUE_WIDTHS = ["1.995", "1.90004", "1.90026", "1.92857", "2.05556", "2.22222"];
 
 const step1: Step = {
   budget: 0,
@@ -390,9 +371,7 @@ const step3: Step = {
  * Anything above it is not rounding, it is a redraw, and gets dropped.
  */
 const svgoConfig = (() => {
-  const raw = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "svgo.json"), "utf-8")
-  ) as {
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, "svgo.json"), "utf-8")) as {
     filePath?: { exclude?: string[] };
     plugins: [{ params: { overrides: Record<string, unknown> } }];
   };
@@ -532,25 +511,16 @@ const ringOf = (sp: Subpath): { pts: Point[]; segs: Segment[] } | null => {
 };
 
 /** One segment as [fromX, fromY, ...controls, toX, toY], direction-normalised. */
-const legOf = (
-  from: Point,
-  seg: Segment,
-  reverse: boolean
-): number[] | null => {
+const legOf = (from: Point, seg: Segment, reverse: boolean): number[] | null => {
   if (seg.t === "L") {
     const to: Point = [seg.p[0], seg.p[1]];
     return reverse ? [...to, ...from] : [...from, ...to];
   }
   const [c1x, c1y, c2x, c2y, tx, ty] = seg.p;
-  return reverse
-    ? [tx, ty, c2x, c2y, c1x, c1y, ...from]
-    : [...from, c1x, c1y, c2x, c2y, tx, ty];
+  return reverse ? [tx, ty, c2x, c2y, c1x, c1y, ...from] : [...from, c1x, c1y, c2x, c2y, tx, ty];
 };
 
-const legsOf = (
-  ring: { pts: Point[]; segs: Segment[] },
-  reverse: boolean
-): number[][] => {
+const legsOf = (ring: { pts: Point[]; segs: Segment[] }, reverse: boolean): number[][] => {
   const legs = ring.segs.map((seg, i) => legOf(ring.pts[i], seg, reverse));
   return (reverse ? legs.toReversed() : legs) as number[][];
 };
@@ -579,18 +549,11 @@ const sameInk = (a: Subpath, b: Subpath): boolean => {
 };
 
 /** Distance from a point to a line segment. */
-const toSegment = (
-  [px, py]: Point,
-  [ax, ay]: Point,
-  [bx, by]: Point
-): number => {
+const toSegment = ([px, py]: Point, [ax, ay]: Point, [bx, by]: Point): number => {
   const dx = bx - ax;
   const dy = by - ay;
   const len = dx * dx + dy * dy;
-  const t =
-    len === 0
-      ? 0
-      : Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len));
+  const t = len === 0 ? 0 : Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 
@@ -639,9 +602,7 @@ interface Group {
 }
 
 const boxKey = (f: Fingerprint): string =>
-  [f.bbox.x0, f.bbox.y0, f.bbox.x1, f.bbox.y1]
-    .map((v) => v.toFixed(BOX_KEY_DP))
-    .join(",");
+  [f.bbox.x0, f.bbox.y0, f.bbox.x1, f.bbox.y1].map((v) => v.toFixed(BOX_KEY_DP)).join(",");
 
 /** A dash pattern is phased from the subpath's start node and runs in its
  *  traversal direction, so for these eight the start node and the winding are
@@ -696,11 +657,7 @@ const groupsFor = (elements: Element[], ceiling: number): Group[] => {
       unplaced.delete(seed);
       const cluster = [seed];
       for (const i of new Set(unplaced)) {
-        if (
-          cluster.every(
-            (j) => forge.distance(reps[i].ink.fp, reps[j].ink.fp) <= ceiling
-          )
-        ) {
+        if (cluster.every((j) => forge.distance(reps[i].ink.fp, reps[j].ink.fp) <= ceiling)) {
           cluster.push(i);
           unplaced.delete(i);
         }
@@ -717,10 +674,7 @@ const groupsFor = (elements: Element[], ceiling: number): Group[] => {
       let spread = 0;
       for (const i of cluster) {
         for (const j of cluster) {
-          spread = Math.max(
-            spread,
-            forge.distance(reps[i].ink.fp, reps[j].ink.fp)
-          );
+          spread = Math.max(spread, forge.distance(reps[i].ink.fp, reps[j].ink.fp));
         }
       }
       const ranked = cluster
@@ -728,14 +682,14 @@ const groupsFor = (elements: Element[], ceiling: number): Group[] => {
           d: reps[i].d,
           total: cluster.reduce(
             (sum, j) => sum + forge.distance(reps[i].ink.fp, reps[j].ink.fp),
-            0
+            0,
           ),
         }))
         .toSorted(
           (a, b) =>
             a.total - b.total ||
             (uses.get(b.d) as number) - (uses.get(a.d) as number) ||
-            a.d.localeCompare(b.d)
+            a.d.localeCompare(b.d),
         );
       groups.push({ box, medoid: ranked[0].d, members, spread });
     }
@@ -773,7 +727,7 @@ const gate = (
   budget: number,
   rel: string,
   held: Failure[],
-  worst: Verdict
+  worst: Verdict,
 ): string | null => {
   const seen = compare(before, after);
   if (seen.displacement > budget) {
@@ -786,11 +740,7 @@ const gate = (
   return after;
 };
 
-const runEncodingStep = (
-  step: Step,
-  files: string[],
-  write: boolean
-): Result => {
+const runEncodingStep = (step: Step, files: string[], write: boolean): Result => {
   const changed: string[] = [];
   const held: Failure[] = [];
   const worst = { declined: 0, displacement: 0, distance: 0 };
@@ -826,7 +776,7 @@ const runStep5 = async (
   write: boolean,
   ceiling: number,
   move: number,
-  sheetPath: string | undefined
+  sheetPath: string | undefined,
 ): Promise<Result> => {
   const groups = groupsFor(collect(files), ceiling);
   const edits = new Map<string, [string, string][]>();
@@ -915,11 +865,10 @@ const move = Number(value("move") ?? 0);
 const sheetPath = value("sheet");
 
 const files = trackedSvgs();
-const untracked = execFileSync(
-  "git",
-  ["ls-files", "--others", "--exclude-standard", SVG_DIR],
-  { cwd: ROOT, encoding: "utf-8" }
-)
+const untracked = execFileSync("git", ["ls-files", "--others", "--exclude-standard", SVG_DIR], {
+  cwd: ROOT,
+  encoding: "utf-8",
+})
   .split("\n")
   .filter((line) => line.endsWith(".svg")).length;
 
@@ -936,17 +885,17 @@ for (const n of selected) {
   results.push(
     step
       ? runEncodingStep(step, files, write)
-      : await runStep5(files, write, ceiling, move, sheetPath)
+      : await runStep5(files, write, ceiling, move, sheetPath),
   );
 }
 
 if (json) {
   process.stdout.write(
-    `${JSON.stringify({ dryRun: !write, results, tracked: files.length, untrackedSkipped: untracked }, null, 2)}\n`
+    `${JSON.stringify({ dryRun: !write, results, tracked: files.length, untrackedSkipped: untracked }, null, 2)}\n`,
   );
 } else {
   process.stdout.write(
-    `${write ? "writing" : "dry run"} — ${files.length} tracked, ${untracked} untracked skipped\n\n`
+    `${write ? "writing" : "dry run"} — ${files.length} tracked, ${untracked} untracked skipped\n\n`,
   );
   for (const r of results) {
     process.stdout.write(
@@ -961,9 +910,9 @@ if (json) {
         }${r.note ? `  ${r.note}\n` : ""}${r.held
           .map(
             (h) =>
-              `  HELD ${h.rel} moved ${h.displacement.toPrecision(4)}, distance ${h.distance.toPrecision(4)}\n`
+              `  HELD ${h.rel} moved ${h.displacement.toPrecision(4)}, distance ${h.distance.toPrecision(4)}\n`,
           )
-          .join("")}\n`
+          .join("")}\n`,
     );
   }
 }

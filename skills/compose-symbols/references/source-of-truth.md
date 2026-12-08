@@ -4,16 +4,14 @@ Use this file when repo docs, examples, or habits disagree.
 
 ## Precedence
 
-1. Public package implementation: `packages/blode-icons-react/package.json`, `packages/blode-icons-react/scripts/build.mts`, `packages/blode-icons-react/src/all-icons.ts`, `packages/blode-icons-react/dist/*`
-2. Docs app install and usage UI: `apps/docs/app/installation/page.tsx`, `apps/docs/components/getting-started.tsx`, `apps/docs/components/install-tabs.tsx`
-3. Repo conventions: `AGENTS.md`
-4. READMEs: `packages/blode-icons-react/README.md`, `README.md`
+1. Public package implementation: `packages/symbols/package.json`, `packages/symbols/scripts/build.mts`, `packages/symbols/src/all-icons.ts`, `packages/symbols/dist/*`
+2. Repo conventions: `AGENTS.md`
+3. READMEs: `packages/symbols/README.md`, `README.md`
 
 ## Current Drift And Known Pitfalls
 
-- `apps/docs/README.md` is boilerplate from `create-next-app` and should not be treated as product or install guidance
 - `DynamicIcon` names should be validated against the generated import map, which uses export keys such as `Search`, `SearchIcon`, or `AirplaneIcon`
-- Individual `blode-icons-react/icons/*` subpaths export a default component, not named exports
+- Individual `@compose/symbols/icons/*` subpaths export a default component, not named exports
 - Not every icon has a suffix-free Lucide alias; verify the root export or mapping before using one in docs examples
 
 ## Defaults

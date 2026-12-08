@@ -1,3 +1,3 @@
 # Changesets
 
-Run `npm run changeset` to add a changeset for `blode-icons-react`.
+Run `bun run changeset` to record a user-facing change to a package.

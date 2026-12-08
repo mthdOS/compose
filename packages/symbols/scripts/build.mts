@@ -13,7 +13,6 @@ const ROOT = path.join(__dirname, "..");
 const svgDir = path.join(ROOT, "icons-svg");
 const _dataDir = path.join(ROOT, "icons-data");
 const srcDir = path.join(ROOT, "src");
-const distDir = path.join(ROOT, "dist");
 const manifestPath = path.join(ROOT, ".cache-manifest.json");
 const mappingFile = path.join(__dirname, "lucide-mapping.ts");
 const ICON_SUFFIX_RE = /Icon$/;
@@ -43,9 +42,7 @@ function errorMessage(error: unknown): string {
 
 // Load SVGO config. It is a hand-edited JSON file, so it is checked for being an
 // object and then handed to SVGR, which validates the rest of it.
-const rawSvgoConfig: unknown = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "svgo.json"), "utf-8")
-);
+const rawSvgoConfig: unknown = JSON.parse(fs.readFileSync(path.join(ROOT, "svgo.json"), "utf-8"));
 if (!isRecord(rawSvgoConfig)) {
   throw new Error(`${path.join(ROOT, "svgo.json")}: expected a JSON object.`);
 }
@@ -68,22 +65,15 @@ function stripRedundantCurrentColorStyles(code: string): string {
   return code
     .replaceAll(
       /\sstyle=\{\{\s*fill:\s*"currentColor",\s*fillOpacity:\s*1,\s*stroke:\s*"currentColor",\s*strokeOpacity:\s*1\s*\}\}/g,
-      ""
+      "",
     )
-    .replaceAll(
-      /\sstyle=\{\{\s*fill:\s*"currentColor",\s*fillOpacity:\s*1\s*\}\}/g,
-      ""
-    )
-    .replaceAll(
-      /\sstyle=\{\{\s*stroke:\s*"currentColor",\s*strokeOpacity:\s*1\s*\}\}/g,
-      ""
-    );
+    .replaceAll(/\sstyle=\{\{\s*fill:\s*"currentColor",\s*fillOpacity:\s*1\s*\}\}/g, "")
+    .replaceAll(/\sstyle=\{\{\s*stroke:\s*"currentColor",\s*strokeOpacity:\s*1\s*\}\}/g, "");
 }
 
 /** Every stroked child element of an icon, as an "effective stroke width":
  *  the number it hardcodes, or `inherit` when it takes the root's. */
-const CHILD_ELEMENT_RE =
-  /<(?:path|circle|rect|line|ellipse|polyline|polygon|g)\b([^>]*?)\/?>/g;
+const CHILD_ELEMENT_RE = /<(?:path|circle|rect|line|ellipse|polyline|polygon|g)\b([^>]*?)\/?>/g;
 const STROKE_WIDTH_ATTR_RE = /\sstrokeWidth=\{([\d.]+)\}/g;
 const HAS_STROKE_WIDTH_RE = /strokeWidth=/;
 const STROKE_NONE_RE = /\sstroke="none"/;
@@ -123,9 +113,7 @@ function stripUniformChildStrokeWidth(code: string): string {
   const childrenStart = (rootMatch.index ?? 0) + rootMatch[0].length;
   const children = code.slice(childrenStart);
 
-  const widths = new Set(
-    [...children.matchAll(STROKE_WIDTH_ATTR_RE)].map((m) => m[1])
-  );
+  const widths = new Set([...children.matchAll(STROKE_WIDTH_ATTR_RE)].map((m) => m[1]));
   if (widths.size !== 1 || !widths.has(BASE_STROKE_WIDTH)) {
     return code;
   }
@@ -140,9 +128,7 @@ function stripUniformChildStrokeWidth(code: string): string {
     }
   }
 
-  return (
-    code.slice(0, childrenStart) + children.replaceAll(STROKE_WIDTH_ATTR_RE, "")
-  );
+  return code.slice(0, childrenStart) + children.replaceAll(STROKE_WIDTH_ATTR_RE, "");
 }
 
 function toComponentName(str: string): string {
@@ -217,7 +203,7 @@ export interface LucideProps extends SVGProps<SVGSVGElement> {
 export type LucideIcon = ForwardRefExoticComponent<
   Omit<LucideProps, 'ref'> & RefAttributes<SVGSVGElement>
 >
-`
+`,
   );
 
   fs.writeFileSync(
@@ -270,13 +256,13 @@ export function createLucideIcon(
   WrappedIcon.displayName = name
   return WrappedIcon
 }
-`
+`,
   );
 
   fs.writeFileSync(
     path.join(srcDir, "index.ts"),
     `export * from './all-icons'
-`
+`,
   );
 
   fs.writeFileSync(
@@ -302,7 +288,7 @@ const DynamicIcon = forwardRef<SVGSVGElement, DynamicIconProps>(
     useEffect(() => {
       if (!(name in dynamicIconImports)) {
         console.error(
-          \`[blode-icons-react]: Icon "\${String(name)}" not found\`,
+          \`[@compose/symbols]: Icon "\${String(name)}" not found\`,
         )
         return
       }
@@ -322,7 +308,7 @@ const DynamicIcon = forwardRef<SVGSVGElement, DynamicIconProps>(
 DynamicIcon.displayName = 'DynamicIcon'
 export { DynamicIcon }
 export default DynamicIcon
-`
+`,
   );
 }
 
@@ -333,9 +319,7 @@ async function generateIcons(): Promise<void> {
 
   fs.mkdirSync(srcDir, { recursive: true });
 
-  const svgFiles = fs
-    .readdirSync(svgDir)
-    .filter((file) => file.endsWith(".svg"));
+  const svgFiles = fs.readdirSync(svgDir).filter((file) => file.endsWith(".svg"));
 
   const savedManifest = loadManifest();
   const oldManifest: Manifest = force ? {} : savedManifest;
@@ -349,7 +333,7 @@ async function generateIcons(): Promise<void> {
     : svgFiles;
 
   console.log(
-    `Processing SVG files... (${filesToProcess.length} total${force ? ", forced rebuild" : ""})`
+    `Processing SVG files... (${filesToProcess.length} total${force ? ", forced rebuild" : ""})`,
   );
 
   // Process in parallel batches for speed
@@ -370,11 +354,7 @@ async function generateIcons(): Promise<void> {
             .update(svgCode + configHash)
             .digest("hex");
 
-          if (
-            !force &&
-            oldManifest[iconName] === hash &&
-            fs.existsSync(componentFilePath)
-          ) {
+          if (!force && oldManifest[iconName] === hash && fs.existsSync(componentFilePath)) {
             return { cached: true, hash, iconName, ok: true };
           }
 
@@ -385,14 +365,12 @@ async function generateIcons(): Promise<void> {
             stripRedundantCurrentColorStyles(
               `import { createLucideIcon } from './create-lucide-icon'\n${rawCode}`.replace(
                 "export default ForwardRef;",
-                `export default createLucideIcon('${componentName}', ForwardRef);`
-              )
-            )
+                `export default createLucideIcon('${componentName}', ForwardRef);`,
+              ),
+            ),
           );
           if (!componentCode.includes("createLucideIcon(")) {
-            throw new Error(
-              `Failed to wrap ${componentName} with createLucideIcon`
-            );
+            throw new Error(`Failed to wrap ${componentName} with createLucideIcon`);
           }
           fs.writeFileSync(componentFilePath, `${componentCode}\n`);
           return { cached: false, hash, iconName, ok: true };
@@ -401,7 +379,7 @@ async function generateIcons(): Promise<void> {
           console.error(`  Failed: ${file} - ${message}`);
           return { error: message, iconName, ok: false };
         }
-      })
+      }),
     );
 
     for (const r of results) {
@@ -427,22 +405,13 @@ async function generateIcons(): Promise<void> {
   const allIconNames = new Set(svgFiles.map((f) => path.basename(f, ".svg")));
   const existingComponents = fs
     .readdirSync(srcDir)
-    .filter(
-      (f) => f.endsWith(".tsx") && f !== "all-icons.ts" && f !== "dynamic.tsx"
-    );
+    .filter((f) => f.endsWith(".tsx") && f !== "all-icons.ts" && f !== "dynamic.tsx");
 
   for (const file of existingComponents) {
     const iconName = path.basename(file, ".tsx");
     if (!allIconNames.has(iconName)) {
       fs.unlinkSync(path.join(srcDir, file));
       delete newManifest[iconName];
-      // Also remove stale dist files so they don't ship in the npm tarball
-      for (const ext of [".js", ".d.ts", ".js.map"]) {
-        const stale = path.join(distDir, `${iconName}${ext}`);
-        if (fs.existsSync(stale)) {
-          fs.unlinkSync(stale);
-        }
-      }
     }
   }
 
@@ -464,7 +433,7 @@ async function generateIcons(): Promise<void> {
 
   fs.writeFileSync(
     path.join(srcDir, "all-icons.ts"),
-    `${[...allIconsHeader, ...iconLines].join("\n")}\n`
+    `${[...allIconsHeader, ...iconLines].join("\n")}\n`,
   );
 
   // Save cache manifest
@@ -473,7 +442,7 @@ async function generateIcons(): Promise<void> {
   const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
 
   console.log(
-    `Done in ${elapsed}s — ${changedCount} changed, ${cachedCount} cached, ${sortedNames.length} total`
+    `Done in ${elapsed}s — ${changedCount} changed, ${cachedCount} cached, ${sortedNames.length} total`,
   );
 
   if (errors.length) {
@@ -508,7 +477,7 @@ function addReExportAlias(
   sourceFile: string,
   aliasLines: string[],
   exportedNames: Set<string>,
-  seen: Set<string>
+  seen: Set<string>,
 ): void {
   if (exportedNames.has(name) || seen.has(name)) {
     return;
@@ -526,16 +495,14 @@ async function generateLucideAliases(): Promise<void> {
   const loaded: unknown = await import(pathToFileURL(mappingFile).href);
   const raw = isRecord(loaded) ? loaded.mappings : undefined;
   if (!Array.isArray(raw)) {
-    throw new TypeError(
-      `${path.basename(mappingFile)} does not export a \`mappings\` array.`
-    );
+    throw new TypeError(`${path.basename(mappingFile)} does not export a \`mappings\` array.`);
   }
   // A malformed entry is a broken mapping file, not something to skip past:
   // dropping it silently is the same failure mode the regex reader had.
   const entries: MappingEntry[] = (raw as unknown[]).map((entry, index) => {
     if (!isMappingEntry(entry)) {
       throw new Error(
-        `${path.basename(mappingFile)}: mappings[${index}] is missing blodeName, lucideName or hasMatch.`
+        `${path.basename(mappingFile)}: mappings[${index}] is missing blodeName, lucideName or hasMatch.`,
       );
     }
     return {
@@ -554,7 +521,7 @@ async function generateLucideAliases(): Promise<void> {
   // assert a floor. Zero aliases means the mapping stopped being readable.
   if (validEntries.length === 0) {
     throw new Error(
-      `No usable entries in ${path.basename(mappingFile)}: expected at least one mapping with hasMatch: true, found ${entries.length} total.`
+      `No usable entries in ${path.basename(mappingFile)}: expected at least one mapping with hasMatch: true, found ${entries.length} total.`,
     );
   }
 
@@ -577,9 +544,7 @@ async function generateLucideAliases(): Promise<void> {
   for (const { lucideName, blodeName } of validEntries) {
     const sourceFile = componentToFile.get(blodeName);
     if (!sourceFile) {
-      errors.push(
-        `  ✗ ${lucideName} → ${blodeName} (not found in all-icons.ts)`
-      );
+      errors.push(`  ✗ ${lucideName} → ${blodeName} (not found in all-icons.ts)`);
       continue;
     }
 
@@ -590,36 +555,22 @@ async function generateLucideAliases(): Promise<void> {
     seen.add(lucideName);
 
     // Outline alias: export { default as Search } from './magnifying-glass'
-    aliasLines.push(
-      `export { default as ${lucideName} } from './${sourceFile}'`
-    );
+    aliasLines.push(`export { default as ${lucideName} } from './${sourceFile}'`);
 
     // Icon-suffixed alias: SearchIcon → same source
-    addReExportAlias(
-      `${lucideName}Icon`,
-      sourceFile,
-      aliasLines,
-      exportedNames,
-      seen
-    );
+    addReExportAlias(`${lucideName}Icon`, sourceFile, aliasLines, exportedNames, seen);
 
     // Filled aliases
     const filledBlodeName = blodeName.replace(ICON_SUFFIX_RE, "FilledIcon");
     const filledSourceFile = componentToFile.get(filledBlodeName);
     if (filledSourceFile) {
-      addReExportAlias(
-        `${lucideName}Filled`,
-        filledSourceFile,
-        aliasLines,
-        exportedNames,
-        seen
-      );
+      addReExportAlias(`${lucideName}Filled`, filledSourceFile, aliasLines, exportedNames, seen);
       addReExportAlias(
         `${lucideName}FilledIcon`,
         filledSourceFile,
         aliasLines,
         exportedNames,
-        seen
+        seen,
       );
     }
   }
@@ -639,10 +590,7 @@ async function generateLucideAliases(): Promise<void> {
 
 // ─── Step 3: Generate dynamicIconImports.ts ─────────────────────────
 function generateDynamicImports(): void {
-  const allIconsContent = fs.readFileSync(
-    path.join(srcDir, "all-icons.ts"),
-    "utf-8"
-  );
+  const allIconsContent = fs.readFileSync(path.join(srcDir, "all-icons.ts"), "utf-8");
   const reExportRegex = /export \{ default as (\w+) \} from '\.\/([^']+)'/g;
 
   const entries: string[] = [];
@@ -667,25 +615,6 @@ function generateDynamicImports(): void {
   console.log(`Generated dynamicIconImports.ts with ${entries.length} entries`);
 }
 
-// ─── Step 4: Compile with tsc ───────────────────────────────────────
-function compile(): void {
-  const t0 = performance.now();
-
-  if (force) {
-    fs.rmSync(distDir, { force: true, recursive: true });
-    fs.rmSync(path.join(ROOT, ".tsbuildinfo"), { force: true });
-  }
-
-  console.log("Compiling with tsc...");
-  execFileSync("npx", ["tsc", "--project", path.join(ROOT, "tsconfig.json")], {
-    cwd: ROOT,
-    stdio: "inherit",
-  });
-
-  const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
-  console.log(`Compiled in ${elapsed}s`);
-}
-
 // ─── Main ───────────────────────────────────────────────────────────
 async function main(): Promise<void> {
   const t0 = performance.now();
@@ -704,7 +633,6 @@ async function main(): Promise<void> {
   await generateIcons();
   await generateLucideAliases();
   generateDynamicImports();
-  compile();
 
   const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
   console.log(`\nBuild complete in ${elapsed}s`);

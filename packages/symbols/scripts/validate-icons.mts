@@ -35,9 +35,7 @@ function main(): void {
   const componentToSlugs = new Map<string, string[]>();
 
   for (const slug of slugs) {
-    const base = slug.endsWith(FILLED_SUFFIX)
-      ? slug.slice(0, -FILLED_SUFFIX.length)
-      : slug;
+    const base = slug.endsWith(FILLED_SUFFIX) ? slug.slice(0, -FILLED_SUFFIX.length) : slug;
 
     if (!SLUG_RE.test(slug)) {
       errors.push(`${slug}: invalid slug (must match ${SLUG_RE}).`);
@@ -71,9 +69,7 @@ function main(): void {
 
   for (const [component, owners] of componentToSlugs) {
     if (owners.length > 1) {
-      errors.push(
-        `Component-name collision "${component}" from: ${owners.join(", ")}`
-      );
+      errors.push(`Component-name collision "${component}" from: ${owners.join(", ")}`);
     }
   }
 
@@ -82,7 +78,7 @@ function main(): void {
       `Validate: ${warnings.length} warning(s) (non-blocking) — e.g. ${warnings
         .slice(0, 3)
         .map((w) => w.split(":")[0])
-        .join(", ")}`
+        .join(", ")}`,
     );
   }
   if (errors.length) {
@@ -93,7 +89,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    `Validate OK — ${slugs.length} SVGs, ${componentToSlugs.size} unique component names.`
+    `Validate OK — ${slugs.length} SVGs, ${componentToSlugs.size} unique component names.`,
   );
 }
 

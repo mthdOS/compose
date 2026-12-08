@@ -23,9 +23,7 @@ const BIOME_LINE_WIDTH = 80;
 
 const argv = process.argv.slice(2);
 const force = argv.includes("--force");
-const inputPath =
-  argv.find((a) => !a.startsWith("--")) ??
-  path.join(__dirname, ".enrichment.json");
+const inputPath = argv.find((a) => !a.startsWith("--")) ?? path.join(__dirname, ".enrichment.json");
 
 /** One entry of the enrichment input. Both fields are checked before use — the
  *  file is model output, so neither is guaranteed to be there. */
@@ -63,7 +61,7 @@ function formatMetadata(obj: Record<string, unknown>): string {
         .map((s) => s.trim())
         .join(", ")}]`;
       return inline.length <= BIOME_LINE_WIDTH ? inline : match;
-    }
+    },
   );
   return `${collapsed}\n`;
 }
@@ -74,11 +72,7 @@ function slugWords(slug: string): Set<string> {
 }
 
 function cleanKeyword(kw: unknown): string {
-  return String(kw)
-    .toLowerCase()
-    .trim()
-    .replace(NON_WORD_RE, "-")
-    .replace(EDGE_DASH_RE, "");
+  return String(kw).toLowerCase().trim().replace(NON_WORD_RE, "-").replace(EDGE_DASH_RE, "");
 }
 
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a flat per-icon merge with guards; clearest in one pass
@@ -127,9 +121,7 @@ function main(): void {
     const blocked = slugWords(slug);
     const seen = new Set(existing.map((t) => t.toLowerCase()));
     const additions: string[] = [];
-    for (const candidate of Array.isArray(keywords)
-      ? (keywords as unknown[])
-      : []) {
+    for (const candidate of Array.isArray(keywords) ? (keywords as unknown[]) : []) {
       const kw = cleanKeyword(candidate);
       if (!kw || blocked.has(kw) || seen.has(kw)) {
         continue;
@@ -151,7 +143,7 @@ function main(): void {
   }
 
   console.log(
-    `Enriched ${updated} icons (+${addedTags} tags). Skipped ${skippedRich} already-tagged, ${missing} missing, ${malformed} malformed.`
+    `Enriched ${updated} icons (+${addedTags} tags). Skipped ${skippedRich} already-tagged, ${missing} missing, ${malformed} malformed.`,
   );
 }
 

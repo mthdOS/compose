@@ -1,10 +1,5 @@
-<h3 align="center">blode-icons-react</h3>
+<h3 align="center">@compose/symbols</h3>
 <p align="center">4,193 icons for React, with Lucide-compatible names and props.</p>
-
-<p align="center">
-  <a href="https://www.npmjs.com/package/blode-icons-react"><img alt="npm version" src="https://img.shields.io/npm/v/blode-icons-react"></a>
-  <a href="https://github.com/mblode/icons/blob/main/LICENSE.md"><img alt="License" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-</p>
 
 ## Highlights
 
@@ -14,22 +9,20 @@
 - **Dynamic imports:** load icons by name at runtime
 - **Lucide-compatible props:** `size`, `color`, `strokeWidth`, and `absoluteStrokeWidth`
 
-Blode is its own icon set rather than a Lucide clone, so it is not a full drop-in replacement: Lucide names without a genuine Blode counterpart are deliberately not exported, and fail at build time instead of silently rendering the wrong icon. Run `npm run verify:lucide-mapping` to see the score behind any pair.
+Blode is its own icon set rather than a Lucide clone, so it is not a full drop-in replacement: Lucide names without a genuine Blode counterpart are deliberately not exported, and fail at build time instead of silently rendering the wrong icon. Run `bun run verify:lucide-mapping` to see the score behind any pair.
 
 ## Install
 
-```bash
-npx skills add mblode/icons -g --all -y
-```
+A private workspace package. Add it to a package in this repo:
 
-```bash
-npm install blode-icons-react
+```json
+{ "dependencies": { "@compose/symbols": "workspace:*" } }
 ```
 
 ## Quick Start
 
 ```tsx
-import { AirplaneIcon } from "blode-icons-react";
+import { AirplaneIcon } from "@compose/symbols";
 
 export default function App() {
   return <AirplaneIcon size={32} color="#0066ff" />;
@@ -39,7 +32,7 @@ export default function App() {
 ### Tree-shaking import
 
 ```tsx
-import AirplaneIcon from "blode-icons-react/icons/airplane";
+import AirplaneIcon from "@compose/symbols/icons/airplane";
 ```
 
 ### Faster builds in Next.js
@@ -49,14 +42,14 @@ Add the package to `optimizePackageImports` so barrel imports are rewritten to p
 ```ts
 // next.config.ts
 export default {
-  experimental: { optimizePackageImports: ["blode-icons-react"] },
+  experimental: { optimizePackageImports: ["@compose/symbols"] },
 };
 ```
 
 ### Dynamic icon
 
 ```tsx
-import { DynamicIcon } from "blode-icons-react/dynamic";
+import { DynamicIcon } from "@compose/symbols/dynamic";
 
 <DynamicIcon name="AirplaneIcon" size={24} />;
 ```
@@ -70,13 +63,6 @@ All icons accept standard SVG attributes plus:
 - `strokeWidth` — stroke width (default: `2`)
 - `absoluteStrokeWidth` — scale stroke with size like lucide-react (default: `false`)
 
-## Agents
-
-- Site: https://blode.co/icons
-- MCP: https://blode.co/icons/mcp (`search_icons`, `get_icon`, `get_usage`)
-- `llms.txt`: https://blode.co/icons/llms.txt
-- shadcn registry: `npx shadcn@latest add https://blode.co/icons/r/<slug>.json`
-
 ## License
 
-[MIT](https://github.com/mblode/icons/blob/main/LICENSE.md)
+The icons are [Blode Icons](https://github.com/mblode/icons) by Matthew Blode, [MIT](LICENSE.md).

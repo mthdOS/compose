@@ -8,11 +8,11 @@ Every outline icon is drawn on a 24×24 grid with a 2px stroke. That is the base
 
 A dense glyph cannot hold the base tier everywhere. Where a small interior mark sits inside a container that is also 2px — the `L` inside `coin-lira`, the digits inside `coin-pesos` and `coin-rupees` — two adjacent 2px strokes close the light between them and the glyph reads as a blob at 16px. The interior is therefore drawn thinner on purpose. This is **optical stroke thinning**, and the thinned value is a deliberate, named tier:
 
-| Tier | Use |
-| --- | --- |
-| `2` | base — every outline stroke unless something below applies |
-| `1.8` | an interior mark inside a 2px container that would otherwise clog |
-| `1.5`–`1.9` | the same adjustment, tuned per glyph where `1.8` was not enough |
+| Tier          | Use                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `2`           | base — every outline stroke unless something below applies                                                 |
+| `1.8`         | an interior mark inside a 2px container that would otherwise clog                                          |
+| `1.5`–`1.9`   | the same adjustment, tuned per glyph where `1.8` was not enough                                            |
 | `0.75`, `0.5` | hairlines: text ruling, screen content, signal bars — marks that stand for detail rather than being detail |
 
 An undocumented adjustment is indistinguishable from drift, so: these values are not drift, and a lint rule that flags "stroke width is not 2" should exempt them.
@@ -51,17 +51,17 @@ These need no handling. SVGR emits `{...props}` last in the root tag, so the pro
 
 Nine were not obvious. Two or more existing icons are drawing the same idea, and the table had to pick one. **The tie was broken by a naming rule — the unnumbered or simplest-named member wins — not by a design judgement about which mark is better.** Nobody compared them at 16px and chose. A maintainer who wants to overrule any of these needs no argument beyond preferring the other drawing.
 
-| Concept | `_concepts.json` says | Also drawing it |
-| --- | --- | --- |
-| `confirm` | `checkmark-1` | `checkmark-2`, `check` |
-| `close` | `cross-medium` | `x`, `circle-x`, `close-circle-dashed` |
-| `settings` | `settings-gear-1` | `settings-gear-2`, `-3`, `-4` |
-| `edit` | `pencil` | `pencil-2`, `pencil-3`, `edit-big`, `edit-small-1`, `edit-small-2` |
-| `menu` | `bars-three` | `bars-three-2`, `bars-three-3` |
-| `search` | `magnifying-glass` | `magnifying-glass-2` |
-| `delete` | `trash-can` | `trash-can-simple`, `trash-can-2` |
-| `info` | `circle-info` | `info`, `info-simple` |
-| `chart` | `chart-1` | `chart-2` … `chart-8` |
+| Concept    | `_concepts.json` says | Also drawing it                                                    |
+| ---------- | --------------------- | ------------------------------------------------------------------ |
+| `confirm`  | `checkmark-1`         | `checkmark-2`, `check`                                             |
+| `close`    | `cross-medium`        | `x`, `circle-x`, `close-circle-dashed`                             |
+| `settings` | `settings-gear-1`     | `settings-gear-2`, `-3`, `-4`                                      |
+| `edit`     | `pencil`              | `pencil-2`, `pencil-3`, `edit-big`, `edit-small-1`, `edit-small-2` |
+| `menu`     | `bars-three`          | `bars-three-2`, `bars-three-3`                                     |
+| `search`   | `magnifying-glass`    | `magnifying-glass-2`                                               |
+| `delete`   | `trash-can`           | `trash-can-simple`, `trash-can-2`                                  |
+| `info`     | `circle-info`         | `info`, `info-simple`                                              |
+| `chart`    | `chart-1`             | `chart-2` … `chart-8`                                              |
 
 Size variants are not on this list. `plus-large`/`-medium`/`-small`, `cross-large`/`-medium`/`-small` and `checkmark-1-medium`/`-small` are one mark at several optical sizes, which is a system working as intended; the table names the middle tier and that is a default, not a tie-break. Semantic variants are not on it either: `pencil-ai`, `pencil-sparkle` and `pencil-wave` draw a different idea from `pencil`, so they compete for nothing.
 

@@ -106,7 +106,7 @@ const forge = <T,>(args: string): T => {
       throw new Error(
         `forge ${args} produced no output.\n${failure.stderr ?? failure.message}\n\n` +
           `Is icon-forge installed? Set FORGE to point at a local checkout.`,
-        { cause: error }
+        { cause: error },
       );
     }
   }
@@ -115,12 +115,8 @@ const forge = <T,>(args: string): T => {
 
 /** The numbers the gate watches. Each one only ever goes down. */
 const measure = (): Metrics => {
-  const lint = forge<LintReport>(
-    `lint --dir "${SVG_DIR}" --cohorts "${COHORTS}"`
-  );
-  const census = forge<CensusReport>(
-    `elements --dir "${SVG_DIR}" --min ${MIN_ICONS}`
-  );
+  const lint = forge<LintReport>(`lint --dir "${SVG_DIR}" --cohorts "${COHORTS}"`);
+  const census = forge<CensusReport>(`elements --dir "${SVG_DIR}" --min ${MIN_ICONS}`);
 
   const bySeverity: Record<string, number> = {};
   for (const file of lint.files) {
@@ -130,7 +126,7 @@ const measure = (): Metrics => {
   }
 
   const disagreeing = census.elements.filter(
-    (e) => !(e.consistentSize && e.consistentPlace)
+    (e) => !(e.consistentSize && e.consistentPlace),
   ).length;
 
   return {
@@ -139,7 +135,7 @@ const measure = (): Metrics => {
     warnings: lint.warnings,
     cohortSplits: lint.cohorts.length,
     rules: Object.fromEntries(
-      Object.entries(bySeverity).toSorted(([a], [b]) => a.localeCompare(b))
+      Object.entries(bySeverity).toSorted(([a], [b]) => a.localeCompare(b)),
     ),
     recurringElements: census.elements.length,
     disagreeingElements: disagreeing,
@@ -153,22 +149,18 @@ const COUNTS_WRONG = (key: string): boolean => key !== "icons";
 
 const compare = (
   baseline: Metrics,
-  current: Metrics
+  current: Metrics,
 ): { improvements: Delta[]; regressions: Delta[] } => {
   const regressions: Delta[] = [];
   const improvements: Delta[] = [];
-  const walk = (
-    base: Record<string, unknown>,
-    now: Record<string, unknown>,
-    prefix = ""
-  ): void => {
+  const walk = (base: Record<string, unknown>, now: Record<string, unknown>, prefix = ""): void => {
     for (const [key, value] of Object.entries(now)) {
       const label = prefix + key;
       if (typeof value === "object" && value !== null) {
         walk(
           (base?.[key] as Record<string, unknown>) ?? {},
           value as Record<string, unknown>,
-          `${label}.`
+          `${label}.`,
         );
         continue;
       }
@@ -188,7 +180,7 @@ const compare = (
   };
   walk(
     baseline as unknown as Record<string, unknown>,
-    current as unknown as Record<string, unknown>
+    current as unknown as Record<string, unknown>,
   );
   return { regressions, improvements };
 };
@@ -200,16 +192,12 @@ const main = (): void => {
 
   if (update) {
     fs.writeFileSync(BASELINE, `${JSON.stringify(current, null, 2)}\n`);
-    process.stdout.write(
-      `Baseline written to ${path.relative(ROOT, BASELINE)}\n`
-    );
+    process.stdout.write(`Baseline written to ${path.relative(ROOT, BASELINE)}\n`);
     return;
   }
 
   if (!fs.existsSync(BASELINE)) {
-    throw new Error(
-      `No baseline at ${BASELINE}. Run with --update to create one.`
-    );
+    throw new Error(`No baseline at ${BASELINE}. Run with --update to create one.`);
   }
 
   const baseline = JSON.parse(fs.readFileSync(BASELINE, "utf-8")) as Metrics;
@@ -217,13 +205,13 @@ const main = (): void => {
 
   if (asJson) {
     process.stdout.write(
-      `${JSON.stringify({ current, baseline, regressions, improvements }, null, 2)}\n`
+      `${JSON.stringify({ current, baseline, regressions, improvements }, null, 2)}\n`,
     );
   } else {
     process.stdout.write(
       `${current.icons} icons: ${current.errors} error(s), ${current.warnings} warning(s), ` +
         `${current.cohortSplits} cohort split(s), ` +
-        `${current.disagreeingElements}/${current.recurringElements} recurring elements disagree\n`
+        `${current.disagreeingElements}/${current.recurringElements} recurring elements disagree\n`,
     );
     for (const i of improvements) {
       process.stdout.write(`  improved  ${i.label}: ${i.was} -> ${i.now}\n`);
@@ -235,7 +223,7 @@ const main = (): void => {
 
   if (regressions.length > 0) {
     process.stderr.write(
-      `\n${regressions.length} metric(s) got worse than the baseline. Run --update once you have looked at them.\n`
+      `\n${regressions.length} metric(s) got worse than the baseline. Run --update once you have looked at them.\n`,
     );
     process.exitCode = 1;
   }
