@@ -13,7 +13,29 @@ function stagger(index: number): CSSProperties {
   return { "--i": Math.min(index, STAGGER_CAP) } as CSSProperties;
 }
 
-const WIDE = new Set(["Button", "Table", "Card", "Alert", "Toolbar", "Item", "Toast", "Form"]);
+/** Tile footprints on the grid: wide is two columns, tall two rows, big both. The rest are one cell. */
+const SIZES: Record<string, string> = {
+  Accordion: "tile-tall",
+  Alert: "tile-wide",
+  "Alert dialog": "tile-wide",
+  Button: "tile-wide",
+  Calendar: "tile-big",
+  Card: "tile-big",
+  "Checkbox group": "tile-tall",
+  Form: "tile-wide",
+  Item: "tile-wide",
+  Pagination: "tile-wide",
+  Progress: "tile-wide",
+  "Radio group": "tile-tall",
+  "Scroll area": "tile-tall",
+  Slider: "tile-wide",
+  Table: "tile-wide",
+  Tabs: "tile-wide",
+  Textarea: "tile-tall",
+  Toast: "tile-wide",
+  Toolbar: "tile-wide",
+  "Toggle group": "tile-wide",
+};
 
 function Playground() {
   const [dark, setDark] = useState(true);
@@ -38,7 +60,7 @@ function Playground() {
         {SPECIMENS.map((specimen, index) => (
           <section
             aria-label={specimen.title}
-            className={WIDE.has(specimen.title) ? "tile tile-wide" : "tile"}
+            className={`tile ${SIZES[specimen.title] ?? ""}`.trim()}
             key={specimen.title}
             style={stagger(index + 1)}
           >
