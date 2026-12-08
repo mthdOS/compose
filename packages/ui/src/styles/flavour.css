@@ -50,15 +50,15 @@
    step while its box keeps full strength. On a touch screen the wrapping label is the whole target, a
    full row tall. */
 :is(label, [data-slot="label"]):has(
-    :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked]
-  ) {
+  :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked]
+) {
   color: var(--muted-foreground);
 }
 
 @media (pointer: coarse) {
   :is(label, [data-slot="label"]):has(
-      :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
-    ) {
+    :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+  ) {
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-target-min);
