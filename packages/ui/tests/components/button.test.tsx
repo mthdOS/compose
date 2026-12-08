@@ -41,14 +41,20 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  test("changes only colour on press: no scale and no shadow layers", () => {
+  test("squeezes to the press scale token and never uses before: shadow layers", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
 
-    expect(button.className).toContain("transition-colors");
-    expect(button.className).not.toContain("scale");
-    expect(button.className).not.toContain("shadow");
+    expect(button.className).toContain("not-disabled:active:scale-(--press-scale)");
+    expect(button.className).toContain("motion-reduce:active:scale-100");
     expect(button.className).not.toContain("before:");
+  });
+
+  test("the outline variant is a raised surface with a tactile edge", () => {
+    const classes = buttonVariants({ variant: "outline" });
+    expect(classes).toContain("bg-raised");
+    expect(classes).toContain("shadow-raised");
+    expect(classes).not.toContain("border-input");
   });
 
   test("is a capsule unless asked for the size's own corners", () => {

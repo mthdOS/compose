@@ -129,6 +129,8 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-field: var(--field);
+  --color-raised: var(--surface-raised);
+  --color-raised-hover: var(--surface-raised-hover);
   --color-field-focus: var(--field-focus);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -165,7 +167,6 @@
   --ease-drawer: var(--ease-drawer);
   --ease-in-out-quart: var(--ease-in-out-quart);
   --color-solid-foreground: var(--solid-foreground);
-  --shadow-handle: var(--elevation-handle);
   --shadow-raised: var(--elevation-raised);
   --shadow-card: var(--elevation-card);
   --shadow-popup: var(--elevation-popup);

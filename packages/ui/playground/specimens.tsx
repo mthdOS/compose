@@ -498,7 +498,10 @@ function PaginationSpecimen() {
 
 function ScrollAreaSpecimen() {
   return (
-    <ScrollArea className="h-44 rounded-lg border bg-background" scrollFade>
+    <ScrollArea
+      className="h-44 rounded-lg border border-transparent shadow-raised bg-background"
+      scrollFade
+    >
       <ul className="m-0 flex list-none flex-col gap-2 p-3 text-sm">
         {ROWS.map((row) => (
           <li key={row}>{row}</li>
