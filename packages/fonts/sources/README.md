@@ -10,6 +10,6 @@ Both are under the SIL Open Font License 1.1. Keep each folder's `OFL.txt`, and 
 - Change global settings in `design.toml`.
 - Add or tune signature details in `../scripts/quirks.py`.
 - Redraw glyphs by opening a `.glyphspackage` in Glyphs 3.
-- Run `bun run build:fonts` (needs [uv](https://docs.astral.sh/uv/)) to write the fonts to `build/`.
+- Run `bun run build:fonts` (needs [uv](https://docs.astral.sh/uv/)) to rewrite `../fonts/`. Commit the result.
 - Run `bun run build:ideas` to build each idea in `quirks.py` separately, for comparing on the proof page.
 - Run `bun run proof`, then open http://127.0.0.1:4173/proof/.

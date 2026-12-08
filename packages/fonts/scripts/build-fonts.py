@@ -3,7 +3,11 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["fontmake==3.12.2", "fonttools==4.69.1", "glyphslib==6.17.2", "ufo2ft==3.11.0", "ufolib2==0.19.1", "brotli==1.2.1"]
 # ///
-"""Build the variable fonts in build/ from sources/, applying sources/design.toml."""
+"""Build Compose Sans, Serif and Mono from sources/, applying sources/design.toml.
+
+Writes fonts/<Family>/variable/*.ttf and fonts/<Family>/webfonts/*.woff2.
+Intermediates, and the --try comparison fonts, go to build/.
+"""
 import math
 import shutil
 import subprocess
@@ -24,7 +28,7 @@ from serifs import add_contrast, add_serifs
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "sources", ROOT / "build"
 CFG = tomllib.loads((SRC / "design.toml").read_text())
-REPO = "https://github.com/kyomiHQ/glide"
+REPO = "https://github.com/mthdOS/glide"
 WEIGHTS = {100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium",
            600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black"}
 
@@ -146,17 +150,31 @@ def match_sans(font, sans):
             setattr(font[tag], field, getattr(sans[tag], field))
 
 
-def save(font, stem):
-    font.save(OUT / f"{stem}.ttf")
-    font.flavor = "woff2"
-    font.save(OUT / f"{stem}.woff2")
-    print(f"build/{stem}.ttf + .woff2")
+def save(font, ttf, woff2):
+    for path, flavor in ((ttf, None), (woff2, "woff2")):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        font.flavor = flavor
+        font.save(path)
+        print(path.relative_to(ROOT))
+
+
+def release(font, family, italic):
+    """Save a finished family under fonts/, named as Google Fonts names variable files."""
+    ps, folder = family.replace(" ", ""), ROOT / "fonts" / family.replace(" ", "")
+    axes = ",".join(sorted((a.axisTag for a in font["fvar"].axes), key=lambda t: (t.isupper(), t)))
+    save(font, folder / "variable" / f"{ps}{'-Italic' if italic else ''}[{axes}].ttf",
+         folder / "webfonts" / f"{ps}-Variable{'Italic' if italic else ''}.woff2")
+
+
+def family_name(kind):
+    return f"{CFG['family']} {kind}"
 
 
 def build_sans(style, quirks, serif=False):
     sans = compile_variable("sans", style, quirks, serif)
     freeze_features(sans, CFG["sans_defaults"])
-    set_names(sans, CFG["family"] + (" Serif" if serif else ""), style == "Italic", "Modified version of Inter by Rasmus Andersson.")
+    set_names(sans, family_name("Serif" if serif else "Sans"), style == "Italic",
+              "Modified version of Inter by Rasmus Andersson.")
     return sans
 
 
@@ -166,22 +184,22 @@ def try_ideas():
     main_ideas = ["lift-off", "long-landing"]
     for name, quirks in {**{i: [i] for i in main_ideas}, "both": main_ideas}.items():
         for style in ("Roman", "Italic"):
-            save(build_sans(style, quirks), f"try/{name}{'-Italic' if style == 'Italic' else ''}")
+            stem = OUT / "try" / f"{name}{'-Italic' if style == 'Italic' else ''}"
+            save(build_sans(style, quirks), stem.with_suffix(".ttf"), stem.with_suffix(".woff2"))
 
 
 def main():
     if "--try" in sys.argv:
         return try_ideas()
     for style in ("Roman", "Italic"):
-        italic, suffix = style == "Italic", "-Italic" if style == "Italic" else ""
+        italic = style == "Italic"
         sans = build_sans(style, CFG["quirks"])
         mono = compile_variable("mono", style, CFG["quirks"])
         match_sans(mono, sans)
-        set_names(mono, CFG["family"] + " Mono", italic, "Modified version of Geist Mono by Vercel and Basement Studio.")
-        stem = CFG["family"].replace(" ", "")
-        save(mono, f"{stem}Mono{suffix}")
-        save(sans, f"{stem}{suffix}")
-        save(build_sans(style, CFG["quirks"], serif=True), f"{stem}Serif{suffix}")
+        set_names(mono, family_name("Mono"), italic, "Modified version of Geist Mono by Vercel and Basement Studio.")
+        release(mono, family_name("Mono"), italic)
+        release(sans, family_name("Sans"), italic)
+        release(build_sans(style, CFG["quirks"], serif=True), family_name("Serif"), italic)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
 # Changelog
 
 ## 0.1.0
-- Initial repository structure: variable, mono and static TTFs, generated WOFF2, CSS entry points.
+- Compose Sans, Serif and Mono variable fonts with CSS entry points.

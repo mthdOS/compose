@@ -1,40 +1,43 @@
-# @kyomi/glide
+# @compose/fonts
 
-Glide is a variable UI sans-serif typeface with continuous weight (100–950) and optical-size axes in roman and italic, plus Glide Mono (400) for code. Distributed here as TTF and WOFF2 with ready-made CSS.
+The Compose typefaces as variable fonts, weight 100–900, roman and italic.
 
-## Install
-
-```sh
-bun add @kyomi/glide
-```
+| Family        | Axes                 | Based on                                                     |
+| ------------- | -------------------- | ------------------------------------------------------------ |
+| Compose Sans  | `wght`, `opsz` 14–32 | Inter                                                        |
+| Compose Serif | `wght`, `opsz` 14–32 | Inter, with contrast and serifs added by `scripts/serifs.py` |
+| Compose Mono  | `wght`               | Geist Mono                                                   |
 
 ## Use
 
 ```css
-@import "@kyomi/glide/css/glide.css";      /* variable roman + italic */
-@import "@kyomi/glide/css/glide-mono.css"; /* optional: Glide Mono */
+@import "@compose/fonts"; /* all three families */
+@import "@compose/fonts/css/sans.css"; /* or one: sans, serif, mono */
 
-body { font-family: "Glide", system-ui, sans-serif; font-optical-sizing: auto; }
-code { font-family: "Glide Mono", ui-monospace, monospace; }
+body {
+  font-family: "Compose Sans", system-ui, sans-serif;
+}
 ```
 
-In a bundler, `import "@kyomi/glide/css/glide.css"` works the same. Without a package manager, link the CSS through a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@kyomi/glide/css/glide.css`) once published.
-
-If a target can't use variable fonts, use `@kyomi/glide/css/glide-static.css` (ten weights, roman and italic).
+`@compose/ui/globals.css` already imports them.
 
 ## Layout
 
-| Path | Contents |
-| --- | --- |
-| `fonts/variable/` | `glide-variable.ttf`, `glide-variable-italic.ttf` |
-| `fonts/mono/` | `glide-mono.ttf` |
-| `fonts/static/` | 20 fixed-weight TTFs (`Glide-<Weight>[Italic].ttf`) |
-| `fonts/woff2/` | Generated WOFF2 of all of the above, same subfolders |
-| `css/` | `glide.css`, `glide-mono.css`, `glide-static.css` |
-| `scripts/build-woff2.py` | Regenerates `fonts/woff2/` (`bun run build`; needs `fonttools` and `brotli`) |
+```
+sources/                    Glyphs sources and design.toml
+scripts/                    Build pipeline (Python, run with uv)
+fonts/<Family>/variable/    TTF, for desktop apps
+fonts/<Family>/webfonts/    WOFF2, for the web
+css/                        @font-face declarations
+proof/                      Browser page for checking a build
+```
 
-For desktop use (Figma, Font Book, etc.), install the two files in `fonts/variable/`, or the static files if your app lacks variable-font support.
+`fonts/` is generated and committed, so consumers need no Python. After editing
+`sources/` or `scripts/`, run `bun run build:fonts` (a few minutes) and commit
+the result. `bun run proof` serves the proof page at
+http://127.0.0.1:4173/proof/.
 
 ## License
 
-SIL Open Font License 1.1, see [LICENSE](LICENSE). Modified versions can't use the Glide name, and the font files can't be sold on their own.
+SIL Open Font License 1.1, see [LICENSE](LICENSE). `sources/*/OFL.txt` carry the
+upstream notices.

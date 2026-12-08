@@ -1,51 +1,28 @@
 {
-  "name": "@kyomi/glide",
+  "name": "@compose/fonts",
   "version": "0.1.0",
-  "description": "Glide: a variable UI sans-serif typeface (weight 100\u2013950, optical size) plus Glide Mono. TTF + WOFF2 + ready-made CSS.",
-  "keywords": [
-    "font",
-    "typeface",
-    "variable-font",
-    "sans-serif",
-    "monospace",
-    "woff2",
-    "ui"
-  ],
+  "private": true,
+  "description": "Compose Sans, Compose Serif and Compose Mono variable fonts, with ready-made CSS.",
   "license": "OFL-1.1",
+  "style": "css/compose.css",
   "files": [
     "fonts",
     "css",
     "LICENSE",
     "README.md"
   ],
-  "style": "css/glide.css",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
-    ".": "./css/glide.css",
-    "./css": "./css/glide.css",
+    ".": "./css/compose.css",
     "./css/*": "./css/*",
     "./fonts/*": "./fonts/*",
     "./package.json": "./package.json"
   },
-  "sideEffects": [
-    "*.css"
-  ],
   "scripts": {
-    "build": "python3 scripts/build-woff2.py",
     "build:fonts": "uv run --script scripts/build-fonts.py",
     "build:ideas": "uv run --script scripts/build-fonts.py --try",
-    "proof": "python3 -m http.server 4173 --bind 127.0.0.1",
-    "pack": "bun pm pack --dry-run"
-  },
-  "packageManager": "bun@1.4.4",
-  "engines": {
-    "bun": ">=1.1.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kyomiHQ/glide.git"
-  },
-  "homepage": "https://github.com/kyomiHQ/glide#readme",
-  "bugs": {
-    "url": "https://github.com/kyomiHQ/glide/issues"
+    "proof": "python3 -m http.server 4173 --bind 127.0.0.1"
   }
 }

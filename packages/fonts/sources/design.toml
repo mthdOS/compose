@@ -1,7 +1,7 @@
 # Design settings applied to every master at build time.
 # Edit, then run: bun run build:fonts
 
-family = "Kyomi Glide"
+family = "Compose"
 version = "0.200"
 
 # Bowl squareness. 1.0 = as drawn, higher = squarer, lower = rounder.
