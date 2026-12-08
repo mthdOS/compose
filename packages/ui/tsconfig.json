@@ -1,0 +1,7 @@
+{
+  "extends": "@compose/tsconfig/web.json",
+  "compilerOptions": {
+    "types": ["vite-plus/test/globals"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"]
+}
