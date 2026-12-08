@@ -281,7 +281,12 @@ def audit_glyph(face, ch):
             start, missing = 0, 0
             for end, c in zip(ends, cs):
                 pts = np.array(coords[start:end + 1], dtype=float) * face.k
-                on = pts[[bool(f & 1) for f in fl[start:end + 1]]]
+                kinds = [bool(f & 1) for f in fl[start:end + 1]]
+                on = [pts[i] for i, k in enumerate(kinds) if k]
+                # TrueType leaves the on-curve point between two off-curve points implied: it counts as a point.
+                on += [(pts[i] + pts[(i + 1) % len(pts)]) / 2 for i in range(len(pts))
+                       if not kinds[i] and not kinds[(i + 1) % len(pts)]]
+                on = np.array(on)
                 start = end + 1
                 for axis, fn in ((0, np.min), (0, np.max), (1, np.min), (1, np.max)):
                     if len(on) and np.min(np.abs(on[:, axis] - fn(c[:, axis]))) > EXTREMA_TOL:

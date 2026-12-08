@@ -29,719 +29,149 @@
   "letters": {
     "Sans 100": {
       "glyphs": 78,
-      "flagged": 5,
-      "fraction": 0.0641025641025641,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
           "char": "s",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
           "flags": ["extrema"]
         }
       ]
     },
     "Sans 250": {
       "glyphs": 78,
-      "flagged": 5,
-      "fraction": 0.0641025641025641,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
           "char": "s",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
           "flags": ["extrema"]
         }
       ]
     },
     "Sans 400": {
       "glyphs": 78,
-      "flagged": 5,
-      "fraction": 0.0641025641025641,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
           "char": "s",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
           "flags": ["extrema"]
         }
       ]
     },
     "Sans 700": {
       "glyphs": 78,
-      "flagged": 5,
-      "fraction": 0.0641025641025641,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
           "char": "s",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
           "flags": ["extrema"]
         }
       ]
     },
     "Sans 950": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
           "char": "s",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
           "flags": ["extrema"]
         }
       ]
     },
     "Sans Italic 100": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
-      "bad": [
-        {
-          "char": "e",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "5",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "'",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "\"",
-          "flags": ["extrema"]
-        }
-      ]
+      "flagged": 0,
+      "fraction": 0.0,
+      "bad": []
     },
     "Sans Italic 400": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
-      "bad": [
-        {
-          "char": "e",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "5",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "'",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "\"",
-          "flags": ["extrema"]
-        }
-      ]
+      "flagged": 0,
+      "fraction": 0.0,
+      "bad": []
     },
     "Sans Italic 950": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
-      "bad": [
-        {
-          "char": "e",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "5",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "'",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "\"",
-          "flags": ["extrema"]
-        }
-      ]
+      "flagged": 0,
+      "fraction": 0.0,
+      "bad": []
     },
     "Serif 100": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
+          "char": "s",
           "flags": ["extrema"]
         }
       ]
     },
     "Serif 250": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
+          "char": "s",
           "flags": ["extrema"]
         }
       ]
     },
     "Serif 400": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
+          "char": "s",
           "flags": ["extrema"]
         }
       ]
     },
     "Serif 700": {
       "glyphs": 78,
-      "flagged": 31,
-      "fraction": 0.3974358974358974,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "F",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "G",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "H",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "I",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "J",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "K",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "L",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "M",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "N",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "P",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "R",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "T",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "U",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "Y",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "a",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "b",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "f",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "h",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "i",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "k",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "l",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "m",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "n",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "p",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "q",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "r",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "u",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
+          "char": "s",
           "flags": ["extrema"]
         }
       ]
     },
     "Serif 950": {
       "glyphs": 78,
-      "flagged": 32,
-      "fraction": 0.41025641025641024,
+      "flagged": 1,
+      "fraction": 0.01282051282051282,
       "bad": [
         {
-          "char": "F",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "G",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "H",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "I",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "J",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "K",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "L",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "M",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "N",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "P",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "R",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "T",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "U",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "Y",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "a",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "b",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "f",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "h",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "i",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "j",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "k",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "l",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "m",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "n",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "p",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "q",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "r",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "u",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "3",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "6",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "9",
+          "char": "s",
           "flags": ["extrema"]
         }
       ]
     },
     "Serif Italic 100": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
-      "bad": [
-        {
-          "char": "e",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "5",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "'",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "\"",
-          "flags": ["extrema"]
-        }
-      ]
+      "flagged": 0,
+      "fraction": 0.0,
+      "bad": []
     },
     "Serif Italic 400": {
       "glyphs": 78,
-      "flagged": 4,
-      "fraction": 0.05128205128205128,
-      "bad": [
-        {
-          "char": "e",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "5",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "'",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "\"",
-          "flags": ["extrema"]
-        }
-      ]
+      "flagged": 0,
+      "fraction": 0.0,
+      "bad": []
     },
     "Serif Italic 950": {
       "glyphs": 78,
-      "flagged": 32,
-      "fraction": 0.41025641025641024,
-      "bad": [
-        {
-          "char": "F",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "G",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "H",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "I",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "J",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "K",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "L",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "M",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "N",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "P",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "R",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "T",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "U",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "Y",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "b",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "d",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "e",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "f",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "h",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "i",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "j",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "k",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "l",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "m",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "n",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "p",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "q",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "r",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "u",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "5",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "'",
-          "flags": ["extrema"]
-        },
-        {
-          "char": "\"",
-          "flags": ["extrema"]
-        }
-      ]
+      "flagged": 0,
+      "fraction": 0.0,
+      "bad": []
     },
     "Mono 400": {
       "glyphs": 78,
@@ -2674,18 +2104,18 @@
       "desc_xh": 0.3966597077244259,
       "adv_xh": 1.0493014292596756,
       "o_xh": 1.1899791231732777,
-      "stem_xh": 0.16701461377870563,
+      "stem_xh": 0.1719140616848506,
       "bar_xh": 0.16075156576200417,
-      "contrast": 0.9625,
-      "stem_cv": 0.031187638386966955,
+      "contrast": 0.9350693258396204,
+      "stem_cv": 0.023016185985602514,
       "bar_cv": 0.04926055763476298,
       "flat_dev": 0.0,
       "overshoot_x": 0.029227557411273485,
       "overshoot_cap": 0.029227557411273485,
       "base_dev": 0.0,
-      "contrast_o": 0.8875321667737616,
-      "tilt": 2.0,
-      "mouth": 0.36927808136774976,
+      "contrast_o": 0.8560989393738153,
+      "tilt": 16.0,
+      "mouth": 0.45027723627592764,
       "confusables": 1.2405975730494347,
       "confusable_each": {
         "Il": 0.076,
@@ -2693,13 +2123,13 @@
         "l1": 1.976,
         "O0": 1.01
       },
-      "rhythm_lc": 0.014569250072970299,
+      "rhythm_lc": 0.01340596537505862,
       "rhythm_uc": 0.06825295903190363,
-      "gap_lc": 0.3317113357740984,
+      "gap_lc": 0.33175687728332265,
       "gap_uc": 0.4260457617877378,
-      "kern_resid": 0.15270247961745062,
+      "kern_resid": 0.15658789984472876,
       "kern_collisions": 0,
-      "kern_applied": 0.6428571428571429,
+      "kern_applied": 0.6607142857142857,
       "kern_pairs": {
         "AV": 1.22,
         "AW": 1.17,
@@ -2707,7 +2137,7 @@
         "AY": 1.22,
         "LT": 1.18,
         "LV": 1.2,
-        "LY": 1.2,
+        "LY": 1.19,
         "LW": 1.19,
         "PA": 1.15,
         "P.": 1.22,
@@ -2720,22 +2150,22 @@
         "Te": 1.14,
         "To": 1.14,
         "Tr": 1.16,
-        "Ts": 1.16,
+        "Ts": 1.15,
         "Tu": 1.16,
         "Tw": 1.2,
         "Ty": 1.2,
         "VA": 1.22,
-        "Va": 1.12,
+        "Va": 1.15,
         "Ve": 1.08,
         "Vo": 1.08,
         "WA": 1.18,
-        "Wa": 1.1,
+        "Wa": 1.13,
         "We": 1.05,
         "Wo": 1.05,
         "YA": 1.22,
-        "Ya": 1.17,
-        "Ye": 1.14,
-        "Yo": 1.14,
+        "Ya": 1.19,
+        "Ye": 1.15,
+        "Yo": 1.15,
         "Yu": 1.18,
         "RT": 1.18,
         "RV": 1.01,
@@ -2744,16 +2174,16 @@
         "r.": 1.2,
         "r,": 1.2,
         "ky": 1.33,
-        "yo": 1.12,
-        "ye": 1.12,
+        "yo": 1.14,
+        "ye": 1.14,
         "y.": 1.21,
         "w.": 1.19,
         "v.": 1.2,
-        "wa": 1.21,
-        "va": 1.24,
+        "wa": 1.27,
+        "va": 1.3,
         "ov": 1.1,
-        "ox": 1.11,
-        "xo": 1.11,
+        "ox": 1.09,
+        "xo": 1.14,
         "f?": 1.09,
         "f!": 1.03,
         "rv": 1.3
@@ -2799,11 +2229,11 @@
       "prop_ok": 1.0,
       "fig_top_std": 0.014620314358799168,
       "fig_vs_cap": 0.01462030271398738,
-      "fig_ink": 0.025632854719442804,
+      "fig_ink": 0.02564211985295947,
       "fig_old": 0.0,
       "fig_lining": 1.0,
-      "int_fraction": 0.0641025641025641,
-      "rhythm": 0.04141110455243697,
+      "int_fraction": 0.01282051282051282,
+      "rhythm": 0.040829462203481125,
       "overshoot": 0.029227557411273485,
       "f_ok": 1.0,
       "class": "sans"
@@ -2817,30 +2247,30 @@
       "desc_xh": 0.3966597077244259,
       "adv_xh": 1.0771639633852577,
       "o_xh": 1.1899791231732777,
-      "stem_xh": 0.16701461377870563,
+      "stem_xh": 0.170979953618736,
       "bar_xh": 0.09812108559498957,
-      "contrast": 0.5875,
-      "stem_cv": 0.03211933844392364,
+      "contrast": 0.5738747936134512,
+      "stem_cv": 0.023817888911562543,
       "bar_cv": 0.20536624106398302,
       "flat_dev": 0.0041753653444676405,
       "overshoot_x": 0.018789144050104383,
       "overshoot_cap": 0.025052192066805846,
       "base_dev": 0.0,
-      "contrast_o": 0.5326655655180871,
-      "tilt": 2.0,
-      "mouth": 0.3984193121846368,
-      "confusables": 0.8961818658915759,
+      "contrast_o": 0.525356291762513,
+      "tilt": 10.0,
+      "mouth": 0.48934255688050676,
+      "confusables": 0.8961509635072309,
       "confusable_each": {
-        "Il": 0.109,
-        "I1": 1.182,
+        "Il": 0.104,
+        "I1": 1.187,
         "l1": 1.285,
         "O0": 1.009
       },
-      "rhythm_lc": 0.038585977254882366,
-      "rhythm_uc": 0.099858527997567,
-      "gap_lc": 0.3602803013644022,
-      "gap_uc": 0.4178497274284235,
-      "kern_resid": 0.22153956858272586,
+      "rhythm_lc": 0.04629195918358048,
+      "rhythm_uc": 0.09792142036718578,
+      "gap_lc": 0.36033073890591,
+      "gap_uc": 0.4191379413932032,
+      "kern_resid": 0.22649473720561167,
       "kern_collisions": 0,
       "kern_applied": 0.6428571428571429,
       "kern_pairs": {
@@ -2848,11 +2278,11 @@
         "AW": 1.29,
         "AT": 1.3,
         "AY": 1.31,
-        "LT": 1.28,
+        "LT": 1.29,
         "LV": 1.33,
         "LY": 1.3,
-        "LW": 1.32,
-        "PA": 1.27,
+        "LW": 1.33,
+        "PA": 1.29,
         "P.": 1.34,
         "P,": 1.34,
         "FA": 1.32,
@@ -2862,44 +2292,44 @@
         "Ta": 1.27,
         "Te": 1.25,
         "To": 1.25,
-        "Tr": 1.26,
-        "Ts": 1.26,
-        "Tu": 1.31,
+        "Tr": 1.23,
+        "Ts": 1.25,
+        "Tu": 1.29,
         "Tw": 1.32,
         "Ty": 1.32,
         "VA": 1.34,
-        "Va": 1.24,
+        "Va": 1.28,
         "Ve": 1.19,
         "Vo": 1.19,
         "WA": 1.29,
-        "Wa": 1.22,
+        "Wa": 1.25,
         "We": 1.15,
         "Wo": 1.15,
-        "YA": 1.31,
-        "Ya": 1.28,
-        "Ye": 1.26,
-        "Yo": 1.26,
+        "YA": 1.32,
+        "Ya": 1.3,
+        "Ye": 1.27,
+        "Yo": 1.27,
         "Yu": 1.29,
         "RT": 1.32,
-        "RV": 1.11,
-        "KO": 1.31,
+        "RV": 1.13,
+        "KO": 1.32,
         "LO": 1.34,
         "r.": 1.33,
         "r,": 1.33,
         "ky": 1.25,
-        "yo": 1.03,
-        "ye": 1.03,
+        "yo": 1.05,
+        "ye": 1.05,
         "y.": 1.33,
         "w.": 1.3,
         "v.": 1.32,
-        "wa": 1.13,
-        "va": 1.15,
+        "wa": 1.18,
+        "va": 1.21,
         "ov": 1.01,
-        "ox": 1.02,
-        "xo": 1.02,
+        "ox": 1.0,
+        "xo": 1.04,
         "f?": 1.23,
         "f!": 1.16,
-        "rv": 1.25
+        "rv": 1.26
       },
       "tags": [
         "aalt",
@@ -2942,11 +2372,11 @@
       "prop_ok": 1.0,
       "fig_top_std": 0.014620314358799168,
       "fig_vs_cap": 0.01462030271398738,
-      "fig_ink": 0.051903106905747606,
+      "fig_ink": 0.05179988169918944,
       "fig_old": 0.0,
       "fig_lining": 1.0,
-      "int_fraction": 0.05128205128205128,
-      "rhythm": 0.06922225262622468,
+      "int_fraction": 0.01282051282051282,
+      "rhythm": 0.07210668977538312,
       "overshoot": 0.021920668058455113,
       "f_ok": 1.0,
       "class": "serif"
@@ -3148,27 +2578,27 @@
       },
       "Compose Sans": {
         "categories": {
-          "integrity": 6.25,
+          "integrity": 12.5,
           "spacing": 72.5,
-          "legibility": 61.71875,
-          "consistency": 79.6875,
+          "legibility": 73.4375,
+          "consistency": 85.3125,
           "figures": 70.83333333333333,
           "features": 91.18993993993993,
-          "reading": 53.594472588005765
+          "reading": 57.735374252368736
         },
-        "overall": 58.522712086127896
+        "overall": 62.78836475256419
       },
       "Compose Serif": {
         "categories": {
-          "integrity": 6.25,
-          "spacing": 52.5,
-          "legibility": 35.15625,
-          "consistency": 62.10006313305157,
+          "integrity": 12.5,
+          "spacing": 50.0,
+          "legibility": 51.5625,
+          "consistency": 67.72506313305158,
           "figures": 59.72222222222222,
           "features": 91.18993993993993,
-          "reading": 58.12080769128358
+          "reading": 60.93711616892497
         },
-        "overall": 47.24174395530231
+        "overall": 51.578062303066446
       }
     },
     "without_tuned": {
@@ -3366,44 +2796,32 @@
       },
       "Compose Sans": {
         "categories": {
-          "integrity": 6.25,
+          "integrity": 12.5,
           "spacing": 72.5,
           "legibility": 87.5,
-          "consistency": 79.6875,
+          "consistency": 85.3125,
           "figures": 70.83333333333333,
           "features": 91.18993993993993,
-          "reading": 76.73518431507388
+          "reading": 89.4590515845308
         },
-        "overall": 64.70397075883471
+        "overall": 68.0701074857804
       },
       "Compose Serif": {
         "categories": {
-          "integrity": 6.25,
-          "spacing": 52.5,
+          "integrity": 12.5,
+          "spacing": 50.0,
           "legibility": 37.5,
-          "consistency": 62.10006313305157,
+          "consistency": 67.72506313305158,
           "figures": 59.72222222222222,
           "features": 91.18993993993993,
-          "reading": 49.5749487159005
+          "reading": 55.20756567118329
         },
-        "overall": 46.738720557764
+        "overall": 48.89573225329228
       }
     }
   },
   "sidebearing_outliers": {
     "Sans": [
-      {
-        "char": "1",
-        "side": "rsb",
-        "value": 77,
-        "median": 55.0
-      },
-      {
-        "char": "4",
-        "side": "rsb",
-        "value": 32,
-        "median": 55.0
-      },
       {
         "char": "7",
         "side": "rsb",
@@ -3413,64 +2831,124 @@
     ],
     "Serif": [
       {
+        "char": "a",
+        "side": "lsb",
+        "value": 44,
+        "median": 20.5
+      },
+      {
+        "char": "c",
+        "side": "lsb",
+        "value": 45,
+        "median": 20.5
+      },
+      {
+        "char": "d",
+        "side": "lsb",
+        "value": 46,
+        "median": 20.5
+      },
+      {
+        "char": "e",
+        "side": "lsb",
+        "value": 45,
+        "median": 20.5
+      },
+      {
+        "char": "g",
+        "side": "lsb",
+        "value": 45,
+        "median": 20.5
+      },
+      {
         "char": "j",
         "side": "lsb",
         "value": -27,
-        "median": 28.0
+        "median": 20.5
+      },
+      {
+        "char": "o",
+        "side": "lsb",
+        "value": 45,
+        "median": 20.5
+      },
+      {
+        "char": "q",
+        "side": "lsb",
+        "value": 46,
+        "median": 20.5
+      },
+      {
+        "char": "s",
+        "side": "lsb",
+        "value": 39,
+        "median": 20.5
+      },
+      {
+        "char": "z",
+        "side": "lsb",
+        "value": 45,
+        "median": 20.5
       },
       {
         "char": "c",
         "side": "rsb",
-        "value": 52,
-        "median": 29.0
+        "value": 73,
+        "median": 36.0
       },
       {
         "char": "g",
         "side": "rsb",
         "value": 79,
-        "median": 29.0
-      },
-      {
-        "char": "j",
-        "side": "rsb",
-        "value": 58,
-        "median": 29.0
-      },
-      {
-        "char": "s",
-        "side": "rsb",
-        "value": 55,
-        "median": 29.0
+        "median": 36.0
       },
       {
         "char": "B",
         "side": "lsb",
         "value": 98,
-        "median": 34.0
+        "median": 25.0
+      },
+      {
+        "char": "C",
+        "side": "lsb",
+        "value": 50,
+        "median": 25.0
       },
       {
         "char": "D",
         "side": "lsb",
         "value": 98,
-        "median": 34.0
+        "median": 25.0
       },
       {
         "char": "E",
         "side": "lsb",
         "value": 98,
-        "median": 34.0
+        "median": 25.0
       },
       {
-        "char": "1",
-        "side": "rsb",
-        "value": 77,
-        "median": 55.0
+        "char": "G",
+        "side": "lsb",
+        "value": 51,
+        "median": 25.0
       },
       {
-        "char": "4",
-        "side": "rsb",
-        "value": 32,
-        "median": 55.0
+        "char": "O",
+        "side": "lsb",
+        "value": 50,
+        "median": 25.0
+      },
+      {
+        "char": "Q",
+        "side": "lsb",
+        "value": 50,
+        "median": 25.0
+      },
+      {
+        "char": "Z",
+        "side": "lsb",
+        "value": 41,
+        "median": 25.0
       },
       {
         "char": "7",
@@ -3485,6 +2963,12 @@
         "side": "rsb",
         "value": 170,
         "median": 75.0
+      },
+      {
+        "char": "J",
+        "side": "rsb",
+        "value": 118,
+        "median": 46.5
       },
       {
         "char": "1",
@@ -3503,25 +2987,25 @@
   "sensitivity": {
     "Compose Sans": {
       "rank_p5": 1,
-      "rank_median": 4,
-      "rank_p95": 7,
+      "rank_median": 3,
+      "rank_p95": 6,
       "of": 9
     },
     "Compose Serif": {
-      "rank_p5": 3,
-      "rank_median": 8,
+      "rank_p5": 1,
+      "rank_median": 6,
       "rank_p95": 9,
       "of": 9
     }
   },
   "leave_one_out": {
     "Compose Sans": {
-      "min": 57.049547795621365,
-      "max": 59.77744687302693
+      "min": 61.23402934410004,
+      "max": 63.64968749837063
     },
     "Compose Serif": {
-      "min": 45.340908647841225,
-      "max": 48.35903245985069
+      "min": 49.94753949560536,
+      "max": 52.86108734753713
     }
   }
 }

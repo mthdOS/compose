@@ -10,6 +10,9 @@ straight edges gets a small quadratic fillet. Corners are found on the Regular m
 Regular and Black alike, so the weights still interpolate. Corners that sit on another contour's edge, where a
 serif joins its stem, are left alone.
 
+Last, every curve that turns around between two points (the top of a fillet, the nose of a serif) is cut there,
+so each extreme of the outline is an on-curve point. The curve itself does not change.
+
 Rewrites fonts/Compose*/variable/*.ttf and webfonts/*.woff2 in place.
 """
 import math
@@ -25,6 +28,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = Path(__file__).resolve().parent.parent
 RADIUS = 12      # font units at 1000 per em: how far the fillet reaches along each edge
 MIN_TURN = 30    # degrees: gentler bends than this are not corners
+MIN_GAP = 1.5     # a curve must turn around by at least this much before it gets its own extreme point
 SHARE = 0.34     # a fillet never takes more than this share of an edge
 MARK = "Corners softened."
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
@@ -109,6 +113,122 @@ def round_corners(coords, flags, glyph, corners):
     return out_coords, out_flags, ends
 
 
+def lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def to_segments(pts):
+    """A closed contour of (x, y, on) points as segments with explicit ends: ("L", p0, p1) or ("Q", p0, control, p1).
+
+    TrueType leaves the on-curve point between two off-curve points implied. `implied[i]` marks segments whose far end
+    is such a point, so it can be left implied again when the contour is written back."""
+    n = len(pts)
+    start = next((i for i, p in enumerate(pts) if p[2]), None)
+    if start is None:
+        return None
+    ring = [pts[(start + k) % n] for k in range(1, n + 1)]  # ends back on the start point
+    segs, cur, pending, implied = [], pts[start][:2], None, []
+    for x, y, on in ring:
+        if on:
+            segs.append(("L", cur, (x, y)) if pending is None else ("Q", cur, pending, (x, y)))
+            implied.append(False)
+            cur, pending = (x, y), None
+        elif pending is None:
+            pending = (x, y)
+        else:
+            mid = lerp(pending, (x, y), 0.5)
+            segs.append(("Q", cur, pending, mid))
+            implied.append(True)
+            cur, pending = mid, (x, y)
+    return start, segs, implied
+
+
+def extreme_axes(seg):
+    """Axes (0 = x, 1 = y) along which a curve segment turns around before it ends, with the parameter t of each."""
+    _, p0, c, p1 = seg
+    out = {}
+    for axis in (0, 1):
+        denom = p0[axis] - 2 * c[axis] + p1[axis]
+        if abs(denom) < 1e-9:
+            continue
+        t = (p0[axis] - c[axis]) / denom
+        if 0.02 < t < 0.98:
+            at = (1 - t) ** 2 * p0[axis] + 2 * (1 - t) * t * c[axis] + t * t * p1[axis]
+            if min(abs(at - p0[axis]), abs(at - p1[axis])) >= MIN_GAP:
+                out[axis] = t
+    return out
+
+
+def split_curve(seg, ts):
+    """Cut a quadratic at each parameter in ts (ascending): the pieces together trace exactly the same curve."""
+    _, p0, c, p1 = seg
+    pieces, done = [], 0.0
+    for t in ts:
+        u = (t - done) / (1 - done)  # the cut, as a share of what is left
+        a, b = lerp(p0, c, u), lerp(c, p1, u)
+        mid = lerp(a, b, u)
+        pieces.append(("Q", p0, a, mid))
+        p0, c, done = mid, b, t
+    pieces.append(("Q", p0, c, p1))
+    return pieces
+
+
+def extrema_plan(pts_by_contour):
+    """Which curve segments need an on-curve point at their extremes, as {(contour, segment): axes}."""
+    plan = {}
+    for k, pts in enumerate(pts_by_contour):
+        built = to_segments(pts)
+        if built is None:
+            continue
+        for i, seg in enumerate(built[1]):
+            if seg[0] == "Q":
+                axes = extreme_axes(seg)
+                if axes:
+                    plan[(k, i)] = tuple(sorted(axes))
+    return plan
+
+
+def add_extrema(coords, flags, ends, plan):
+    """Rewrite the contours with an on-curve point wherever the plan says a curve turns around."""
+    out_coords, out_flags, out_ends, start = [], [], [], 0
+    for k, end in enumerate(ends):
+        pts = [(*coords[i], flags[i] & 1) for i in range(start, end + 1)]
+        start = end + 1
+        built = to_segments(pts)
+        if built is None or not any(key[0] == k for key in plan):
+            out_coords += [p[:2] for p in pts]
+            out_flags += [p[2] for p in pts]
+            out_ends.append(len(out_coords) - 1)
+            continue
+        first, segs, implied = built
+        split = [(k, i) in plan for i in range(len(segs))]
+        pieces = []
+        for i, seg in enumerate(segs):
+            if split[i]:
+                found = extreme_axes(seg)
+                ts = sorted(min(0.9, max(0.1, found.get(axis, 0.5))) for axis in plan[(k, i)])
+                if len(ts) == 2 and ts[1] - ts[0] < 0.05:
+                    ts = [ts[0]]
+                pieces.append(split_curve(seg, ts))
+            else:
+                pieces.append([seg])
+        ring = []  # (point, on) in order, starting after the start point and ending on it
+        for i, group in enumerate(pieces):
+            for j, seg in enumerate(group):
+                if seg[0] == "Q":
+                    ring.append((seg[2], 0))
+                last = j == len(group) - 1
+                dropped = (last and implied[i] and not split[i] and not split[(i + 1) % len(segs)]
+                           and seg[0] == "Q" and segs[(i + 1) % len(segs)][0] == "Q")
+                if not dropped:
+                    ring.append((seg[-1], 1))
+        rotated = [(pts[first][:2], 1)] + ring[:-1]  # the last point written is the start again
+        out_coords += [p for p, _ in rotated]
+        out_flags += [on for _, on in rotated]
+        out_ends.append(len(out_coords) - 1)
+    return out_coords, out_flags, out_ends
+
+
 def soften(path):
     font = TTFont(path)
     name = font["name"]
@@ -126,10 +246,18 @@ def soften(path):
             continue
         regular = masters["regular"][gname]
         corners = find_corners(list(regular.coordinates), list(regular.flags), regular)
-        if not corners:
+        rebuilt = {}
+        for key, g in masters.items():
+            c, f = list(g[gname].coordinates), list(g[gname].flags)
+            ends = list(g[gname].endPtsOfContours)
+            rebuilt[key] = round_corners(c, f, g[gname], corners) if corners else (c, f, ends)
+        rc, rf, re_ = rebuilt["regular"]
+        starts = [0, *[e + 1 for e in re_[:-1]]]
+        plan = extrema_plan([[(*rc[i], rf[i] & 1) for i in range(a, b + 1)] for a, b in zip(starts, re_)])
+        if plan:
+            rebuilt = {key: add_extrema(*parts, plan) for key, parts in rebuilt.items()}
+        elif not corners:
             continue
-        rebuilt = {key: round_corners(list(g[gname].coordinates), list(g[gname].flags), g[gname], corners)
-                   for key, g in masters.items()}
         coords, flags, ends = rebuilt["regular"]
         new = Glyph()
         new.numberOfContours = len(ends)

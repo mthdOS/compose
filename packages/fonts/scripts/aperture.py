@@ -8,7 +8,7 @@
 An aperture is the mouth of a letter: the gap between the two terminals of c, the opening of e, the ends of s.
 Open mouths keep letters distinguishable at small sizes (c from o, e from o, a from o) and read as friendlier.
 This pass cuts each terminal back along its own curve, so the stroke ends earlier and the mouth gets wider.
-The cut edge keeps its angle, and nothing outside the terminals moves, so spacing is untouched.
+The cut edge is drawn straight between the two new ends, and nothing outside the terminals moves, so spacing is untouched.
 
 Run after import-base.py and draw-serif.py, before soften.py (bun run build does all of them). Settings are at
 the top of the file. Rewrites fonts/ComposeSans and ComposeSerif roman files in place.
@@ -23,7 +23,8 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OPEN = 0.55  # how far each terminal is cut back, as a share of the stroke's thickness: 0 leaves the mouths as they are
+OPEN = 1.0  # how far each terminal is cut back, as a share of the stroke's thickness: 0 leaves the mouths as they are
+MORE = {"e": 1.7}  # letters whose mouth is small to begin with are cut further: the e is the tightest
 MARK = "Apertures opened."
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
 
@@ -97,11 +98,8 @@ def open_mouths(coords, glyph, gname, amount):
             moved[end], moved[nb] = point, control
         for p, q in moved.items():
             new[p] = q
-        da = (moved[a][0] - coords[a][0], moved[a][1] - coords[a][1])
-        db = (moved[b][0] - coords[b][0], moved[b][1] - coords[b][1])
-        for k, p in enumerate(cut):  # the cut edge follows its two ends
-            d = lerp(da, db, (k + 1) / (len(cut) + 1))
-            new[p] = (coords[p][0] + d[0], coords[p][1] + d[1])
+        for k, p in enumerate(cut):  # the cut edge runs straight between its two ends, with no bend or nick
+            new[p] = lerp(moved[a], moved[b], (k + 1) / (len(cut) + 1))
     return new
 
 
@@ -119,7 +117,9 @@ def aperture(path):
         shifted = {}
         for key, g in masters.items():
             coords = [(float(x), float(y)) for x, y in g[gname].coordinates]
-            shifted[key] = open_mouths(coords, g[gname], gname, OPEN * heft[key])
+            # A heavy weight is not cut back in proportion to its stroke: that would take most of a terminal away.
+            eased = heft["regular"] * (heft[key] / heft["regular"]) ** 0.5
+            shifted[key] = open_mouths(coords, g[gname], gname, OPEN * MORE.get(gname, 1) * eased)
         glyph = glyf[gname]
         glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in shifted["regular"]])
         glyph.recalcBounds(glyf)

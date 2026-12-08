@@ -38,7 +38,7 @@ proof/                      Browser pages for checking a build: index.html (spec
 
 `fonts/` is generated and committed, so consumers need no Python. Sans and Mono
 are released from `sources/base/` by `scripts/import-base.py`; Serif is drawn on top of
-the same base files by `bun run build:serif` (seconds). Then `scripts/stress.py` tilts the stress of the rounds (`o b d p q O Q a g e c C` so far) and `scripts/aperture.py` opens the mouths of `c e s a g`, and `scripts/soften.py` rounds the corners of all three families. `bun run build` runs all five steps in order; commit the result. `bun run proof` serves the proof page at
+the same base files by `bun run build:serif` (seconds). Then `scripts/stress.py` tilts the stress of the rounds (`o b d p q O Q a g e c C` so far) and `scripts/aperture.py` opens the mouths of `c e s a g`, and `scripts/soften.py` rounds the corners of all three families. Last, `scripts/fair.py` evens out the bend where one curve hands over to the next, in every letter and figure, so no curve shows a hitch. `bun run build` runs all six steps in order; commit the result. `bun run proof` serves the proof page at
 http://127.0.0.1:4173/proof/.
 
 ## License

@@ -22,21 +22,22 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-LEAN = 0.30     # how far the counter slides, as a share of the side stroke's thickness: 0 leaves the rounds as they are
-LIMIT = 0.22    # ...but never more than this share of the counter's radius, so heavy weights stay open
+LEAN = 0.7     # how far the counter slides, as a share of the side stroke's thickness: 0 leaves the rounds as they are
+LIMIT = 0.10    # ...but never more than this share of the counter's radius, so heavy weights stay open
 # Glyphs to treat, and how. Grow this one family of letters at a time. An empty entry is a plain round: its counter is
 # the narrowest contour and all four extremes move. Other keys:
 #   contour: use this contour (by number) as the counter, when the narrowest one is not it.
 #   move: move only these extremes (top, bottom, left, right). The others stay put, which keeps a stem straight.
+#   limit: this glyph's own LIMIT. Letters with a bowl closed against a stem, or an open counter, need a gentler slide.
 #   chain: for a letter with an open counter, as c has: (first, last, top, left, bottom) point numbers of the inner
 #          edge. Its two ends are the terminals and stay where they are.
 ROUNDS = {
     "o": {}, "b": {}, "d": {}, "p": {}, "q": {}, "O": {}, "Q": {},
-    "a": {"contour": 1, "move": ("left", "bottom")},
-    "g": {"contour": 1},
-    "e": {"contour": 0, "move": ("top",)},
-    "c": {"chain": (21, 37, 25, 29, 33)},
-    "C": {"chain": (16, 34, 20, 25, 30)},
+    "a": {"contour": 1, "move": ("left", "bottom"), "limit": 0.06},
+    "g": {"contour": 1, "limit": 0.06},
+    "e": {"contour": 0, "move": ("top",), "limit": 0.06},
+    "c": {"chain": (21, 37, 25, 29, 33), "limit": 0.06},
+    "C": {"chain": (16, 34, 20, 25, 30), "limit": 0.06},
 }
 MARK = "Stress tilted."
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
@@ -50,13 +51,13 @@ def split(glyph):
     return out
 
 
-def tilt(coords, flags, idx, thickness, move_only=("top", "bottom", "left", "right")):
+def tilt(coords, flags, idx, thickness, move_only=("top", "bottom", "left", "right"), limit=None):
     """Move one counter's four extremes. Returns new coordinates for that contour's points."""
     pts = [coords[i] for i in idx]
     on = [k for k, i in enumerate(idx) if flags[i] & 1]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     rx, ry = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
-    shift = min(LEAN * thickness, LIMIT * min(rx, ry))
+    shift = min(LEAN * thickness, (limit or LIMIT) * min(rx, ry))
     # Extremes, found among the on-curve points.
     top = max(on, key=lambda k: pts[k][1])
     bottom = min(on, key=lambda k: pts[k][1])
@@ -68,9 +69,13 @@ def tilt(coords, flags, idx, thickness, move_only=("top", "bottom", "left", "rig
     for key, (k, delta) in wanted.items():  # an extreme that is not moved still anchors its stretch at zero
         if k not in move:
             move[k] = delta if key in move_only else (0, 0)
-    order = sorted(move)  # extremes in contour order, so each stretch between two of them can be blended
-    out = [list(p) for p in pts]
     n = len(pts)
+    for k in list(move):  # the control points beside an extreme slide with it, or its tangent would break
+        for j in ((k - 1) % n, (k + 1) % n):
+            if j not in move and not flags[idx[j]] & 1:
+                move[j] = move[k]
+    order = sorted(move)  # anchors in contour order, so each stretch between two of them can be blended
+    out = [list(p) for p in pts]
     for a, b in zip(order, order[1:] + [order[0] + n]):
         span = b - a
         (ax, ay), (bx, by) = move[a % n], move[b % n]
@@ -102,13 +107,17 @@ def counter(glyph, coords, contour=None):
     return inner, (width(outer) - width(inner)) / 2
 
 
-def tilt_chain(coords, spec):
+def tilt_chain(coords, flags, spec, limit=None):
     """The same slide for an open counter. Returns {point number: new coordinates} for the chain."""
     first, last, top, left, bottom = spec
     thickness = coords[left][0] - min(x for x, _ in coords)
     ry = (coords[top][1] - coords[bottom][1]) / 2
-    shift = min(LEAN * thickness, LIMIT * ry)
+    shift = min(LEAN * thickness, (limit or LIMIT) * ry)
     move = {first: (0, 0), top: (shift, 0), left: (0, shift), bottom: (-shift, 0), last: (0, 0)}
+    for k in (top, left, bottom, first, last):  # control points beside an anchor slide with it: tangents stay put
+        for j in (k - 1, k + 1):
+            if first <= j <= last and j not in move and not flags[j] & 1:
+                move[j] = move[k]
     order = sorted(move)
     out = {}
     for a, b in zip(order, order[1:]):
@@ -135,12 +144,12 @@ def stress(path):
             coords = [(float(x), float(y)) for x, y in g[gname].coordinates]
             new = list(coords)
             if "chain" in spec:
-                for i, p in tilt_chain(coords, spec["chain"]).items():
+                for i, p in tilt_chain(coords, list(g[gname].flags), spec["chain"], spec.get("limit")).items():
                     new[i] = p
             else:
                 inner, thickness = counter(g[gname], coords, spec.get("contour"))
                 moved = tilt(coords, list(g[gname].flags), inner, thickness,
-                             spec.get("move", ("top", "bottom", "left", "right")))
+                             spec.get("move", ("top", "bottom", "left", "right")), spec.get("limit"))
                 for i, p in zip(inner, moved):
                     new[i] = tuple(p)
             shifted[key] = new

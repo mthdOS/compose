@@ -133,7 +133,51 @@ def add_contrast(masters, name):
     masters["thin"].coords[name] = [(x, y) for x, y in thin]
 
 
-def foot(x, y, up, side, reach, inner, bar, stem, slant):
+def edge_at(pts, y, near):
+    """Where the letter's own outline crosses height y closest to x=near: (x, dx/dy there), or None.
+    pts are (x, y, on) of one contour; off-curve points imply on-curve midpoints."""
+    full = []
+    for i, q in enumerate(pts):
+        full.append(q)
+        r = pts[(i + 1) % len(pts)]
+        if not q[2] and not r[2]:
+            full.append(((q[0] + r[0]) / 2, (q[1] + r[1]) / 2, 1))
+    start = next((i for i, q in enumerate(full) if q[2]), None)
+    if start is None:
+        return None
+    ring = full[start:] + full[:start + 1]
+    segs, i = [], 0
+    while i < len(ring) - 1:
+        if ring[i + 1][2]:
+            segs.append((ring[i][:2], None, ring[i + 1][:2]))
+            i += 1
+        else:
+            segs.append((ring[i][:2], ring[i + 1][:2], ring[i + 2][:2]))
+            i += 2
+    hits = []
+    for a, c, b in segs:
+        if c is None:
+            c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)  # a line as a degenerate quadratic
+        qa, qb, qc = a[1] - 2 * c[1] + b[1], 2 * (c[1] - a[1]), a[1] - y
+        if abs(qa) < 1e-9:
+            ts = [-qc / qb] if abs(qb) > 1e-9 else []
+        else:
+            disc = qb * qb - 4 * qa * qc
+            ts = [] if disc < 0 else [(-qb + sgn * math.sqrt(disc)) / (2 * qa) for sgn in (1, -1)]
+        for t in ts:
+            if not 0 <= t <= 1:
+                continue
+            dy = 2 * (1 - t) * (c[1] - a[1]) + 2 * t * (b[1] - c[1])
+            if abs(dy) < 1e-6:
+                continue
+            x = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0]
+            dx = 2 * (1 - t) * (c[0] - a[0]) + 2 * t * (b[0] - c[0])
+            hits.append((x, dx / dy))
+    hits = [h for h in hits if abs(h[0] - near) < 25]
+    return min(hits, key=lambda h: abs(h[0] - near)) if hits else None
+
+
+def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None):
     """A stem's foot (or a capital's head), in the same hand as the flag: a thin rounded tip on a flat edge, and one
     hollow bracket sweeping from the tip up into the stem. `up` is 1 for a foot and -1 for a head."""
     tip = bar * FOOT_TIP + 4
@@ -144,10 +188,18 @@ def foot(x, y, up, side, reach, inner, bar, stem, slant):
     nose = (far[0] + side * tip * FOOT_NOSE, y + up * tip / 2)
     cove = (x + lean * tip, y + up * tip)               # where the tip's top would meet the stem's edge line
     root = (x + lean * height, y + up * height)
-    return [(inner, y, 1), (*far, 1), (*nose, 0), (*top, 1), (*cove, 0), (*root, 1), (inner + lean * height, root[1], 1)]
+    hit = edge(root[1], root[0]) if edge else None
+    if hit:  # join the letter's real edge, going the way it goes, so line and curve meet without a step
+        shift = hit[0] - root[0]
+        root = (hit[0], root[1])
+        cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
+    else:
+        shift = 0
+    return [(inner, y, 1), (*far, 1), (*nose, 0), (*top, 1), (*cove, 0), (*root, 1),
+            (inner + lean * height + shift, root[1], 1)]
 
 
-def flag(x, y, side, reach, inner, bar, stem, slant):
+def flag(x, y, side, reach, inner, bar, stem, slant, edge=None):
     """A stem's head serif, drawn like a pen entering the stem: a thin tip, a top edge sloping up to a softened
     apex, and a hollow bracket underneath that runs into the stem."""
     drop = reach * FLAG_DROP
@@ -161,10 +213,16 @@ def flag(x, y, side, reach, inner, bar, stem, slant):
     ux, uy = pull[0] - x, pull[1] - y
     length = math.hypot(ux, uy)
     apex = FLAG_APEX
+    hit = edge(root[1], root[0]) if edge else None
+    shift = 0
+    if hit:  # join the letter's real edge, going the way it goes, so line and curve meet without a step
+        shift = hit[0] - root[0]
+        root = (hit[0], root[1])
+        cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
     return [(inner, y, 1), (x - side * apex, y, 1), (x, y, 0),
             (x + ux / length * apex, y + uy / length * apex, 1), (*pull, 0), (*far, 1),
             (far[0] + side * tip * 0.45, far[1] - tip / 2, 0), (*base, 1),
-            (*cove, 0), (*root, 1), (inner, root[1], 1)]
+            (*cove, 0), (*root, 1), (inner + shift, root[1], 1)]
 
 
 def grow(master, name, serifs, caps):
@@ -182,12 +240,14 @@ def grow(master, name, serifs, caps):
                and (px - x) * side > 1]
         reach = min([REACH] + [g * SHARE for g in gap])
         inner = x - side * min(abs(c[0] - b[0]) - 3, master.stem * 0.6)
+        outline = [(*coords[j], flags[j] & 1) for j in idx[k]]
+        edge = lambda at, near, outline=outline: edge_at(outline, at, near)
         if kind == "foot":
-            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, master.slant)
+            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, master.slant, edge)
         elif caps:
-            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, master.slant)
+            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, master.slant, edge)
         else:
-            shape = flag(x, y, side, reach, inner, master.bar, master.stem, master.slant)
+            shape = flag(x, y, side, reach, inner, master.bar, master.stem, master.slant, edge)
         if area(shape) > 0:
             shape.reverse()
         drawn.append(shape)
