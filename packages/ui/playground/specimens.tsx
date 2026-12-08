@@ -329,7 +329,7 @@ function OtpSpecimen() {
 
 function SliderSpecimen() {
   const [volume, setVolume] = useState<SliderValue>(40);
-  return <Slider label="Label" onChange={setVolume} showValue value={volume} />;
+  return <Slider label="Label" onChange={setVolume} showValue step={10} value={volume} />;
 }
 
 function ScrubberSpecimen() {
