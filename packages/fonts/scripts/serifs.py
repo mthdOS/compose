@@ -1,4 +1,4 @@
-"""Grows Kyomi Glide Serif from the sans: horizontal strokes get thinner, and stroke ends get serifs.
+"""Grows the Serif from the sans: horizontal strokes get thinner, and stroke ends get serifs.
 
 Stroke ends are found on the regular weight, and every weight gets the same serifs, so the
 results always interpolate.

@@ -1,0 +1,310 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+# ///
+"""Draw Compose Serif on top of the compiled base fonts in sources/base/.
+
+The base fonts' proportions (x-height, widths, stem weight, weight axis) are kept as shipped. Two things change:
+horizontal strokes get thinner, and stem ends get serifs. Everything is decided on the Regular master and
+applied to Thin, Regular and Black alike, so the result interpolates. Settings are at the top of the file.
+
+Writes fonts/ComposeSerif/variable/*.ttf and fonts/ComposeSerif/webfonts/*.woff2.
+"""
+import math
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import ttProgram
+from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
+from fontTools.varLib.instancer import instantiateVariableFont
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "sources" / "base"
+
+CONTRAST = 0.78    # how much thinner horizontal strokes get: 0 is like the sans, 1 is hairline
+REACH = 56         # how far serifs stick out beside a stem
+FOOT_TIP = 0.50    # thickness of a foot's tip, as a share of a horizontal stroke
+FOOT_BRACKET = 0.55  # how far up the stem the foot's bracket reaches, as a share of the stem width
+FOOT_NOSE = 0.40   # how round the tip's end is
+LEAST = 28         # least room between a serif and the edge of its letter's advance
+TIGHT = {"K": 30, "k": 30, "r": 30}  # letters the base sets tight on the right: least room there
+FLAG_DROP = 0.45   # how far the flag on a stem's top slopes down, as a share of its length
+FLAG_TOP = 0.55    # bends the flag's top edge: 0.5 is straight, higher is more hollow
+FLAG_TIP = 0.30    # thickness of the flag's tip, as a share of a horizontal stroke
+FLAG_BRACKET = 0.50  # how far the hollow underneath runs down the stem, as a share of the stem width
+FLAG_APEX = 10     # how soft the corner at the top of the stem is
+SHARE = 0.36       # serifs facing each other inside a letter may use this share of the gap
+
+DIAGONAL = set("AKMNVWXYZkvwxyz")           # letters with diagonals: contrast would change their weight
+NO_FOOT = {"a": -1, "d": -1, "u": -1, "b": 1, "r": 1}  # sides where a foot would hit the bowl
+LETTERS = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", *"abcdefghijklmnopqrstuvwxyz", "ı", "ȷ"]
+MASTERS = {"thin": 100, "regular": 400, "black": 950}
+
+
+def contours(glyph):
+    out, start = [], 0
+    for end in glyph.endPtsOfContours:
+        out.append(list(range(start, end + 1)))
+        start = end + 1
+    return out
+
+
+def area(points):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1])) / 2
+
+
+def measure(coords, flags, ends_of, names):
+    """Stem width and horizontal-bar thickness, from the I and H of one master."""
+    low = min(p[1] for p in names["I"])
+    xs = [p[0] for p in names["I"] if abs(p[1] - low) < 2]  # the foot, so a slanted I isn't too wide
+    ys = sorted({round(p[1]) for p in names["H"]})
+    return max(xs) - min(xs), ys[-2] - ys[1]
+
+
+class Master:
+    """One static instance of the font, plus the letters' coordinates in it."""
+
+    def __init__(self, source, wght):
+        self.font = instantiateVariableFont(TTFont(source), {"wght": wght}, inplace=False)
+        self.glyf, self.cmap = self.font["glyf"], self.font.getBestCmap()
+        self.coords, self.flags, self.advance = {}, {}, {}
+        for char in LETTERS:
+            name = self.cmap[ord(char)] if isinstance(char, str) else char
+            glyph = self.glyf[name]
+            if glyph.isComposite():
+                continue
+            self.coords[name] = [(float(x), float(y)) for x, y in glyph.coordinates]
+            self.flags[name] = list(glyph.flags)
+            self.advance[name] = self.font["hmtx"][name][0]
+
+    def points(self, char):
+        return self.coords[self.cmap[ord(char)]]
+
+
+def find(master, name, levels):
+    """Stem ends on the regular master: (contour, index of left-to-right edge start, kind)."""
+    glyph, coords = master.glyf[name], master.coords[name]
+    stem, bar = master.stem, master.bar
+    found = []
+    for k, idx in enumerate(contours(glyph)):
+        flags = master.flags[name]
+        pts = [(*coords[i], flags[i] & 1) for i in idx]
+        if area([(x, y) for x, y, _ in pts]) > 0:  # a counter: leave it alone
+            continue
+        n = len(pts)
+        for i in range(n):
+            b, c = pts[i], pts[(i + 1) % n]
+            if not (b[2] and c[2]) or abs(b[1] - c[1]) > 2:
+                continue
+            width = abs(c[0] - b[0])
+            if not 0.7 * stem <= width <= 1.4 * stem:
+                continue
+            bottom = c[0] < b[0]  # a clockwise outline runs leftwards along its bottom edges
+            level = min(levels, key=lambda v: abs(v - b[1]))
+            if abs(level - b[1]) > 4 or (level in master.low) != bottom:
+                continue
+            left, right = (c, b) if bottom else (b, c)
+            into = 1 if bottom else -1  # from the edge into the stem
+            # Each corner gets a serif when its outer side is a long, near-vertical stem edge. The edge may pass
+            # through several points, and gentle curves, before it ends (d, u, q, a).
+            for side, corner, first in ((-1, left, i + 2 if bottom else i - 1),
+                                        (1, right, i - 1 if bottom else i + 2)):
+                step = 1 if first > i else -1
+                run = 0
+                for j in range(first, first + step * n, step):
+                    x, y, _ = pts[j % n]
+                    rise = (y - corner[1]) * into
+                    if rise < 0 or abs(x - corner[0] - master.slant * (y - corner[1])) > 10:
+                        break
+                    run = rise
+                if run > bar * 1.2:
+                    found.append((k, i, "foot" if bottom else "head", side))
+    return found
+
+
+def add_contrast(masters, name):
+    thin = masters["thin"].coords[name]
+    for m in masters.values():
+        if m is masters["thin"]:
+            continue
+        m.coords[name] = [(x, y + (ty - y) * CONTRAST) for (x, y), (_, ty) in zip(m.coords[name], thin)]
+    masters["thin"].coords[name] = [(x, y) for x, y in thin]
+
+
+def foot(x, y, up, side, reach, inner, bar, stem, slant):
+    """A stem's foot (or a capital's head), in the same hand as the flag: a thin rounded tip on a flat edge, and one
+    hollow bracket sweeping from the tip up into the stem. `up` is 1 for a foot and -1 for a head."""
+    tip = bar * FOOT_TIP + 4
+    height = tip + stem * FOOT_BRACKET                  # how far up the stem the bracket reaches
+    lean = slant * up                                    # a slanted stem moves sideways as it goes up
+    far = (x + side * reach, y)
+    top = (far[0], y + up * tip)
+    nose = (far[0] + side * tip * FOOT_NOSE, y + up * tip / 2)
+    cove = (x + lean * tip, y + up * tip)               # where the tip's top would meet the stem's edge line
+    root = (x + lean * height, y + up * height)
+    return [(inner, y, 1), (*far, 1), (*nose, 0), (*top, 1), (*cove, 0), (*root, 1), (inner + lean * height, root[1], 1)]
+
+
+def flag(x, y, side, reach, inner, bar, stem, slant):
+    """A stem's head serif, drawn like a pen entering the stem: a thin tip, a top edge sloping up to a softened
+    apex, and a hollow bracket underneath that runs into the stem."""
+    drop = reach * FLAG_DROP
+    tip = bar * FLAG_TIP + 4
+    depth = drop + tip + stem * FLAG_BRACKET            # how far down the stem the bracket reaches
+    far = (x + side * reach, y - drop)                   # top of the tip
+    base = (far[0], far[1] - tip)                        # bottom of the tip
+    root = (x - slant * depth, y - depth)               # on the stem's edge
+    cove = (x - slant * (drop + tip), base[1])          # where the tip's underside meets the stem's edge line
+    pull = (x + side * reach * 0.5, y - drop * FLAG_TOP)  # bends the top edge: below the chord is slightly hollow
+    ux, uy = pull[0] - x, pull[1] - y
+    length = math.hypot(ux, uy)
+    apex = FLAG_APEX
+    return [(inner, y, 1), (x - side * apex, y, 1), (x, y, 0),
+            (x + ux / length * apex, y + uy / length * apex, 1), (*pull, 0), (*far, 1),
+            (far[0] + side * tip * 0.45, far[1] - tip / 2, 0), (*base, 1),
+            (*cove, 0), (*root, 1), (inner, root[1], 1)]
+
+
+def grow(master, name, serifs, caps):
+    """New contours for one master."""
+    coords, flags = master.coords[name], master.flags[name]
+    glyph = master.glyf[name]
+    idx = contours(glyph)
+    drawn = []
+    for k, i, kind, side in serifs:
+        n = len(idx[k])
+        b, c = coords[idx[k][i]], coords[idx[k][(i + 1) % n]]
+        corner = (b if kind == "head" else c) if side < 0 else (c if kind == "head" else b)
+        x, y = corner
+        gap = [abs(px - x) for j, (px, py) in enumerate(coords) if flags[j] & 1 and abs(py - y) < 3
+               and (px - x) * side > 1]
+        reach = min([REACH] + [g * SHARE for g in gap])
+        inner = x - side * min(abs(c[0] - b[0]) - 3, master.stem * 0.6)
+        if kind == "foot":
+            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, master.slant)
+        elif caps:
+            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, master.slant)
+        else:
+            shape = flag(x, y, side, reach, inner, master.bar, master.stem, master.slant)
+        if area(shape) > 0:
+            shape.reverse()
+        drawn.append(shape)
+    return drawn
+
+
+def room(master, name, shapes, char):
+    xs = [x for x, _ in master.coords[name]]
+    for shape in shapes:
+        for j, (px, _, on) in enumerate(shape):
+            if on:
+                xs.append(px)
+            else:  # a curve's widest point is a quarter of the way past its control point
+                xs.append((shape[j - 1][0] + 2 * px + shape[(j + 1) % len(shape)][0]) / 4)
+    old = [x for x, _ in master.coords[name]]
+    new_l, new_r = min(xs), max(xs)
+    advance = master.advance[name]
+    left = max(0, LEAST - new_l) if new_l < min(old) - 1 else 0
+    right = max(0, LEAST - (advance - new_r)) if new_r > max(old) + 1 else 0
+    if char in TIGHT:
+        right = max(right, TIGHT[char] - (advance - new_r))
+    return left, left + right
+
+
+def build(source, out_stem, italic):
+    font = TTFont(source)
+    masters = {key: Master(source, w) for key, w in MASTERS.items()}
+    regular = masters["regular"]
+    for m in masters.values():
+        m.slant = math.tan(math.radians(-font["post"].italicAngle))
+        m.stem, m.bar = measure(None, None, None, {"I": m.points("I"), "H": m.points("H")})
+        m.low = {min(p[1] for p in m.points("p"))}
+    levels = [0, *(max(p[1] for p in regular.points(c)) for c in "xHd"), *regular.low]
+    regular.low |= {0}
+    for m in masters.values():
+        m.low = regular.low
+    glyf, gvar, hmtx = font["glyf"], font["gvar"], font["hmtx"]
+    changed, detail = {}, {}
+    flat_names = {regular.cmap[ord(c)] for c in DIAGONAL}
+    for char in LETTERS:
+        name = regular.cmap[ord(char)]
+        if name not in regular.coords:
+            continue
+        serifs = find(regular, name, levels)
+        if name not in flat_names:
+            add_contrast(masters, name)
+        caps = char.isupper()
+        sides = NO_FOOT.get(char)
+        serifs = [s for s in serifs if not (s[2] == "foot" and s[3] == sides)]
+        if not caps:
+            serifs = [s for s in serifs if s[2] == "foot" or s[3] == -1]
+        shapes = {key: grow(m, name, serifs, caps) for key, m in masters.items()}
+        moves = {key: room(m, name, shapes[key], char) for key, m in masters.items()}
+        changed[name] = (shapes, moves, len(serifs))
+        detail[name] = " ".join(f"{kind[0]}{'-' if side < 0 else '+'}" for _, _, kind, side in serifs)
+        for key, m in masters.items():
+            left, wider = moves[key]
+            old = [(x + left, y) for x, y in m.coords[name]]
+            flat = [p for shape in shapes[key] for p in shape]  # (x, y, on)
+            m.new = getattr(m, "new", {})
+            m.new[name] = (old + [(x + left, y) for x, y, _ in flat], wider)
+    # Write the default (Regular) glyphs, then the two sets of deltas against it.
+    for name, (shapes, moves, count) in changed.items():
+        if not count and name in flat_names:  # nothing changed: leave the base glyph
+            continue
+        base = masters["regular"].new[name][0]
+        glyph = glyf[name]
+        flags = list(glyph.flags)
+        ends = list(glyph.endPtsOfContours)
+        for shape in shapes["regular"]:
+            flags += [on for _, _, on in shape]
+            ends.append(ends[-1] + len(shape))
+        flags[0] |= 0x40  # overlapping contours
+        new = Glyph()
+        new.numberOfContours = len(ends)
+        new.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in base])
+        new.flags = bytearray(flags)
+        new.endPtsOfContours = ends
+        new.program = ttProgram.Program()
+        new.program.fromBytecode(b"")
+        new.recalcBounds(glyf)
+        glyf[name] = new
+        adv0 = round(masters["regular"].advance[name] + masters["regular"].new[name][1])
+        hmtx[name] = (adv0, round(new.xMin))
+        variations = []
+        for key, axis in (("thin", (-1.0, -1.0, 0.0)), ("black", (0.0, 1.0, 1.0))):
+            pts = masters[key].new[name][0]
+            adv = round(masters[key].advance[name] + masters[key].new[name][1])
+            deltas = [(round(x) - round(x0), round(y) - round(y0)) for (x, y), (x0, y0) in zip(pts, base)]
+            deltas += [None, (adv - adv0, 0), None, None]
+            variations.append(TupleVariation({"wght": axis}, deltas))
+        gvar.variations[name] = variations
+    build.detail = detail
+    return font, changed
+
+
+def main():
+    # Reuse the naming and release helpers from import-base.py without running its imports.
+    ns = {"__name__": "import_base_helpers", "__file__": str(Path(__file__).with_name("import-base.py"))}
+    code = Path(__file__).with_name("import-base.py").read_text().split("\nrelease(")[0]
+    exec(compile(code, "import-base.py", "exec"), ns)
+    for src, italic in (("base-variable.ttf", False), ("base-variable-italic.ttf", True)):
+        font, changed = build(SRC / src, "ComposeSerif", italic)
+        if "HVAR" in font:
+            del font["HVAR"]  # advances now live in gvar's phantom points
+        ns["rename"](font, "Compose Serif", italic)
+        ps = "ComposeSerif"
+        folder = ROOT / "fonts" / ps
+        ttf = folder / "variable" / f"{ps}{'-Italic' if italic else ''}[opsz,wght].ttf"
+        woff2 = folder / "webfonts" / f"{ps}-Variable{'Italic' if italic else ''}.woff2"
+        for path, flavor in ((ttf, None), (woff2, "woff2")):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            font.flavor = flavor
+            font.save(path)
+            print(path.relative_to(ROOT))
+        print(f"{sum(1 for v in changed.values() if v[2])} letters with serifs, {len(changed)} with changes")
+        print("  serifs on:", "; ".join(f"{k}: {build.detail[k]}" for k, v in sorted(changed.items()) if v[2]))
+
+
+main()

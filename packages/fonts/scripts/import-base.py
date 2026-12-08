@@ -1,0 +1,61 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+# ///
+"""Release Compose Sans and Compose Mono from the compiled base fonts in sources/base/.
+
+Only the name table changes; outlines, metrics and features are the base fonts' as shipped.
+Writes fonts/<Family>/variable/*.ttf and fonts/<Family>/webfonts/*.woff2.
+"""
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "sources" / "base"
+CREDIT = "Based on a typeface by Matthew Blode, used under the SIL Open Font License 1.1."
+VERSION = "0.200"
+
+
+def rename(font, family, italic):
+    name, ps = font["name"], family.replace(" ", "")
+    old = (name.getDebugName(6) or "").split("-")[0]  # the base family's PostScript prefix, before it is renamed
+    style, ps_style = ("Italic", "-Italic") if italic else ("Regular", "-Regular")
+    for nid in (7, 11, 16, 17, 21, 22, 25):
+        name.removeNames(nameID=nid)
+    upstream = name.getDebugName(0) or "Copyright 2026 Matthew Blode"
+    values = {0: f"{upstream}. Modifications copyright 2026 Pages", 1: family, 2: style,
+              3: f"{VERSION};{ps}{ps_style}", 4: f"{family} {style}", 5: f"Version {VERSION}",
+              6: ps + ps_style, 8: "Pages", 10: CREDIT}
+    for nid, value in values.items():
+        name.setName(value, nid, 3, 1, 0x409)
+    for rec in [r for r in name.names if r.platformID == 1]:
+        name.names.remove(rec)
+    if "STAT" in font:
+        font["STAT"].table.ElidedFallbackNameID = 2
+    font["head"].fontRevision = float(VERSION)
+    for rec in name.names:  # named instances keep the base PostScript names otherwise
+        text = rec.toUnicode()
+        if old and text.startswith(old + "-"):
+            rec.string = ps + text[len(old):]
+    name.removeUnusedNames(font)
+
+
+def release(src, family, italic, axes):
+    font = TTFont(SRC / src)
+    rename(font, family, italic)
+    ps, folder = family.replace(" ", ""), ROOT / "fonts" / family.replace(" ", "")
+    stem = f"{ps}{'-Italic' if italic else ''}"
+    ttf = folder / "variable" / (f"{stem}[{axes}].ttf" if axes else f"{stem}.ttf")
+    woff2 = folder / "webfonts" / f"{ps}-Variable{'Italic' if italic else ''}.woff2"
+    for path, flavor in ((ttf, None), (woff2, "woff2")):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        font.flavor = flavor
+        font.save(path)
+        print(path.relative_to(ROOT))
+
+
+release("base-variable.ttf", "Compose Sans", False, "opsz,wght")
+release("base-variable-italic.ttf", "Compose Sans", True, "opsz,wght")
+release("base-mono.ttf", "Compose Mono", False, None)

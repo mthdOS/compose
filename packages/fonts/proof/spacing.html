@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compose spacing proof</title>
+  <script>
+    // Same loading trick as index.html: a fresh address each time, so a rebuild is never cached.
+    const shipped = (name) =>
+      ["", "Italic"].map((s) => `../fonts/${name}/webfonts/${name}-Variable${s}.woff2`);
+    const fonts = {
+      KG: shipped("ComposeSans"),
+      KGS: shipped("ComposeSerif"),
+      KGM: shipped("ComposeMono"),
+    };
+    const faces = document.createElement("style");
+    for (const [family, files] of Object.entries(fonts))
+      files.forEach(
+        (file, i) =>
+          (faces.textContent += `@font-face { font-family: ${family}; src: url(${file}?${Date.now()}); font-weight: 100 950; font-style: ${i ? "italic" : "normal"}; }\n`),
+      );
+    document.head.append(faces);
+  </script>
+  <style>
+    :root {
+      --f: KG;
+      --w: 400;
+      --s: normal;
+      --size: 48px;
+      --track: 0em;
+      --kern: normal;
+      color-scheme: light dark;
+    }
+    :root.dark {
+      color-scheme: dark;
+    }
+    :root.light {
+      color-scheme: light;
+    }
+    body {
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+      margin: 0 auto;
+      max-width: 1100px;
+      padding: 0 24px 96px;
+    }
+    form {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: Canvas;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding: 12px 0;
+      border-bottom: 1px solid #8885;
+    }
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      min-width: 4ch;
+    }
+    h2 {
+      font:
+        600 12px/1 system-ui,
+        sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 48px 0 4px;
+      opacity: 0.7;
+    }
+    h2 + p {
+      margin: 0 0 16px;
+      max-width: 70ch;
+      opacity: 0.6;
+      font:
+        13px/1.4 system-ui,
+        sans-serif;
+    }
+    /* Everything below is set in the font under test. */
+    .t {
+      font-family: var(--f), KG;
+      font-weight: var(--w);
+      font-style: var(--s);
+      font-size: var(--size);
+      letter-spacing: var(--track);
+      font-kerning: var(--kern);
+      line-height: 1.25;
+    }
+    .rows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(11ch, 1fr));
+      gap: 4px 16px;
+    }
+    .rows > div {
+      white-space: nowrap;
+    }
+    .wide {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .sizes p {
+      margin: 0 0 24px;
+      max-width: 62ch;
+    }
+    .sizes small {
+      display: block;
+      font:
+        11px/1 system-ui,
+        sans-serif;
+      opacity: 0.6;
+      margin-bottom: 6px;
+    }
+    .cols {
+      columns: 2 28ch;
+      column-gap: 32px;
+    }
+    .ramp div {
+      white-space: nowrap;
+    }
+    .ramp small {
+      font:
+        11px/1 system-ui,
+        sans-serif;
+      opacity: 0.6;
+      margin-right: 12px;
+    }
+  </style>
+  <form>
+    <label
+      >Font
+      <select id="f">
+        <option value="KG">Sans</option>
+        <option value="KGS">Serif</option>
+        <option value="KGM">Mono</option>
+      </select></label
+    >
+    <label
+      >Weight <input type="range" id="w" min="100" max="950" value="400" /><output id="wo"
+        >400</output
+      ></label
+    >
+    <label
+      >Size <input type="range" id="size" min="12" max="120" value="48" /><output id="so"
+        >48px</output
+      ></label
+    >
+    <label
+      >Tracking
+      <input type="range" id="track" min="-0.05" max="0.15" step="0.005" value="0" /><output id="to"
+        >0</output
+      ></label
+    >
+    <label><input type="checkbox" id="i" /> Italic</label>
+    <label><input type="checkbox" id="k" checked /> Kerning</label>
+    <label
+      >Theme
+      <select id="theme">
+        <option value="">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select></label
+    >
+    <a href="./">Specimen</a>
+  </form>
+
+  <h2>1. Rhythm: every letter between straights and rounds</h2>
+  <p>
+    Look for letters that feel too tight or too loose against their neighbours. The n and o frames
+    are the usual yardsticks for lowercase, H and O for capitals. Mark the spots, don't measure.
+  </p>
+  <div class="t rows" id="lower"></div>
+  <div class="t rows" id="upper" style="margin-top: 24px"></div>
+
+  <h2>2. Pairs that cause trouble</h2>
+  <p>
+    Toggle Kerning to see what the kerning table is doing. Diagonals, round-to-straight and
+    overhangs first.
+  </p>
+  <div class="t rows" id="pairs"></div>
+
+  <h2>3. Lookalikes</h2>
+  <p>Can each one be told from its closest relatives, with no help from context?</p>
+  <div class="t rows">
+    <div>Il1| O0o</div>
+    <div>rn m cl d</div>
+    <div>a e o c</div>
+    <div>g q 9 y</div>
+    <div>u n h v</div>
+    <div>5 S s 8 B</div>
+    <div>t f l j i</div>
+    <div>2 Z z 7 1</div>
+  </div>
+
+  <h2>4. Words and colour</h2>
+  <p>
+    Judge letters by the words they make. Look for holes, dark spots and words that break apart.
+  </p>
+  <div class="t wide">
+    Handgloves minimum illuminate Hamburgefonstiv quaint ownership mammoth Wavy Typography Yesterday
+    Rivers Fjord Quixotic zephyr
+  </div>
+
+  <h2>5. Paragraphs at text sizes</h2>
+  <p>
+    The same text at 12 to 24px. Texture should be even; no word should stand out for its spacing
+    alone.
+  </p>
+  <div class="t sizes" id="sizes"></div>
+
+  <h2>6. Figures</h2>
+  <p>Tabular columns should line up; proportional figures should not leave gaps around 1.</p>
+  <div class="t cols">
+    <div style="font-variant-numeric: tabular-nums">
+      1,111.00<br />2,222.50<br />3,333.75<br />$4,044.10<br />9,876.54<br />0.001
+    </div>
+    <div style="font-variant-numeric: proportional-nums">
+      1,111.00<br />2,222.50<br />3,333.75<br />$4,044.10<br />9,876.54<br />0.001
+    </div>
+  </div>
+  <div class="t wide" style="margin-top: 12px">
+    0123456789 1969 2026 14:08 11/12 #20 100% (50) [3] {7}
+  </div>
+
+  <h2>7. Spacing across weights</h2>
+  <p>
+    Spacing set at Regular has to hold at Thin and Black. Watch the n and o frames as the weight
+    changes.
+  </p>
+  <div class="t ramp" id="ramp"></div>
+
+  <script>
+    const root = document.documentElement,
+      $ = (id) => document.getElementById(id),
+      set = (k, v) => root.style.setProperty(k, v);
+    const frame = (letter, side) => [side, side, letter, side, side].join("");
+    $("lower").innerHTML = [..."abcdefghijklmnopqrstuvwxyz"]
+      .map((c) => `<div>${frame(c, "n")}</div><div>${frame(c, "o")}</div>`)
+      .join("");
+    $("upper").innerHTML = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+      .map((c) => `<div>${frame(c, "H")}</div><div>${frame(c, "O")}</div>`)
+      .join("");
+    $("pairs").innerHTML = [
+      "AV AW AY AT AC",
+      "LT LV LY L’ L”",
+      "To Ty Tr Ta Tu",
+      "Va Ve Vo Vu Vy",
+      "Wa We Wo Wi Wr",
+      "Yo Ya Ye Yu Yi",
+      "FA F, F. Fe Fo",
+      "PA P, P. Pe Po",
+      "r, r. ry ra rc",
+      "ff fi fl ft fj",
+      "y. y, w. w, v.",
+      "k. 7, 4. 1.",
+      "(a) [o] {n} “H”",
+      "x× 1×1 a/b a-b a–b",
+    ]
+      .map((p) => `<div>${p}</div>`)
+      .join("");
+    const para =
+      "Save changes before you leave. The quick brown fox jumps over the lazy dog, and 1,204 people were invited by 11 July. Labels, tables and short paragraphs should stay clear at small sizes.";
+    $("sizes").innerHTML = [12, 14, 16, 18, 24]
+      .map((s) => `<small>${s}px</small><p style="font-size:${s}px">${para}</p>`)
+      .join("");
+    $("ramp").innerHTML = [100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+      .map(
+        (w) =>
+          `<div style="font-weight:${w}"><small>${w}</small>nnonn HHOHH Hamburgefonstiv 1969</div>`,
+      )
+      .join("");
+
+    $("f").onchange = (e) => set("--f", e.target.value);
+    $("w").oninput = (e) => {
+      set("--w", e.target.value);
+      $("wo").value = e.target.value;
+    };
+    $("size").oninput = (e) => {
+      set("--size", e.target.value + "px");
+      $("so").value = e.target.value + "px";
+    };
+    $("track").oninput = (e) => {
+      set("--track", e.target.value + "em");
+      $("to").value = e.target.value;
+    };
+    $("i").onchange = (e) => set("--s", e.target.checked ? "italic" : "normal");
+    $("k").onchange = (e) => set("--kern", e.target.checked ? "normal" : "none");
+    $("theme").onchange = (e) => {
+      root.classList.remove("light", "dark");
+      if (e.target.value) root.classList.add(e.target.value);
+    };
+  </script>
+</html>

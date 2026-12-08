@@ -1,0 +1,167 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+# ///
+"""Tilt the stress of the rounds, the same way in Sans and Serif.
+
+In a monoline round the thin parts sit straight on top and bottom. A pen makes them lean: thinnest at one and
+seven o'clock, thickest at ten and four. This slides the four extremes of each counter around the shape, as a
+type designer would, so the tangents stay horizontal and vertical. The outer contour never moves, so spacing
+and silhouette are untouched.
+
+Run after import-base.py and draw-serif.py, before soften.py (bun run build does all of them). Settings
+are at the top of the file. Rewrites fonts/ComposeSans and ComposeSerif roman files in place.
+"""
+import sys
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
+from fontTools.varLib.instancer import instantiateVariableFont
+
+ROOT = Path(__file__).resolve().parent.parent
+LEAN = 0.30     # how far the counter slides, as a share of the side stroke's thickness: 0 leaves the rounds as they are
+LIMIT = 0.22    # ...but never more than this share of the counter's radius, so heavy weights stay open
+# Glyphs to treat, and how. Grow this one family of letters at a time. An empty entry is a plain round: its counter is
+# the narrowest contour and all four extremes move. Other keys:
+#   contour: use this contour (by number) as the counter, when the narrowest one is not it.
+#   move: move only these extremes (top, bottom, left, right). The others stay put, which keeps a stem straight.
+#   chain: for a letter with an open counter, as c has: (first, last, top, left, bottom) point numbers of the inner
+#          edge. Its two ends are the terminals and stay where they are.
+ROUNDS = {
+    "o": {}, "b": {}, "d": {}, "p": {}, "q": {}, "O": {}, "Q": {},
+    "a": {"contour": 1, "move": ("left", "bottom")},
+    "g": {"contour": 1},
+    "e": {"contour": 0, "move": ("top",)},
+    "c": {"chain": (21, 37, 25, 29, 33)},
+    "C": {"chain": (16, 34, 20, 25, 30)},
+}
+MARK = "Stress tilted."
+WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
+
+
+def split(glyph):
+    out, start = [], 0
+    for end in glyph.endPtsOfContours:
+        out.append(list(range(start, end + 1)))
+        start = end + 1
+    return out
+
+
+def tilt(coords, flags, idx, thickness, move_only=("top", "bottom", "left", "right")):
+    """Move one counter's four extremes. Returns new coordinates for that contour's points."""
+    pts = [coords[i] for i in idx]
+    on = [k for k, i in enumerate(idx) if flags[i] & 1]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    rx, ry = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+    shift = min(LEAN * thickness, LIMIT * min(rx, ry))
+    # Extremes, found among the on-curve points.
+    top = max(on, key=lambda k: pts[k][1])
+    bottom = min(on, key=lambda k: pts[k][1])
+    left = min(on, key=lambda k: pts[k][0])
+    right = max(on, key=lambda k: pts[k][0])
+    wanted = {"top": (top, (shift, 0)), "bottom": (bottom, (-shift, 0)),
+              "left": (left, (0, shift)), "right": (right, (0, -shift))}
+    move = {}
+    for key, (k, delta) in wanted.items():  # an extreme that is not moved still anchors its stretch at zero
+        if k not in move:
+            move[k] = delta if key in move_only else (0, 0)
+    order = sorted(move)  # extremes in contour order, so each stretch between two of them can be blended
+    out = [list(p) for p in pts]
+    n = len(pts)
+    for a, b in zip(order, order[1:] + [order[0] + n]):
+        span = b - a
+        (ax, ay), (bx, by) = move[a % n], move[b % n]
+        for step in range(span):  # the far end belongs to the next stretch
+            t = step / span
+            k = (a + step) % n
+            out[k][0] += ax + (bx - ax) * t
+            out[k][1] += ay + (by - ay) * t
+    return out
+
+
+def counter(glyph, coords, contour=None):
+    """The inner contour, and the side stroke's thickness around it."""
+    idx = split(glyph)
+    box = lambda c: (min(coords[i][0] for i in c), min(coords[i][1] for i in c),
+                     max(coords[i][0] for i in c), max(coords[i][1] for i in c))
+    width = lambda c: box(c)[2] - box(c)[0]
+    outer = max(idx, key=width)
+    if contour is not None:
+        inner = idx[contour]
+    else:
+        # The counter is the biggest contour that sits inside the outline. Serifs are narrower, but they poke out
+        # of it or sit in the stem, so "narrowest" would pick a serif.
+        ox0, oy0, ox1, oy1 = box(outer)
+        inside = [c for c in idx if c is not outer and box(c)[0] >= ox0 and box(c)[1] >= oy0
+                  and box(c)[2] <= ox1 and box(c)[3] <= oy1]
+        area = lambda c: width(c) * (box(c)[3] - box(c)[1])
+        inner = max(inside, key=area)
+    return inner, (width(outer) - width(inner)) / 2
+
+
+def tilt_chain(coords, spec):
+    """The same slide for an open counter. Returns {point number: new coordinates} for the chain."""
+    first, last, top, left, bottom = spec
+    thickness = coords[left][0] - min(x for x, _ in coords)
+    ry = (coords[top][1] - coords[bottom][1]) / 2
+    shift = min(LEAN * thickness, LIMIT * ry)
+    move = {first: (0, 0), top: (shift, 0), left: (0, shift), bottom: (-shift, 0), last: (0, 0)}
+    order = sorted(move)
+    out = {}
+    for a, b in zip(order, order[1:]):
+        (ax, ay), (bx, by) = move[a], move[b]
+        for k in range(a, b):
+            t = (k - a) / (b - a)
+            out[k] = (coords[k][0] + ax + (bx - ax) * t, coords[k][1] + ay + (by - ay) * t)
+    return out
+
+
+def stress(path):
+    font = TTFont(path)
+    name = font["name"]
+    if MARK in (name.getDebugName(10) or ""):
+        sys.exit(f"{path.name} already has its stress tilted: rebuild it first (bun run build)")
+    glyf, gvar = font["glyf"], font["gvar"]
+    masters = {key: instantiateVariableFont(TTFont(path), {"wght": w}, inplace=False)["glyf"]
+               for key, w in WEIGHTS.items()}
+    for gname, spec in ROUNDS.items():
+        glyph = glyf[gname]
+        old = {tuple(v.axes["wght"]): v for v in gvar.variations[gname] if "wght" in v.axes}
+        shifted = {}
+        for key, g in masters.items():
+            coords = [(float(x), float(y)) for x, y in g[gname].coordinates]
+            new = list(coords)
+            if "chain" in spec:
+                for i, p in tilt_chain(coords, spec["chain"]).items():
+                    new[i] = p
+            else:
+                inner, thickness = counter(g[gname], coords, spec.get("contour"))
+                moved = tilt(coords, list(g[gname].flags), inner, thickness,
+                             spec.get("move", ("top", "bottom", "left", "right")))
+                for i, p in zip(inner, moved):
+                    new[i] = tuple(p)
+            shifted[key] = new
+        glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in shifted["regular"]])
+        glyph.recalcBounds(glyf)
+        variations = []
+        for key, axis in (("thin", (-1.0, -1.0, 0.0)), ("black", (0.0, 1.0, 1.0))):
+            deltas = [(round(x) - round(x0), round(y) - round(y0))
+                      for (x, y), (x0, y0) in zip(shifted[key], shifted["regular"])]
+            variations.append(TupleVariation({"wght": axis}, deltas + list(old[axis].coordinates[-4:])))
+        gvar.variations[gname] = variations
+    for rec in [r for r in name.names if r.nameID == 10]:
+        rec.string = f"{rec.toUnicode()} {MARK}"
+    woff2 = path.parent.parent / "webfonts" / (path.stem.split("[")[0] + "-Variable.woff2")
+    for target, flavor in ((path, None), (woff2, "woff2")):
+        font.flavor = flavor
+        font.save(target)
+    print(f"{path.relative_to(ROOT)}: {len(ROUNDS)} letters tilted (lean {LEAN}, limit {LIMIT})")
+
+
+for family in ("ComposeSans", "ComposeSerif"):
+    for path in sorted((ROOT / "fonts" / family / "variable").glob("*.ttf")):
+        if "Italic" not in path.stem:
+            stress(path)

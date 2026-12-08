@@ -21,6 +21,14 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "import:base": "uv run --script scripts/import-base.py",
+    "measure": "uv run --script scripts/measure.py",
+    "stress": "uv run --script scripts/stress.py",
+    "aperture": "uv run --script scripts/aperture.py",
+    "audit": "uv run --script scripts/audit.py",
+    "soften": "uv run --script scripts/soften.py",
+    "build": "uv run --script scripts/import-base.py && uv run --script scripts/draw-serif.py && uv run --script scripts/stress.py && uv run --script scripts/aperture.py && uv run --script scripts/soften.py",
+    "build:serif": "uv run --script scripts/draw-serif.py",
     "build:fonts": "uv run --script scripts/build-fonts.py",
     "build:ideas": "uv run --script scripts/build-fonts.py --try",
     "proof": "python3 -m http.server 4173 --bind 127.0.0.1"
