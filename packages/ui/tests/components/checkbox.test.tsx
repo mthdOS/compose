@@ -243,7 +243,6 @@ describe("Checkbox adapter routing", () => {
     fireEvent.click(screen.getByText("Accept terms"));
     await waitFor(() => expect(control.getAttribute("aria-checked")).toBe("true"));
   });
-
   test("inside a CheckboxGroup: Base UI, so the group decides checked", async () => {
     const onValueChange = vi.fn();
     const { container } = render(

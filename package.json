@@ -9,6 +9,7 @@
     "build": "vp run --filter './packages/*' build",
     "build:symbols": "bun run --cwd packages/symbols build",
     "build:fonts": "bun run --cwd packages/fonts build:fonts",
+    "playground": "bun run build:symbols && bun run --cwd packages/ui playground",
     "check": "vp check",
     "fix": "vp check --fix",
     "check:types": "bun run build:symbols && vp run --filter './packages/*' check:types",

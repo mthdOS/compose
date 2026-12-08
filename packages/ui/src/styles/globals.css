@@ -2,4 +2,6 @@
 @import "./theme.css";
 @import "./scrollbar.css";
 @import "./base.css";
+@import "./ink.css";
+@import "./command.css";
 @import "./scroll-mask.css";

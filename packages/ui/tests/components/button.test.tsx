@@ -41,35 +41,23 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  test("gives every pressable button motion-safe press feedback", () => {
+  test("changes only colour on press: no scale and no shadow layers", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
 
-    expect(button.className).toContain("motion-safe:active:scale-(--press-scale)");
-    expect(button.className).toContain("transition-[box-shadow,scale]");
+    expect(button.className).toContain("transition-colors");
+    expect(button.className).not.toContain("scale");
+    expect(button.className).not.toContain("shadow");
+    expect(button.className).not.toContain("before:");
   });
 
-  test("lets static and link buttons opt out of the press scale", () => {
-    render(
-      <>
-        <Button static>Static</Button>
-        <Button variant="link">Link</Button>
-      </>,
-    );
-
-    expect(screen.getByRole("button", { name: "Static" }).className).not.toContain(
-      "scale-(--press-scale)",
-    );
-    expect(screen.getByRole("button", { name: "Link" }).className).not.toContain(
-      "scale-(--press-scale)",
-    );
+  test("is a capsule unless asked for the size's own corners", () => {
+    expect(buttonVariants()).toContain("rounded-full");
+    expect(buttonVariants({ shape: "rounded" })).not.toContain("rounded-full");
   });
 
-  test("keeps the inner highlight concentric for pill buttons of every size", () => {
-    const classes = buttonVariants({ shape: "pill", size: "xs" });
-
-    expect(classes).toContain("rounded-full");
-    expect(classes).toContain("before:rounded-full");
+  test("keeps pill buttons capsule-shaped at every size", () => {
+    expect(buttonVariants({ shape: "pill", size: "xs" })).toContain("rounded-full");
   });
 
   test("lets an icon opt out of the optical negative margin with its own mx class", () => {
@@ -108,17 +96,8 @@ describe("ButtonGroup", () => {
     expect(classes).toContain("[--split-gap:round(calc(var(--split-h)/24),1px)]");
     expect(classes).toContain("[--split-inner:calc(var(--split-h)/8)]");
     expect(classes).toContain("*:data-[slot=button]:rounded-(--split-inner)");
-    expect(classes).toContain(
-      "*:data-[slot=button]:before:rounded-[calc(var(--split-inner)-var(--stroke-width))]",
-    );
     expect(classes).toContain("*:data-[slot=button]:first:rounded-s-[calc(var(--split-h)/2)]");
-    expect(classes).toContain(
-      "*:data-[slot=button]:first:before:rounded-s-[calc(var(--split-h)/2-var(--stroke-width))]",
-    );
     expect(classes).toContain("*:data-[slot=button]:last:rounded-e-[calc(var(--split-h)/2)]");
-    expect(classes).toContain(
-      "*:data-[slot=button]:last:before:rounded-e-[calc(var(--split-h)/2-var(--stroke-width))]",
-    );
   });
 
   test("resets the touch target only along the split gap axis", () => {

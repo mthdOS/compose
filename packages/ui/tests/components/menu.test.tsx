@@ -21,8 +21,10 @@ describe("MenuPopup geometry", () => {
     expect(pill).toContain("[--menu-radius:calc(var(--menu-item-height)/2+--spacing(1)+1px)]");
   });
 
-  test("keeps the default menu at the coss radii and responsive item height", () => {
-    const classes = menuPopupVariants({});
+  test("keeps pill radii by default, and the popup radii when rounded", () => {
+    expect(menuPopupVariants()).toContain("[--menu-item-radius:calc(var(--menu-item-height)/2)]");
+
+    const classes = menuPopupVariants({ shape: "rounded" });
 
     expect(classes).toContain("[--menu-item-radius:var(--popup-item-radius)]");
     expect(classes).toContain("[--menu-radius:var(--radius-lg)]");
