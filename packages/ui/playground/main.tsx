@@ -17,24 +17,10 @@ const WIDE = new Set(["Button", "Table", "Card", "Alert", "Toolbar", "Item", "To
 
 function Playground() {
   const [dark, setDark] = useState(true);
-  const [ink, setInk] = useState(false);
-  const [dusk, setDusk] = useState(false);
 
   function toggleTheme(checked: boolean) {
     setDark(checked);
     document.documentElement.classList.toggle("dark", checked);
-  }
-
-  function toggleInk(checked: boolean) {
-    setInk(checked);
-    if (checked) document.documentElement.dataset.surface = "ink";
-    else delete document.documentElement.dataset.surface;
-  }
-
-  function toggleDusk(checked: boolean) {
-    setDusk(checked);
-    if (checked) document.documentElement.dataset.tone = "dusk";
-    else delete document.documentElement.dataset.tone;
   }
 
   return (
@@ -46,14 +32,6 @@ function Playground() {
           <label className="flex items-center gap-2 text-sm">
             <Switch checked={dark} onCheckedChange={toggleTheme} />
             Dark
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={ink} onCheckedChange={toggleInk} />
-            Ink
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={dusk} onCheckedChange={toggleDusk} />
-            Dusk (ink tone)
           </label>
         </header>
 
