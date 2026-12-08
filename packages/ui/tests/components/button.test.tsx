@@ -50,11 +50,18 @@ describe("Button", () => {
     expect(button.className).not.toContain("before:");
   });
 
-  test("the outline variant is a raised surface with a tactile edge", () => {
-    const classes = buttonVariants({ variant: "outline" });
+  test("the raised variant is a raised surface with a tactile edge", () => {
+    const classes = buttonVariants({ variant: "raised" });
     expect(classes).toContain("bg-raised");
     expect(classes).toContain("shadow-raised");
     expect(classes).not.toContain("border-input");
+  });
+
+  test("the deprecated outline aliases render as their raised variants", () => {
+    expect(buttonVariants({ variant: "outline" })).toBe(buttonVariants({ variant: "raised" }));
+    expect(buttonVariants({ variant: "destructive-outline" })).toBe(
+      buttonVariants({ variant: "destructive-raised" }),
+    );
   });
 
   test("is a capsule unless asked for the size's own corners", () => {

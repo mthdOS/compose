@@ -399,7 +399,7 @@ function ProgressSpecimen() {
 function CollapsibleSpecimen() {
   return (
     <Collapsible>
-      <CollapsibleTrigger render={<Button variant="outline" />}>Toggle</CollapsibleTrigger>
+      <CollapsibleTrigger render={<Button variant="raised" />}>Toggle</CollapsibleTrigger>
       <CollapsiblePanel>
         <p className="pt-2 text-muted-foreground text-sm">Content</p>
       </CollapsiblePanel>
@@ -533,7 +533,7 @@ function DialogSpecimen() {
 function AlertDialogSpecimen() {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive-outline" />}>
+      <AlertDialogTrigger render={<Button variant="destructive-raised" />}>
         <TrashCanIcon /> Delete
       </AlertDialogTrigger>
       <AlertDialogPopup>
@@ -553,7 +553,7 @@ function AlertDialogSpecimen() {
 function DrawerSpecimen() {
   return (
     <Drawer position="bottom">
-      <DrawerTrigger render={<Button variant="outline" />}>Open drawer</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="raised" />}>Open drawer</DrawerTrigger>
       <DrawerPopup showBar>
         <DrawerHeader>
           <DrawerTitle>Title</DrawerTitle>
@@ -572,7 +572,7 @@ function DrawerSpecimen() {
 function PopoverSpecimen() {
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>Open popover</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="raised" />}>Open popover</PopoverTrigger>
       <PopoverPopup>
         <PopoverTitle>Title</PopoverTitle>
         <PopoverDescription>Description</PopoverDescription>
@@ -586,7 +586,7 @@ function TooltipSpecimen() {
     <TooltipProvider>
       <Row className="justify-center">
         <Tooltip>
-          <TooltipTrigger render={<Button aria-label="Star" size="icon" variant="outline" />}>
+          <TooltipTrigger render={<Button aria-label="Star" size="icon" variant="raised" />}>
             <StarIcon />
           </TooltipTrigger>
           <TooltipPopup>Label</TooltipPopup>
@@ -599,7 +599,7 @@ function TooltipSpecimen() {
 function MenuSpecimen() {
   return (
     <Menu>
-      <MenuTrigger render={<Button variant="outline" />}>Open menu</MenuTrigger>
+      <MenuTrigger render={<Button variant="raised" />}>Open menu</MenuTrigger>
       <MenuPopup>
         <MenuItem>Item 1</MenuItem>
         <MenuItem>Item 2</MenuItem>
