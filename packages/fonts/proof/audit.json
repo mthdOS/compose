@@ -2214,11 +2214,11 @@
       "contrast_o": 0.525356291762513,
       "tilt": 10.0,
       "mouth": 0.48429593762700374,
-      "confusables": 0.9172193951782073,
+      "confusables": 0.9197267652138983,
       "confusable_each": {
         "Il": 0.178,
-        "I1": 1.197,
-        "l1": 1.277,
+        "I1": 1.196,
+        "l1": 1.288,
         "O0": 1.017
       },
       "rhythm_lc": 0.02046324363724919,
@@ -2327,7 +2327,7 @@
       "prop_ok": 1.0,
       "fig_top_std": 0.014743432795504847,
       "fig_vs_cap": 0.014743421052631484,
-      "fig_ink": 0.08397879753359062,
+      "fig_ink": 0.08203863661179704,
       "fig_old": 0.0,
       "fig_lining": 1.0,
       "int_fraction": 0.0,
@@ -2944,20 +2944,20 @@
       {
         "char": "1",
         "side": "rsb",
-        "value": 77,
-        "median": 55.0
+        "value": 28,
+        "median": 51.5
       },
       {
         "char": "4",
         "side": "rsb",
         "value": 32,
-        "median": 55.0
+        "median": 51.5
       },
       {
         "char": "7",
         "side": "rsb",
         "value": 14,
-        "median": 55.0
+        "median": 51.5
       }
     ],
     "Mono": [

@@ -42,7 +42,8 @@ DIAGONAL_SHARE = 0.20  # the same for the ends of diagonal strokes, which are wi
 
 DIAGONAL = set("AKMNVWXYZkvwxyz")           # letters with diagonals: contrast would change their weight
 NO_FOOT = {"a": -1, "d": -1, "u": -1, "b": 1, "r": 1}  # sides where a foot would hit the bowl
-LETTERS = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", *"abcdefghijklmnopqrstuvwxyz", "ı", "ȷ"]
+LETTERS = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", *"abcdefghijklmnopqrstuvwxyz", "ı", "ȷ", *"14"]
+FIGURES = "14"     # figures that stand on a stem: they get a foot, as a capital's stem does, and nothing else
 MASTERS = {"thin": 100, "regular": 400, "black": 950}
 
 
@@ -411,7 +412,9 @@ def build(source, out_stem, italic):
         caps = char.isupper()
         sides = NO_FOOT.get(char)
         serifs = [s for s in serifs if not (s[2] == "foot" and s[3] == sides)]
-        if not caps:
+        if char in FIGURES:
+            serifs = [s for s in serifs if s[2] == "foot"]
+        elif not caps:
             serifs = [s for s in serifs if s[2] == "foot" or s[3] == -1 or len(s) > 4]
         broken = set()
         for m in masters.values():
