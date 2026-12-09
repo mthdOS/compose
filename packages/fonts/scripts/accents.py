@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1", "numpy"]
 # ///
 """Put every accented letter's body back in step with its plain letter.
 
@@ -18,6 +18,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import numpy as np
 from fontTools.ttLib import TTFont
 
 from masters import contours, prepare, put, split_masters
@@ -37,6 +38,53 @@ def same(a, b):
 def centre(rows):
     xs = [p[0] for p in rows]
     return (min(xs) + max(xs)) / 2
+
+
+def bounds(rows):
+    xs, ys = [p[0] for c in rows for p in c], [p[1] for c in rows for p in c]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def bodies(plain, accented):
+    """Which contours of the accented letter are the plain letter's, and which are marks, when the base redrew the body
+    (its outline has other points than the plain letter's) but kept the marks apart. A mark is a contour wholly above
+    the plain letter or wholly below the baseline. Returns (body, marks) as lists of contour numbers, or None."""
+    stem = [c for c in plain if min(p[1] for p in c) < 300]  # an i or j's dot is not part of the body
+    top = max(p[1] for c in stem for p in c)
+    marks = [j for j, c in enumerate(accented)
+             if min(p[1] for p in c) >= top - 2 or max(p[1] for p in c) < -20]
+    body = [j for j in range(len(accented)) if j not in marks]
+    if not marks or not body:
+        return None
+    x0, x1, y0, y1 = bounds([accented[j] for j in body])
+    p0, p1, q0, q1 = bounds(stem)
+    if max(abs(x0 - p0), abs(x1 - p1), abs(y0 - q0), abs(y1 - q1)) > SAME * 15:
+        return None
+    return body, marks, [plain.index(c) for c in stem]
+
+
+def seat(mark, merged):
+    """Where a below-the-baseline mark (cedilla, ogonek) sits in a letter that already has it merged into its
+    outline: the sideways shift (dx, dy) that puts the mark's lowest points on that outline."""
+    lowest = min(p[1] for c in mark for p in c)
+    spots = np.array([(x, y) for c in mark for x, y, _ in c if y <= lowest + 25])
+    line = []
+    for c in merged:
+        for a, b in zip(c, c[1:] + c[:1]):
+            for t in np.linspace(0, 1, max(2, int(np.hypot(b[0] - a[0], b[1] - a[1]) / 3))):
+                line.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    line = np.array(line)
+    dy = min(p[1] for c in merged for p in c) - lowest
+    best = None
+    for dx in np.arange(-400, 401, 2.0):
+        moved = spots + (dx, dy)
+        cost = np.sqrt(((moved[:, None] - line[None]) ** 2).sum(-1)).min(axis=1).sum()
+        if best is None or cost < best[0]:
+            best = (cost, dx)
+    return best[1], dy
+
+
+MARKS = {0x327: 0xB8, 0x328: 0x2DB}  # combining cedilla and ogonek -> the spacing mark glyph
 
 
 def rebuild(path):
@@ -62,22 +110,38 @@ def rebuild(path):
         old_plain = [contours(m["glyf"][plain], m["glyf"]) for m in before]
         old_accented = [contours(m["glyf"][accented], m["glyf"]) for m in before]
         found = [[j for j, c in enumerate(old_accented[0]) if same(c, b)] for b in old_plain[0]]
+        kept = list(range(len(old_plain[0])))  # the plain letter's contours that the accented letter keeps
+        merged = False
         if not old_plain[0] or any(len(f) != 1 for f in found):
-            continue  # the accented letter is not a copy of the plain one with something added
-        body = {f[0] for f in found}
-        marks = [j for j in range(len(old_accented[0])) if j not in body]
+            split = bodies(old_plain[0], old_accented[0])  # the base redrew the body: tell it from the marks by place
+            if split:
+                _, marks, kept = split
+            elif ord(parts[1]) in MARKS and MARKS[ord(parts[1])] in cmap:
+                marks, merged = [], True  # the mark is merged into the body's outline
+            else:
+                continue
+        else:
+            marks = [j for j in range(len(old_accented[0])) if j not in {f[0] for f in found}]
         cur_plain = [contours(m["glyf"][plain], m["glyf"]) for m in now]
         cur_accented = [contours(m["glyf"][accented], m["glyf"]) for m in now]
-        if len(cur_accented[0]) != len(old_accented[0]) or len(cur_plain[0]) < len(old_plain[0]):
+        if len(cur_plain[0]) < len(old_plain[0]) or (not merged and len(cur_accented[0]) != len(old_accented[0])):
             continue
-        new = [tuple(cur_plain[k][i] for k in range(3)) for i in range(len(cur_plain[0]))]
+        new = [tuple(cur_plain[k][i] for k in range(3)) for i in kept]
+        shift = [centre(cur_plain[k][0]) - centre(old_plain[k][0]) for k in range(3)]  # the body moved this far sideways
         for j in marks:
-            moved = []
+            new.append(tuple([(x + shift[k], y, on) for x, y, on in cur_accented[k][j]] for k in range(3)))
+        if merged:
+            mark = cmap[MARKS[ord(parts[1])]]
+            spot = []
             for k in range(3):
-                dx = centre(cur_plain[k][0]) - centre(old_plain[k][0])  # the letter's body moved this far sideways
-                moved.append([(x + dx, y, on) for x, y, on in cur_accented[k][j]])
-            new.append(tuple(moved))
-        put(font, accented, new, [m["hmtx"][plain][0] for m in now])
+                dx, dy = seat(contours(before[k]["glyf"][mark], before[k]["glyf"]), old_accented[k])
+                spot.append([(x + dx + shift[k], y + dy, on) for c in contours(now[k]["glyf"][mark], now[k]["glyf"])
+                             for x, y, on in c])
+            sizes = [len(c) for c in contours(glyf[mark], glyf)]
+            for i, size in enumerate(sizes):
+                start = sum(sizes[:i])
+                new.append(tuple(spot[k][start:start + size] for k in range(3)))
+        put(font, accented, new, [m["hmtx"][plain][0] for m in now], overlap=merged)
         changed.append(chr(cp))
     if changed and "HVAR" in font:
         del font["HVAR"]  # advances live in gvar's phantom points

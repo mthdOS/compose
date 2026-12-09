@@ -77,9 +77,10 @@ def contours(glyph, glyf):
     return rows
 
 
-def put(font, name, new, advances=None):
+def put(font, name, new, advances=None, overlap=False):
     """Write a simple glyph from its contours in the three masters: new is a list of (regular, thin, heavy) contours.
-    advances is None to keep the glyph's phantom-point deltas, else the (regular, thin, heavy) advance widths."""
+    advances is None to keep the glyph's phantom-point deltas, else the (regular, thin, heavy) advance widths.
+    overlap marks the contours as overlapping, for glyphs whose parts are drawn over each other."""
     glyf, gvar = font["glyf"], font["gvar"]
     rows = [[p for c in new for p in c[k]] for k in range(3)]
     ends, total = [], -1
@@ -90,6 +91,8 @@ def put(font, name, new, advances=None):
     fresh.numberOfContours = len(ends)
     fresh.coordinates = GlyphCoordinates([(x, y) for x, y, _ in rows[0]])
     fresh.flags = bytearray(on for _, _, on in rows[0])
+    if overlap:
+        fresh.flags[0] |= 0x40
     fresh.endPtsOfContours = ends
     fresh.program = ttProgram.Program()
     fresh.program.fromBytecode(b"")

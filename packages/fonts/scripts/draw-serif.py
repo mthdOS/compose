@@ -350,20 +350,36 @@ def grow(master, name, serifs, caps, bad=None):
 
 
 def room(master, name, shapes, char):
-    xs = [x for x, _ in master.coords[name]]
+    """(shift, wider): how far to move the outline right and how much to widen the advance so every serif keeps
+    LEAST of room. Italics are measured with the slant taken out: a slanted stem's top corner sits far right of its
+    foot, so its bounding box says nothing about the room next to the neighbouring letter, whose outline slants
+    the same way. There the room a side lacks is first taken from the other side's spare room, by moving the
+    outline, and the advance grows only by what is still missing."""
+    lean = master.slant
+    flat = lambda x, y: x - lean * y
+    xs = [flat(x, y) for x, y in master.coords[name]]
+    old = list(xs)
     for shape in shapes:
-        for j, (px, _, on) in enumerate(shape):
+        for j, (px, py, on) in enumerate(shape):
             if on:
-                xs.append(px)
+                xs.append(flat(px, py))
             else:  # a curve's widest point is a quarter of the way past its control point
-                xs.append((shape[j - 1][0] + 2 * px + shape[(j + 1) % len(shape)][0]) / 4)
-    old = [x for x, _ in master.coords[name]]
+                before, after = shape[j - 1], shape[(j + 1) % len(shape)]
+                xs.append((flat(before[0], before[1]) + 2 * flat(px, py) + flat(after[0], after[1])) / 4)
     new_l, new_r = min(xs), max(xs)
     advance = master.advance[name]
     left = max(0, LEAST - new_l) if new_l < min(old) - 1 else 0
     right = max(0, LEAST - (advance - new_r)) if new_r > max(old) + 1 else 0
     if char in TIGHT:
         right = max(right, TIGHT[char] - (advance - new_r))
+    if not lean:
+        return left, left + right
+    free_l, free_r = max(0, new_l - LEAST), max(0, advance - new_r - LEAST)
+    if left and not right:
+        return left, max(0, left - free_r)
+    if right and not left:
+        moved = min(right, free_l)
+        return -moved, right - moved
     return left, left + right
 
 

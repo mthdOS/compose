@@ -41,6 +41,10 @@ LEAST = 6          # corrections smaller than this many units are dropped
 MOST_TIGHT = -200  # largest tightening, in units at 1000 per em
 MOST_LOOSE = 40    # largest loosening
 LEAVE = 0.06       # a correction never leaves less than this (in x-heights) between the outlines
+CLEAR = 0.07       # nor brings the outlines' closest approach within this many x-heights at Regular ...
+CLEAR_HEAVY = 0.04  # ... or within this many at the heavy weight, where the same kern closes in further
+HEAVY = 800
+MOST_REPAIR = 150  # a pair whose closest approach is too small is pushed apart by at most this much
 STEMS = {"lc": "nhmulibo", "uc": "HIELO"}  # letters whose mutual spacing is the rhythm of a line
 LOOSE = 1.10       # a pair wider than this many times the font's own n-n or H-H gap counts as loose
 TARGET = 1.06      # and is tightened to this many times
@@ -66,6 +70,16 @@ def measure(audit, face, a, b):
     return audit.gap(face, ga, gb, adv, 0, hi), ga, gb, adv, hi
 
 
+def closest(face, ga, gb, adv, hi):
+    """Smallest horizontal distance between the two outlines at any row, in x-heights (large if they never share a row)."""
+    rows = np.arange(0, hi, 5.0)
+    _, right = face.profile(ga, rows)
+    left, _ = face.profile(gb, rows)
+    d = left + adv - right
+    d = d[~np.isnan(d)]
+    return float(d.min() / face.xh) if len(d) else 9.0
+
+
 def tighten(value, base):
     return min(value, TARGET * base) if value > LOOSE * base else value
 
@@ -85,7 +99,7 @@ def solve(audit, face, ga, gb, adv, hi, target):
     return (low + high) / 2
 
 
-def corrections(audit, face, reference=None):
+def corrections(audit, face, reference=None, heavy=None):
     xh = face.xh
     pairs = [(a, b) for a in LOWER for b in LOWER] + [(a, b) for a in UPPER for b in UPPER + LOWER]
     pairs += [(a, p) for a, ps in AFTER_LETTER.items() for p in ps]
@@ -105,22 +119,29 @@ def corrections(audit, face, reference=None):
         if not (a in STEMS[kind] and b in STEMS[kind]):  # straight-sided pairs are spaced by their bearings alone
             target = tighten(target, base[kind])
         units = solve(audit, face, ga, gb, adv, hi, target)
-        while units < 0:  # never leave the pair touching
+        fat = audit.shape(heavy, a + b) if heavy else None
+        if fat and len(fat) != 2:
+            fat = None
+
+        def fits(units):
             after, hit = audit.gap(face, ga, gb, adv + units, 0, hi)
-            if not hit and after >= LEAVE:
-                break
+            if hit or after < LEAVE and units < 0 or closest(face, ga, gb, adv + units, hi) < CLEAR:
+                return False
+            return not fat or closest(heavy, fat[0][0], fat[1][0], fat[0][1] + units, hi) >= CLEAR_HEAVY
+
+        while units < MOST_REPAIR and not fits(units):  # never leave the pair touching, at any weight
             units += 5
         if abs(units) >= LEAST:
             out[(face.name(a), face.name(b))] = round(units)
     return out
 
 
-def static_face(audit, path, label, cls):
+def static_face(audit, path, label, cls, weight=400):
     font = TTFont(path)
-    location = {a.axisTag: (400 if a.axisTag == "wght" else a.defaultValue) for a in font["fvar"].axes}
-    static = Path(tempfile.mkdtemp()) / f"{label}-400.ttf"
+    location = {a.axisTag: (weight if a.axisTag == "wght" else a.defaultValue) for a in font["fvar"].axes}
+    static = Path(tempfile.mkdtemp()) / f"{label}-{weight}.ttf"
     instantiateVariableFont(font, location, inplace=False).save(static)
-    face = audit.Face(label + " 400", cls, static)
+    face = audit.Face(f"{label} {weight}", cls, static)
     face.xh, face.cap = face.ymax("x"), face.ymax("H")
     return face
 
@@ -133,7 +154,8 @@ def apply(path, audit):
     sans = ROOT / "fonts" / "ComposeSans" / "variable" / path.name.replace("ComposeSerif", "ComposeSans")
     face = static_face(audit, path, "serif" if "Serif" in path.name else "sans", "serif" if "Serif" in path.name else "sans")
     reference = static_face(audit, sans, "sans", "sans") if "Serif" in path.name else None
-    fixes = corrections(audit, face, reference)
+    heavy = static_face(audit, path, "heavy", "serif" if "Serif" in path.name else "sans", HEAVY)
+    fixes = corrections(audit, face, reference, heavy)
     order = font.getReverseGlyphMap()
     pairs = {pair: (otl.buildValue({"XAdvance": units}), None) for pair, units in fixes.items()}
     if pairs:
