@@ -1,8 +1,17 @@
 import { Switch } from "@compose/ui/components/switch";
 import { ToastProvider } from "@compose/ui/components/toast";
 import { Agentation } from "agentation";
-import { Fragment, StrictMode, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  StrictMode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
+import { planBento, type Span, type Upgrade } from "./layout";
 import { SPECIMENS } from "./specimens";
 import "./styles.css";
 
@@ -13,87 +22,144 @@ function stagger(index: number): CSSProperties {
   return { "--i": Math.min(index, STAGGER_CAP) } as CSSProperties;
 }
 
+/** Theme is a primitive like the rest: a switch in a tile of its own, placed with the others. */
+function ThemeSwitch() {
+  const [dark, setDark] = useState(true);
+  return (
+    <label className="flex items-center justify-center gap-2 text-sm">
+      <Switch
+        checked={dark}
+        onCheckedChange={(checked) => {
+          setDark(checked);
+          document.documentElement.classList.toggle("dark", checked);
+        }}
+      />
+      Dark
+    </label>
+  );
+}
+
+function shuffled<T>(items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+/** Every load deals the tiles in a new random order, so the bento is different each time. */
+const ITEMS = shuffled([
+  ...SPECIMENS,
+  { group: "Actions and inputs", title: "Theme", body: <ThemeSwitch /> },
+]);
+
+/** What each primitive needs at minimum: most fit one cell, a few need height to show their content. */
+const TALL = new Set(["Calendar", "Scroll area"]);
+const BASE: Span[] = ITEMS.map((s) => ({ w: 1, h: TALL.has(s.title) ? 2 : 1 }));
+
 /**
- * Tile footprints on the grid: wide is two columns, tall two rows, big both. The rest are one cell.
- * A primitive earns a wide tile only when it fills the width (a table, tabs, a slider, a banner); a
- * lone button, trigger or small group sits in one cell, where it is not lost in empty space.
+ * Spare cells go to primitives that fill the room they are given (a table, a slider, a card), never to a
+ * lone button or trigger, which would sit lost in an empty tile. Which of them grow, and in what order,
+ * is random too.
  */
-const SIZES: Record<string, string> = {
-  Accordion: "tile-tall",
-  Alert: "tile-wide",
-  Calendar: "tile-tall",
-  Card: "tile-wide",
-  Form: "tile-wide",
-  Item: "tile-wide",
-  Progress: "tile-wide",
-  "Scroll area": "tile-tall",
-  Slider: "tile-wide",
-  Table: "tile-wide",
-  Textarea: "tile-tall",
-  Toolbar: "tile-wide",
-};
+const UPGRADES: Upgrade[] = shuffled<[string, Span]>([
+  ["Table", { w: 2, h: 1 }],
+  ["Slider", { w: 2, h: 1 }],
+  ["Card", { w: 2, h: 1 }],
+  ["Progress", { w: 2, h: 1 }],
+  ["Accordion", { w: 1, h: 2 }],
+  ["Textarea", { w: 1, h: 2 }],
+]).flatMap(([title, to]) => {
+  const index = ITEMS.findIndex((s) => s.title === title);
+  return index < 0 ? [] : [{ index, to }];
+});
 
-/** The Compose tile sits in the middle of the grid, so the primitives surround it. */
-const MIDDLE = Math.floor(SPECIMENS.length / 2);
+/** The Compose tile's stagger step: the entrance ripples out from the middle of the page. */
+const MIDDLE = Math.floor(ITEMS.length / 2);
 
-/** Counts the grid's live columns so the hero can sit in the true middle at any width. */
-function useColumns(ref: React.RefObject<HTMLElement | null>): number {
-  const [columns, setColumns] = useState(3);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const count = () =>
-      setColumns(getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length);
-    count();
-    const observer = new ResizeObserver(count);
-    observer.observe(el);
+function useViewport(): { width: number; height: number } {
+  const [size, setSize] = useState(() => ({ width: innerWidth, height: innerHeight }));
+  useLayoutEffect(() => {
+    const update = () => setSize({ width: innerWidth, height: innerHeight });
+    addEventListener("resize", update);
+    return () => removeEventListener("resize", update);
+  }, []);
+  return size;
+}
+
+/**
+ * Shrinks a primitive that is taller or wider than its tile, so nothing is cut off. Scaling is a
+ * transform on an inner box sized to the tile divided by the scale, so fill-width controls still fill it.
+ */
+function Fit({ children }: { children: ReactNode }) {
+  const body = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const frame = body.current;
+    const box = inner.current;
+    if (!frame || !box) return;
+    const fit = () => {
+      box.style.setProperty("--z", "1");
+      const scale = Math.min(
+        1,
+        frame.clientWidth / Math.max(1, box.scrollWidth),
+        frame.clientHeight / Math.max(1, box.scrollHeight),
+      );
+      box.style.setProperty("--z", String(Math.max(0.55, scale)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
     return () => observer.disconnect();
-  }, [ref]);
-  return columns;
+  }, []);
+  return (
+    <div className="tile-body" ref={body}>
+      <div className="tile-fit" ref={inner}>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 function Stageshow() {
-  const [dark, setDark] = useState(true);
-  const page = useRef<HTMLElement>(null);
-  const columns = useColumns(page);
-  /* Two columns wide on an even grid and one on an odd grid, so it always has the same space either side. */
-  const span = columns >= 4 && columns % 2 === 0 ? 2 : 1;
-  const start = Math.floor((columns - span) / 2) + 1;
+  const { width, height } = useViewport();
+  const plan = useMemo(() => planBento(width, height, BASE, UPGRADES), [width, height]);
 
-  function toggleTheme(checked: boolean) {
-    setDark(checked);
-    document.documentElement.classList.toggle("dark", checked);
-  }
+  const place = (p: { col: number; row: number; w: number; h: number }): CSSProperties => ({
+    gridColumn: `${p.col} / span ${p.w}`,
+    gridRow: `${p.row} / span ${p.h}`,
+  });
 
-  const HERO = (
-    <header
-      className="tile tile-hero"
-      style={{ ...stagger(MIDDLE), gridColumn: `${start} / span ${span}` }}
-    >
-      <h1>Compose</h1>
-      <p>The Design System of Method Computer</p>
-      <label className="flex items-center gap-2 text-sm">
-        <Switch checked={dark} onCheckedChange={toggleTheme} />
-        Dark
-      </label>
-    </header>
-  );
+  const pageStyle = {
+    "--tile-gap": `${plan.gap}px`,
+    "--tile-pad": `${plan.pad}px`,
+    gridTemplateColumns: `repeat(${plan.cols}, minmax(0, 1fr))`,
+    gridTemplateRows: plan.fits
+      ? `repeat(${plan.rows}, minmax(0, 1fr))`
+      : `repeat(${plan.rows}, minmax(7.5rem, auto))`,
+  } as CSSProperties;
 
   return (
     <ToastProvider position="bottom-center">
-      <main className="page" ref={page}>
-        {SPECIMENS.map((specimen, index) => (
-          <Fragment key={specimen.title}>
-            {index === MIDDLE ? HERO : null}
-            <section
-              aria-label={specimen.title}
-              className={`tile ${SIZES[specimen.title] ?? ""}`.trim()}
-              style={stagger(index < MIDDLE ? index : index + 1)}
-            >
-              <div className="tile-body">{specimen.body}</div>
-            </section>
-          </Fragment>
+      <main className="page" data-fit={plan.fits} style={pageStyle}>
+        {ITEMS.map((specimen, index) => (
+          <section
+            aria-label={specimen.title}
+            className="tile"
+            key={specimen.title}
+            style={{
+              ...stagger(index < MIDDLE ? index : index + 1),
+              ...place(plan.tiles[index]!),
+            }}
+          >
+            <Fit>{specimen.body}</Fit>
+          </section>
         ))}
+        <header className="tile tile-hero" style={{ ...stagger(MIDDLE), ...place(plan.hero) }}>
+          <h1>Compose</h1>
+          <p>The Design System of Method Computer</p>
+        </header>
       </main>
       {import.meta.env.DEV && <Agentation endpoint="http://localhost:4747" />}
     </ToastProvider>

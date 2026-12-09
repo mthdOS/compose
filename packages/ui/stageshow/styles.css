@@ -8,9 +8,9 @@
 :root {
   --page: var(--background);
   --tile: var(--card);
-  --tile-gap: clamp(4px, 0.4vw, 8px);
+  --tile-gap: 8px;
   --tile-radius: var(--corner-3xl);
-  --tile-pad: 1.25rem;
+  --tile-pad: 1rem;
 }
 
 .dark {
@@ -31,69 +31,65 @@ body {
 
 .page {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-  grid-auto-flow: dense;
-  grid-auto-rows: minmax(7.5rem, auto);
   gap: var(--tile-gap);
   padding: var(--tile-gap);
-  min-block-size: 100dvh;
   min-inline-size: 0;
+}
+
+/* Fitted: the grid is the viewport, so nothing scrolls. Otherwise (a window too small for every
+   primitive) the page grows downward. */
+.page[data-fit="true"] {
+  block-size: 100dvh;
+  overflow: hidden;
+}
+
+.page[data-fit="false"] {
+  min-block-size: 100dvh;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   min-inline-size: 0;
+  min-block-size: 0;
   padding: var(--tile-pad);
   border-radius: var(--tile-radius);
   background-color: var(--tile);
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
-}
-
-.tile-wide {
-  grid-column: span 2;
-}
-
-.tile-tall {
-  grid-row: span 2;
-}
-
-.tile-big {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-
-@media (max-width: 40rem) {
-  .tile-wide,
-  .tile-big,
-  .tile-hero {
-    grid-column: span 1;
-  }
-
-  .tile-big {
-    grid-row: span 1;
-  }
+  overflow: hidden;
 }
 
 .tile-body {
   display: flex;
   flex: 1;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  min-block-size: 0;
   min-inline-size: 0;
-  margin-block: auto;
-  padding-block: 0.5rem;
+  /* Room for focus rings, which the tile would otherwise clip. */
+  padding: 4px;
+  margin: -4px;
 }
 
-.tile-body > * {
+/* The primitive, scaled down when it is bigger than its tile. The box is sized to the tile divided by
+   the scale, so after scaling it fills the tile exactly. */
+.tile-fit {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  inline-size: calc(100% / var(--z, 1));
+  transform: scale(var(--z, 1));
+}
+
+.tile-fit > * {
   inline-size: 100%;
   min-inline-size: 0;
 }
 
 /* Self-sized primitives keep their own width instead of stretching across the tile. */
-.tile-body
+.tile-fit
   > :is(
     [data-slot="button"],
     [data-slot="toggle"],
@@ -117,16 +113,16 @@ body {
 }
 
 .tile-hero {
-  grid-row: span 2;
+  container-type: size;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   text-align: center;
-  padding: calc(var(--tile-pad) * 2);
 }
 
 .tile-hero h1 {
   margin: 0;
-  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  font-size: clamp(1.5rem, min(17cqi, 22cqb), 4.5rem);
   line-height: 1;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -135,9 +131,9 @@ body {
 
 .tile-hero p {
   margin: 0;
-  max-inline-size: 20ch;
-  font-size: 1rem;
-  line-height: 1.5;
+  max-inline-size: 22ch;
+  font-size: clamp(0.7rem, min(4.5cqi, 9cqb), 1rem);
+  line-height: 1.4;
   color: var(--muted-foreground);
   text-wrap: balance;
 }
