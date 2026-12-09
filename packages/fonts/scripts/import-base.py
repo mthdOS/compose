@@ -11,7 +11,8 @@ Writes fonts/<Family>/variable/*.ttf and fonts/<Family>/webfonts/*.woff2.
 """
 from pathlib import Path
 
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables import ttProgram
 
 from masters import prepare
 
@@ -19,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "base"
 CREDIT = "Based on a typeface by Matthew Blode, used under the SIL Open Font License 1.1."
 VERSION = "0.200"
+LICENSE_TEXT = "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+LICENSE_URL = "https://openfontlicense.org"
+PREP = bytes.fromhex("b801ff85b0048d")  # the usual program for an unhinted font: keep dropout control on, set nothing else
 
 
 def rename(font, family, italic):
@@ -30,7 +34,7 @@ def rename(font, family, italic):
     upstream = name.getDebugName(0) or "Copyright 2026 Matthew Blode"
     values = {0: f"{upstream}. Modifications copyright 2026 Pages", 1: family, 2: style,
               3: f"{VERSION};{ps}{ps_style}", 4: f"{family} {style}", 5: f"Version {VERSION}",
-              6: ps + ps_style, 8: "Pages", 10: CREDIT}
+              6: ps + ps_style, 8: "Pages", 10: CREDIT, 13: LICENSE_TEXT, 14: LICENSE_URL}
     for nid, value in values.items():
         name.setName(value, nid, 3, 1, 0x409)
     for rec in [r for r in name.names if r.platformID == 1]:
@@ -38,6 +42,15 @@ def rename(font, family, italic):
     if "STAT" in font:
         font["STAT"].table.ElidedFallbackNameID = 2
     font["head"].fontRevision = float(VERSION)
+    font["OS/2"].fsType = 0  # the OFL allows embedding: every family says so, not just some
+    if "gasp" not in font:  # smooth at every size, as the other families already are
+        font["gasp"] = newTable("gasp")
+        font["gasp"].version = 1
+        font["gasp"].gaspRange = {0xFFFF: 0x000F}
+    if "prep" not in font:
+        font["prep"] = newTable("prep")
+        font["prep"].program = ttProgram.Program()
+        font["prep"].program.fromBytecode(PREP)
     for rec in name.names:  # named instances keep the base PostScript names otherwise
         text = rec.toUnicode()
         if old and text.startswith(old + "-"):
