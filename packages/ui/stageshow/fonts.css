@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "@compose/ui/globals.css";
+
+/* A reading page: one column, mostly white space, one neutral accent (the muted foreground). */
+:root {
+  --measure: 38rem;
+}
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sheet {
+  box-sizing: border-box;
+  inline-size: min(100%, var(--measure));
+  margin-inline: auto;
+  padding: clamp(3rem, 12vh, 8rem) 1.5rem clamp(4rem, 16vh, 10rem);
+}
+
+.section {
+  margin-block-start: clamp(4rem, 12vh, 7rem);
+}
+
+.section:first-child {
+  margin-block-start: 0;
+}
+
+.label {
+  margin: 0 0 1.25rem;
+  font: 500 0.75rem/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+.prose {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  hanging-punctuation: first;
+  text-wrap: pretty;
+}
+
+.prose + .prose {
+  margin-block-start: 1.1em;
+}
+
+.prose-serif {
+  font-family: var(--font-serif);
+}
+
+.prose-sans {
+  font-family: var(--font-sans);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-block-end: 2.5rem;
+}
+
+.controls > :first-child {
+  flex: 1 1 14rem;
+}
+
+.display {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  font-weight: var(--wght, 400);
+  font-style: var(--style, normal);
+}
+
+.display + .display {
+  margin-block-start: 2rem;
+}
+
+.display-serif {
+  font-family: var(--font-serif);
+}
+
+.display-sans {
+  font-family: var(--font-sans);
+}
+
+.family {
+  display: block;
+  margin-block-end: 0.5rem;
+  font: 500 0.75rem/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+/* The look-alikes, set big enough that the shapes are the point. */
+.pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 8vw, 3.75rem);
+  line-height: 1;
+}
+
+.pairs li {
+  display: flex;
+  gap: 0.35em;
+}
+
+.code {
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
