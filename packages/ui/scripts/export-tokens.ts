@@ -34,8 +34,14 @@ const need = (name: string): string => {
   return value;
 };
 
+/* The radius ramp is a flavour's: the base is square (0), so the export takes pages' steps. */
+const pagesShape = pagesCss.slice(pagesCss.indexOf('[data-flavour~="pages"] {'));
 const radii = Object.fromEntries(
-  ["sm", "lg", "xl", "2xl", "3xl", "4xl"].map((step) => [step, remToPx(need(`corner-${step}`))]),
+  ["sm", "lg", "xl", "2xl", "3xl", "4xl"].map((step) => {
+    const match = new RegExp(`--corner-${step}:\\s*([^;]+);`).exec(pagesShape);
+    if (!match?.[1]) throw new Error(`Missing --corner-${step} in the pages flavour`);
+    return [step, remToPx(match[1].trim())];
+  }),
 );
 const spaceUnit = remToPx(need("space-unit"));
 const touchTarget = remToPx(need("touch-target-min"));
