@@ -23,7 +23,7 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OPEN = 1.0  # how far each terminal is cut back, as a share of the stroke's thickness: 0 leaves the mouths as they are
+OPEN = 1.35  # how far each terminal is cut back, as a share of the stroke's thickness: 0 leaves the mouths as they are
 MORE = {"e": 1.7}  # letters whose mouth is small to begin with are cut further: the e is the tightest
 MIN_ANGLE = 82  # degrees: no terminal ends in a corner sharper than this, so none turns into a beak
 STAY = 700      # how strongly each terminal resists being cut shorter or longer than its nominal distance

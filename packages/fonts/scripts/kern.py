@@ -41,13 +41,15 @@ LEAST = 6          # corrections smaller than this many units are dropped
 MOST_TIGHT = -200  # largest tightening, in units at 1000 per em
 MOST_LOOSE = 40    # largest loosening
 LEAVE = 0.06       # a correction never leaves less than this (in x-heights) between the outlines
-CLEAR = 0.07       # nor brings the outlines' closest approach within this many x-heights at Regular ...
+CLEAR = 0.09       # nor brings the outlines' closest approach within this many x-heights at Regular ...
 CLEAR_HEAVY = 0.06  # ... or within this many at the heavy weight, where the same kern closes in further
 HEAVY = 800
+THIN = 100
+CLEAR_THIN = 0.07  # and within this many at the thin weight, where open terminals face the next letter
 MOST_REPAIR = 150  # a pair whose closest approach is too small is pushed apart by at most this much
 STEMS = {"lc": "nhmulibo", "uc": "HIELO"}  # letters whose mutual spacing is the rhythm of a line
-LOOSE = 1.10       # a pair wider than this many times the font's own n-n or H-H gap counts as loose
-TARGET = 1.06      # and is tightened to this many times
+LOOSE = 1.03       # a pair wider than this many times the font's own n-n or H-H gap counts as loose
+TARGET = 1.01      # and is tightened to this many times
 MARK = "Kerning balanced."
 FAMILIES = ("ComposeSans", "ComposeSerif")
 
@@ -99,7 +101,7 @@ def solve(audit, face, ga, gb, adv, hi, target):
     return (low + high) / 2
 
 
-def corrections(audit, face, reference=None, heavy=None):
+def corrections(audit, face, reference=None, heavy=None, thin=None):
     xh = face.xh
     pairs = [(a, b) for a in LOWER for b in LOWER] + [(a, b) for a in UPPER for b in UPPER + LOWER]
     pairs += [(a, p) for a, ps in AFTER_LETTER.items() for p in ps]
@@ -122,10 +124,15 @@ def corrections(audit, face, reference=None, heavy=None):
         fat = audit.shape(heavy, a + b) if heavy else None
         if fat and len(fat) != 2:
             fat = None
+        slim = audit.shape(thin, a + b) if thin else None
+        if slim and len(slim) != 2:
+            slim = None
 
         def fits(units):
             after, hit = audit.gap(face, ga, gb, adv + units, 0, hi)
             if hit or after < LEAVE and units < 0 or closest(face, ga, gb, adv + units, hi) < CLEAR:
+                return False
+            if slim and closest(thin, slim[0][0], slim[1][0], slim[0][1] + units, hi) < CLEAR_THIN:
                 return False
             return not fat or closest(heavy, fat[0][0], fat[1][0], fat[0][1] + units, hi) >= CLEAR_HEAVY
 
@@ -155,7 +162,8 @@ def apply(path, audit):
     face = static_face(audit, path, "serif" if "Serif" in path.name else "sans", "serif" if "Serif" in path.name else "sans")
     reference = static_face(audit, sans, "sans", "sans") if "Serif" in path.name else None
     heavy = static_face(audit, path, "heavy", "serif" if "Serif" in path.name else "sans", HEAVY)
-    fixes = corrections(audit, face, reference, heavy)
+    thin = static_face(audit, path, "thin", "serif" if "Serif" in path.name else "sans", THIN)
+    fixes = corrections(audit, face, reference, heavy, thin)
     order = font.getReverseGlyphMap()
     pairs = {pair: (otl.buildValue({"XAdvance": units}), None) for pair, units in fixes.items()}
     if pairs:
