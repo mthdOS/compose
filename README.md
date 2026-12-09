@@ -26,7 +26,7 @@ bun run ci
 | `bun run check` / `bun run fix` | Format and lint                                           |
 | `bun run check:types`           | TypeScript 7 across packages                              |
 | `bun run test`                  | UI tests                                                  |
-| `bun run playground`            | Serve the UI primitives with the Agentation toolbar       |
+| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation)     |
 | `bun run validate`              | Icon SVGs and metadata                                    |
 | `bun run build:fonts`           | Regenerate the fonts from sources (minutes)               |
 | `bun run changeset`             | Record a user-facing change                               |

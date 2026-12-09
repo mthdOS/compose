@@ -16,7 +16,7 @@ src/
   hooks/use-<word>.ts      Presentation hooks, two words max @compose/ui/hooks/<name>
   lib/                     Utilities and engines           @compose/ui/lib/utils | motion | squircle | scrubber
   styles/                  globals.css + token modules     @compose/ui/globals.css, @compose/ui/styles/<file>.css
-playground/                Local page of primitives with the Agentation toolbar (not published)
+stageshow/                 Local scenes of real primitives on Stageshow's kit, with a flavour and dark switch (not published)
 tests/                     Vitest suites (`bun run test`)
 ```
 

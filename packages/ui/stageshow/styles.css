@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "@compose/ui/globals.css";
+
+/* Tailwind scans from this folder, so point it at the component sources and the scenes. */
+@source "../src";
+@source "./scenes";
+
+:root {
+  --page: var(--background);
+  --gap: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+
+.dark {
+  --page: color-mix(in oklab, var(--background) 55%, var(--ink));
+}
+
+html {
+  background-color: var(--page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: transparent;
+  min-block-size: 100dvh;
+}
+
+.show {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  padding: var(--gap);
+  color: var(--foreground);
+}
+
+.show-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem 0.5rem;
+}
+
+.show-head h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+}
+
+.show-head p {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+}
+
+.show-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Scenes sit on a quiet tile; the first runs two columns wide and the phone spans two rows. */
+.show-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.scene-wide {
+  grid-column: 1 / -1;
+}
+
+.scene-stage {
+  padding: clamp(0.75rem, 2vw, 2rem);
+  border-radius: var(--corner-3xl);
+  background: color-mix(in oklab, var(--page) 94%, var(--foreground));
+}
+
+.scene figcaption {
+  color: var(--muted-foreground);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-leading);
+  padding-inline: 0.5rem;
+}
+
+/* A frame fills its stage; the stage's own size sets the crop. */
+.scene-window {
+  position: absolute;
+  inset: 0;
+}
+
+/* Stage content that belongs to Compose: the page's own text colour and face, as on the body. */
+.ss-host {
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

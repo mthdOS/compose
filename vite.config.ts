@@ -12,6 +12,8 @@ const generated = [
   "packages/symbols/src/**",
   "packages/symbols/audit-baseline.json",
   "packages/symbols/scripts/lucide-mapping.ts",
+  // Stageshow's kit is third-party source kept as shipped (single quotes, no semicolons).
+  "packages/ui/stageshow/kit/**",
 ];
 
 export default defineConfig({

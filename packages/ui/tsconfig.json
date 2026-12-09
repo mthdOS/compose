@@ -8,6 +8,7 @@
     "src/**/*.tsx",
     "tests/**/*.ts",
     "tests/**/*.tsx",
-    "playground/**/*.tsx"
+    "stageshow/**/*.ts",
+    "stageshow/**/*.tsx"
   ]
 }
