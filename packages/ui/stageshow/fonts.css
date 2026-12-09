@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@compose/ui/globals.css";
 
+/* Tailwind scans from this folder, so point it at the component sources. */
+@source "../src";
+
 /* A reading page: one column, mostly white space, one neutral accent (the muted foreground). */
 :root {
   --measure: 38rem;
