@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { planBento, type Span, type Upgrade } from "./layout";
+import { planBento, type Span, type TileSpec } from "./layout";
 import { SPECIMENS } from "./specimens";
 import "./styles.css";
 
@@ -54,26 +54,62 @@ const ITEMS = shuffled([
   { group: "Actions and inputs", title: "Theme", body: <ThemeSwitch /> },
 ]);
 
-/** What each primitive needs at minimum: most fit one cell, a few need height to show their content. */
-const TALL = new Set(["Calendar", "Scroll area"]);
-const BASE: Span[] = ITEMS.map((s) => ({ w: 1, h: TALL.has(s.title) ? 2 : 1 }));
+const one: Span = { w: 1, h: 1 };
+const wide: Span = { w: 2, h: 1 };
+const square: Span = { w: 2, h: 2 };
 
 /**
- * Spare cells go to primitives that fill the room they are given (a table, a slider, a card), never to a
- * lone button or trigger, which would sit lost in an empty tile. Which of them grow, and in what order,
- * is random too.
+ * Each primitive's box, sized to what it holds so nothing sits lost in a big tile or is squeezed into
+ * a small one: a badge or a trigger gets one cell, a field or a slider a wide one, a card or an
+ * accordion a square, a calendar a tall one. The ladder is the larger boxes it may grow into when the
+ * grid has cells to spare; small primitives never grow. Cells are close to golden rectangles, so the
+ * boxes are too.
  */
-const UPGRADES: Upgrade[] = shuffled<[string, Span]>([
-  ["Table", { w: 2, h: 1 }],
-  ["Slider", { w: 2, h: 1 }],
-  ["Card", { w: 2, h: 1 }],
-  ["Progress", { w: 2, h: 1 }],
-  ["Accordion", { w: 1, h: 2 }],
-  ["Textarea", { w: 1, h: 2 }],
-]).flatMap(([title, to]) => {
-  const index = ITEMS.findIndex((s) => s.title === title);
-  return index < 0 ? [] : [{ index, to }];
-});
+const SPECS: Record<string, TileSpec> = {
+  Calendar: { base: { w: 2, h: 3 }, ladder: [{ w: 3, h: 3 }] },
+  "Scroll area": { base: { w: 1, h: 2 }, ladder: [square, { w: 2, h: 3 }] },
+  Textarea: {
+    base: square,
+    ladder: [
+      { w: 3, h: 2 },
+      { w: 3, h: 3 },
+    ],
+  },
+  Accordion: {
+    base: square,
+    ladder: [
+      { w: 3, h: 2 },
+      { w: 3, h: 3 },
+    ],
+  },
+  Card: {
+    base: square,
+    ladder: [
+      { w: 3, h: 2 },
+      { w: 3, h: 3 },
+    ],
+  },
+  Table: { base: { w: 3, h: 2 }, ladder: [{ w: 3, h: 3 }] },
+  Tabs: { base: wide, ladder: [square] },
+  Slider: { base: wide, ladder: [square] },
+  Progress: { base: wide, ladder: [square] },
+  Input: { base: wide, ladder: [] },
+  Select: { base: wide, ladder: [] },
+  "Native select": { base: wide, ladder: [] },
+  "Number field": { base: wide, ladder: [] },
+  Autocomplete: { base: wide, ladder: [] },
+  Combobox: { base: wide, ladder: [] },
+  "OTP field": { base: wide, ladder: [] },
+  Scrubber: { base: wide, ladder: [] },
+  Pagination: { base: wide, ladder: [] },
+  Breadcrumb: { base: wide, ladder: [] },
+};
+
+/** Everything else (buttons, triggers, badges, switches, checkboxes) holds little and gets one cell. */
+const SPEC_LIST: TileSpec[] = ITEMS.map((item) => SPECS[item.title] ?? { base: one, ladder: [] });
+
+/** One seed per page load: the layout is random each visit, but steady while the window is resized. */
+const SEED = Math.floor(Math.random() * 2 ** 31);
 
 /** The Compose tile's stagger step: the entrance ripples out from the middle of the page. */
 const MIDDLE = Math.floor(ITEMS.length / 2);
@@ -106,7 +142,7 @@ function Fit({ children }: { children: ReactNode }) {
         frame.clientWidth / Math.max(1, box.scrollWidth),
         frame.clientHeight / Math.max(1, box.scrollHeight),
       );
-      box.style.setProperty("--z", String(Math.max(0.55, scale)));
+      box.style.setProperty("--z", String(Math.max(0.5, scale)));
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -124,7 +160,7 @@ function Fit({ children }: { children: ReactNode }) {
 
 function Stageshow() {
   const { width, height } = useViewport();
-  const plan = useMemo(() => planBento(width, height, BASE, UPGRADES), [width, height]);
+  const plan = useMemo(() => planBento(width, height, SPEC_LIST, SEED), [width, height]);
 
   const place = (p: { col: number; row: number; w: number; h: number }): CSSProperties => ({
     gridColumn: `${p.col} / span ${p.w}`,
