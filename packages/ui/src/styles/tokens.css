@@ -31,6 +31,9 @@
   --corner-2xl: 1rem;
   --corner-3xl: 1.5rem;
   --corner-4xl: 2rem;
+  /* The capsule role: buttons, pill tabs and toolbars, pill menus. Huge is a full capsule; a flavour sets a
+     real radius to square them off. */
+  --corner-pill: 9999px;
 
   --control-2xs: calc(var(--space-unit) * 6);
   --control-xs: calc(var(--space-unit) * 7);

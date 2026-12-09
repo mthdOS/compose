@@ -1,3 +1,4 @@
+import { Button } from "@compose/ui/components/button";
 import { Switch } from "@compose/ui/components/switch";
 import { ToastProvider } from "@compose/ui/components/toast";
 import { Agentation } from "agentation";
@@ -37,20 +38,22 @@ const SIZES: Record<string, string> = {
   "Toggle group": "tile-wide",
 };
 
+const FLAVOURS = ["base", "pages", "studio"] as const;
+
 function Playground() {
   const [dark, setDark] = useState(true);
-  const [pages, setPages] = useState(true);
+  const [flavour, setFlavour] = useState<(typeof FLAVOURS)[number]>("pages");
 
   function toggleTheme(checked: boolean) {
     setDark(checked);
     document.documentElement.classList.toggle("dark", checked);
   }
 
-  /** The base system is neutral; the pages flavour is the paper-and-ink look, opted in per element. */
-  function toggleFlavour(checked: boolean) {
-    setPages(checked);
-    if (checked) document.documentElement.setAttribute("data-flavour", "pages");
-    else document.documentElement.removeAttribute("data-flavour");
+  /** The base system is neutral; a flavour is opted into per element with `data-flavour`. */
+  function pickFlavour(next: (typeof FLAVOURS)[number]) {
+    setFlavour(next);
+    if (next === "base") document.documentElement.removeAttribute("data-flavour");
+    else document.documentElement.setAttribute("data-flavour", next);
   }
 
   return (
@@ -63,10 +66,19 @@ function Playground() {
             <Switch checked={dark} onCheckedChange={toggleTheme} />
             Dark
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={pages} onCheckedChange={toggleFlavour} />
-            Pages flavour
-          </label>
+          <div className="flex gap-1" role="group" aria-label="Flavour">
+            {FLAVOURS.map((name) => (
+              <Button
+                key={name}
+                size="sm"
+                variant={flavour === name ? "default" : "raised"}
+                aria-pressed={flavour === name}
+                onClick={() => pickFlavour(name)}
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
         </header>
 
         {SPECIMENS.map((specimen, index) => (

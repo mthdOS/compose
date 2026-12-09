@@ -35,7 +35,7 @@ export const buttonVariants = cva(
       },
       shape: {
         /** Capsule ends. */
-        pill: "rounded-full",
+        pill: "rounded-(--corner-pill)",
         /** The size's own corner radius, for full-width form actions. */
         rounded: "",
       },

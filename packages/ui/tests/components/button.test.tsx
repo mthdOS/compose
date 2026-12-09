@@ -65,12 +65,12 @@ describe("Button", () => {
   });
 
   test("is a capsule unless asked for the size's own corners", () => {
-    expect(buttonVariants()).toContain("rounded-full");
-    expect(buttonVariants({ shape: "rounded" })).not.toContain("rounded-full");
+    expect(buttonVariants()).toContain("rounded-(--corner-pill)");
+    expect(buttonVariants({ shape: "rounded" })).not.toContain("rounded-(--corner-pill)");
   });
 
   test("keeps pill buttons capsule-shaped at every size", () => {
-    expect(buttonVariants({ shape: "pill", size: "xs" })).toContain("rounded-full");
+    expect(buttonVariants({ shape: "pill", size: "xs" })).toContain("rounded-(--corner-pill)");
   });
 
   test("lets an icon opt out of the optical negative margin with its own mx class", () => {

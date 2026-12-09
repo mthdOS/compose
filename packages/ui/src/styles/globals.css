@@ -3,5 +3,6 @@
 @import "./scrollbar.css";
 @import "./base.css";
 @import "./flavours/pages.css";
+@import "./flavours/studio.css";
 @import "./command.css";
 @import "./scroll-mask.css";

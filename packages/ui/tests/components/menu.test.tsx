@@ -17,12 +17,16 @@ describe("MenuPopup geometry", () => {
     const pill = menuPopupVariants({ shape: "pill", size: "lg" });
 
     expect(pill).toContain("[--menu-item-height:--spacing(9)]");
-    expect(pill).toContain("[--menu-item-radius:calc(var(--menu-item-height)/2)]");
-    expect(pill).toContain("[--menu-radius:calc(var(--menu-item-height)/2+--spacing(1)+1px)]");
+    expect(pill).toContain(
+      "[--menu-item-radius:min(calc(var(--menu-item-height)/2),var(--corner-pill))]",
+    );
+    expect(pill).toContain("[--menu-radius:calc(var(--menu-item-radius)+--spacing(1)+1px)]");
   });
 
   test("keeps pill radii by default, and the popup radii when rounded", () => {
-    expect(menuPopupVariants()).toContain("[--menu-item-radius:calc(var(--menu-item-height)/2)]");
+    expect(menuPopupVariants()).toContain(
+      "[--menu-item-radius:min(calc(var(--menu-item-height)/2),var(--corner-pill))]",
+    );
 
     const classes = menuPopupVariants({ shape: "rounded" });
 
