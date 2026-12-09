@@ -2,6 +2,6 @@
 @import "./theme.css";
 @import "./scrollbar.css";
 @import "./base.css";
-@import "./flavour.css";
+@import "./flavours/pages.css";
 @import "./command.css";
 @import "./scroll-mask.css";

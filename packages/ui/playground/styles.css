@@ -14,8 +14,8 @@
 }
 
 .dark {
-  --page: color-mix(in oklab, var(--background) 55%, var(--sumi-black));
-  --tile: color-mix(in oklab, var(--page) 95%, var(--sumi-white));
+  --page: color-mix(in oklab, var(--background) 55%, var(--ink));
+  --tile: color-mix(in oklab, var(--page) 95%, var(--paper));
 }
 
 html {

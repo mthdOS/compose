@@ -39,10 +39,18 @@ const SIZES: Record<string, string> = {
 
 function Playground() {
   const [dark, setDark] = useState(true);
+  const [pages, setPages] = useState(true);
 
   function toggleTheme(checked: boolean) {
     setDark(checked);
     document.documentElement.classList.toggle("dark", checked);
+  }
+
+  /** The base system is neutral; the pages flavour is the paper-and-ink look, opted in per element. */
+  function toggleFlavour(checked: boolean) {
+    setPages(checked);
+    if (checked) document.documentElement.setAttribute("data-flavour", "pages");
+    else document.documentElement.removeAttribute("data-flavour");
   }
 
   return (
@@ -54,6 +62,10 @@ function Playground() {
           <label className="flex items-center gap-2 text-sm">
             <Switch checked={dark} onCheckedChange={toggleTheme} />
             Dark
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={pages} onCheckedChange={toggleFlavour} />
+            Pages flavour
           </label>
         </header>
 
