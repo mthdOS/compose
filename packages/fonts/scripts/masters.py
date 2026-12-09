@@ -163,7 +163,7 @@ def is_bar(rows, height):
 
 def tailed(rows):
     """The l's bar with its foot turned into a tail running to the right, drawn in one master.
-    rows: (bottom-left, top-left, top-right, bottom-right). Returns the new contour and the right edge of the glyph."""
+    rows: (bottom-left, top-left, top-right, bottom-right). Returns the new contour, where the tail ends on the baseline and where the bar's right edge was there."""
     (x0, _, _), (xt, top, _), (x1t, _, _), (x1, _, _) = rows
     width = x1 - x0
     lean = (xt - x0) / top                      # an italic bar leans: x grows by this much per unit of height
@@ -176,7 +176,7 @@ def tailed(rows):
            (*at(x1, thick + inner), 1), (*at(x1, thick), 0), (*at(x1 + inner, thick), 1),
            (*at(end, thick), 1), (*at(end, 0), 1),
            (*at(x0 + outer, 0), 1), (*at(x0, 0), 0), (*at(x0, outer), 1)]
-    return pts, end + lean * thick
+    return pts, end, x1
 
 
 def tail(font):
@@ -200,9 +200,9 @@ def tail(font):
         pairs = [tailed(both[m][k]) for m in range(3)]
         new[k] = tuple(p[0] for p in pairs)
         old = [m["hmtx"][name][0] for m in (font, thin, heavy)]
-        before = [max(x for x, _, _ in both[m][k]) for m in range(3)]
-        # the new right edge, with half of the old space beyond it
-        advances = [pairs[m][1] + 0.5 * (old[m] - before[m]) for m in range(3)]
+        # Space is measured along the baseline: the next letter leans as this one does, so the top of a leaning bar
+        # says nothing about the room beside it. Keep half the old space beyond where the tail now ends.
+        advances = [pairs[m][1] + 0.5 * (old[m] - pairs[m][2]) for m in range(3)]
         if name == "l":
             drops = [a - o for a, o in zip(advances, old)]
         else:  # every l-based glyph widens by the l's own change

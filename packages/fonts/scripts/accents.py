@@ -84,6 +84,7 @@ def seat(mark, merged):
     return best[1], dy
 
 
+SLASHED = ((0x142, "l"), (0x141, "L"))  # ł and Ł: the base merges a short slash into the letter's bar
 MARKS = {0x327: 0xB8, 0x328: 0x2DB}  # combining cedilla and ogonek -> the spacing mark glyph
 
 
@@ -142,6 +143,35 @@ def rebuild(path):
                 start = sum(sizes[:i])
                 new.append(tuple(spot[k][start:start + size] for k in range(3)))
         put(font, accented, new, [m["hmtx"][plain][0] for m in now], overlap=merged)
+        changed.append(chr(cp))
+    for cp, letter in SLASHED:
+        slashed, plain = cmap.get(cp), cmap[ord(letter)]
+        if not slashed or glyf[slashed].isComposite() or slashed not in original["glyf"].keys():
+            continue
+        old_slashed = [contours(m["glyf"][slashed], m["glyf"]) for m in before]
+        old_plain = [contours(m["glyf"][plain], m["glyf"]) for m in before]
+        cur_plain = [contours(m["glyf"][plain], m["glyf"]) for m in now]
+        if any(len(c) != 1 for c in old_slashed) or any(len(c) != len(old_plain[0]) for c in old_plain[:1]):
+            continue
+        new, advances = [], []
+        shifts = [old_slashed[k][0][0][0] - old_plain[k][0][0][0] for k in range(3)]  # how far the bar sits right of the plain letter's
+        for i in range(len(cur_plain[0])):
+            new.append(tuple([(x + shifts[k], y, on) for x, y, on in cur_plain[k][i]] for k in range(3)))
+        stroke = []
+        for k in range(3):
+            merged = old_slashed[k][0]
+            top = max(p[1] for p in merged)
+            edges = {merged[0][0], next(p[0] for p in merged if p[1] == top and p[0] != merged[0][0])}  # the bar's sides
+            moved = [(x + shifts[k], y) for c in old_plain[k] for x, y, _ in c]
+            pts = [p for p in merged if p[0] not in edges
+                   and all(abs(p[0] - x) > 2 or abs(p[1] - y) > 2 for x, y in moved)]
+            pts = sorted(pts, key=lambda p: p[0])  # what is left is the slash's four corners
+            left, right = sorted(pts[:2], key=lambda p: p[1]), sorted(pts[-2:], key=lambda p: p[1])
+            stroke.append([(left[0][0], left[0][1], 1), (left[1][0], left[1][1], 1),
+                           (right[1][0], right[1][1], 1), (right[0][0], right[0][1], 1)])
+            advances.append(max(before[k]["hmtx"][slashed][0], now[k]["hmtx"][plain][0] + shifts[k]))
+        new.append(tuple(stroke))
+        put(font, slashed, new, advances, overlap=True)
         changed.append(chr(cp))
     if changed and "HVAR" in font:
         del font["HVAR"]  # advances live in gvar's phantom points
