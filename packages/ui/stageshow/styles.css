@@ -101,6 +101,15 @@ body {
     [data-slot="kbd"],
     [data-slot="avatar"],
     [data-slot="spinner"],
+    [data-slot="dialog-trigger"],
+    [data-slot="alert-dialog-trigger"],
+    [data-slot="drawer-trigger"],
+    [data-slot="popover-trigger"],
+    [data-slot="menu-trigger"],
+    [data-slot="toggle-group"],
+    [data-slot="kbd-group"],
+    [data-slot="breadcrumb"],
+    [data-slot="pagination"],
     svg
   ) {
   align-self: center;
@@ -126,11 +135,11 @@ body {
 
 .tile-hero p {
   margin: 0;
-  max-inline-size: 28ch;
+  max-inline-size: 20ch;
   font-size: 1rem;
   line-height: 1.5;
   color: var(--muted-foreground);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* One entrance on first load: a short fade with an 8px rise. The first dozen cards stagger by

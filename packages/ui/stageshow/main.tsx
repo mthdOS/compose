@@ -13,28 +13,24 @@ function stagger(index: number): CSSProperties {
   return { "--i": Math.min(index, STAGGER_CAP) } as CSSProperties;
 }
 
-/** Tile footprints on the grid: wide is two columns, tall two rows, big both. The rest are one cell. */
+/**
+ * Tile footprints on the grid: wide is two columns, tall two rows, big both. The rest are one cell.
+ * A primitive earns a wide tile only when it fills the width (a table, tabs, a slider, a banner); a
+ * lone button, trigger or small group sits in one cell, where it is not lost in empty space.
+ */
 const SIZES: Record<string, string> = {
   Accordion: "tile-tall",
   Alert: "tile-wide",
-  "Alert dialog": "tile-wide",
-  Button: "tile-wide",
-  Calendar: "tile-big",
-  Card: "tile-big",
-  "Checkbox group": "tile-tall",
+  Calendar: "tile-tall",
+  Card: "tile-wide",
   Form: "tile-wide",
   Item: "tile-wide",
-  Pagination: "tile-wide",
   Progress: "tile-wide",
-  "Radio group": "tile-tall",
   "Scroll area": "tile-tall",
   Slider: "tile-wide",
   Table: "tile-wide",
-  Tabs: "tile-wide",
   Textarea: "tile-tall",
-  Toast: "tile-wide",
   Toolbar: "tile-wide",
-  "Toggle group": "tile-wide",
 };
 
 /** The Compose tile sits in the middle of the grid, so the primitives surround it. */
@@ -75,7 +71,7 @@ function Stageshow() {
       style={{ ...stagger(MIDDLE), gridColumn: `${start} / span ${span}` }}
     >
       <h1>Compose</h1>
-      <p>Every primitive in one place, from everyday actions to overlays.</p>
+      <p>The Design System of Method Computer</p>
       <label className="flex items-center gap-2 text-sm">
         <Switch checked={dark} onCheckedChange={toggleTheme} />
         Dark
