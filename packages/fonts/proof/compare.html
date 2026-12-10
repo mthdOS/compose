@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compose Sans and Serif, side by side</title>
+  <script>
+    const faces = document.createElement("style");
+    for (const [family, name] of [
+      ["KG", "ComposeSans"],
+      ["KGS", "ComposeSerif"],
+    ])
+      ["", "Italic"].forEach((s, i) => {
+        faces.textContent += `@font-face { font-family: ${family}; src: url(../fonts/${name}/webfonts/${name}-Variable${s}.woff2?${Date.now()}); font-weight: 100 950; font-style: ${i ? "italic" : "normal"}; }\n`;
+      });
+    document.head.append(faces);
+  </script>
+  <style>
+    :root {
+      --w: 400;
+      --s: normal;
+      color-scheme: light dark;
+    }
+    body {
+      font:
+        13px/1.4 system-ui,
+        sans-serif;
+      margin: 0 auto;
+      max-width: 1200px;
+      padding: 0 24px 80px;
+    }
+    form {
+      position: sticky;
+      top: 0;
+      background: Canvas;
+      display: flex;
+      gap: 24px;
+      padding: 12px 0;
+      border-bottom: 1px solid #8885;
+      z-index: 1;
+    }
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    h2 {
+      font:
+        600 11px/1 system-ui,
+        sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 36px 0 12px;
+      opacity: 0.7;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    .pair > div {
+      font-weight: var(--w);
+      font-style: var(--s);
+      min-width: 0;
+    }
+    .sans {
+      font-family: KG;
+    }
+    .serif {
+      font-family: KGS;
+    }
+    .pair small {
+      display: block;
+      font:
+        11px/1 system-ui,
+        sans-serif;
+      opacity: 0.5;
+      margin-bottom: 6px;
+    }
+    .display {
+      font-size: 64px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .p14 {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .p16 {
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    .p18 {
+      font-size: 18px;
+      line-height: 1.55;
+    }
+    .ui {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .look {
+      font-size: 40px;
+      line-height: 1.3;
+    }
+  </style>
+  <form>
+    <label
+      >Weight <input type="range" id="w" min="100" max="950" value="400" /><output id="o"
+        >400</output
+      ></label
+    >
+    <label><input type="checkbox" id="i" /> Italic</label>
+    <a href="./spacing.html">Spacing proof</a> <a href="./">Specimen</a>
+  </form>
+  <div class="pair">
+    <div><small>Sans</small></div>
+    <div><small>Serif</small></div>
+  </div>
+
+  <h2>Display</h2>
+  <div class="pair">
+    <div class="sans display">Handgloves in a quiet harbour</div>
+    <div class="serif display">Handgloves in a quiet harbour</div>
+  </div>
+
+  <h2>Paragraphs: 14, 16, 18px</h2>
+  <div class="pair" id="paras"></div>
+
+  <h2>Interface text, 13px</h2>
+  <div class="pair" id="ui"></div>
+
+  <h2>Lookalikes</h2>
+  <div class="pair">
+    <div class="sans look">Il1| O0 rn m cl d<br />a e o g q 5 S</div>
+    <div class="serif look">Il1| O0 rn m cl d<br />a e o g q 5 S</div>
+  </div>
+
+  <h2>Words and capitals</h2>
+  <div class="pair">
+    <div class="sans look">HANDGLOVES Minimum<br />Quixotic Wavy 1969</div>
+    <div class="serif look">HANDGLOVES Minimum<br />Quixotic Wavy 1969</div>
+  </div>
+
+  <script>
+    const text =
+      "Spacing decides whether a paragraph reads as an even grey. Minimum illuminated manuscripts, quaint ownership of mammoth hamburgers, and 1,204 people invited by 11 July. Look for holes, dark spots, and words that break apart.";
+    const row = (cls, size, body) => `<div class="${cls} ${size}">${body}</div>`;
+    document.getElementById("paras").innerHTML = ["p14", "p16", "p18"]
+      .map((c) => row("sans", c, `<p>${text}</p>`) + row("serif", c, `<p>${text}</p>`))
+      .join("");
+    const ui =
+      "Save changes · Cancel · Invite 12 people · $1,204.50 due 11 July · Last synced 14:08, 3 items left";
+    document.getElementById("ui").innerHTML = row("sans", "ui", ui) + row("serif", "ui", ui);
+    document.getElementById("w").oninput = (e) => {
+      document.documentElement.style.setProperty("--w", e.target.value);
+      document.getElementById("o").value = e.target.value;
+    };
+    document.getElementById("i").onchange = (e) =>
+      document.documentElement.style.setProperty("--s", e.target.checked ? "italic" : "normal");
+  </script>
+</html>

@@ -20,7 +20,7 @@
     for (const [family, files] of Object.entries(fonts))
       files.forEach(
         (file, i) =>
-          (faces.textContent += `@font-face { font-family: ${family}; src: url(${file}?${Date.now()}); font-weight: 100 900; font-style: ${i ? "italic" : "normal"}; }\n`),
+          (faces.textContent += `@font-face { font-family: ${family}; src: url(${file}?${Date.now()}); font-weight: 100 950; font-style: ${i ? "italic" : "normal"}; }\n`),
       );
     document.head.append(faces);
   </script>
@@ -106,11 +106,14 @@
       </select></label
     >
     <label
-      >Weight <input type="range" id="w" min="100" max="900" value="400" /><output id="o"
+      >Weight <input type="range" id="w" min="100" max="950" value="400" /><output id="o"
         >400</output
       ></label
     >
     <label><input type="checkbox" id="i" /> Italic</label>
+    <a href="./spacing.html">Spacing proof</a>
+    <a href="./compare.html">Sans vs Serif</a>
+    <a href="./metrics.html">Metrics</a>
   </form>
   <section class="family">
     <small>Sans</small>
@@ -120,11 +123,11 @@
     <small>Mono</small>
     <div style="font-family: KGM">Fresh Alexa hex</div>
   </section>
-  <div class="big">Ready to Glide<br />Quay 1969<br />Alexa Max<br />Fresh kz hex</div>
+  <div class="big">Ready to Compose<br />Quay 1969<br />Alexa Max<br />Fresh kz hex</div>
   <section>
     <p>Save changes &nbsp; Cancel &nbsp; Invite 12 people &nbsp; $1,204.50 due 11 July</p>
     <p style="max-width: 60ch">
-      Glide sets interface text first. Labels, tables and short paragraphs should stay clear at
+      Compose sets interface text first. Labels, tables and short paragraphs should stay clear at
       small sizes, and the same family should still look good when a heading gets large.
     </p>
     <small>Illegal 1Il| O0 rn m cl d, 12px caption: last synced 14:08, 3 items left</small>
@@ -145,10 +148,10 @@ if (total &gt;= 100) return applyDiscount(total);</pre>
     };
     $("f").onchange = (e) => root.setProperty("--f", e.target.value);
     $("i").onchange = (e) => root.setProperty("--s", e.target.checked ? "italic" : "normal");
-    for (let w = 100; w <= 900; w += 100) {
+    for (let w = 100; w <= 950; w += 50) {
       const row = document.createElement("div");
       row.style.fontWeight = w;
-      row.textContent = `${w} Ready to Glide Quay 1969`;
+      row.textContent = `${w} Ready to Compose Quay 1969`;
       $("weights").append(row);
     }
   </script>

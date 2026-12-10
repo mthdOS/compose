@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compose metrics against reading typefaces</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+      margin: 0 auto;
+      max-width: 960px;
+      padding: 24px 24px 80px;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 4px;
+    }
+    p {
+      max-width: 70ch;
+      opacity: 0.7;
+      margin: 0 0 24px;
+    }
+    h2 {
+      font:
+        600 12px/1 system-ui,
+        sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 36px 0 12px;
+      opacity: 0.7;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 140px 1fr 60px;
+      gap: 12px;
+      align-items: center;
+      padding: 3px 0;
+    }
+    .track {
+      position: relative;
+      height: 14px;
+      background: #8882;
+      border-radius: 3px;
+    }
+    .bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 3px;
+      background: #8886;
+    }
+    .compose .bar {
+      background: #4a8cff;
+    }
+    .compose {
+      font-weight: 600;
+    }
+    .band {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      border: 1px dashed #8889;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    small {
+      opacity: 0.6;
+      display: block;
+      margin-top: 4px;
+    }
+  </style>
+  <h1>Compose against reading typefaces</h1>
+  <p>
+    Measured at Regular by scripts/measure.py. Dashed band: the range of the reference serifs
+    (Charter, Georgia, Iowan Old Style). Blue bars are Compose. Run bun run measure to refresh after
+    a build.
+  </p>
+  <div id="out"></div>
+  <script>
+    const metrics = [
+      [
+        "xHeight",
+        "x-height / em",
+        "Height of lowercase relative to the font size. Bigger reads larger at small sizes.",
+      ],
+      ["xToCap", "x-height / cap height", "How tall lowercase is next to capitals."],
+      ["stem", "Stem thickness / em", "Weight of a vertical stroke at Regular."],
+      [
+        "roundContrast",
+        "Round contrast",
+        "o: side thickness over top thickness. Higher means more pen-like variation, which reads as warmer.",
+      ],
+      ["stemToBar", "Stem to bar", "l stem over H crossbar. Same idea, from straight strokes."],
+      ["avgLowercaseAdvance", "Average lowercase width / em", "Wider sets looser and calmer."],
+    ];
+    fetch("metrics.json?" + Date.now())
+      .then((r) => r.json())
+      .then((rows) => {
+        const refs = rows.filter((r) => r.kind === "serif");
+        const html = metrics.map(([key, label, note]) => {
+          const max = Math.max(...rows.map((r) => r[key])) * 1.1;
+          const lo = Math.min(...refs.map((r) => r[key])),
+            hi = Math.max(...refs.map((r) => r[key]));
+          const bars = rows
+            .map(
+              (r) =>
+                `<div class="row ${r.kind}"><span>${r.name}</span><div class="track"><div class="bar" style="width:${(r[key] / max) * 100}%"></div><div class="band" style="left:${(lo / max) * 100}%;width:${((hi - lo) / max) * 100}%"></div></div><output>${r[key]}</output></div>`,
+            )
+            .join("");
+          return `<h2>${label}</h2>${bars}<small>${note}</small>`;
+        });
+        document.getElementById("out").innerHTML = html.join("");
+      });
+  </script>
+</html>

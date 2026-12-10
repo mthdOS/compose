@@ -3,7 +3,9 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["fontmake==3.12.2", "fonttools==4.69.1", "glyphslib==6.17.2", "ufo2ft==3.11.0", "ufolib2==0.19.1", "brotli==1.2.1"]
 # ///
-"""Build Compose Sans, Serif and Mono from sources/, applying sources/design.toml.
+"""Build the --try comparison fonts from the old Inter sources, applying sources/design.toml.
+
+The shipped families come from sources/base: import-base.py (Sans, Mono) and draw-serif.py (Serif).
 
 Writes fonts/<Family>/variable/*.ttf and fonts/<Family>/webfonts/*.woff2.
 Intermediates, and the --try comparison fonts, go to build/.
@@ -28,7 +30,6 @@ from serifs import add_contrast, add_serifs
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "sources", ROOT / "build"
 CFG = tomllib.loads((SRC / "design.toml").read_text())
-REPO = "https://github.com/mthdOS/glide"
 WEIGHTS = {100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium",
            600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black"}
 
@@ -110,9 +111,9 @@ def set_names(font, family, italic, credit):
     for nid in (7, 16, 17, 21, 22, 25):
         name.removeNames(nameID=nid)
     upstream = name.getDebugName(0)
-    values = {0: f"{upstream}. Modifications copyright 2026 Kyomi ({REPO})", 1: family, 2: style,
+    values = {0: f"{upstream}. Modifications copyright 2026 Pages", 1: family, 2: style,
               3: f"{CFG['version']};{ps}{ps_style}", 4: f"{family} {style}", 5: f"Version {CFG['version']}",
-              6: ps + ps_style, 8: "Kyomi", 10: credit, 11: REPO, 25: ps + ("Italic" if italic else "")}
+              6: ps + ps_style, 8: "Pages", 10: credit, 25: ps + ("Italic" if italic else "")}
     for nid, value in values.items():
         name.setName(value, nid, 3, 1, 0x409)
     font["head"].fontRevision = float(CFG["version"])
@@ -191,15 +192,8 @@ def try_ideas():
 def main():
     if "--try" in sys.argv:
         return try_ideas()
-    for style in ("Roman", "Italic"):
-        italic = style == "Italic"
-        sans = build_sans(style, CFG["quirks"])
-        mono = compile_variable("mono", style, CFG["quirks"])
-        match_sans(mono, sans)
-        set_names(mono, family_name("Mono"), italic, "Modified version of Geist Mono by Vercel and Basement Studio.")
-        release(mono, family_name("Mono"), italic)
-        release(sans, family_name("Sans"), italic)
-        release(build_sans(style, CFG["quirks"], serif=True), family_name("Serif"), italic)
+    sys.exit("Compose Sans and Mono come from scripts/import-base.py, Compose Serif from scripts/draw-serif.py. "
+             "This script only builds the --try comparison fonts from the old Inter sources.")
 
 
 if __name__ == "__main__":

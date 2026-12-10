@@ -1,4 +1,4 @@
-"""Glide's signature details, drawn in code.
+"""Compose's signature details, drawn in code.
 
 An idea is one rule applied to several letters. Each letter has a function that takes a
 Master (one weight's drawing) and returns (paths, width). The same steps run on every
