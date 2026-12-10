@@ -179,6 +179,35 @@ def tailed(rows):
     return pts, end, x1
 
 
+TAILED_LIGATURES = ("f_l", "f_f_l")
+
+
+def splice_tail(rows_by_contour):
+    """The ligature's contours with its last stem's foot turned into the l's tail, or None if no stem is found. The
+    stem is the rightmost one standing on the baseline: its four corners are taken as a plain l's bar."""
+    out = [list(c) for c in rows_by_contour]
+    best = None
+    for k, rows in enumerate(out):
+        n = len(rows)
+        for i in range(n):
+            tl, tr, br, bl = rows[i - 2], rows[i - 1], rows[i], rows[(i + 1) % n]
+            if not all(p[2] for p in (tl, tr, br, bl)) or abs(br[1]) > 2 or abs(bl[1]) > 2 or bl[0] >= br[0]:
+                continue
+            if tl[1] < 600 or abs(tl[1] - tr[1]) > 2:  # a full-height stem: a top at the ascender
+                continue
+            if best is None or br[0] > best[2][0]:
+                best = (k, i, br)
+    if best is None:
+        return None
+    k, i, _ = best
+    rows, n = out[k], len(out[k])
+    tl, tr, br, bl = rows[i - 2], rows[i - 1], rows[i], rows[(i + 1) % n]
+    pts, _, _ = tailed((bl, tl, tr, br))
+    j = (i + 1) % n
+    out[k] = (rows[:i] + pts[2:] + rows[j + 1:]) if j > i else (rows[j + 1:i] + pts[2:])
+    return out
+
+
 def tail(font):
     """Give l a tail so it cannot be mistaken for a capital I or a figure 1. Returns the names it changed."""
     if "gvar" not in font or "wght" not in {a.axisTag for a in font["fvar"].axes}:
@@ -208,6 +237,16 @@ def tail(font):
         else:  # every l-based glyph widens by the l's own change
             advances = [o + d for o, d in zip(old, drops)]
         put(font, name, new, advances)
+        fixed.append(name)
+    for name in TAILED_LIGATURES:  # the l at the end of a ligature is part of one outline with the f before it
+        if name not in glyf.keys() or glyf[name].isComposite() or not drops:
+            continue
+        both = [contours(m["glyf"][name], m["glyf"]) for m in (font, thin, heavy)]
+        spliced = [splice_tail(c) for c in both]
+        if any(s is None for s in spliced) or len({tuple(len(c) for c in s) for s in spliced}) != 1:
+            continue
+        new = [tuple(spliced[m][k] for m in range(3)) for k in range(len(spliced[0]))]
+        put(font, name, new, [m["hmtx"][name][0] + d for m, d in zip((font, thin, heavy), drops)])
         fixed.append(name)
     if fixed and "HVAR" in font:
         del font["HVAR"]  # advances now live in gvar's phantom points; the two agree wherever both exist

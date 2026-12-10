@@ -227,6 +227,90 @@ def gap(face, left, right, advance, lo, hi):
     return float(np.mean(np.maximum(d, -DEPTH * xh)) / xh), bool(np.any(d < 0))
 
 
+PUNCT = ".,?!"
+TARGETS = ROOT / "sources" / "kern-targets.json"  # per-pair gap ratios of the references, from kern-targets.py
+
+
+def kern_gap(face, text, features=""):
+    """(optical gap, touching) of a pair the way kerning sees it: over the rows both letters share at body height.
+    Two capitals, or a capital and a mark, are read up to cap height; anything with a lowercase letter only up to
+    the x-height, so a capital's overhang above a lowercase letter is not taken for space."""
+    glyphs = shape(face, text, features)
+    if len(glyphs) != 2:
+        return None
+    (a, adv_a, _), (b, _, _) = glyphs
+    tall = text[0].isupper() and (text[1].isupper() or text[1] in PUNCT)
+    return gap(face, a, b, adv_a, 0, face.cap if tall else face.xh)
+
+
+def kern_base(face, lower):
+    """The gap a pair is compared with: the geometric mean of n-n and o-o (H-H and O-O for anything with a
+    capital), so a font that sets its rounds a little closer or wider than its stems is not read as mis-kerned."""
+    bases = face.__dict__.setdefault("_kern_base", {})
+    if lower not in bases:
+        a, b = ("nn", "oo") if lower else ("HH", "OO")
+        bases[lower] = math.sqrt(kern_gap(face, a)[0] * kern_gap(face, b)[0])
+    return bases[lower]
+
+
+def kern_ratio(face, text, features=""):
+    """A pair's kerning gap as a share of the font's kern_base."""
+    got = kern_gap(face, text, features)
+    if got is None:
+        return None
+    return max(got[0], 0.02) / kern_base(face, text[0].islower() and text[1].islower()), got[1]
+
+
+def pair_sequence(pairs):
+    """One string that contains every pair as neighbours: a walk through every ordered pair of letters, then the
+    rest, each pair on its own between spaces."""
+    letters = sorted({c for p in pairs for c in p if c.isalpha()})
+    todo, walk, stack = {c: list(letters) for c in letters}, [], [letters[0]]
+    while stack:
+        if todo[stack[-1]]:
+            stack.append(todo[stack[-1]].pop())
+        else:
+            walk.append(stack.pop())
+    rest = [p for p in pairs if not (p[0].isalpha() and p[1].isalpha())]
+    return "".join(reversed(walk)) + " " + " ".join(rest)
+
+
+def pair_ratios(face, pairs):
+    """Each pair's kern_ratio, from one shaping run (ligatures off, so every letter keeps its own glyph)."""
+    text = pair_sequence(pairs)
+    cmd = ["hb-shape", f"--font-file={face.path}", "--output-format=json", "--no-glyph-names",
+           "--features=-liga,-clig,-dlig,-calt,-rlig", f"--text={text}"]
+    out = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+    if len(out) != len(text):
+        raise ValueError(f"{face.label}: shaping merged glyphs, so the pairs cannot be read off")
+    found = {}
+    for i in range(len(text) - 1):
+        p = text[i:i + 2]
+        if p not in pairs or p in found:
+            continue
+        a, b = face.order[out[i]["g"]], face.order[out[i + 1]["g"]]
+        tall = p[0].isupper() and (p[1].isupper() or p[1] in PUNCT)
+        got = gap(face, a, b, out[i]["ax"] * face.k, 0, face.cap if tall else face.xh)[0]
+        found[p] = max(got, 0.02) / kern_base(face, p[0].islower() and p[1].islower())
+    return found
+
+
+def kern_level(ratios, targets):
+    """How much looser (above 0) or tighter than the references a font sets its pairs overall, as the median log
+    ratio over every pair with a target, for lowercase pairs and for pairs with a capital apart. Kerning corrects a
+    pair's departure from this level, not the level itself: that is the font's own spacing, set by its sidebearings."""
+    out = {}
+    for lower in (True, False):
+        logs = [math.log(r / targets[p]) for p, r in ratios.items()
+                if p in targets and (p[0].islower() and p[1].islower()) == lower]
+        out[lower] = float(np.median(logs)) if logs else 0.0
+    return out
+
+
+def kern_targets():
+    return json.loads(TARGETS.read_text()) if TARGETS.exists() else None
+
+
 def pair_gap(face, text, features=""):
     glyphs = shape(face, text, features)
     if len(glyphs) != 2:
@@ -436,20 +520,22 @@ def measure(face):
     uc = [pair_gap(f, p)[0] for p in pairs_uc]
     m["rhythm_lc"], m["rhythm_uc"] = float(np.std(lc) / np.mean(lc)), float(np.std(uc) / np.mean(uc))
     m["gap_lc"], m["gap_uc"] = float(np.mean(lc)), float(np.mean(uc))
-    base_lc, base_uc = pair_gap(f, "nn")[0], pair_gap(f, "HH")[0]
+    # Kerning: how far each listed pair sits from the gap that well-spaced fonts of the same class give it (the median
+    # of the references; 1 if there is no table), as a ratio of the font's own kern_base, once the font's overall
+    # level (kern_level: how loose or tight it sets everything) is taken out.
+    targets = (kern_targets() or {}).get(f.cls if f.cls in ("serif", "sans") else "sans", {})
+    level = kern_level(pair_ratios(f, set(targets)), targets) if targets else {True: 0.0, False: 0.0}
     resid, hits, kerned, per_pair = [], 0, 0, {}
     for p in KERN:
         if f.name(p[0]) is None or f.name(p[1]) is None:
             continue
-        got = pair_gap(f, p)
+        got, raw = kern_ratio(f, p), kern_ratio(f, p, "-kern")
         if got is None:
             continue
-        base = base_lc if p[0].islower() and p[1].islower() else base_uc
-        raw = pair_gap(f, p, "-kern")
-        ratio = max(got[0], 0.02) / base
-        resid.append(abs(math.log(ratio)))
-        hits += int(got[1])
-        kerned += int(raw is not None and abs(raw[0] - got[0]) * xh > 4)
+        ratio, touching = got
+        resid.append(abs(math.log(ratio / targets.get(p, 1.0)) - level[p[0].islower() and p[1].islower()]))
+        hits += int(touching)
+        kerned += int(raw is not None and abs(raw[0] - ratio) * kern_base(f, p[0].islower() and p[1].islower()) * xh > 4)
         per_pair[p] = round(ratio, 2)
     m["kern_resid"], m["kern_collisions"] = float(np.mean(resid)), hits
     m["kern_applied"] = kerned / len(resid)
