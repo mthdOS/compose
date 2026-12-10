@@ -16,10 +16,10 @@ between fold a corner there. Harmonising, as type designers call it, gives every
   * beside a straight edge the point moves no more than half its shorter side, so the curve changes little.
 
 Only points whose direction differs between masters are touched: where every master runs the same way the mix is
-smooth whatever the proportions.
+smooth whatever the proportions. Mono has one weight and no masters; there the pass lines up the two handles at
+any point where a curve turns slightly, a hitch the base left in a few letters (b d m æ ;).
 
-Run after accents.py and before bearings.py (bun run build does all of them). Rewrites fonts/ComposeSans and
-fonts/ComposeSerif in place.
+Run after accents.py and before bearings.py (bun run build does all of them). Rewrites all three families in place.
 """
 import math
 import sys
@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
 AXES = {"thin": (-1.0, -1.0, 0.0), "black": (0.0, 1.0, 1.0)}
 SMOOTH = 3.0      # degrees: a point that turns more than this (beyond what whole-unit coordinates explain) is a corner
+KINK = 15.0       # degrees: in Mono, a turn up to this between two handles is a hitch in a curve, not a corner
 SAME_WAY = 1.0    # degrees: masters that agree this closely on direction mix smoothly whatever their proportions
 LEAST_SHARE = 0.5  # beside a straight edge, a point moves no more than this share of its shorter side
 MARK = "Curves harmonised."
@@ -92,12 +93,57 @@ def harmonise(masters, flags, glyph):
     return out, changed
 
 
+def straighten(glyph):
+    """In a static font, line up the handles on either side of every point where a curve runs through with a slight
+    turn (more than whole-unit rounding explains, no more than KINK): a hitch in what was drawn as one smooth curve.
+    Each handle keeps its length; beside a straight edge the handle takes the edge's direction. Returns how many."""
+    coords, flags = [tuple(map(float, p)) for p in glyph.coordinates], glyph.flags
+    changed = 0
+    for idx in split(glyph):
+        n = len(idx)
+        for k, i in enumerate(idx):
+            a, b = idx[k - 1], idx[(k + 1) % n]
+            if not flags[i] & 1 or (flags[a] & 1 and flags[b] & 1):
+                continue
+            p, pa, pb = coords[i], coords[a], coords[b]
+            u, v = (p[0] - pa[0], p[1] - pa[1]), (pb[0] - p[0], pb[1] - p[1])
+            lu, lv = math.hypot(*u), math.hypot(*v)
+            if lu < 1 or lv < 1:
+                continue
+            turn = angle(u, v)
+            if turn <= SMOOTH + math.degrees(math.atan(0.71 / lu) + math.atan(0.71 / lv)) or turn > KINK:
+                continue
+            if flags[a] & 1:      # a straight edge comes in: the handle out follows it
+                d = (u[0] / lu, u[1] / lu)
+            elif flags[b] & 1:    # a straight edge goes out: the handle in follows it
+                d = (v[0] / lv, v[1] / lv)
+            else:
+                d = (u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv)
+                d = (d[0] / math.hypot(*d), d[1] / math.hypot(*d))
+            if not flags[a] & 1:
+                coords[a] = (p[0] - d[0] * lu, p[1] - d[1] * lu)
+            if not flags[b] & 1:
+                coords[b] = (p[0] + d[0] * lv, p[1] + d[1] * lv)
+            changed += 1
+    glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in coords])
+    return changed
+
+
 def run(path):
     font = TTFont(path)
     name = font["name"]
     if MARK in (name.getDebugName(10) or ""):
         sys.exit(f"{path.name} is already harmonised: rebuild it first (bun run build)")
-    glyf, gvar = font["glyf"], font["gvar"]
+    glyf, gvar = font["glyf"], font.get("gvar")
+    if gvar is None:  # Mono: one weight, so nothing to keep in step, but the base left a few hitches in its curves
+        fixed = {g: straighten(glyf[g]) for g in font.getGlyphOrder()
+                 if not glyf[g].isComposite() and glyf[g].numberOfContours > 0}
+        for g in (g for g, n in fixed.items() if n):
+            glyf[g].recalcBounds(glyf)
+        save(font, path)
+        print(f"{path.relative_to(ROOT)}: {sum(fixed.values())} points straightened in"
+              f" {sum(1 for n in fixed.values() if n)} glyphs")
+        return
     instances = {k: instantiateVariableFont(TTFont(path), {"wght": w}, inplace=False)["glyf"]
                  for k, w in WEIGHTS.items()}
     total = glyphs = 0
@@ -121,17 +167,21 @@ def run(path):
             for key, axis in AXES.items()]
         total += changed
         glyphs += 1
-    for rec in [r for r in name.names if r.nameID == 10]:
+    save(font, path)
+    print(f"{path.relative_to(ROOT)}: {total} points harmonised in {glyphs} glyphs")
+
+
+def save(font, path):
+    for rec in [r for r in font["name"].names if r.nameID == 10]:
         rec.string = f"{rec.toUnicode()} {MARK}"
     woff2 = path.parent.parent / "webfonts" / (path.stem.split("[")[0].removesuffix("-Italic") + (
         "-VariableItalic" if "Italic" in path.stem else "-Variable") + ".woff2")
     for target, flavor in ((path, None), (woff2, "woff2")):
         font.flavor = flavor
         font.save(target)
-    print(f"{path.relative_to(ROOT)}: {total} points harmonised in {glyphs} glyphs")
 
 
 if __name__ == "__main__":
-    for family in ("ComposeSans", "ComposeSerif"):
+    for family in ("ComposeSans", "ComposeSerif", "ComposeMono"):
         for path in sorted((ROOT / "fonts" / family / "variable").glob("*.ttf")):
             run(path)

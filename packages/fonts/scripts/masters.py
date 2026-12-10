@@ -81,7 +81,7 @@ def put(font, name, new, advances=None, overlap=False):
     """Write a simple glyph from its contours in the three masters: new is a list of (regular, thin, heavy) contours.
     advances is None to keep the glyph's phantom-point deltas, else the (regular, thin, heavy) advance widths.
     overlap marks the contours as overlapping, for glyphs whose parts are drawn over each other."""
-    glyf, gvar = font["glyf"], font["gvar"]
+    glyf, gvar = font["glyf"], font.get("gvar")  # a static font (Mono) has no gvar: its three masters are the same
     rows = [[p for c in new for p in c[k]] for k in range(3)]
     ends, total = [], -1
     for c in new:
@@ -97,6 +97,10 @@ def put(font, name, new, advances=None, overlap=False):
     fresh.program = ttProgram.Program()
     fresh.program.fromBytecode(b"")
     fresh.recalcBounds(glyf)
+    if gvar is None:
+        glyf[name] = fresh
+        font["hmtx"][name] = (round(advances[0]) if advances else font["hmtx"][name][0], round(fresh.xMin))
+        return
     phantoms = {tuple(t.axes["wght"]): t.coordinates[-4:] for t in gvar.variations[name]}
     glyf[name] = fresh
     if advances:
@@ -110,6 +114,8 @@ def put(font, name, new, advances=None, overlap=False):
 
 
 def split_masters(font):
+    if "fvar" not in font:
+        return [font, font]  # a static font is its own thin and heavy master
     axes = {a.axisTag: a for a in font["fvar"].axes}
     pins = {tag: a.defaultValue for tag, a in axes.items()}
     return [instantiateVariableFont(font, {**pins, "wght": axes["wght"].minValue if k == 0 else axes["wght"].maxValue},

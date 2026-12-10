@@ -55,7 +55,15 @@ REFERENCES = [  # (family, class, [file names], regular-style names)
     ("Helvetica Neue", "sans", ["HelveticaNeue.ttc"]), ("Avenir", "sans", ["Avenir.ttc"]),
     ("Gill Sans", "sans", ["GillSans.ttc"]), ("Tahoma", "sans", ["Tahoma.ttf"]),
     ("Trebuchet MS", "sans", ["Trebuchet MS.ttf"]),
+    ("Menlo", "mono", ["Menlo.ttc"]), ("SF Mono", "mono", ["SFNSMono.ttf"]), ("Monaco", "mono", ["Monaco.ttf"]),
+    ("Courier New", "mono", ["Courier New.ttf"]), ("Andale Mono", "mono", ["Andale Mono.ttf"]),
+    ("PT Mono", "mono", ["PTMono.ttc"]),
 ]
+
+
+def group(cls):
+    """Monospaced faces are only measured against each other: a fixed advance changes what spacing means."""
+    return "mono" if cls == "mono" else "text"
 TUNED = {"adv_xh", "contrast", "tilt", "mouth", "xh_cap"}  # things Compose was shaped toward in this project
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 MARKS = ".,:;!?'\"()-&@#$%"
@@ -664,7 +672,8 @@ def main():
         label = family
         faces[label] = Face(label, cls, static_instance(font, 400, label))
     refs = list(faces)
-    compose = {"Compose Sans": compose_face("Sans", 400), "Compose Serif": compose_face("Serif", 400)}
+    compose = {"Compose Sans": compose_face("Sans", 400), "Compose Serif": compose_face("Serif", 400),
+               "Compose Mono": compose_face("Mono", 400)}
     result = {"weights": WEIGHTS, "references": refs, "letters": {}, "metrics": {}, "scores": {}}
 
     # Letter-by-letter audit of every Compose face and weight.
@@ -703,12 +712,9 @@ def main():
     def table(skip=frozenset(), weights=None):
         rows = {}
         for label in metrics:
-            if label in compose:
-                pool = [metrics[r] for r in refs if metrics[r]["class"] == metrics[label]["class"]]
-                wide = [metrics[r] for r in refs]
-            else:
-                pool = [metrics[r] for r in refs if r != label and metrics[r]["class"] == metrics[label]["class"]]
-                wide = [metrics[r] for r in refs if r != label]
+            peers = [r for r in refs if r != label and group(metrics[r]["class"]) == group(metrics[label]["class"])]
+            pool = [metrics[r] for r in peers if metrics[r]["class"] == metrics[label]["class"]]
+            wide = [metrics[r] for r in peers]
             # Objective metrics rank against everyone; taste metrics fit against the same class.
             cats, overall = {}, None
             cats_w, _ = score(metrics[label], wide, weights, skip)
@@ -742,7 +748,7 @@ def main():
     for drop in refs:
         keep = [r for r in refs if r != drop]
         for c in compose:
-            pool = [metrics[r] for r in keep]
+            pool = [metrics[r] for r in keep if group(metrics[r]["class"]) == group(metrics[c]["class"])]
             cls = [metrics[r] for r in keep if metrics[r]["class"] == metrics[c]["class"]]
             cw, _ = score(metrics[c], pool)
             cc, _ = score(metrics[c], cls)

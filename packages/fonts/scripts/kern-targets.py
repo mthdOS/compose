@@ -31,7 +31,7 @@ spec.loader.exec_module(kern)
 def main():
     pairs = set(kern.pair_list()) | set(audit.KERN)
     ratios = {"serif": {p: [] for p in pairs}, "sans": {p: [] for p in pairs}}
-    for family, cls, files in audit.REFERENCES:
+    for family, cls, files in (r for r in audit.REFERENCES if r[1] != "mono"):  # monospaced fonts do not kern
         font = audit.find_font(files, family)
         if font is None:
             raise SystemExit(f"{family} is not installed: the targets need every reference font")

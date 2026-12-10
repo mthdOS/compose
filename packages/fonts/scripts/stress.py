@@ -11,7 +11,7 @@ type designer would, so the tangents stay horizontal and vertical. The outer con
 and silhouette are untouched.
 
 Run after import-base.py and draw-serif.py, before soften.py (bun run build does all of them). Settings
-are at the top of the file. Rewrites fonts/ComposeSans and ComposeSerif roman files in place.
+are at the top of the file. Rewrites the roman files of all three families in place.
 """
 import sys
 from pathlib import Path
@@ -39,6 +39,11 @@ ROUNDS = {
     "c": {"chain": (21, 37, 25, 29, 33), "limit": 0.06},
     "C": {"chain": (16, 34, 20, 25, 30), "limit": 0.06},
 }
+# Mono's outlines number their points differently: its e has the eye second, and its c and C chains sit elsewhere.
+MONO = {**ROUNDS,
+        "e": {**ROUNDS["e"], "contour": 1},
+        "c": {"chain": (27, 63, 37, 45, 54), "limit": 0.06},
+        "C": {"chain": (9, 43, 17, 26, 34), "limit": 0.06}}
 MARK = "Stress tilted."
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
 
@@ -133,12 +138,14 @@ def stress(path):
     name = font["name"]
     if MARK in (name.getDebugName(10) or ""):
         sys.exit(f"{path.name} already has its stress tilted: rebuild it first (bun run build)")
-    glyf, gvar = font["glyf"], font["gvar"]
-    masters = {key: instantiateVariableFont(TTFont(path), {"wght": w}, inplace=False)["glyf"]
-               for key, w in WEIGHTS.items()}
-    for gname, spec in ROUNDS.items():
+    glyf, gvar = font["glyf"], font.get("gvar")
+    if gvar is None:  # Mono is a single static weight: it is its own only master
+        masters, rounds = {"regular": glyf}, MONO
+    else:
+        masters, rounds = {key: instantiateVariableFont(TTFont(path), {"wght": w}, inplace=False)["glyf"]
+                           for key, w in WEIGHTS.items()}, ROUNDS
+    for gname, spec in rounds.items():
         glyph = glyf[gname]
-        old = {tuple(v.axes["wght"]): v for v in gvar.variations[gname] if "wght" in v.axes}
         shifted = {}
         for key, g in masters.items():
             coords = [(float(x), float(y)) for x, y in g[gname].coordinates]
@@ -155,6 +162,9 @@ def stress(path):
             shifted[key] = new
         glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in shifted["regular"]])
         glyph.recalcBounds(glyf)
+        if gvar is None:
+            continue
+        old = {tuple(v.axes["wght"]): v for v in gvar.variations[gname] if "wght" in v.axes}
         variations = []
         for key, axis in (("thin", (-1.0, -1.0, 0.0)), ("black", (0.0, 1.0, 1.0))):
             deltas = [(round(x) - round(x0), round(y) - round(y0))
@@ -170,7 +180,7 @@ def stress(path):
     print(f"{path.relative_to(ROOT)}: {len(ROUNDS)} letters tilted (lean {LEAN}, limit {LIMIT})")
 
 
-for family in ("ComposeSans", "ComposeSerif"):
+for family in ("ComposeSans", "ComposeSerif", "ComposeMono"):
     for path in sorted((ROOT / "fonts" / family / "variable").glob("*.ttf")):
         if "Italic" not in path.stem:
             stress(path)

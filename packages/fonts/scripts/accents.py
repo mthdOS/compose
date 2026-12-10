@@ -12,7 +12,7 @@ old closed eye. This pass finds, in the base font, which contours of each accent
 swaps them for the plain letter as it is now, moved by however far the letter's body moved. The accent contours stay
 as they are. Advance widths follow the plain letter.
 
-Run after fair.py and before bearings.py (bun run build does all of them). Rewrites Sans and Serif in place.
+Run after fair.py and before bearings.py (bun run build does all of them). Rewrites all three families in place.
 """
 import sys
 import unicodedata
@@ -25,7 +25,8 @@ from masters import contours, prepare, put, split_masters
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "base"
-FAMILIES = ("ComposeSans", "ComposeSerif")
+FAMILIES = ("ComposeSans", "ComposeSerif", "ComposeMono")
+SOURCES = {"ComposeMono": "base-mono.ttf"}  # the others come from base-variable(-italic).ttf
 MARK = "Accents matched."
 SAME = 1.0  # units: two contours are the same drawing when no point differs by more than this
 
@@ -75,8 +76,12 @@ def seat(mark, merged):
                 line.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
     line = np.array(line)
     dy = min(p[1] for c in merged for p in c) - lowest
+    # start from the mark's foot under the merged outline's: a mark glyph may be drawn anywhere (Mono's sit left of
+    # the origin, as combining marks do)
+    below = [p[0] for c in merged for p in c if p[1] < 0]
+    guess = round(((min(below) + max(below)) / 2 - (spots[:, 0].min() + spots[:, 0].max()) / 2) / 2) * 2
     best = None
-    for dx in np.arange(-400, 401, 2.0):
+    for dx in np.arange(guess - 300, guess + 301, 2.0):
         moved = spots + (dx, dy)
         cost = np.sqrt(((moved[:, None] - line[None]) ** 2).sum(-1)).min(axis=1).sum()
         if best is None or cost < best[0]:
@@ -93,7 +98,9 @@ def rebuild(path):
     name = font["name"]
     if MARK in (name.getDebugName(10) or ""):
         sys.exit(f"{path.name} is already matched: rebuild it first (bun run build)")
-    original = TTFont(SRC / ("base-variable-italic.ttf" if "Italic" in path.stem else "base-variable.ttf"))
+    family = path.parent.parent.name
+    original = TTFont(SRC / SOURCES.get(family, "base-variable-italic.ttf" if "Italic" in path.stem
+                                        else "base-variable.ttf"))
     prepare(original)  # the same corrections the family was built from, so the plain letters' old outlines line up
     before = (original, *split_masters(original))
     now = (font, *split_masters(font))
@@ -106,7 +113,7 @@ def rebuild(path):
         plain = cmap[ord(parts[0])]
         if glyf[accented].isComposite() or glyf[plain].isComposite() or not glyf[accented].numberOfContours:
             continue
-        if accented not in original["glyf"].keys() or accented not in font["gvar"].variations:
+        if accented not in original["glyf"].keys() or ("gvar" in font and accented not in font["gvar"].variations):
             continue
         old_plain = [contours(m["glyf"][plain], m["glyf"]) for m in before]
         old_accented = [contours(m["glyf"][accented], m["glyf"]) for m in before]
@@ -154,7 +161,12 @@ def rebuild(path):
         if any(len(c) != 1 for c in old_slashed) or any(len(c) != len(old_plain[0]) for c in old_plain[:1]):
             continue
         new, advances = [], []
-        shifts = [old_slashed[k][0][0][0] - old_plain[k][0][0][0] for k in range(3)]  # how far the bar sits right of the plain letter's
+        static = "gvar" not in font
+        if static:  # Mono's slashed letters start elsewhere on the outline: line up the leftmost baseline points
+            foot = lambda rows: min(p[0] for c in rows for p in c if p[1] == min(q[1] for d in rows for q in d))
+            shifts = [foot(old_slashed[k]) - foot(old_plain[k]) for k in range(3)]
+        else:
+            shifts = [old_slashed[k][0][0][0] - old_plain[k][0][0][0] for k in range(3)]  # how far the bar sits right of the plain letter's
         for i in range(len(cur_plain[0])):
             new.append(tuple([(x + shifts[k], y, on) for x, y, on in cur_plain[k][i]] for k in range(3)))
         stroke = []
@@ -163,6 +175,8 @@ def rebuild(path):
             top = max(p[1] for p in merged)
             edges = {merged[0][0], next(p[0] for p in merged if p[1] == top and p[0] != merged[0][0])}  # the bar's sides
             moved = [(x + shifts[k], y) for c in old_plain[k] for x, y, _ in c]
+            if static:  # the stem's sides: every x the plain letter has
+                edges = {x for x, _ in moved}
             pts = [p for p in merged if p[0] not in edges
                    and all(abs(p[0] - x) > 2 or abs(p[1] - y) > 2 for x, y in moved)]
             pts = sorted(pts, key=lambda p: p[0])  # what is left is the slash's four corners
