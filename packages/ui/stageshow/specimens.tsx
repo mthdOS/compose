@@ -424,7 +424,7 @@ function CalendarSpecimen() {
   const [selected, setSelected] = useState<Date | undefined>(undefined);
   return (
     <div className="flex justify-center">
-      <Calendar mode="single" onSelect={setSelected} selected={selected} />
+      <Calendar fixedWeeks mode="single" onSelect={setSelected} selected={selected} />
     </div>
   );
 }

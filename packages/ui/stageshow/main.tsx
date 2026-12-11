@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { planBento, type Span, type TileSpec } from "./layout";
+import { planBento, type Kind, type Need } from "./layout";
 import { SPECIMENS } from "./specimens";
 import "./styles.css";
 
@@ -54,59 +54,35 @@ const ITEMS = shuffled([
   { group: "Actions and inputs", title: "Theme", body: <ThemeSwitch /> },
 ]);
 
-const one: Span = { w: 1, h: 1 };
-const wide: Span = { w: 2, h: 1 };
-const square: Span = { w: 2, h: 2 };
-
 /**
- * Each primitive's box, sized to what it holds so nothing sits lost in a big tile or is squeezed into
- * a small one: a badge or a trigger gets one cell, a field or a slider a wide one, a card or an
- * accordion a square, a calendar a tall one. The ladder is the larger boxes it may grow into when the
- * grid has cells to spare; small primitives never grow. Cells are close to golden rectangles, so the
- * boxes are too.
+ * How each primitive uses its box. Most keep their own size and sit centred (buttons, badges, switches,
+ * a calendar). Fields, cards and the like keep their height and stretch across the box; a textarea and
+ * a scroll area fill it, so they only ever grow as far as the box around them.
  */
-const SPECS: Record<string, TileSpec> = {
-  Calendar: { base: { w: 2, h: 3 }, ladder: [{ w: 3, h: 3 }] },
-  "Scroll area": { base: { w: 1, h: 2 }, ladder: [square, { w: 2, h: 3 }] },
-  Textarea: {
-    base: square,
-    ladder: [
-      { w: 3, h: 2 },
-      { w: 3, h: 3 },
-    ],
-  },
-  Accordion: {
-    base: square,
-    ladder: [
-      { w: 3, h: 2 },
-      { w: 3, h: 3 },
-    ],
-  },
-  Card: {
-    base: square,
-    ladder: [
-      { w: 3, h: 2 },
-      { w: 3, h: 3 },
-    ],
-  },
-  Table: { base: { w: 3, h: 2 }, ladder: [{ w: 3, h: 3 }] },
-  Tabs: { base: wide, ladder: [square] },
-  Slider: { base: wide, ladder: [square] },
-  Progress: { base: wide, ladder: [square] },
-  Input: { base: wide, ladder: [] },
-  Select: { base: wide, ladder: [] },
-  "Native select": { base: wide, ladder: [] },
-  "Number field": { base: wide, ladder: [] },
-  Autocomplete: { base: wide, ladder: [] },
-  Combobox: { base: wide, ladder: [] },
-  "OTP field": { base: wide, ladder: [] },
-  Scrubber: { base: wide, ladder: [] },
-  Pagination: { base: wide, ladder: [] },
-  Breadcrumb: { base: wide, ladder: [] },
-};
+const FLUID = new Set([
+  "Accordion",
+  "Autocomplete",
+  "Card",
+  "Combobox",
+  "Input",
+  "Native select",
+  "Number field",
+  "Progress",
+  "Scrubber",
+  "Select",
+  "Slider",
+  "Table",
+  "Tabs",
+]);
+const FILL = new Set(["Scroll area", "Textarea"]);
 
-/** Everything else (buttons, triggers, badges, switches, checkboxes) holds little and gets one cell. */
-const SPEC_LIST: TileSpec[] = ITEMS.map((item) => SPECS[item.title] ?? { base: one, ladder: [] });
+const kindOf = (title: string): Kind =>
+  FILL.has(title) ? "fill" : FLUID.has(title) ? "fluid" : "fixed";
+
+/** Width a stretching primitive is measured at: a comfortable reading width for a field. */
+const FLUID_WIDTH = 224;
+/** The least a fill primitive needs, since it takes whatever box it is given. */
+const FILL_MIN = { w: 120, h: 90 };
 
 /** One seed per page load: the layout is random each visit, but steady while the window is resized. */
 const SEED = Math.floor(Math.random() * 2 ** 31);
@@ -128,13 +104,13 @@ function useViewport(): { width: number; height: number } {
  * Shrinks a primitive that is taller or wider than its tile, so nothing is cut off. Scaling is a
  * transform on an inner box sized to the tile divided by the scale, so fill-width controls still fill it.
  */
-function Fit({ children }: { children: ReactNode }) {
+function Fit({ children, fill }: { children: ReactNode; fill: boolean }) {
   const body = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const frame = body.current;
     const box = inner.current;
-    if (!frame || !box) return;
+    if (!frame || !box || fill) return;
     const fit = () => {
       box.style.setProperty("--z", "1");
       const scale = Math.min(
@@ -148,7 +124,7 @@ function Fit({ children }: { children: ReactNode }) {
     const observer = new ResizeObserver(fit);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, []);
+  }, [fill]);
   return (
     <div className="tile-body" ref={body}>
       <div className="tile-fit" ref={inner}>
@@ -158,9 +134,58 @@ function Fit({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Measures every primitive once, off screen and unscaled, so each tile can be sized to what it holds.
+ * It waits for the fonts, since text width decides the box.
+ */
+function Probe({ onMeasure }: { onMeasure: (needs: Need[]) => void }) {
+  const boxes = useRef<(HTMLDivElement | null)[]>([]);
+  useLayoutEffect(() => {
+    let live = true;
+    const measure = () => {
+      if (!live) return;
+      onMeasure(
+        ITEMS.map((item, index) => {
+          const box = boxes.current[index]!;
+          const kind = kindOf(item.title);
+          if (kind === "fill") return { kind, ...FILL_MIN };
+          return { kind, w: Math.ceil(box.scrollWidth), h: Math.ceil(box.scrollHeight) };
+        }),
+      );
+    };
+    void (document.fonts?.ready ?? Promise.resolve()).then(measure);
+    return () => {
+      live = false;
+    };
+  }, [onMeasure]);
+  return (
+    <div aria-hidden="true" className="probe" inert>
+      {ITEMS.map((item, index) => (
+        <div
+          className="tile-fit"
+          key={item.title}
+          ref={(node) => {
+            boxes.current[index] = node;
+          }}
+          style={{
+            inlineSize: kindOf(item.title) === "fixed" ? "max-content" : `${FLUID_WIDTH}px`,
+          }}
+        >
+          {item.body}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Stageshow() {
   const { width, height } = useViewport();
-  const plan = useMemo(() => planBento(width, height, SPEC_LIST, SEED), [width, height]);
+  const [needs, setNeeds] = useState<Need[] | null>(null);
+  const plan = useMemo(
+    () => (needs ? planBento(width, height, needs, SEED) : null),
+    [width, height, needs],
+  );
+  if (!plan) return <Probe onMeasure={setNeeds} />;
 
   const place = (p: { col: number; row: number; w: number; h: number }): CSSProperties => ({
     gridColumn: `${p.col} / span ${p.w}`,
@@ -183,13 +208,14 @@ function Stageshow() {
           <section
             aria-label={specimen.title}
             className="tile"
+            data-kind={kindOf(specimen.title)}
             key={specimen.title}
             style={{
               ...stagger(index < MIDDLE ? index : index + 1),
               ...place(plan.tiles[index]!),
             }}
           >
-            <Fit>{specimen.body}</Fit>
+            <Fit fill={kindOf(specimen.title) === "fill"}>{specimen.body}</Fit>
           </section>
         ))}
         <header className="tile tile-hero" style={{ ...stagger(MIDDLE), ...place(plan.hero) }}>
