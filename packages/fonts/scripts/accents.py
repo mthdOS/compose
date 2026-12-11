@@ -12,7 +12,7 @@ old closed eye. This pass finds, in the base font, which contours of each accent
 swaps them for the plain letter as it is now, moved by however far the letter's body moved. The accent contours stay
 as they are. Advance widths follow the plain letter.
 
-Run after fair.py and before bearings.py (bun run build does all of them). Rewrites Sans and Serif in place.
+Run after fair.py and before bearings.py (bun run build does all of them). Rewrites all three families in place.
 """
 import sys
 import unicodedata
@@ -25,7 +25,8 @@ from masters import contours, prepare, put, split_masters
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "base"
-FAMILIES = ("ComposeSans", "ComposeSerif")
+FAMILIES = ("ComposeSans", "ComposeSerif", "ComposeMono")
+SOURCES = {"ComposeMono": "base-mono.ttf"}  # the others come from base-variable(-italic).ttf
 MARK = "Accents matched."
 SAME = 1.0  # units: two contours are the same drawing when no point differs by more than this
 
@@ -75,13 +76,72 @@ def seat(mark, merged):
                 line.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
     line = np.array(line)
     dy = min(p[1] for c in merged for p in c) - lowest
+    # start from the mark's foot under the merged outline's: a mark glyph may be drawn anywhere (Mono's sit left of
+    # the origin, as combining marks do)
+    below = [p[0] for c in merged for p in c if p[1] < 0]
+    guess = round(((min(below) + max(below)) / 2 - (spots[:, 0].min() + spots[:, 0].max()) / 2) / 2) * 2
     best = None
-    for dx in np.arange(-400, 401, 2.0):
+    for dx in np.arange(guess - 300, guess + 301, 2.0):
         moved = spots + (dx, dy)
         cost = np.sqrt(((moved[:, None] - line[None]) ** 2).sum(-1)).min(axis=1).sum()
         if best is None or cost < best[0]:
             best = (cost, dx)
     return best[1], dy
+
+
+OGONEK = 0x328
+FIT = 50.0     # units: an ogonek corner this close to a corner of the letter on the baseline is meant to meet it
+SPAN = 0.4     # an ogonek is stretched to a stem foot only if that changes its width by less than this share
+
+
+def crossings(rows):
+    """Where a closed contour of (x, y, on) rows crosses the baseline: the x of each crossing."""
+    n = len(rows)
+    start = next(k for k in range(n) if rows[k][2])
+    pts, k = [rows[start][:2]], 1
+    while k <= n:
+        p, q = rows[(start + k) % n], rows[(start + k + 1) % n]
+        if p[2]:
+            pts.append(p[:2])
+            k += 1
+            continue
+        end = q[:2] if q[2] else ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        a = pts[-1]
+        pts += [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * p[0] + t * t * end[0],
+                 (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * p[1] + t * t * end[1]) for t in np.linspace(0.1, 1, 10)]
+        k += 2 if q[2] else 1
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if (y0 > 0) != (y1 > 0) and y0 != y1:
+            out.append(x0 + (x1 - x0) * (0 - y0) / (y1 - y0))
+    return out
+
+
+def join(mark, body):
+    """An ogonek fitted to the letter it hangs from: its corner on the baseline moved onto the letter's nearest corner
+    there and, where the letter stands on a stem foot about as wide as the ogonek's top, the ogonek stretched
+    sideways to cover that foot, so the stem's edges run straight into the ogonek's at every weight. The base placed
+    the ogonek against its own letters, whose feet the serifs, stress and weights since have moved: Serif Italic ų's
+    ogonek stood 15 units right of its stem, a spur at every weight, and Į's stem outgrew its ogonek at Black.
+    mark: [(x, y, on)] for each contour of the ogonek; body: the same for the letter. Returns the ogonek."""
+    corners = sorted({p[0] for c in body for p in c if p[2] and abs(p[1]) <= 1})
+    tips = [p[0] for c in mark for p in c if p[2] and abs(p[1]) <= 1]
+    if not corners or len(tips) != 1:
+        return mark
+    tip = tips[0]
+    right = min(corners, key=lambda x: abs(x - tip))
+    if abs(right - tip) > FIT:
+        return mark
+    scale = 1.0
+    left_edge = [x for c in mark for x in crossings(c) if x < tip - 1]
+    if left_edge:
+        width = tip - min(left_edge)
+        feet = [x for x in corners if x < right and abs((right - x) / width - 1) < SPAN]
+        if feet:
+            scale = (right - max(feet)) / width
+    # the corner itself goes exactly onto the baseline (ą's stood a unit under it, so the stem's corner showed)
+    return [[(right + (x - tip) * scale, 0 if on and abs(y) <= 1 and abs(x - tip) < 0.5 else y, on) for x, y, on in c]
+            for c in mark]
 
 
 SLASHED = ((0x142, "l"), (0x141, "L"))  # ł and Ł: the base merges a short slash into the letter's bar
@@ -93,7 +153,9 @@ def rebuild(path):
     name = font["name"]
     if MARK in (name.getDebugName(10) or ""):
         sys.exit(f"{path.name} is already matched: rebuild it first (bun run build)")
-    original = TTFont(SRC / ("base-variable-italic.ttf" if "Italic" in path.stem else "base-variable.ttf"))
+    family = path.parent.parent.name
+    original = TTFont(SRC / SOURCES.get(family, "base-variable-italic.ttf" if "Italic" in path.stem
+                                        else "base-variable.ttf"))
     prepare(original)  # the same corrections the family was built from, so the plain letters' old outlines line up
     before = (original, *split_masters(original))
     now = (font, *split_masters(font))
@@ -106,7 +168,7 @@ def rebuild(path):
         plain = cmap[ord(parts[0])]
         if glyf[accented].isComposite() or glyf[plain].isComposite() or not glyf[accented].numberOfContours:
             continue
-        if accented not in original["glyf"].keys() or accented not in font["gvar"].variations:
+        if accented not in original["glyf"].keys() or ("gvar" in font and accented not in font["gvar"].variations):
             continue
         old_plain = [contours(m["glyf"][plain], m["glyf"]) for m in before]
         old_accented = [contours(m["glyf"][accented], m["glyf"]) for m in before]
@@ -127,7 +189,11 @@ def rebuild(path):
         cur_accented = [contours(m["glyf"][accented], m["glyf"]) for m in now]
         if len(cur_plain[0]) < len(old_plain[0]) or (not merged and len(cur_accented[0]) != len(old_accented[0])):
             continue
-        new = [tuple(cur_plain[k][i] for k in range(3)) for i in kept]
+        # contours the plain letter gained since the base (Serif's serifs) come along too: without them every
+        # accented Serif letter whose body this pass replaced (ń Í É Ą ...) stood on bare sans stems
+        gained = list(range(len(old_plain[0]), len(cur_plain[0])))
+        new = [tuple(cur_plain[k][i] for k in range(3)) for i in list(kept) + gained]
+        body = new[:len(kept)]  # the letter's own strokes, without the serifs drawn over them
         shift = [centre(cur_plain[k][0]) - centre(old_plain[k][0]) for k in range(3)]  # the body moved this far sideways
         for j in marks:
             new.append(tuple([(x + shift[k], y, on) for x, y, on in cur_accented[k][j]] for k in range(3)))
@@ -139,9 +205,11 @@ def rebuild(path):
                 spot.append([(x + dx + shift[k], y + dy, on) for c in contours(now[k]["glyf"][mark], now[k]["glyf"])
                              for x, y, on in c])
             sizes = [len(c) for c in contours(glyf[mark], glyf)]
-            for i, size in enumerate(sizes):
-                start = sum(sizes[:i])
-                new.append(tuple(spot[k][start:start + size] for k in range(3)))
+            pieces = [[spot[k][sum(sizes[:i]):sum(sizes[:i + 1])] for i in range(len(sizes))] for k in range(3)]
+            if ord(parts[1]) == OGONEK:
+                pieces = [join(pieces[k], [c[k] for c in body]) for k in range(3)]  # hang from the stem, not a serif
+            for i in range(len(sizes)):
+                new.append(tuple(pieces[k][i] for k in range(3)))
         put(font, accented, new, [m["hmtx"][plain][0] for m in now], overlap=merged)
         changed.append(chr(cp))
     for cp, letter in SLASHED:
@@ -154,7 +222,12 @@ def rebuild(path):
         if any(len(c) != 1 for c in old_slashed) or any(len(c) != len(old_plain[0]) for c in old_plain[:1]):
             continue
         new, advances = [], []
-        shifts = [old_slashed[k][0][0][0] - old_plain[k][0][0][0] for k in range(3)]  # how far the bar sits right of the plain letter's
+        static = "gvar" not in font
+        if static:  # Mono's slashed letters start elsewhere on the outline: line up the leftmost baseline points
+            foot = lambda rows: min(p[0] for c in rows for p in c if p[1] == min(q[1] for d in rows for q in d))
+            shifts = [foot(old_slashed[k]) - foot(old_plain[k]) for k in range(3)]
+        else:
+            shifts = [old_slashed[k][0][0][0] - old_plain[k][0][0][0] for k in range(3)]  # how far the bar sits right of the plain letter's
         for i in range(len(cur_plain[0])):
             new.append(tuple([(x + shifts[k], y, on) for x, y, on in cur_plain[k][i]] for k in range(3)))
         stroke = []
@@ -163,6 +236,8 @@ def rebuild(path):
             top = max(p[1] for p in merged)
             edges = {merged[0][0], next(p[0] for p in merged if p[1] == top and p[0] != merged[0][0])}  # the bar's sides
             moved = [(x + shifts[k], y) for c in old_plain[k] for x, y, _ in c]
+            if static:  # the stem's sides: every x the plain letter has
+                edges = {x for x, _ in moved}
             pts = [p for p in merged if p[0] not in edges
                    and all(abs(p[0] - x) > 2 or abs(p[1] - y) > 2 for x, y in moved)]
             pts = sorted(pts, key=lambda p: p[0])  # what is left is the slash's four corners

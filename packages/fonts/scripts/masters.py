@@ -81,7 +81,7 @@ def put(font, name, new, advances=None, overlap=False):
     """Write a simple glyph from its contours in the three masters: new is a list of (regular, thin, heavy) contours.
     advances is None to keep the glyph's phantom-point deltas, else the (regular, thin, heavy) advance widths.
     overlap marks the contours as overlapping, for glyphs whose parts are drawn over each other."""
-    glyf, gvar = font["glyf"], font["gvar"]
+    glyf, gvar = font["glyf"], font.get("gvar")  # a static font (Mono) has no gvar: its three masters are the same
     rows = [[p for c in new for p in c[k]] for k in range(3)]
     ends, total = [], -1
     for c in new:
@@ -97,6 +97,10 @@ def put(font, name, new, advances=None, overlap=False):
     fresh.program = ttProgram.Program()
     fresh.program.fromBytecode(b"")
     fresh.recalcBounds(glyf)
+    if gvar is None:
+        glyf[name] = fresh
+        font["hmtx"][name] = (round(advances[0]) if advances else font["hmtx"][name][0], round(fresh.xMin))
+        return
     phantoms = {tuple(t.axes["wght"]): t.coordinates[-4:] for t in gvar.variations[name]}
     glyf[name] = fresh
     if advances:
@@ -110,6 +114,8 @@ def put(font, name, new, advances=None, overlap=False):
 
 
 def split_masters(font):
+    if "fvar" not in font:
+        return [font, font]  # a static font is its own thin and heavy master
     axes = {a.axisTag: a for a in font["fvar"].axes}
     pins = {tag: a.defaultValue for tag, a in axes.items()}
     return [instantiateVariableFont(font, {**pins, "wght": axes["wght"].minValue if k == 0 else axes["wght"].maxValue},
@@ -179,6 +185,35 @@ def tailed(rows):
     return pts, end, x1
 
 
+TAILED_LIGATURES = ("f_l", "f_f_l")
+
+
+def splice_tail(rows_by_contour):
+    """The ligature's contours with its last stem's foot turned into the l's tail, or None if no stem is found. The
+    stem is the rightmost one standing on the baseline: its four corners are taken as a plain l's bar."""
+    out = [list(c) for c in rows_by_contour]
+    best = None
+    for k, rows in enumerate(out):
+        n = len(rows)
+        for i in range(n):
+            tl, tr, br, bl = rows[i - 2], rows[i - 1], rows[i], rows[(i + 1) % n]
+            if not all(p[2] for p in (tl, tr, br, bl)) or abs(br[1]) > 2 or abs(bl[1]) > 2 or bl[0] >= br[0]:
+                continue
+            if tl[1] < 600 or abs(tl[1] - tr[1]) > 2:  # a full-height stem: a top at the ascender
+                continue
+            if best is None or br[0] > best[2][0]:
+                best = (k, i, br)
+    if best is None:
+        return None
+    k, i, _ = best
+    rows, n = out[k], len(out[k])
+    tl, tr, br, bl = rows[i - 2], rows[i - 1], rows[i], rows[(i + 1) % n]
+    pts, _, _ = tailed((bl, tl, tr, br))
+    j = (i + 1) % n
+    out[k] = (rows[:i] + pts[2:] + rows[j + 1:]) if j > i else (rows[j + 1:i] + pts[2:])
+    return out
+
+
 def tail(font):
     """Give l a tail so it cannot be mistaken for a capital I or a figure 1. Returns the names it changed."""
     if "gvar" not in font or "wght" not in {a.axisTag for a in font["fvar"].axes}:
@@ -208,6 +243,16 @@ def tail(font):
         else:  # every l-based glyph widens by the l's own change
             advances = [o + d for o, d in zip(old, drops)]
         put(font, name, new, advances)
+        fixed.append(name)
+    for name in TAILED_LIGATURES:  # the l at the end of a ligature is part of one outline with the f before it
+        if name not in glyf.keys() or glyf[name].isComposite() or not drops:
+            continue
+        both = [contours(m["glyf"][name], m["glyf"]) for m in (font, thin, heavy)]
+        spliced = [splice_tail(c) for c in both]
+        if any(s is None for s in spliced) or len({tuple(len(c) for c in s) for s in spliced}) != 1:
+            continue
+        new = [tuple(spliced[m][k] for m in range(3)) for k in range(len(spliced[0]))]
+        put(font, name, new, [m["hmtx"][name][0] + d for m, d in zip((font, thin, heavy), drops)])
         fixed.append(name)
     if fixed and "HVAR" in font:
         del font["HVAR"]  # advances now live in gvar's phantom points; the two agree wherever both exist
@@ -247,6 +292,60 @@ def commas(font):
     return fixed
 
 
+def knee(rows):
+    """In one contour of an italic letter, the stem whose outer edge comes down on the slant and then turns upright
+    just above the baseline (the base's a, d and u do this). Returns (last point on the slant, baseline corner)."""
+    n = len(rows)
+    for k in range(n):
+        (x0, y0, on0), (x1, y1, on1) = rows[k], rows[(k + 1) % n]
+        if not (on0 and on1) or y0 - y1 < 150 or not 20 < y1 < 250 or not 0.12 < (x0 - x1) / (y0 - y1) < 0.3:
+            continue
+        for step in range(2, 13):  # follow on down to the corner on the baseline
+            x, y, on = rows[(k + step) % n]
+            if on and y <= 0.5:
+                slope = (x0 - x1) / (y0 - y1)
+                past = max(rows[(k + j) % n][0] - (x1 - slope * (y1 - rows[(k + j) % n][1])) for j in range(2, step + 1))
+                return ((k + 1) % n, (k + step) % n) if past > 4 else None
+    return None
+
+
+def stems(font):
+    """Keep an italic stem's outer edge on its slant all the way to the baseline. The base turns the a, d and u stems
+    upright for their last stretch, so the foot sticks out past the slant line: a bulge on the stem's right edge
+    that grows with weight. Returns the names it changed."""
+    if "gvar" not in font or not font["post"].italicAngle:
+        return []
+    thin, heavy = split_masters(font)
+    masters = (font, thin, heavy)
+    changed = []
+    for name in ("a", "d", "u"):
+        rows = [contours(m["glyf"][name], m["glyf"]) for m in masters]
+        hit = False
+        for c, contour in enumerate(rows[0]):
+            found = knee(contour)
+            if not found:
+                continue
+            end, corner = found
+            n = len(contour)
+            for k in range(3):
+                pts = rows[k][c]
+                prev = pts[(end - 1) % n]
+                x1, y1, _ = pts[end]
+                slope = (prev[0] - x1) / (prev[1] - y1)
+                j = (end + 1) % n
+                while True:
+                    x, y, on = pts[j]
+                    pts[j] = (x1 - slope * (y1 - y), y, on)
+                    if j == corner:
+                        break
+                    j = (j + 1) % n
+            hit = True
+        if hit:
+            put(font, name, [tuple(rows[k][c] for k in range(3)) for c in range(len(rows[0]))])
+            changed.append(name)
+    return changed
+
+
 def prepare(font):
     """Everything a base font needs before any drawing is done on it. Returns the names it changed."""
-    return repair(font) + tail(font) + commas(font)
+    return repair(font) + tail(font) + commas(font) + stems(font)

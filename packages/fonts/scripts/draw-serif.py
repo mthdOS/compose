@@ -41,10 +41,19 @@ SHARE = 0.36       # serifs facing each other inside a letter may use this share
 DIAGONAL_SHARE = 0.20  # the same for the ends of diagonal strokes, which are wide and must stay clearly apart
 
 DIAGONAL = set("AKMNVWXYZkvwxyz")           # letters with diagonals: contrast would change their weight
+RISING = set("AKMVWXYkvwxy")                # letters whose rising (/) strokes a pen draws thin; z's diagonal stays heavy
+DIAGONAL_CONTRAST = 0.75  # how far a rising stroke is pulled toward the thin master: about the horizontals' contrast,
+                          # as text serifs have it (their thin diagonals measure their bar weight plus a little)
 NO_FOOT = {"a": -1, "d": -1, "u": -1, "b": 1, "r": 1}  # sides where a foot would hit the bowl
 LETTERS = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", *"abcdefghijklmnopqrstuvwxyz", "ı", "ȷ", *"14"]
+LIGATURES = ["f_f", "f_i", "f_l", "f_f_i", "f_f_l"]  # drawn as single outlines in the base: they need serifs too
 FIGURES = "14"     # figures that stand on a stem: they get a foot, as a capital's stem does, and nothing else
 MASTERS = {"thin": 100, "regular": 400, "black": 950}
+
+
+def glyph_name(cmap, char):
+    """A character's glyph, or the glyph itself when it is named (a ligature has no character of its own)."""
+    return cmap[ord(char)] if len(char) == 1 else char
 
 
 def contours(glyph):
@@ -74,8 +83,8 @@ class Master:
         self.font = instantiateVariableFont(source, {"wght": wght}, inplace=False)
         self.glyf, self.cmap = self.font["glyf"], self.font.getBestCmap()
         self.coords, self.flags, self.advance = {}, {}, {}
-        for char in LETTERS:
-            name = self.cmap[ord(char)] if isinstance(char, str) else char
+        for char in LETTERS + LIGATURES:
+            name = glyph_name(self.cmap, char)
             glyph = self.glyf[name]
             if glyph.isComposite():
                 continue
@@ -188,16 +197,158 @@ def flat_edges(master, name):
     return found
 
 
+def smooth_points(coords, flags, glyph):
+    """On-curve points where the outline passes through without a corner: (point, previous, next), at least one of
+    them a curve's control point, the turn no larger than integer coordinates explain."""
+    found = []
+    for idx in contours(glyph):
+        n = len(idx)
+        for k, i in enumerate(idx):
+            a, b = idx[k - 1], idx[(k + 1) % n]
+            if not flags[i] & 1 or (flags[a] & 1 and flags[b] & 1):
+                continue
+            (px, py), (ax, ay), (bx, by) = coords[i], coords[a], coords[b]
+            u, v = (px - ax, py - ay), (bx - px, by - py)
+            lu, lv = math.hypot(*u), math.hypot(*v)
+            if lu < 1 or lv < 1:
+                continue
+            turn = abs(math.degrees(math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])))
+            if turn <= math.degrees(math.atan(0.71 / lu) + math.atan(0.71 / lv)) + 0.5:
+                found.append((i, a, b))
+    return found
+
+
+def keep_smooth(coords, flags, smooth):
+    """Put back the tangents a vertical pull has bent: at each formerly smooth point both neighbours line up again,
+    along the straight side when there is one, otherwise along the mean of the two directions; handles keep their
+    lengths."""
+    out = list(coords)
+    for i, a, b in smooth:
+        (px, py), (ax, ay), (bx, by) = out[i], out[a], out[b]
+        u, v = (px - ax, py - ay), (bx - px, by - py)
+        lu, lv = math.hypot(*u), math.hypot(*v)
+        if lu < 1 or lv < 1:
+            continue
+        if flags[a] & 1:
+            d = (u[0] / lu, u[1] / lu)
+        elif flags[b] & 1:
+            d = (v[0] / lv, v[1] / lv)
+        else:
+            d = (u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv)
+            ld = math.hypot(*d)
+            d = (d[0] / ld, d[1] / ld)
+        if not flags[a] & 1:
+            out[a] = (px - d[0] * lu, py - d[1] * lu)
+        if not flags[b] & 1:
+            out[b] = (px + d[0] * lv, py + d[1] * lv)
+    return out
+
+
 def add_contrast(masters, name, only=None):
     """Thin the horizontal strokes by pulling each master toward the thin one. `only` limits it to those points: a
-    diagonal letter's slanted edges keep their weight, but its cuts and bars still land at the same heights as everyone's."""
+    diagonal letter's slanted edges keep their weight, but its cuts and bars still land at the same heights as everyone's.
+    The pull is vertical and differs from point to point, so a curve that ran smoothly through a point is lined up
+    again afterwards."""
     thin = masters["thin"].coords[name]
     for m in masters.values():
         if m is masters["thin"]:
             continue
+        smooth = smooth_points(m.coords[name], m.flags[name], m.glyf[name])
         m.coords[name] = [(x, y + (ty - y) * CONTRAST) if only is None or i in only else (x, y)
                           for i, ((x, y), (_, ty)) in enumerate(zip(m.coords[name], thin))]
+        m.coords[name] = keep_smooth(m.coords[name], m.flags[name], smooth)
     masters["thin"].coords[name] = [(x, y) for x, y in thin]
+
+
+def rising_strokes(master, name):
+    """The rising (/) strokes of a letter on this master: pairs of point chains (left edge, right edge), each a list of
+    (point index, neighbour index) for the straight edges along one side of the stroke. A rising stroke leans further
+    right than the font's stems do; the ink of a clockwise outline lies to the right of the way it runs."""
+    coords, flags = master.coords[name], master.flags[name]
+    edges = []
+    for idx in contours(master.glyf[name]):
+        for a, b in zip(idx, idx[1:] + idx[:1]):
+            (xa, ya), (xb, yb) = coords[a], coords[b]
+            if not (flags[a] & 1 and flags[b] & 1) or abs(yb - ya) < master.stem * 0.6:
+                continue
+            s = (xb - xa) / (yb - ya)
+            if 0.2 <= s - master.slant <= 2.5:
+                edges.append((s, xa - s * ya, 1 if yb > ya else -1, a, b, min(ya, yb), max(ya, yb)))
+    lines = []  # collinear edges (the two halves of x's stroke either side of the crossing) make one line
+    for s, x0, ink, a, b, lo, hi in edges:
+        for line in lines:
+            if line["ink"] == ink and abs(line["s"] - s) < 0.06 and abs(line["x0"] - x0) < 6:
+                line["pts"] += [a, b]
+                line["lo"], line["hi"] = min(line["lo"], lo), max(line["hi"], hi)
+                break
+        else:
+            lines.append({"s": s, "x0": x0, "ink": ink, "pts": [a, b], "lo": lo, "hi": hi})
+    strokes = []
+    for left in (l for l in lines if l["ink"] > 0):  # ink to the right: the stroke's left edge
+        best = None
+        for right in (l for l in lines if l["ink"] < 0):
+            if abs(right["s"] - left["s"]) > 0.1 or min(left["hi"], right["hi"]) - max(left["lo"], right["lo"]) < master.stem:
+                continue
+            width = (right["x0"] - left["x0"]) / math.hypot(1, left["s"])  # across the stroke
+            if 0.4 * master.stem <= width <= 1.6 * master.stem and (best is None or width < best[0]):
+                best = (width, right)
+        if best:
+            strokes.append((left, best[1]))
+    return strokes
+
+
+def thin_rising(masters, name):
+    """Give the rising strokes the pen's contrast, as the horizontals have it: each master's stroke is pulled toward
+    the thin master's by DIAGONAL_CONTRAST, both edges moving in so the stroke keeps its middle. A point where the
+    edge meets another stroke or a cut slides along that other edge, so the other stroke keeps its own line, and an
+    off-curve point beside it moves with it, so the curve leaves in the same direction."""
+    regular = masters["regular"]
+    found = rising_strokes(regular, name)
+    if not found:
+        return 0
+    def across(m, line):
+        pts = [m.coords[name][i] for i in line["pts"]]
+        (xa, ya), (xb, yb) = pts[0], pts[1]
+        s = (xb - xa) / (yb - ya)
+        return s, xa - s * ya
+    for key, m in masters.items():
+        if key == "thin":
+            continue
+        thin = masters["thin"]
+        coords, flags = list(m.coords[name]), m.flags[name]
+        moved = {}
+        for left, right in found:
+            (s, l0), (_, r0) = across(m, left), across(m, right)
+            (ts, tl0), (_, tr0) = across(thin, left), across(thin, right)
+            width, thin_width = (r0 - l0) / math.hypot(1, s), (tr0 - tl0) / math.hypot(1, ts)
+            want = width + (thin_width - width) * DIAGONAL_CONTRAST
+            if want >= width:
+                continue
+            shift = (width - want) * math.hypot(1, s) / 2  # horizontal move of each edge
+            for line, dx in ((left, shift), (right, -shift)):
+                members = set(line["pts"])
+                for i in members:
+                    contour = next(c for c in contours(m.glyf[name]) if i in c)
+                    k, n = contour.index(i), len(contour)
+                    prev, nxt = contour[k - 1], contour[(k + 1) % n]
+                    others = [j for j in (prev, nxt) if j not in members]
+                    x, y = coords[i]
+                    vector = (dx, 0.0)
+                    if len(others) == 1:
+                        j = others[0]
+                        ox, oy = coords[j][0] - x, coords[j][1] - y
+                        denom = ox - s * oy
+                        if math.hypot(ox, oy) > 1 and abs(denom) > 0.3 * math.hypot(ox, oy):
+                            t = dx / denom
+                            if math.hypot(t * ox, t * oy) <= 4 * abs(dx):
+                                vector = (t * ox, t * oy)
+                        if not flags[j] & 1:
+                            moved[j] = vector
+                    moved[i] = vector
+        for i, (vx, vy) in moved.items():
+            coords[i] = (coords[i][0] + vx, coords[i][1] + vy)
+        m.coords[name] = coords
+    return len(found)
 
 
 def edge_at(pts, y, near):
@@ -254,7 +405,7 @@ def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
     lean = slant * up                                    # a slanted stem moves sideways as it goes up
     far = (x + side * reach, y)
     top = (far[0], y + up * tip)
-    nose = (far[0] + side * tip * FOOT_NOSE, y + up * tip / 2)
+    bulge = far[0] + side * tip * FOOT_NOSE * 0.6       # the round end leaves both flat edges along them
     cove = (x + lean * tip, y + up * tip)               # where the tip's top would meet the stem's edge line
     root = (x + lean * height, y + up * height)
     hit = edge(root[1], root[0]) if edge else None
@@ -264,7 +415,7 @@ def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
         cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
     else:
         shift = 0
-    return [(inner, y, 1), (*far, 1), (*nose, 0), (*top, 1), (*cove, 0), (*root, 1),
+    return [(inner, y, 1), (*far, 1), (bulge, y, 0), (bulge, top[1], 0), (*top, 1), (*cove, 0), (*root, 1),
             (inner + lean * height + shift, root[1], 1)]
 
 
@@ -288,9 +439,14 @@ def flag(x, y, side, reach, inner, bar, stem, slant, edge=None):
         shift = hit[0] - root[0]
         root = (hit[0], root[1])
         cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
+    # The tip's round end leaves the top edge in the direction it arrives and meets the underside level, so the
+    # outline turns without a corner: two off-curve points, one on each tangent, with the curve's midpoint between.
+    fx, fy = far[0] - pull[0], far[1] - pull[1]
+    reach_on = tip * 0.5 / math.hypot(fx, fy)
+    nose = (far[0] + fx * reach_on, far[1] + fy * reach_on)
     return [(inner, y, 1), (x - side * apex, y, 1), (x, y, 0),
             (x + ux / length * apex, y + uy / length * apex, 1), (*pull, 0), (*far, 1),
-            (far[0] + side * tip * 0.45, far[1] - tip / 2, 0), (*base, 1),
+            (*nose, 0), (nose[0], base[1], 0), (*base, 1),
             (*cove, 0), (*root, 1), (inner + shift, root[1], 1)]
 
 
@@ -329,10 +485,13 @@ def grow(master, name, serifs, caps, bad=None):
         reach = min([REACH] + [g * (DIAGONAL_SHARE if far else SHARE) for g in gap])
         inner = x - side * min(abs(c[0] - b[0]) - 3, master.stem * 0.6)
         slant = master.slant
-        if far:  # a diagonal stroke's end: the serif joins along the stroke's own edge
-            slant = far[1]
         outline = [(*coords[j], flags[j] & 1) for j in idx[k]]
         edge = lambda at, near, outline=outline: edge_at(outline, at, near)
+        if far:  # a diagonal stroke's end: the serif joins along the stroke's own edge, as it leans in this master
+            # (thin_rising leaves Thin and Black leaning differently from Regular: going by Regular's lean, Serif
+            # Italic A's inner foot looked for the edge 25+ units off at Black and stood out from the leg as a shelf)
+            here = edge(y + (1 if kind == "foot" else -1) * 2, x)
+            slant = here[1] if here else far[1]
         run = abs(coords[idx[k][far[0]]][1] - y) if far else None
         if kind == "foot":
             shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, slant, edge, run)
@@ -400,8 +559,8 @@ def build(source, out_stem, italic):
     glyf, gvar, hmtx = font["glyf"], font["gvar"], font["hmtx"]
     changed, detail = {}, {}
     flat_names = {regular.cmap[ord(c)] for c in DIAGONAL}
-    for char in LETTERS:
-        name = regular.cmap[ord(char)]
+    for char in LETTERS + LIGATURES:
+        name = glyph_name(regular.cmap, char)
         if name not in regular.coords:
             continue
         serifs = find(regular, name, levels)
@@ -409,6 +568,8 @@ def build(source, out_stem, italic):
             have = {(k, i, side) for k, i, _, side, *_ in serifs}  # a slanted stem is not also a diagonal stroke
             serifs += [d for d in find_diagonal(regular, name, levels) if (d[0], d[1], d[3]) not in have]
         add_contrast(masters, name, flat_edges(regular, name) if name in flat_names else None)
+        if char in RISING:
+            thin_rising(masters, name)
         caps = char.isupper()
         sides = NO_FOOT.get(char)
         serifs = [s for s in serifs if not (s[2] == "foot" and s[3] == sides)]
