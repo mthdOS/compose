@@ -292,6 +292,60 @@ def commas(font):
     return fixed
 
 
+def knee(rows):
+    """In one contour of an italic letter, the stem whose outer edge comes down on the slant and then turns upright
+    just above the baseline (the base's a, d and u do this). Returns (last point on the slant, baseline corner)."""
+    n = len(rows)
+    for k in range(n):
+        (x0, y0, on0), (x1, y1, on1) = rows[k], rows[(k + 1) % n]
+        if not (on0 and on1) or y0 - y1 < 150 or not 20 < y1 < 250 or not 0.12 < (x0 - x1) / (y0 - y1) < 0.3:
+            continue
+        for step in range(2, 13):  # follow on down to the corner on the baseline
+            x, y, on = rows[(k + step) % n]
+            if on and y <= 0.5:
+                slope = (x0 - x1) / (y0 - y1)
+                past = max(rows[(k + j) % n][0] - (x1 - slope * (y1 - rows[(k + j) % n][1])) for j in range(2, step + 1))
+                return ((k + 1) % n, (k + step) % n) if past > 4 else None
+    return None
+
+
+def stems(font):
+    """Keep an italic stem's outer edge on its slant all the way to the baseline. The base turns the a, d and u stems
+    upright for their last stretch, so the foot sticks out past the slant line: a bulge on the stem's right edge
+    that grows with weight. Returns the names it changed."""
+    if "gvar" not in font or not font["post"].italicAngle:
+        return []
+    thin, heavy = split_masters(font)
+    masters = (font, thin, heavy)
+    changed = []
+    for name in ("a", "d", "u"):
+        rows = [contours(m["glyf"][name], m["glyf"]) for m in masters]
+        hit = False
+        for c, contour in enumerate(rows[0]):
+            found = knee(contour)
+            if not found:
+                continue
+            end, corner = found
+            n = len(contour)
+            for k in range(3):
+                pts = rows[k][c]
+                prev = pts[(end - 1) % n]
+                x1, y1, _ = pts[end]
+                slope = (prev[0] - x1) / (prev[1] - y1)
+                j = (end + 1) % n
+                while True:
+                    x, y, on = pts[j]
+                    pts[j] = (x1 - slope * (y1 - y), y, on)
+                    if j == corner:
+                        break
+                    j = (j + 1) % n
+            hit = True
+        if hit:
+            put(font, name, [tuple(rows[k][c] for k in range(3)) for c in range(len(rows[0]))])
+            changed.append(name)
+    return changed
+
+
 def prepare(font):
     """Everything a base font needs before any drawing is done on it. Returns the names it changed."""
-    return repair(font) + tail(font) + commas(font)
+    return repair(font) + tail(font) + commas(font) + stems(font)

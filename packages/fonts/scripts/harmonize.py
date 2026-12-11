@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1", "numpy", "skia-pathops==0.9.2"]
 # ///
 """Keep smooth curves smooth at every weight, not only at the masters.
 
@@ -16,7 +16,9 @@ between fold a corner there. Harmonising, as type designers call it, gives every
   * beside a straight edge the point moves no more than half its shorter side, so the curve changes little.
 
 Only points whose direction differs between masters are touched: where every master runs the same way the mix is
-smooth whatever the proportions. Mono has one weight and no masters; there the pass lines up the two handles at
+smooth whatever the proportions. First, any contour that crosses itself in a master has the corner that caused it
+pushed back out (see uncross). Then, where a curve runs smoothly through a point in Regular but bends there in
+Thin or Black, that master's handles are lined up (Serif Italic d and u bent where the stem meets the tail). Mono has one weight and no masters; there the pass lines up the two handles at
 any point where a curve turns slightly, a hitch the base left in a few letters (b d m æ ;).
 
 Run after accents.py and before bearings.py (bun run build does all of them). Rewrites all three families in place.
@@ -25,16 +27,21 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+import pathops
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
+import verify
+
 ROOT = Path(__file__).resolve().parent.parent
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
 AXES = {"thin": (-1.0, -1.0, 0.0), "black": (0.0, 1.0, 1.0)}
 SMOOTH = 3.0      # degrees: a point that turns more than this (beyond what whole-unit coordinates explain) is a corner
-KINK = 15.0       # degrees: in Mono, a turn up to this between two handles is a hitch in a curve, not a corner
+KINK = 25.0       # degrees: in Mono's one weight, a turn up to this between two handles is a hitch, not a corner
+HITCH = 45.0      # degrees: where Regular runs smooth, another master's bend up to this is a hitch to line up
 SAME_WAY = 1.0    # degrees: masters that agree this closely on direction mix smoothly whatever their proportions
 LEAST_SHARE = 0.5  # beside a straight edge, a point moves no more than this share of its shorter side
 MARK = "Curves harmonised."
@@ -61,10 +68,517 @@ def smooth(p, a, b):
     return angle(u, v) <= SMOOTH + slack
 
 
+def align(point, before, after, flags_before, flags_after):
+    """Handles through `point` lined up: (new before, new after). A straight side keeps its direction and the handle
+    on the other side follows it; between two handles both take their mean direction. Lengths stay."""
+    u, v = (point[0] - before[0], point[1] - before[1]), (after[0] - point[0], after[1] - point[1])
+    lu, lv = math.hypot(*u), math.hypot(*v)
+    if flags_before & 1:
+        d = (u[0] / lu, u[1] / lu)
+    elif flags_after & 1:
+        d = (v[0] / lv, v[1] / lv)
+    else:
+        d = (u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv)
+        d = (d[0] / math.hypot(*d), d[1] / math.hypot(*d))
+    new_before = before if flags_before & 1 else (point[0] - d[0] * lu, point[1] - d[1] * lu)
+    new_after = after if flags_after & 1 else (point[0] + d[0] * lv, point[1] + d[1] * lv)
+    return new_before, new_after
+
+
+REACH = 40.0      # units: the furthest uncross moves a corner
+MARGIN = 8.0      # units: a corner pushed back out of a crossing keeps this much ink between it and the other edge
+
+
+def flatten(coords, flags, idx):
+    """A contour as a closed polyline [(x, y)] and, for each vertex, the point number it was drawn from."""
+    pts, owner = [], []
+    n = len(idx)
+    start = next(k for k in range(n) if flags[idx[k]] & 1)
+    order = [idx[(start + k) % n] for k in range(n)] + [idx[start]]
+    cur = coords[order[0]]
+    pts.append(cur)
+    owner.append(order[0])
+    k = 1
+    while k < len(order):
+        i = order[k]
+        if flags[i] & 1:
+            cur = coords[i]
+            pts.append(cur)
+            owner.append(i)
+            k += 1
+            continue
+        nxt = order[k + 1]
+        end = coords[nxt] if flags[nxt] & 1 else ((coords[i][0] + coords[nxt][0]) / 2, (coords[i][1] + coords[nxt][1]) / 2)
+        c = coords[i]
+        for t in (j / 8 for j in range(1, 9)):
+            pts.append(((1 - t) ** 2 * cur[0] + 2 * (1 - t) * t * c[0] + t * t * end[0],
+                        (1 - t) ** 2 * cur[1] + 2 * (1 - t) * t * c[1] + t * t * end[1]))
+            owner.append(i)
+        cur = end
+        k += 1 if not flags[nxt] & 1 else 2
+        if flags[nxt] & 1:
+            owner[-1] = nxt
+    return np.array(pts[:-1]), owner[:-1]
+
+
+def crossing(pts):
+    """The first place a closed polyline crosses itself: (edge i, edge j, where), or None."""
+    a, b = pts, np.roll(pts, -1, axis=0)
+    n = len(a)
+    d = b - a
+    for i in range(n):
+        p, r = a[i], d[i]
+        q, s = a, d
+        den = r[0] * s[:, 1] - r[1] * s[:, 0]
+        qp = q - p
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = (qp[:, 0] * s[:, 1] - qp[:, 1] * s[:, 0]) / den
+            u = (qp[:, 0] * r[1] - qp[:, 1] * r[0]) / den
+        hit = (np.abs(den) > 1e-9) & (t > 1e-6) & (t < 1 - 1e-6) & (u > 1e-6) & (u < 1 - 1e-6)
+        hit[max(0, i - 1):i + 2] = False
+        if i == 0:
+            hit[n - 1] = False
+        if i == n - 1:
+            hit[0] = False
+        js = np.nonzero(hit)[0]
+        if len(js):
+            j = int(js[0])
+            return i, j, tuple(p + t[j] * r)
+    return None
+
+
+def gap(coords, flags, idx, corner, reach=4):
+    """How far an on-curve point sits from the rest of its own contour, leaving out its neighbours on either side:
+    the thickness of the stroke it closes against, negative when the contour crosses itself; and the unit vector
+    from the nearest point of that stroke to the corner."""
+    pts, owner = flatten(coords, flags, idx)
+    n, pos = len(idx), {p: k for k, p in enumerate(idx)}
+    keep = np.array([min((pos[o] - pos[corner]) % n, (pos[corner] - pos[o]) % n) > reach for o in owner])
+    a = pts
+    b = np.roll(pts, -1, axis=0)
+    p = np.array(coords[corner])
+    d = b - a
+    t = np.clip(np.einsum("ij,ij->i", p - a, d) / np.maximum(np.einsum("ij,ij->i", d, d), 1e-9), 0, 1)
+    dist = np.linalg.norm(a + t[:, None] * d - p, axis=1)
+    dist[~keep] = np.inf
+    k = int(dist.argmin())
+    away = p - (a[k] + t[k] * d[k])
+    return float(dist[k]) * (-1 if crossing(pts) else 1), away / max(np.linalg.norm(away), 1e-9)
+
+
+def uncross(out, flags, glyph):
+    """Undo the places where a master's contour crosses itself. Thinning or thickening the strokes can carry a point
+    past the edge facing it: Serif Italic u's bowl meets its stem on the counter's own edge at Black, and the x's arm
+    overshoots its corner. A loop between neighbouring points is pulled shut where it crosses. Otherwise the corner
+    nearest the crossing moves, with its handles, the way it faces the stroke across from it at Regular, until the
+    neck there is as thick as in the Regular master, or as thick as it gets before the corner meets another stroke
+    (at least MARGIN). Returns how many were fixed."""
+    fixed = 0
+    for idx in split(glyph):
+        n, pos = len(idx), {p: k for k, p in enumerate(idx)}
+        for key, coords in out.items():
+            if key == "regular":
+                continue
+            for _ in range(4):
+                pts, owner = flatten(coords, flags, idx)
+                found = crossing(pts)
+                if not found:
+                    break
+                i, j, where = found
+                first, last = pos[owner[i]], pos[owner[j]]
+                span = (last - first) % n
+                if span <= 3:  # a handle overshoots its corner: close the loop at the crossing
+                    start = first if not flags[owner[i]] & 1 else first + 1
+                    for k in range(start, first + span + 1):
+                        coords[idx[k % n]] = where
+                    fixed += 1
+                    continue
+                corners = [p for p in idx if flags[p] & 1 and abs(coords[p][1]) >= 0.5]  # the baseline stays put
+                if not corners:
+                    break
+                corner = min(corners, key=lambda p: math.dist(coords[p], where))
+                if math.dist(coords[corner], where) > REACH:
+                    break
+                k = pos[corner]
+                want, step = gap(out["regular"], flags, idx, corner)  # the way the corner faces its stroke at Regular
+                want = max(MARGIN, want)
+                group = [idx[(k + m) % n] for m in (0, 1) if m == 0 or not flags[idx[(k + m) % n]] & 1]
+                back = 1
+                while not flags[idx[(k - back) % n]] & 1:
+                    back += 1
+                saved = {p: coords[p] for p in idx}
+
+                def moved_by(d):
+                    """The contour with the corner moved d units along step, and the edge coming into it running
+                    straight from the point before, with no hook at the end."""
+                    trial = dict(saved)
+                    for p in group:
+                        trial[p] = (saved[p][0] + d * step[0], saved[p][1] + d * step[1])
+                    (x0, y0), (x1, y1) = trial[idx[(k - back) % n]], trial[corner]
+                    for m in range(1, back):
+                        t = m / back
+                        trial[idx[(k - back + m) % n]] = (x0 + t * (x1 - x0), y0 + t * (y1 - y0))
+                    full = list(coords)
+                    for p, xy in trial.items():
+                        full[p] = xy
+                    return full
+
+                # the corner goes as far as it takes to make the neck as thick as at Regular, but no further than
+                # REACH. Moving on, it can run into the stroke on its other side first (Serif Italic u's bowl meets
+                # its stem in a notch that only takes about 12 units at Black): then it stops at the thickest neck
+                # it can reach without crossing, if that keeps at least MARGIN.
+                best = None
+                for d in range(1, int(REACH) + 1):
+                    trial = moved_by(d)
+                    if crossing(flatten(trial, flags, idx)[0]):
+                        continue
+                    neck = gap(trial, flags, idx, corner)[0]
+                    if neck >= MARGIN and (best is None or neck > best[0]):
+                        best = (neck, trial)
+                    if neck >= want:
+                        break
+                if best is None:  # this corner cannot undo it within REACH: leave it as it was
+                    break
+                for p in idx:
+                    coords[p] = best[1][p]
+                fixed += 1
+    return fixed
+
+
+TICK = 15.0       # units: a stretch of one piece this short, showing between stretches of another, is a tick
+SLIVER = 3.0      # units: a stretch of one piece that never gets further than this outside another is a sliver
+
+
+def inside(pts, xy):
+    """Winding number of a closed polyline around a point."""
+    a, b = pts, np.roll(pts, -1, axis=0)
+    x, y = xy
+    up = (a[:, 1] <= y) & (b[:, 1] > y)
+    down = (a[:, 1] > y) & (b[:, 1] <= y)
+    cross = (b[:, 0] - a[:, 0]) * (y - a[:, 1]) - (x - a[:, 0]) * (b[:, 1] - a[:, 1])
+    return int(np.sum(up & (cross > 0)) - np.sum(down & (cross < 0)))
+
+
+def nearest(pts, xy):
+    """Distance from a point to a closed polyline, and the unit normal there pointing to the point."""
+    a, b = pts, np.roll(pts, -1, axis=0)
+    p = np.array(xy)
+    d = b - a
+    t = np.clip(np.einsum("ij,ij->i", p - a, d) / np.maximum(np.einsum("ij,ij->i", d, d), 1e-9), 0, 1)
+    foot = a + t[:, None] * d
+    dist = np.linalg.norm(foot - p, axis=1)
+    k = int(dist.argmin())
+    v = p - foot[k]
+    return float(dist[k]), v / max(np.linalg.norm(v), 1e-9)
+
+
+def spread(points, poly):
+    """Distance from each of many points to a closed polyline."""
+    a, b = poly, np.roll(poly, -1, axis=0)
+    d = b - a
+    t = np.clip(np.einsum("kij,ij->ki", points[:, None] - a[None], d) / np.maximum(np.einsum("ij,ij->i", d, d), 1e-9),
+                0, 1)
+    return np.linalg.norm(a[None] + t[..., None] * d[None] - points[:, None], axis=-1).min(1)
+
+
+def ticks(polys):
+    """Where overlapping pieces leave a tick or a sliver on the merged outline: a stretch of one piece, showing between
+    stretches of another, that is shorter than TICK or never more than SLIVER outside the other. Returns
+    (the piece that shows, the piece it should hide in, the points of that stretch)."""
+    path = pathops.Path()
+    pen = path.getPen()
+    for poly in polys:
+        pen.moveTo(tuple(poly[0]))
+        for q in poly[1:]:
+            pen.lineTo(tuple(q))
+        pen.closePath()
+    path.simplify(fix_winding=True)
+    found = []
+    for contour in path.contours:
+        c = np.array([pt for seg, pts in contour.segments for pt in pts], float)
+        if len(c) < 3:
+            continue
+        dist = np.stack([spread(c, poly) for poly in polys])
+        own = np.where(dist.min(0) > 1.5, -1, dist.argmin(0))
+        n = len(c)
+        start = next((i for i in range(n) if own[i] != own[i - 1]), None)
+        if start is None:
+            continue
+        runs, i = [], start
+        while True:
+            j, length = i, 0.0
+            while own[(j + 1) % n] == own[i] and (j + 1) % n != start:
+                length += float(np.linalg.norm(c[(j + 1) % n] - c[j % n]))
+                j += 1
+            runs.append((int(own[i]), length, [c[m % n] for m in range(i, j + 1)], [m % n for m in range(i, j + 1)]))
+            i = (j + 1) % n
+            if i == start:
+                break
+        for k, (o, length, stretch, at) in enumerate(runs):
+            before, after = runs[k - 1][0], runs[(k + 1) % len(runs)][0]
+            if o >= 0 and before >= 0 and before == after != o and (length < TICK or dist[before][at].max() < SLIVER):
+                found.append((o, before, stretch))
+    return found
+
+
+PARALLEL = 4.0    # degrees: two straight edges this close in direction, and near each other, draw the same edge
+NEAR = 12.0       # units
+EDGE_MIN = 40.0   # units: shorter straight edges are corners and terminals, not stroke edges
+
+
+def agree(out, flags, glyph):
+    """Make an overlapping piece agree with the stroke it lies on. An arm drawn as its own piece over a stroke has
+    an edge that should be the stroke's edge; where the masters move the two apart, the piece's edge shows a few
+    units outside the stroke's and the outline steps and knobs where they meet (Serif Italic x's top right arm at
+    Black). Where a master has carried an end of such an edge further outside the stroke than Regular has it, that
+    end, with the corner it rounds, moves back to where Regular puts it (at least one unit inside the stroke's
+    edge). Points on the baseline stay on it. Returns how many ends were moved."""
+    moved = 0
+    pieces = split(glyph)
+    if len(pieces) < 2:
+        return 0
+    regular = out["regular"]
+    for key, coords in out.items():
+        if key == "regular":
+            continue
+        polys = [flatten(coords, flags, idx)[0] for idx in pieces]
+
+        def edges(idx):
+            n = len(idx)
+            for k in range(n):
+                a, b = idx[k], idx[(k + 1) % n]
+                if flags[a] & 1 and flags[b] & 1 and math.dist(coords[a], coords[b]) > EDGE_MIN:
+                    yield k, (k + 1) % n
+
+        for bi, bidx in enumerate(pieces):
+            for ai, aidx in enumerate(pieces):
+                if ai == bi or not any(inside(polys[ai], coords[p]) for p in bidx):
+                    continue
+                for k0, k1 in edges(bidx):
+                    p0, p1 = np.array(coords[bidx[k0]]), np.array(coords[bidx[k1]])
+                    for j0, j1 in edges(aidx):
+                        q0, q1 = np.array(coords[aidx[j0]]), np.array(coords[aidx[j1]])
+                        u = (q1 - q0) / np.linalg.norm(q1 - q0)
+                        v = (p1 - p0) / np.linalg.norm(p1 - p0)
+                        if math.degrees(math.acos(min(1.0, abs(float(u @ v))))) > PARALLEL:
+                            continue
+                        normal = np.array([-u[1], u[0]])
+                        off = [float((p - q0) @ normal) for p in (p0, p1)]
+                        r0, r1 = np.array(regular[aidx[j0]]), np.array(regular[aidx[j1]])
+                        ru = (r1 - r0) / max(np.linalg.norm(r1 - r0), 1e-9)
+                        rn = np.array([-ru[1], ru[0]])
+                        was = [float((np.array(regular[bidx[k]]) - r0) @ rn) for k in (k0, k1)]
+                        along = sorted(float((p - q0) @ u) for p in (p0, p1))
+                        if max(abs(o) for o in off) > NEAR or along[1] < 0 or along[0] > float((q1 - q0) @ u):
+                            continue
+                        # which side of the stroke's edge is ink
+                        mid = (q0 + q1) / 2
+                        ink = 1.0 if inside(polys[ai], tuple(mid + 2 * normal)) else -1.0
+                        n = len(bidx)
+                        for k, o, w, step in ((k0, off[0], was[0], -1), (k1, off[1], was[1], 1)):
+                            if o * ink > -0.5 or (o - w) * ink > -1.0:
+                                continue  # on or inside the stroke's edge, or no further out than at Regular
+                            target = ink * max(1.0, w * ink) if w * ink > -0.5 else w
+                            shift = (target - o) * normal
+                            group, m = [k], k
+                            while True:  # the corner this end rounds: points close by, away from the edge
+                                m = (m + step) % n
+                                if math.dist(coords[bidx[m]], coords[bidx[k]]) > NEAR or m in (k0, k1):
+                                    break
+                                group.append(m)
+                            back = (k - step) % n
+                            if not flags[bidx[back]] & 1:
+                                group.append(back)
+                            for g in group:
+                                x, y = coords[bidx[g]]
+                                if abs(y) > 0.5:
+                                    coords[bidx[g]] = (x + shift[0], y + shift[1])
+                            moved += 1
+                        polys[bi] = flatten(coords, flags, bidx)[0]
+    return moved
+
+
+def tuck(out, flags, glyph):
+    """Hide the ends of overlapping pieces. Where one contour lies over another (an arm or a serif drawn over a
+    stroke), a corner or an edge of it that ends up just outside the other as the strokes change weight shows as a
+    tick or a hairline sliver: Serif Italic x's top right arm ran a unit outside the stroke it crosses at Black, and
+    k's arm bulged past its stem. Each point of the showing piece near the tick or sliver, and outside the piece it
+    should hide in, moves MARGIN inside it with its handles. Returns how many were moved."""
+    moved = 0
+    pieces = split(glyph)
+    if len(pieces) < 2:
+        return 0
+    for coords in out.values():
+        for _ in range(3):
+            polys = [flatten(coords, flags, idx)[0] for idx in pieces]
+            found = ticks(polys)
+            if not found:
+                break
+            for o, host, stretch in found:
+                idx, poly = pieces[o], polys[host]
+                n = len(idx)
+                near = [k for k in range(n) if not inside(poly, coords[idx[k]])
+                        and min(math.dist(coords[idx[k]], q) for q in stretch) < TICK]
+                corners = [k for k in near if flags[idx[k]] & 1] or near
+                for k in corners:
+                    dist, normal = nearest(poly, coords[idx[k]])
+                    if dist > TICK or abs(coords[idx[k]][1]) < 0.5:
+                        continue  # too far to be a tick, or on the baseline, which nothing leaves
+                    shift = -(dist + MARGIN) * normal
+                    for m in (-1, 0, 1):
+                        q = idx[(k + m) % n]
+                        if (m == 0 or not flags[q] & 1) and abs(coords[q][1]) >= 0.5:
+                            coords[q] = (coords[q][0] + shift[0], coords[q][1] + shift[1])
+                    moved += 1
+    return moved
+
+
+CLEAR = 1.5       # units: a seated corner stays at least this far inside the stroke it rests on, at every weight
+SAMPLES = 16      # weights tried between each pair of neighbouring masters
+
+
+def seat(out, flags, glyph):
+    """Keep the joins between overlapping pieces closed between the masters too. A serif or an ogonek drawn over a
+    stroke has corners that sit on that stroke's edge at Regular, but in Thin and Black the two pieces were made
+    thinner or thicker separately, and between masters a point moves in a straight line while an edge turns. So a
+    corner can come out at other weights and show as a shelf or a tick (Serif Italic A's foot serif from weight 456
+    to 863, k's serif from 431 to 944), or a stem can grow wider than the ogonek under it (Serif Italic Į at Black).
+    Only the smaller of two pieces moves; the letter it is drawn over keeps its shape.
+
+      * a corner of the smaller piece that Regular puts inside the larger one, or within a unit of its edge, and some
+        weight puts outside it, moves with its handles into the larger piece until it is CLEAR inside at every
+        weight. Regular moves only as far as it must (at most CLEAR plus a unit); Thin and Black move the rest, as
+        little as covers every weight between them and Regular, and no more than REACH.
+      * on the baseline, where the smaller piece's corner meets a corner of the larger one at Regular, it follows
+        that corner along the baseline in Thin and Black, so the two stay as they meet at Regular at every weight.
+
+    Returns how many corners were moved."""
+    pieces = split(glyph)
+    if len(pieces) < 2:
+        return 0
+    keys = ("thin", "regular", "black")
+
+    def area(poly):
+        x, y = poly[:, 0], poly[:, 1]
+        return abs(float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))) / 2
+
+    def depth(poly, xy):
+        dist, _ = nearest(poly, xy)
+        return dist if inside(poly, xy) else -dist
+
+    def polys(coords):
+        return [flatten(coords, flags, idx)[0] for idx in pieces]
+
+    def along(side, s):
+        """Coordinates s of the way from Regular to the side master."""
+        return [(x0 + (x1 - x0) * s, y0 + (y1 - y0) * s) for (x0, y0), (x1, y1) in zip(out["regular"], out[side])]
+
+    steps = [s / SAMPLES for s in range(1, SAMPLES + 1)]
+    sizes = [area(poly) for poly in polys(out["regular"])]
+    def settle(bi, k):
+        """Seat corner k of piece bi; True if it moved."""
+        bidx = pieces[bi]
+        n, p = len(bidx), bidx[k]
+        handles = [bidx[(k + m) % n] for m in (-1, 1) if not flags[bidx[(k + m) % n]] & 1]
+        larger = [ai for ai in range(len(pieces)) if ai != bi and sizes[ai] > sizes[bi]]  # only the smaller moves
+        if not larger:
+            return False
+
+        def cover(coords):
+            """How deep the point lies in whichever larger piece covers it most (negative: outside them all)."""
+            ps = polys(coords)
+            return max(depth(ps[ai], coords[p]) for ai in larger)
+
+        d_reg = cover(out["regular"])
+        if not -1.0 <= d_reg <= NEAR:
+            return False  # well inside, or drawn to stand outside: not a corner resting on a stroke's edge
+        frames = {side: [(s, along(side, s)) for s in steps] for side in ("thin", "black")}
+        if min(cover(c) for f in frames.values() for _, c in f) >= CLEAR:
+            return False
+        regs = polys(out["regular"])
+        ai = max(larger, key=lambda ai: depth(regs[ai], out["regular"][p]))  # the piece it rests on
+        if abs(out["regular"][p][1]) < 0.5:
+            # on the baseline: follow the larger piece's corner that it meets at Regular
+            mates = [q for q in pieces[ai] if flags[q] & 1 and abs(out["regular"][q][1]) < 0.5
+                     and math.dist(out["regular"][q], out["regular"][p]) <= NEAR]
+            if not mates:
+                return False
+            q = min(mates, key=lambda q: math.dist(out["regular"][q], out["regular"][p]))
+            for side in ("thin", "black"):
+                dx = (out[side][q][0] - out["regular"][q][0]) - (out[side][p][0] - out["regular"][p][0])
+                for r in [p] + handles:
+                    x, y = out[side][r]
+                    out[side][r] = (x + dx, y)
+            return True
+        # the way into the piece it rests on at Regular: its nearest edge's normal, turned to the side with ink
+        dist, normal = nearest(regs[ai], out["regular"][p])
+        foot = np.array(out["regular"][p]) - dist * normal
+        into = normal if inside(regs[ai], tuple(foot + 2 * normal)) else -normal
+        lift = max(0.0, CLEAR - d_reg)
+        need = {side: max(0.0, max((CLEAR - lift - cover(c)) / s for s, c in f)) for side, f in frames.items()}
+        if max(need.values()) > REACH:
+            return False
+        for key in keys:
+            shift = (lift + need.get(key, 0.0)) * into
+            for r in [p] + handles:
+                x, y = out[key][r]
+                out[key][r] = (x + shift[0], y + shift[1])
+        return True
+
+    moved = 0
+    for bi, bidx in enumerate(pieces):
+        for k, p in enumerate(bidx):
+            if flags[p] & 1 and settle(bi, k):
+                moved += 1
+    return moved
+
+
+def tangents(out, flags, glyph):
+    """Where a curve runs smoothly through a point in Regular but bends there in another master (by no more than
+    HITCH), line that master's handles up, so no weight shows a hitch the Regular drawing does not have."""
+    fixed = 0
+    for idx in split(glyph):
+        n = len(idx)
+        for k, i in enumerate(idx):
+            a, b = idx[k - 1], idx[(k + 1) % n]
+            if not flags[i] & 1 or (flags[a] & 1 and flags[b] & 1):
+                continue
+            reg = out["regular"]
+            if not smooth(reg[i], reg[a], reg[b]):
+                continue
+            for m, c in out.items():
+                if m == "regular" or smooth(c[i], c[a], c[b]):
+                    continue
+                u, v = (c[i][0] - c[a][0], c[i][1] - c[a][1]), (c[b][0] - c[i][0], c[b][1] - c[i][1])
+                if min(math.hypot(*u), math.hypot(*v)) < 1 or angle(u, v) > HITCH:
+                    continue
+                c[a], c[b] = align(c[i], c[a], c[b], flags[a], flags[b])
+                fixed += 1
+    return fixed
+
+
+def faults(out, flags, glyph):
+    """How many failures scripts/verify.py finds in the glyph drawn from these masters."""
+    shapes = [[(np.array([out[key][i] for i in idx], float), np.array([flags[i] & 1 for i in idx], bool))
+               for idx in split(glyph)] for key in ("thin", "regular", "black")]
+    return len(verify.faults(shapes, [(0, 1), (1, 2)]))
+
+
 def harmonise(masters, flags, glyph):
     """New coordinates for each master (a dict of lists), and how many points were changed."""
     out = {k: list(c) for k, c in masters.items()}
-    changed = 0
+    changed, score = 0, None
+    for repair in (uncross, agree, tuck, seat):
+        trial = {k: list(c) for k, c in out.items()}
+        moved = repair(trial, flags, glyph)
+        if not moved:
+            continue
+        if score is None:
+            score = faults(out, flags, glyph)
+        better = faults(trial, flags, glyph)
+        if better < score:  # a repair stays only if the verifier finds less wrong with the glyph afterwards
+            out, score, changed = trial, better, changed + moved
+    changed += tangents(out, flags, glyph)
     for idx in split(glyph):
         n = len(idx)
         for k, i in enumerate(idx):
@@ -113,17 +627,7 @@ def straighten(glyph):
             turn = angle(u, v)
             if turn <= SMOOTH + math.degrees(math.atan(0.71 / lu) + math.atan(0.71 / lv)) or turn > KINK:
                 continue
-            if flags[a] & 1:      # a straight edge comes in: the handle out follows it
-                d = (u[0] / lu, u[1] / lu)
-            elif flags[b] & 1:    # a straight edge goes out: the handle in follows it
-                d = (v[0] / lv, v[1] / lv)
-            else:
-                d = (u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv)
-                d = (d[0] / math.hypot(*d), d[1] / math.hypot(*d))
-            if not flags[a] & 1:
-                coords[a] = (p[0] - d[0] * lu, p[1] - d[1] * lu)
-            if not flags[b] & 1:
-                coords[b] = (p[0] + d[0] * lv, p[1] + d[1] * lv)
+            coords[a], coords[b] = align(p, pa, pb, flags[a], flags[b])
             changed += 1
     glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y in coords])
     return changed

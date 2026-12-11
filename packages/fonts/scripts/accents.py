@@ -89,6 +89,61 @@ def seat(mark, merged):
     return best[1], dy
 
 
+OGONEK = 0x328
+FIT = 50.0     # units: an ogonek corner this close to a corner of the letter on the baseline is meant to meet it
+SPAN = 0.4     # an ogonek is stretched to a stem foot only if that changes its width by less than this share
+
+
+def crossings(rows):
+    """Where a closed contour of (x, y, on) rows crosses the baseline: the x of each crossing."""
+    n = len(rows)
+    start = next(k for k in range(n) if rows[k][2])
+    pts, k = [rows[start][:2]], 1
+    while k <= n:
+        p, q = rows[(start + k) % n], rows[(start + k + 1) % n]
+        if p[2]:
+            pts.append(p[:2])
+            k += 1
+            continue
+        end = q[:2] if q[2] else ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        a = pts[-1]
+        pts += [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * p[0] + t * t * end[0],
+                 (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * p[1] + t * t * end[1]) for t in np.linspace(0.1, 1, 10)]
+        k += 2 if q[2] else 1
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if (y0 > 0) != (y1 > 0) and y0 != y1:
+            out.append(x0 + (x1 - x0) * (0 - y0) / (y1 - y0))
+    return out
+
+
+def join(mark, body):
+    """An ogonek fitted to the letter it hangs from: its corner on the baseline moved onto the letter's nearest corner
+    there and, where the letter stands on a stem foot about as wide as the ogonek's top, the ogonek stretched
+    sideways to cover that foot, so the stem's edges run straight into the ogonek's at every weight. The base placed
+    the ogonek against its own letters, whose feet the serifs, stress and weights since have moved: Serif Italic ų's
+    ogonek stood 15 units right of its stem, a spur at every weight, and Į's stem outgrew its ogonek at Black.
+    mark: [(x, y, on)] for each contour of the ogonek; body: the same for the letter. Returns the ogonek."""
+    corners = sorted({p[0] for c in body for p in c if p[2] and abs(p[1]) <= 1})
+    tips = [p[0] for c in mark for p in c if p[2] and abs(p[1]) <= 1]
+    if not corners or len(tips) != 1:
+        return mark
+    tip = tips[0]
+    right = min(corners, key=lambda x: abs(x - tip))
+    if abs(right - tip) > FIT:
+        return mark
+    scale = 1.0
+    left_edge = [x for c in mark for x in crossings(c) if x < tip - 1]
+    if left_edge:
+        width = tip - min(left_edge)
+        feet = [x for x in corners if x < right and abs((right - x) / width - 1) < SPAN]
+        if feet:
+            scale = (right - max(feet)) / width
+    # the corner itself goes exactly onto the baseline (ą's stood a unit under it, so the stem's corner showed)
+    return [[(right + (x - tip) * scale, 0 if on and abs(y) <= 1 and abs(x - tip) < 0.5 else y, on) for x, y, on in c]
+            for c in mark]
+
+
 SLASHED = ((0x142, "l"), (0x141, "L"))  # ł and Ł: the base merges a short slash into the letter's bar
 MARKS = {0x327: 0xB8, 0x328: 0x2DB}  # combining cedilla and ogonek -> the spacing mark glyph
 
@@ -134,7 +189,11 @@ def rebuild(path):
         cur_accented = [contours(m["glyf"][accented], m["glyf"]) for m in now]
         if len(cur_plain[0]) < len(old_plain[0]) or (not merged and len(cur_accented[0]) != len(old_accented[0])):
             continue
-        new = [tuple(cur_plain[k][i] for k in range(3)) for i in kept]
+        # contours the plain letter gained since the base (Serif's serifs) come along too: without them every
+        # accented Serif letter whose body this pass replaced (ń Í É Ą ...) stood on bare sans stems
+        gained = list(range(len(old_plain[0]), len(cur_plain[0])))
+        new = [tuple(cur_plain[k][i] for k in range(3)) for i in list(kept) + gained]
+        body = new[:len(kept)]  # the letter's own strokes, without the serifs drawn over them
         shift = [centre(cur_plain[k][0]) - centre(old_plain[k][0]) for k in range(3)]  # the body moved this far sideways
         for j in marks:
             new.append(tuple([(x + shift[k], y, on) for x, y, on in cur_accented[k][j]] for k in range(3)))
@@ -146,9 +205,11 @@ def rebuild(path):
                 spot.append([(x + dx + shift[k], y + dy, on) for c in contours(now[k]["glyf"][mark], now[k]["glyf"])
                              for x, y, on in c])
             sizes = [len(c) for c in contours(glyf[mark], glyf)]
-            for i, size in enumerate(sizes):
-                start = sum(sizes[:i])
-                new.append(tuple(spot[k][start:start + size] for k in range(3)))
+            pieces = [[spot[k][sum(sizes[:i]):sum(sizes[:i + 1])] for i in range(len(sizes))] for k in range(3)]
+            if ord(parts[1]) == OGONEK:
+                pieces = [join(pieces[k], [c[k] for c in body]) for k in range(3)]  # hang from the stem, not a serif
+            for i in range(len(sizes)):
+                new.append(tuple(pieces[k][i] for k in range(3)))
         put(font, accented, new, [m["hmtx"][plain][0] for m in now], overlap=merged)
         changed.append(chr(cp))
     for cp, letter in SLASHED:

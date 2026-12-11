@@ -485,10 +485,13 @@ def grow(master, name, serifs, caps, bad=None):
         reach = min([REACH] + [g * (DIAGONAL_SHARE if far else SHARE) for g in gap])
         inner = x - side * min(abs(c[0] - b[0]) - 3, master.stem * 0.6)
         slant = master.slant
-        if far:  # a diagonal stroke's end: the serif joins along the stroke's own edge
-            slant = far[1]
         outline = [(*coords[j], flags[j] & 1) for j in idx[k]]
         edge = lambda at, near, outline=outline: edge_at(outline, at, near)
+        if far:  # a diagonal stroke's end: the serif joins along the stroke's own edge, as it leans in this master
+            # (thin_rising leaves Thin and Black leaning differently from Regular: going by Regular's lean, Serif
+            # Italic A's inner foot looked for the edge 25+ units off at Black and stood out from the leg as a shelf)
+            here = edge(y + (1 if kind == "foot" else -1) * 2, x)
+            slant = here[1] if here else far[1]
         run = abs(coords[idx[k][far[0]]][1] - y) if far else None
         if kind == "foot":
             shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, slant, edge, run)
