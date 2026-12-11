@@ -16,8 +16,9 @@ between fold a corner there. Harmonising, as type designers call it, gives every
   * beside a straight edge the point moves no more than half its shorter side, so the curve changes little.
 
 Only points whose direction differs between masters are touched: where every master runs the same way the mix is
-smooth whatever the proportions. First, any contour that crosses itself in a master has the corner that caused it
-pushed back out (see uncross). Then, where a curve runs smoothly through a point in Regular but bends there in
+smooth whatever the proportions. First, a handle that Thin or Black points the opposite way from Regular is turned
+back (see unflip), and any contour that crosses itself in a master has the corner that caused it pushed back out
+(see uncross). Then, where a curve runs smoothly through a point in Regular but bends there in
 Thin or Black, that master's handles are lined up (Serif Italic d and u bent where the stem meets the tail). Mono has one weight and no masters; there the pass lines up the two handles at
 any point where a curve turns slightly, a hitch the base left in a few letters (b d m æ ;).
 
@@ -42,6 +43,7 @@ AXES = {"thin": (-1.0, -1.0, 0.0), "black": (0.0, 1.0, 1.0)}
 SMOOTH = 3.0      # degrees: a point that turns more than this (beyond what whole-unit coordinates explain) is a corner
 KINK = 25.0       # degrees: in Mono's one weight, a turn up to this between two handles is a hitch, not a corner
 HITCH = 45.0      # degrees: where Regular runs smooth, another master's bend up to this is a hitch to line up
+STUB_SHOWS = 4.0  # units: a handle shorter than this makes no corner anyone sees, whatever way it turns
 SAME_WAY = 1.0    # degrees: masters that agree this closely on direction mix smoothly whatever their proportions
 LEAST_SHARE = 0.5  # beside a straight edge, a point moves no more than this share of its shorter side
 MARK = "Curves harmonised."
@@ -70,7 +72,8 @@ def smooth(p, a, b):
 
 def align(point, before, after, flags_before, flags_after):
     """Handles through `point` lined up: (new before, new after). A straight side keeps its direction and the handle
-    on the other side follows it; between two handles both take their mean direction. Lengths stay."""
+    on the other side follows it; between two handles both take their mean direction, weighted by length, so a
+    stub of a handle turns to meet a long one rather than the other way round. Lengths stay."""
     u, v = (point[0] - before[0], point[1] - before[1]), (after[0] - point[0], after[1] - point[1])
     lu, lv = math.hypot(*u), math.hypot(*v)
     if flags_before & 1:
@@ -78,7 +81,7 @@ def align(point, before, after, flags_before, flags_after):
     elif flags_after & 1:
         d = (v[0] / lv, v[1] / lv)
     else:
-        d = (u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv)
+        d = (u[0] + v[0], u[1] + v[1])
         d = (d[0] / math.hypot(*d), d[1] / math.hypot(*d))
     new_before = before if flags_before & 1 else (point[0] - d[0] * lu, point[1] - d[1] * lu)
     new_after = after if flags_after & 1 else (point[0] + d[0] * lv, point[1] + d[1] * lv)
@@ -433,8 +436,249 @@ def tuck(out, flags, glyph):
     return moved
 
 
+STUB = 2.0        # units: the shortest a handle turned back the right way is left
+
+
+def unflip(out, flags, glyph):
+    """Turn handles back the way Regular points them. A handle that leaves its on-curve point one way at Regular and
+    the opposite way in Thin or Black shrinks through nothing at some weight between, and the curve loops there:
+    the base's superior 3 (and ³ ¾ ₃ and the numerator and denominator 3s) crossed itself at weight 765, where the
+    handle out of the corner under its diagonal turns from pointing right at Regular to two units left at Black. In
+    that master the handle takes Regular's direction, keeping its own length (at least STUB). Returns how many."""
+    fixed = 0
+    reg = out["regular"]
+    for idx in split(glyph):
+        n = len(idx)
+        for k, p in enumerate(idx):
+            if not flags[p] & 1:
+                continue
+            for m in (-1, 1):
+                h = idx[(k + m) % n]
+                if flags[h] & 1:
+                    continue
+                r = (reg[h][0] - reg[p][0], reg[h][1] - reg[p][1])
+                lr = math.hypot(*r)
+                if lr < 1:
+                    continue
+                for key, coords in out.items():
+                    if key == "regular":
+                        continue
+                    v = (coords[h][0] - coords[p][0], coords[h][1] - coords[p][1])
+                    if r[0] * v[0] + r[1] * v[1] > 0:
+                        continue
+                    length = max(math.hypot(*v), STUB)
+                    coords[h] = (coords[p][0] + r[0] / lr * length, coords[p][1] + r[1] / lr * length)
+                    fixed += 1
+    return fixed
+
+
+INSET = 0.08      # a handle sits at least this share of its curve's chord inside the curve's two ends
+INSET_MAX = 0.35  # and is pulled in no further than this, looking for a margin that holds between the masters
+FLATTEN = 4.0     # units: a curve whose handle stands no further than this off its chord may become a straight cut
+
+
+def unhook(out, flags, glyph):
+    """Pull back handles that make a curve hook. A curve between two on-curve points runs past its end and turns
+    back, or starts out backwards, when its handle lies beyond either end along the chord between them. Serif
+    Italic k's head serif did so at Regular itself (the handle into the bracket stood 5 units past where the
+    bracket meets the arm), and K, X, b and k hooked at weights between the masters. In each master the handle
+    keeps its distance from the chord and slides along it to at least INSET of the chord inside both ends; where
+    some weight between two masters still hooks, the side master's handle is pulled in further, up to INSET_MAX.
+    Returns how many handles moved."""
+    keys = ("thin", "regular", "black")
+    fixed = 0
+
+    def along(coords, a, c, b):
+        """The handle's place along the chord, as a share of it (0 at the start, 1 at the end), and the chord."""
+        s, p, h = np.array(coords[a]), np.array(coords[b]), np.array(coords[c])
+        chord = p - s
+        length = float(np.linalg.norm(chord))
+        return (float((h - s) @ chord) / length ** 2 if length else 0.5), chord, length
+
+    def slide(coords, a, c, b, share):
+        u, chord, length = along(coords, a, c, b)
+        if length < 8:
+            return False
+        want = min(max(u, share), 1 - share)
+        if want == u:
+            return False
+        x, y = coords[c]
+        coords[c] = (x + (want - u) * chord[0], y + (want - u) * chord[1])
+        return True
+
+    def hooks_between(a, c, b, side):
+        """Whether some weight between Regular and the side master hooks this curve: the handle's offset from
+        either end, against the chord, is a quadratic in the weight, so its least value is at an end or its vertex.
+        The chord may shrink to nothing on the way (Ⅿ's points slide round its corners), which is no excuse."""
+        reg, far = (np.array([out[m][q] for q in (a, c, b)], float) for m in ("regular", side))
+        for i, j in ((0, 1), (1, 2)):
+            u0, du = reg[j] - reg[i], (far[j] - far[i]) - (reg[j] - reg[i])
+            v0, dv = reg[2] - reg[0], (far[2] - far[0]) - (reg[2] - reg[0])
+            qa, qb, qc = float(du @ dv), float(u0 @ dv + du @ v0), float(u0 @ v0)
+            ts = [0.0, 1.0] + ([-qb / (2 * qa)] if qa > 1e-12 else [])
+            if min(qa * t * t + qb * t + qc for t in ts if 0 <= t <= 1) < -1e-6:
+                return True
+        return False
+
+    for idx in split(glyph):
+        n = len(idx)
+        for k, c in enumerate(idx):
+            a, b = idx[k - 1], idx[(k + 1) % n]
+            if flags[c] & 1 or not flags[a] & 1 or not flags[b] & 1:
+                continue  # only a handle between two on-curve points, so no other curve changes
+            before, after = idx[k - 2], idx[(k + 2) % n]
+            for key in keys:
+                u, _, length = along(out[key], a, c, b)
+                if length < 8 or 0 <= u <= 1:
+                    continue
+                # an end that runs on smoothly into the next stroke (Serif Italic w's and y's tops at Black) keeps its
+                # tangent: the end slides on along it, away from the handle, instead of the handle turning
+                end, beyond = (b, after) if u > 1 else (a, before)
+                if smooth_through(out["regular"], c, end, beyond) and extend(out[key], a, c, b, end, beyond):
+                    fixed += 1
+                elif slide(out[key], a, c, b, INSET):
+                    fixed += 1
+            for side in ("thin", "black"):
+                share = INSET
+                while hooks_between(a, c, b, side) and share < INSET_MAX:
+                    share += 0.05
+                    if slide(out[side], a, c, b, share):
+                        fixed += 1
+            share = INSET
+            while any(hooks_between(a, c, b, side) for side in ("thin", "black")) and share < INSET_MAX:
+                # where the chord turns far between the masters (Serif Italic K's and k's arms), the side masters
+                # alone cannot keep it: every master's handle is pulled in together
+                share += 0.05
+                fixed += sum(slide(out[key], a, c, b, share) for key in keys)
+            if any(hooks_between(a, c, b, side) for side in ("thin", "black")) and all(
+                    off(out[key], a, c, b) <= FLATTEN for key in keys):
+                # a curve whose two ends pass each other between the masters (the base's Ⅿ slides its points round
+                # its corners from weight to weight) hooks for any handle off the line; a corner round that small
+                # is drawn as a straight cut instead
+                for key in keys:
+                    (x0, y0), (x1, y1) = out[key][a], out[key][b]
+                    out[key][c] = ((x0 + x1) / 2, (y0 + y1) / 2)
+                fixed += 1
+    return fixed
+
+
+def smooth_through(coords, c, end, beyond):
+    """Whether the outline runs on through `end` without turning, from handle c to the point beyond it."""
+    u = np.subtract(coords[end], coords[c])
+    v = np.subtract(coords[beyond], coords[end])
+    return np.linalg.norm(u) >= 1 and np.linalg.norm(v) >= 1 and angle(u, v) <= SMOOTH
+
+
+def extend(coords, a, c, b, end, beyond):
+    """Move a curve's end on along its tangent, away from the handle, until the handle sits INSET inside the curve,
+    without passing more than 0.8 of the way to the point beyond. Returns whether it moved."""
+    p, h, q = (np.array(coords[i], float) for i in (end, c, beyond))
+    way = p - h
+    if np.linalg.norm(way) < 1e-6:
+        return False
+    way /= np.linalg.norm(way)
+    room = 0.8 * float((q - p) @ way)
+    if room <= 0:
+        return False
+
+    def ok(d):
+        trial = dict(enumerate(coords))
+        trial[end] = tuple(p + way * d)
+        s, e, hh = (np.array(trial[i], float) for i in (a, b, c))
+        chord = e - s
+        u = float((hh - s) @ chord) / float(chord @ chord)
+        return INSET <= u <= 1 - INSET
+
+    if not ok(room):
+        return False
+    lo, hi = 0.0, room
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if ok(mid) else (mid, hi)
+    coords[end] = tuple(p + way * hi)
+    return True
+
+
+def off(coords, a, c, b):
+    """How far a handle stands off the straight line between its curve's two ends, in units."""
+    s, p, h = np.array(coords[a]), np.array(coords[b]), np.array(coords[c])
+    chord = p - s
+    length = float(np.linalg.norm(chord))
+    if not length:
+        return float(np.linalg.norm(h - s))
+    return abs(float(chord[0] * (h - s)[1] - chord[1] * (h - s)[0])) / length
+
+
 CLEAR = 1.5       # units: a seated corner stays at least this far inside the stroke it rests on, at every weight
 SAMPLES = 16      # weights tried between each pair of neighbouring masters
+
+
+ON_EDGE = 1.0     # units: a point this close to another piece's straight edge rests on it
+
+
+def sink(out, flags, glyph):
+    """Sink a curve's end that rests on another piece's straight edge (a bracket's root on its stem) into that piece,
+    in Thin and Black, as far as keeps it inside at every weight between them and Regular. Each master sets the root
+    on the edge, but at its own share of the way along it, so the weights between carried it off the line, outside
+    the stem, a step where bracket and stem met (Serif Italic k's foot, 2 to 3 units). Inside, the bracket only
+    crosses into the stem. The root's handle, on the same line, moves with it. Returns how many points moved."""
+    pieces = split(glyph)
+    edges = [(pi, i, idx[(k + 1) % len(idx)]) for pi, idx in enumerate(pieces) for k, i in enumerate(idx)
+             if flags[i] & 1 and flags[idx[(k + 1) % len(idx)]] & 1]
+
+    def place(coords, q, e0, e1):
+        a, b, x = (np.array(coords[i], float) for i in (e0, e1, q))
+        d = b - a
+        length = float(np.linalg.norm(d))
+        if length < 8:
+            return None
+        return float((x - a) @ d) / length ** 2, float(d[0] * (x - a)[1] - d[1] * (x - a)[0]) / length
+
+    moved = 0
+    for side in ("thin", "black"):
+        for pi, idx in enumerate(pieces):
+            n = len(idx)
+            for k, q in enumerate(idx):
+                if not flags[q] & 1:
+                    continue
+                for pj, e0, e1 in edges:
+                    if pj == pi:
+                        continue
+                    spots = [place(out[m], q, e0, e1) for m in ("regular", side)]
+                    if any(sp is None or abs(sp[1]) > ON_EDGE or not 0.02 <= sp[0] <= 0.98 for sp in spots):
+                        continue
+                    handles = [h for h in (idx[k - 1], idx[(k + 1) % n]) if not flags[h] & 1 and all(
+                        (sp := place(out[m], h, e0, e1)) is not None and abs(sp[1]) <= ON_EDGE
+                        for m in ("regular", side))]
+                    if not handles:
+                        continue
+                    reg = np.array([out["regular"][i] for i in pieces[pj]], float)
+                    a, b = np.array(out["regular"][e0], float), np.array(out["regular"][e1], float)
+                    normal = np.array([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a)
+                    if not inside(reg, tuple(np.array(out["regular"][q]) + normal * 3)):
+                        normal = -normal
+                    if not inside(reg, tuple(np.array(out["regular"][q]) + normal * 3)):
+                        continue
+                    sign = 1.0 if normal @ np.array([-(b - a)[1], (b - a)[0]]) > 0 else -1.0
+                    need, worst = 0.0, 0.0
+                    for t in np.linspace(1 / SAMPLES, 1, SAMPLES):
+                        mix = {i: np.array(out["regular"][i]) + (np.array(out[side][i]) - np.array(out["regular"][i])) * t
+                               for i in (q, e0, e1)}
+                        d = mix[e1] - mix[e0]
+                        depth = sign * float(d[0] * (mix[q] - mix[e0])[1] - d[1] * (mix[q] - mix[e0])[0]) / max(
+                            float(np.linalg.norm(d)), 1e-9)
+                        worst = max(worst, -depth)
+                        need = max(need, -depth / t)
+                    if worst <= 0.25 or need + 0.5 > REACH:
+                        break  # it stays on the edge, or so near, at every weight: nothing to sink
+                    need += 0.5
+                    a, b = np.array(out[side][e0], float), np.array(out[side][e1], float)
+                    inward = sign * np.array([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a)
+                    for i in [q] + handles:
+                        out[side][i] = tuple(np.array(out[side][i]) + inward * need)
+                        moved += 1
+                    break
+    return moved
 
 
 def seat(out, flags, glyph):
@@ -533,13 +777,15 @@ def seat(out, flags, glyph):
     return moved
 
 
-def tangents(out, flags, glyph):
+def tangents(out, flags, glyph, only=None):
     """Where a curve runs smoothly through a point in Regular but bends there in another master (by no more than
     HITCH), line that master's handles up, so no weight shows a hitch the Regular drawing does not have."""
     fixed = 0
     for idx in split(glyph):
         n = len(idx)
         for k, i in enumerate(idx):
+            if only is not None and i not in only:
+                continue
             a, b = idx[k - 1], idx[(k + 1) % n]
             if not flags[i] & 1 or (flags[a] & 1 and flags[b] & 1):
                 continue
@@ -550,7 +796,13 @@ def tangents(out, flags, glyph):
                 if m == "regular" or smooth(c[i], c[a], c[b]):
                     continue
                 u, v = (c[i][0] - c[a][0], c[i][1] - c[a][1]), (c[b][0] - c[i][0], c[b][1] - c[i][1])
-                if min(math.hypot(*u), math.hypot(*v)) < 1 or angle(u, v) > HITCH:
+                short = min(math.hypot(*u), math.hypot(*v))
+                if short < 1:
+                    continue
+                # a master's real corner is a turn of more than HITCH beyond what whole units explain, between
+                # handles long enough to show it; a stub of a handle turned aside (Sans Italic r.ss03's at Thin)
+                # is no corner, and a weight between bends it the wrong way
+                if angle(u, v) - math.degrees(math.atan(1.0 / short)) > HITCH and short >= STUB_SHOWS:
                     continue
                 c[a], c[b] = align(c[i], c[a], c[b], flags[a], flags[b])
                 fixed += 1
@@ -558,8 +810,9 @@ def tangents(out, flags, glyph):
 
 
 def faults(out, flags, glyph):
-    """How many failures scripts/verify.py finds in the glyph drawn from these masters."""
-    shapes = [[(np.array([out[key][i] for i in idx], float), np.array([flags[i] & 1 for i in idx], bool))
+    """How many failures scripts/verify.py finds in the glyph drawn from these masters, rounded to whole units as
+    they are saved: a handle that sits exactly at its curve's end can hook once rounded (Serif Italic X at Thin)."""
+    shapes = [[(np.round(np.array([out[key][i] for i in idx], float)), np.array([flags[i] & 1 for i in idx], bool))
                for idx in split(glyph)] for key in ("thin", "regular", "black")]
     return len(verify.faults(shapes, [(0, 1), (1, 2)]))
 
@@ -568,7 +821,7 @@ def harmonise(masters, flags, glyph):
     """New coordinates for each master (a dict of lists), and how many points were changed."""
     out = {k: list(c) for k, c in masters.items()}
     changed, score = 0, None
-    for repair in (uncross, agree, tuck, seat):
+    for repair in (unflip, unhook, uncross, agree, tuck, sink, seat):
         trial = {k: list(c) for k, c in out.items()}
         moved = repair(trial, flags, glyph)
         if not moved:
@@ -578,10 +831,39 @@ def harmonise(masters, flags, glyph):
         better = faults(trial, flags, glyph)
         if better < score:  # a repair stays only if the verifier finds less wrong with the glyph afterwards
             out, score, changed = trial, better, changed + moved
-    changed += tangents(out, flags, glyph)
+    # the passes below line up handles and spacing; they too stay only if the verifier finds no more wrong
+    # (lining up b's and ¶'s handles alone made curves there hook at Thin and Black)
+    # point by point: one point lined up for the better must not wait on another that makes things worse (Serif
+    # Italic k's bracket kinked between Thin and Regular while a serif elsewhere in the glyph held the pass back)
+    for tidy in (tangents, even):
+        trial = {k: list(c) for k, c in out.items()}
+        if not tidy(trial, flags, glyph):
+            continue
+        if score is None:
+            score = faults(out, flags, glyph)
+        better = faults(trial, flags, glyph)
+        if better <= score:
+            out, score, changed = trial, better, changed + 1
+            continue
+        for i in range(len(flags)):
+            trial = {k: list(c) for k, c in out.items()}
+            if not tidy(trial, flags, glyph, only={i}):
+                continue
+            better = faults(trial, flags, glyph)
+            if better <= score:
+                out, score, changed = trial, better, changed + 1
+    return out, changed
+
+
+def even(out, flags, glyph, only=None):
+    """Give each smooth point the same place between its two handles in every master, so the curve through it
+    keeps its proportions across weights. Returns how many points moved."""
+    changed = 0
     for idx in split(glyph):
         n = len(idx)
         for k, i in enumerate(idx):
+            if only is not None and i not in only:
+                continue
             a, b = idx[k - 1], idx[(k + 1) % n]
             if not flags[i] & 1 or (flags[a] & 1 and flags[b] & 1):
                 continue
@@ -604,7 +886,7 @@ def harmonise(masters, flags, glyph):
             for m, xy in moved.items():
                 out[m][i] = xy
             changed += 1
-    return out, changed
+    return changed
 
 
 def straighten(glyph):

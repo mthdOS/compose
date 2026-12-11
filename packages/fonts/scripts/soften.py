@@ -30,6 +30,7 @@ RADIUS = 12      # font units at 1000 per em: how far the fillet reaches along e
 MIN_TURN = 30    # degrees: gentler bends than this are not corners
 MIN_GAP = 1.5     # a curve must turn around by at least this much before it gets its own extreme point
 SHARE = 0.34     # a fillet never takes more than this share of an edge
+NEAR = 1.5       # units: a corner this close to another contour's outline is where the two join
 MARK = "Corners softened."
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
 
@@ -63,6 +64,52 @@ def on_edge(point, contours, own, flags_of):
     return False
 
 
+def covered(point, contours, own):
+    """True when the point lies inside a different contour of the same glyph, or within NEAR of its outline,
+    curves included: a junction hidden in another stroke, like a cedilla's stub where it meets the hook. Rounding it
+    only cut a notch where the two outlines meet (Serif Ç and ļ, Mono ş)."""
+    px, py = point
+    for k, pts in enumerate(contours):
+        if k == own:
+            continue
+        poly = flatten(pts)
+        hit = False
+        for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+            if (ay > py) != (by > py) and px < ax + (bx - ax) * (py - ay) / (by - ay):
+                hit = not hit
+            dx, dy = bx - ax, by - ay
+            length2 = dx * dx + dy * dy
+            t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / length2)) if length2 else 0.0
+            if math.hypot(px - (ax + t * dx), py - (ay + t * dy)) < NEAR:
+                return True
+        if hit:
+            return True
+    return False
+
+
+def flatten(pts):
+    """A contour of (x, y, on) as a polygon, each quadratic curve cut into eight straight pieces."""
+    n = len(pts)
+    start = next((i for i in range(n) if pts[i][2]), None)
+    if start is None:
+        return [(x, y) for x, y, _ in pts]
+    ring = pts[start:] + pts[:start]
+    out, i = [], 0
+    while i < n:
+        x, y, on = ring[i]
+        if on:
+            out.append((x, y))
+            i += 1
+            continue
+        a = out[-1]
+        q = ring[(i + 1) % n]
+        b = q[:2] if q[2] else ((x + q[0]) / 2, (y + q[1]) / 2)
+        out += [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * x + t * t * b[0],
+                 (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * y + t * t * b[1]) for t in (k / 8 for k in range(1, 9))]
+        i += 2 if q[2] else 1
+    return out
+
+
 def find_corners(coords, flags, glyph):
     """Points to round, as (contour, index within contour), judged on one master."""
     contours = [[(*coords[i], flags[i] & 1) for i in idx] for idx in split(glyph)]
@@ -80,7 +127,7 @@ def find_corners(coords, flags, glyph):
             cos = (a[0] * b[0] + a[1] * b[1]) / (la * lb)
             if 180 - math.degrees(math.acos(max(-1, min(1, cos)))) < MIN_TURN:
                 continue
-            if on_edge((x, y), contours, k, flags):
+            if on_edge((x, y), contours, k, flags) or covered((x, y), contours, k):
                 continue
             found.append((k, i))
     return found
@@ -174,7 +221,11 @@ def split_curve(seg, ts):
 
 
 def extrema_plan(pts_by_contour):
-    """Which curve segments need an on-curve point at their extremes, as {(contour, segment): axes}."""
+    """Which curve segments need an on-curve point at their extremes, and where along them, judged on Regular:
+    {(contour, segment): [t, ...]}. Every master is cut at Regular's t. Cut each at its own extreme, a curve turning
+    round near one end in Regular but midway in Thin (Serif Italic k's foot bracket) was cut into pieces whose
+    proportions differ between the masters, and the weights between kinked where the pieces met. Cut at the same t,
+    every weight between draws the very curve it drew before."""
     plan = {}
     for k, pts in enumerate(pts_by_contour):
         built = to_segments(pts)
@@ -182,9 +233,12 @@ def extrema_plan(pts_by_contour):
             continue
         for i, seg in enumerate(built[1]):
             if seg[0] == "Q":
-                axes = extreme_axes(seg)
-                if axes:
-                    plan[(k, i)] = tuple(sorted(axes))
+                found = extreme_axes(seg)
+                if found:
+                    ts = sorted(min(0.9, max(0.1, t)) for t in found.values())
+                    if len(ts) == 2 and ts[1] - ts[0] < 0.05:
+                        ts = [ts[0]]
+                    plan[(k, i)] = ts
     return plan
 
 
@@ -205,11 +259,7 @@ def add_extrema(coords, flags, ends, plan):
         pieces = []
         for i, seg in enumerate(segs):
             if split[i]:
-                found = extreme_axes(seg)
-                ts = sorted(min(0.9, max(0.1, found.get(axis, 0.5))) for axis in plan[(k, i)])
-                if len(ts) == 2 and ts[1] - ts[0] < 0.05:
-                    ts = [ts[0]]
-                pieces.append(split_curve(seg, ts))
+                pieces.append(split_curve(seg, plan[(k, i)]))
             else:
                 pieces.append([seg])
         ring = []  # (point, on) in order, starting after the start point and ending on it

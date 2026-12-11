@@ -46,8 +46,10 @@ MASTERS = (100, 400, 950)
 FLAT = 0.1        # units: a flattened curve stays this close to the curve
 TINY = 1e-6
 SMOOTH = 3.0      # degrees: a Regular point that turns less than this is drawn smooth
+HITCH = 45.0      # degrees: a master turning a smooth point by more than this draws a corner there on purpose
 JOG = 12.0        # units along the merged outline
 TURN = 20.0       # degrees: turns smaller than this are not a step
+DEEP = 1.0        # units: a step shallower than this is below what whole-unit coordinates can draw
 
 
 # ---------------------------------------------------------------- outlines as moving points
@@ -218,10 +220,16 @@ def hook(segs):
 
 
 def smooth(pts, on, regular):
-    """Points smooth at Regular whose handles fall out of line at some weight: [(t, x, y, degrees)].
-    pts: (2, n, 2) for this pair of masters; regular: (n, 2)."""
+    """Points smooth at Regular that bend where they should not: [(t, x, y, degrees)].
+    pts: (2, n, 2) for this pair of masters; regular: (n, 2).
+
+    A master may draw a real corner where Regular runs smooth (the base's Black e closes its eye with a corner under
+    the bar); more than HITCH is such a corner, and the weights between turn into it gradually. What fails is a
+    master bending such a point by less than that, a hitch in what is drawn as one curve, or a weight between the
+    masters bending more than both of them, a fold that only the blend makes."""
     n = len(on)
     out = []
+    ts = np.linspace(0, 1, 9)
     for i in range(n):
         if not on[i]:
             continue
@@ -231,19 +239,26 @@ def smooth(pts, on, regular):
         u, v = regular[i] - regular[a], regular[b] - regular[i]
         if np.linalg.norm(u) < 1 or np.linalg.norm(v) < 1 or angle(u, v) > SMOOTH:
             continue
-        worst = (0.0, 0.0)
-        for t in np.linspace(0, 1, 9):
+        bends, most = [], []  # the least and the most each weight can bend there, given whole-unit coordinates
+        for t in ts:
             p = pts[0] + (pts[1] - pts[0]) * t
             u, v = p[i] - p[a], p[b] - p[i]
             short = min(np.linalg.norm(u), np.linalg.norm(v))
-            if short < 1:
-                continue
-            slack = math.degrees(math.atan(1.0 / short))  # integer coordinates leave this much
-            if angle(u, v) - slack > worst[0]:
-                worst = (angle(u, v) - slack, float(t))
-        if worst[0] > SMOOTH:
+            slack = math.degrees(math.atan(1.0 / short)) if short >= 1 else 180.0
+            bends.append(max(0.0, angle(u, v) - slack))
+            most.append(angle(u, v) + slack)
+        worst = None
+        for k in (0, len(ts) - 1):
+            if SMOOTH < bends[k] <= HITCH:
+                worst = (bends[k], ts[k])  # a master's hitch
+        # a fold: some weight between surely bends more than either master could (a master's corner drawn with a
+        # stub of a handle, like Sans Italic two.numr's at Black, may bend far more than its rounded value shows)
+        k = int(np.argmax(bends))
+        if bends[k] > max(most[0], most[-1]) + SMOOTH:
+            worst = (bends[k], ts[k])
+        if worst:
             p = pts[0] + (pts[1] - pts[0]) * worst[1]
-            out.append((worst[1], *map(float, p[i]), round(worst[0], 1)))
+            out.append((float(worst[1]), *map(float, p[i]), round(worst[0], 1)))
     return out
 
 
@@ -324,8 +339,18 @@ def jogs(polys):
             if abs(t0) < TURN:
                 continue
             around = turn[(i + np.concatenate([np.arange(-w, -2 * step), np.arange(2 * step, w)])) % n]
-            back = around[np.sign(around) == -np.sign(t0)]
-            if len(back) and np.abs(back).max() >= TURN:
+            offs = np.concatenate([np.arange(-w, -2 * step), np.arange(2 * step, w)])
+            mask = np.sign(around) == -np.sign(t0)
+            back = around[mask]
+            if not len(back) or np.abs(back).max() < TURN:
+                continue
+            # how far the outline strays from a straight line across the step: under DEEP, whole-unit coordinates
+            # cannot draw it (Serif Italic n's bracket stood 0.4 units proud of its stem at one weight)
+            far = offs[mask][np.abs(back).argmax()]
+            run = p[(i + np.arange(min(0, far) - 2 * step, max(0, far) + 2 * step + 1)) % n]
+            chord = run[-1] - run[0]
+            depth = np.abs(chord[0] * (run[:, 1] - run[0, 1]) - chord[1] * (run[:, 0] - run[0, 0])).max()
+            if depth / max(float(np.linalg.norm(chord)), TINY) >= DEEP:
                 out.append((*map(float, c[j]), round(float(t0), 1)))
     return out
 

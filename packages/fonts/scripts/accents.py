@@ -90,6 +90,9 @@ def seat(mark, merged):
 
 
 OGONEK = 0x328
+HIDE = 15          # units: how far beside the letter's feet an ogonek's top is still meant to hide in it
+HIDDEN = 2         # units: and how far inside it goes
+ROUND = 30         # units: the widest corner round an ogonek squares off where it hangs
 FIT = 50.0     # units: an ogonek corner this close to a corner of the letter on the baseline is meant to meet it
 SPAN = 0.4     # an ogonek is stretched to a stem foot only if that changes its width by less than this share
 
@@ -126,12 +129,41 @@ def join(mark, body):
     mark: [(x, y, on)] for each contour of the ogonek; body: the same for the letter. Returns the ogonek."""
     corners = sorted({p[0] for c in body for p in c if p[2] and abs(p[1]) <= 1})
     tips = [p[0] for c in mark for p in c if p[2] and abs(p[1]) <= 1]
-    if not corners or len(tips) != 1:
+    if len(tips) != 1:
         return mark
+    if not corners:  # a round letter (ę): no corner to hang from, but the ogonek's top still hides in the bowl
+        polys = [flatten(c) for c in body]
+        out = [list(c) for c in mark]
+        for c in out:
+            for k, (x, y, on) in enumerate(c):
+                if on and y >= -0.5 and not inside(polys, x, y):
+                    for d in range(1, 2 * HIDE + 1):
+                        step = next((s for s in (-1, 1) if inside(polys, x + s * d, y)
+                                     and inside(polys, x + s * (d - HIDDEN), y)), None)
+                        if step:
+                            c[k] = (x + step * d, y, on)
+                            break
+        return out
     tip = tips[0]
     right = min(corners, key=lambda x: abs(x - tip))
     if abs(right - tip) > FIT:
         return mark
+    # a corner the letter rounds off: the round bulged past the ogonek's corner, a lip where the two met at every
+    # weight (Sans Ą, Serif Italic ę). The ogonek takes the sharp corner the round was cut from, and the letter's
+    # corner goes square again there: its point on the baseline moves onto the round's handle.
+    for c in body:
+        n = len(c)
+        for i, (x, y, on) in enumerate(c):
+            if not on or abs(y) > 1 or x != right:
+                continue
+            for h, far in ((c[i - 1], c[i - 2]), (c[(i + 1) % n], c[(i + 2) % n])):
+                if not h[2] and abs(h[1]) <= 1 and far[2] and far[1] > 1 and abs(h[0] - x) <= ROUND:
+                    c[i] = (h[0], h[1], 1)
+                    right = h[0]
+                    break
+            else:
+                continue
+            break
     scale = 1.0
     left_edge = [x for c in mark for x in crossings(c) if x < tip - 1]
     if left_edge:
@@ -140,8 +172,84 @@ def join(mark, body):
         if feet:
             scale = (right - max(feet)) / width
     # the corner itself goes exactly onto the baseline (ą's stood a unit under it, so the stem's corner showed)
-    return [[(right + (x - tip) * scale, 0 if on and abs(y) <= 1 and abs(x - tip) < 0.5 else y, on) for x, y, on in c]
-            for c in mark]
+    out = [[(right + (x - tip) * scale, 0 if on and abs(y) <= 1 and abs(x - tip) < 0.5 else y, on) for x, y, on in c]
+           for c in mark]
+    # the ogonek's top, above the baseline, hides in the letter: where it stands out beside the stem (Sans and Serif
+    # Italic ą's at Thin, a 6-unit spur left of the foot) it moves across, toward the corner it hangs from
+    polys = [flatten(c) for c in body]
+    low = min(corners)
+    for c in out:
+        for k, (x, y, on) in enumerate(c):
+            if not on or y <= 0.5 or x < low - HIDE or inside(polys, x, y):
+                continue
+            step = 1 if right > x else -1
+            for d in range(1, int(abs(right - x)) + 1):
+                if inside(polys, x + step * (d - HIDDEN), y) and inside(polys, x + step * d, y):
+                    c[k] = (x + step * d, y, on)
+                    break
+    return out
+
+
+def flatten(rows):
+    """A contour of (x, y, on) rows as a polygon, each quadratic curve cut into eight straight pieces."""
+    n = len(rows)
+    start = next((i for i in range(n) if rows[i][2]), None)
+    if start is None:
+        return [(x, y) for x, y, _ in rows]
+    ring = rows[start:] + rows[:start]
+    out, i = [], 0
+    while i < n:
+        x, y, on = ring[i]
+        if on:
+            out.append((x, y))
+            i += 1
+            continue
+        a, q = out[-1], ring[(i + 1) % n]
+        b = q[:2] if q[2] else ((x + q[0]) / 2, (y + q[1]) / 2)
+        out += [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * x + t * t * b[0],
+                 (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * y + t * t * b[1]) for t in (k / 8 for k in range(1, 9))]
+        i += 2 if q[2] else 1
+    return out
+
+
+BUTT = 3.0   # units: a slash end this close to the letter's outline butts against it
+TUCK = 0.5   # share of the way into the stem a butting slash end is pushed
+
+
+def inside(polys, x, y):
+    """Whether (x, y) is inside the outline drawn by these polygons (even-odd)."""
+    hit = False
+    for poly in polys:
+        for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+            if (y0 > y) != (y1 > y) and x < x0 + (x1 - x0) * (y - y0) / (y1 - y0):
+                hit = not hit
+    return hit
+
+
+def tuck_ends(left, right, polys):
+    """A slash end that stops against the letter's edge, pushed into the stroke: an end that only meets the edge
+    stands a sliver proud of it at some weights and short of it at others (Sans Italic ł's bar met its stem's right
+    edge). Each end moves along the slash, into the stroke, TUCK of the way across it."""
+    ends = [left, right]
+    mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in ends]
+    way = (mid[0][0] - mid[1][0], mid[0][1] - mid[1][1])
+    length = (way[0] ** 2 + way[1] ** 2) ** 0.5
+    if not length:
+        return left, right
+    way = (way[0] / length, way[1] / length)
+    out = []
+    for end, sign in ((left, 1), (right, -1)):
+        d = (way[0] * sign, way[1] * sign)  # outward from the slash, past this end
+        cx, cy = (end[0][0] + end[1][0]) / 2, (end[0][1] + end[1][1]) / 2
+        if not inside(polys, cx + d[0] * BUTT, cy + d[1] * BUTT):
+            out.append(end)
+            continue
+        across = 0.0
+        while across < 400 and inside(polys, cx + d[0] * (across + 1), cy + d[1] * (across + 1)):
+            across += 1
+        push = across * TUCK
+        out.append([(x + d[0] * push, y + d[1] * push, *rest) for x, y, *rest in end])
+    return out[0], out[1]
 
 
 SLASHED = ((0x142, "l"), (0x141, "L"))  # ł and Ł: the base merges a short slash into the letter's bar
@@ -242,6 +350,7 @@ def rebuild(path):
                    and all(abs(p[0] - x) > 2 or abs(p[1] - y) > 2 for x, y in moved)]
             pts = sorted(pts, key=lambda p: p[0])  # what is left is the slash's four corners
             left, right = sorted(pts[:2], key=lambda p: p[1]), sorted(pts[-2:], key=lambda p: p[1])
+            left, right = tuck_ends(left, right, [[(x + shifts[k], y) for x, y, on in c if on] for c in cur_plain[k]])
             stroke.append([(left[0][0], left[0][1], 1), (left[1][0], left[1][1], 1),
                            (right[1][0], right[1][1], 1), (right[0][0], right[0][1], 1)])
             advances.append(max(before[k]["hmtx"][slashed][0], now[k]["hmtx"][plain][0] + shifts[k]))

@@ -30,6 +30,9 @@ REACH = 56         # how far serifs stick out beside a stem
 FOOT_TIP = 0.50    # thickness of a foot's tip, as a share of a horizontal stroke
 FOOT_BRACKET = 0.55  # how far up the stem the foot's bracket reaches, as a share of the stem width
 FOOT_NOSE = 0.40   # how round the tip's end is
+FLAT_TOP = 6       # units: a foot's flat top stays at least this long outside the stroke it leaves
+INSIDE = 4         # units: a serif's inner corners stay at least this far inside the stroke they join
+FOOT_TIP_MIN = 8   # units: the thinnest a foot's tip gets to keep its flat top; a foot that needs less is dropped
 LEAST = 28         # least room between a serif and the edge of its letter's advance
 TIGHT = {"K": 30, "k": 30, "r": 30}  # letters the base sets tight on the right: least room there
 FLAG_DROP = 0.45   # how far the flag on a stem's top slopes down, as a share of its length
@@ -354,6 +357,21 @@ def thin_rising(masters, name):
 def edge_at(pts, y, near):
     """Where the letter's own outline crosses height y closest to x=near: (x, dx/dy there), or None.
     pts are (x, y, on) of one contour; off-curve points imply on-curve midpoints."""
+    hits = [h for h in crossings_at(pts, y) if abs(h[0] - near) < 25]
+    return min(hits, key=lambda h: abs(h[0] - near)) if hits else None
+
+
+def stroke_at(pts, y, x):
+    """The stretch (left, right) of height y that the contour fills around x, or None if x is outside it."""
+    xs = sorted(h[0] for h in crossings_at(pts, y))
+    for left, right in zip(xs[::2], xs[1::2]):
+        if left <= x <= right:
+            return left, right
+    return None
+
+
+def crossings_at(pts, y):
+    """Every place the contour crosses height y: [(x, dx/dy there)]."""
     full = []
     for i, q in enumerate(pts):
         full.append(q)
@@ -391,30 +409,36 @@ def edge_at(pts, y, near):
             x = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0]
             dx = 2 * (1 - t) * (c[0] - a[0]) + 2 * t * (b[0] - c[0])
             hits.append((x, dx / dy))
-    hits = [h for h in hits if abs(h[0] - near) < 25]
-    return min(hits, key=lambda h: abs(h[0] - near)) if hits else None
+    return hits
 
 
 def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
     """A stem's foot (or a capital's head), in the same hand as the flag: a thin rounded tip on a flat edge, and one
     hollow bracket sweeping from the tip up into the stem. `up` is 1 for a foot and -1 for a head."""
     tip = bar * FOOT_TIP + 4
-    height = tip + stem * FOOT_BRACKET                  # how far up the stem the bracket reaches
-    if run:  # an edge that is short (it ends at a crotch or a bend) must not be followed past its straight run
-        height = min(height, max(tip * 1.5, run * 0.4))
     lean = slant * up                                    # a slanted stem moves sideways as it goes up
     far = (x + side * reach, y)
+    while True:
+        height = tip + stem * FOOT_BRACKET              # how far up the stem the bracket reaches
+        if run:  # an edge that is short (it ends at a crotch or a bend) must not be followed past its straight run
+            height = min(height, max(tip * 1.5, run * 0.4))
+        cove = (x + lean * tip, y + up * tip)           # where the tip's top would meet the stem's edge line
+        root = (x + lean * height, y + up * height)
+        hit = edge(root[1], root[0]) if edge else None
+        if hit:  # join the letter's real edge, going the way it goes, so line and curve meet without a step
+            shift = hit[0] - root[0]
+            root = (hit[0], root[1])
+            cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
+        else:
+            shift = 0
+        # a stroke that leans out over its own serif reaches past the tip at the tip's height when the tip is thick
+        # (Serif Italic X and k at Black): the serif would fold back inside the stroke and kink the weights between.
+        # Its tip thins until its flat top keeps FLAT_TOP outside the stroke.
+        if (far[0] - cove[0]) * side >= FLAT_TOP or tip <= FOOT_TIP_MIN:
+            break
+        tip = max(FOOT_TIP_MIN, tip * 0.9)
     top = (far[0], y + up * tip)
     bulge = far[0] + side * tip * FOOT_NOSE * 0.6       # the round end leaves both flat edges along them
-    cove = (x + lean * tip, y + up * tip)               # where the tip's top would meet the stem's edge line
-    root = (x + lean * height, y + up * height)
-    hit = edge(root[1], root[0]) if edge else None
-    if hit:  # join the letter's real edge, going the way it goes, so line and curve meet without a step
-        shift = hit[0] - root[0]
-        root = (hit[0], root[1])
-        cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
-    else:
-        shift = 0
     return [(inner, y, 1), (*far, 1), (bulge, y, 0), (bulge, top[1], 0), (*top, 1), (*cove, 0), (*root, 1),
             (inner + lean * height + shift, root[1], 1)]
 
@@ -499,9 +523,23 @@ def grow(master, name, serifs, caps, bad=None):
             shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, slant, edge, run)
         else:
             shape = flag(x, y, side, reach, inner, master.bar, master.stem, master.slant, edge)
+        into = 1 if kind == "foot" else -1  # from the cut into the stroke
+        for j, start in ((0, x), (len(shape) - 1, shape[-2][0])):
+            # the serif's two inner corners sit inside the stroke, clear of its far edge: a diagonal's far edge
+            # can lean differently from the edge the serif follows (Serif Italic A's left leg at Black put its
+            # inner corner out into the counter)
+            px, py = shape[j][:2]
+            fill = stroke_at(outline, py + (into if j == 0 else 0), start - side)
+            if fill is None:
+                continue
+            limit = (fill[1] if side < 0 else fill[0]) + side * INSIDE
+            if (px - limit) * -side > 0 and (limit - start) * -side > INSIDE:
+                shape[j] = (limit, py, 1)
         flat = abs(b[1] - c[1]) <= 2  # the cut must still be flat at this weight, or the master's outline differs
         short = far and run < 1.8 * (master.bar * FOOT_TIP + 4)  # no room for a bracket before the edge ends
-        if far and bad is not None and (crosses(shape) or not flat or short or not 0.2 <= abs(slant) <= 2.5):
+        folded = (shape[1][0] - shape[5][0]) * side < FLAT_TOP / 2  # the tip could not keep a flat top
+        if far and bad is not None and (crosses(shape) or not flat or short or folded
+                                        or not 0.2 <= abs(slant) <= 2.5):
             bad.add(len(drawn))  # a diagonal serif that does not hold together at this weight is dropped everywhere
         if area(shape) > 0:
             shape.reverse()
