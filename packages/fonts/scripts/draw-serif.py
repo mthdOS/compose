@@ -33,6 +33,9 @@ FOOT_NOSE = 0.40   # how round the tip's end is
 FLAT_TOP = 6       # units: a foot's flat top stays at least this long outside the stroke it leaves
 INSIDE = 4         # units: a serif's inner corners stay at least this far inside the stroke they join
 FOOT_TIP_MIN = 8   # units: the thinnest a foot's tip gets to keep its flat top; a foot that needs less is dropped
+BRACKET_IN = 3     # units: a foot's bracket starts at least this far inside the end of the tip's flat top
+BRACKET_MIN = 6    # units: the least a foot's bracket climbs above the tip's top
+FLAT_ARM = 1.0    # sideways per unit up: a diagonal flatter than this keeps no serif on the side it runs out under
 LEAST = 28         # least room between a serif and the edge of its letter's advance
 TIGHT = {"K": 30, "k": 30, "r": 30}  # letters the base sets tight on the right: least room there
 FLAG_DROP = 0.45   # how far the flag on a stem's top slopes down, as a share of its length
@@ -418,25 +421,40 @@ def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
     tip = bar * FOOT_TIP + 4
     lean = slant * up                                    # a slanted stem moves sideways as it goes up
     far = (x + side * reach, y)
+
+    def bracket(height):
+        """Where the bracket leaves the tip's top (cove) and joins the stem (root), and how far the stem's real
+        edge sits from the straight line the stem leans along."""
+        cove = (x + lean * tip, y + up * tip)           # where the tip's top would meet the stem's edge line
+        root = (x + lean * height, y + up * height)
+        hit = edge(root[1], root[0]) if edge else None
+        if not hit:
+            return cove, root, 0
+        # join the letter's real edge, going the way it goes, so line and curve meet without a step
+        return (hit[0] + hit[1] * (cove[1] - root[1]), cove[1]), (hit[0], root[1]), hit[0] - root[0]
+
     while True:
         height = tip + stem * FOOT_BRACKET              # how far up the stem the bracket reaches
         if run:  # an edge that is short (it ends at a crotch or a bend) must not be followed past its straight run
             height = min(height, max(tip * 1.5, run * 0.4))
-        cove = (x + lean * tip, y + up * tip)           # where the tip's top would meet the stem's edge line
-        root = (x + lean * height, y + up * height)
-        hit = edge(root[1], root[0]) if edge else None
-        if hit:  # join the letter's real edge, going the way it goes, so line and curve meet without a step
-            shift = hit[0] - root[0]
-            root = (hit[0], root[1])
-            cove = (hit[0] + hit[1] * (cove[1] - root[1]), cove[1])
-        else:
-            shift = 0
+        cove, root, shift = bracket(height)
         # a stroke that leans out over its own serif reaches past the tip at the tip's height when the tip is thick
         # (Serif Italic X and k at Black): the serif would fold back inside the stroke and kink the weights between.
         # Its tip thins until its flat top keeps FLAT_TOP outside the stroke.
         if (far[0] - cove[0]) * side >= FLAT_TOP or tip <= FOOT_TIP_MIN:
             break
         tip = max(FOOT_TIP_MIN, tip * 0.9)
+    if (far[0] - cove[0]) * side < FLAT_TOP:  # thin as it gets and still short: it reaches further out instead
+        far = (cove[0] + side * FLAT_TOP, y)  # (Serif Italic y's tail serif at Black kept 4 units and hooked)
+    # The bracket is one curve from the stem down to the tip's top, so it must end further out than it starts. A
+    # stroke that leans out over its serif can start further out than the tip reaches (Serif Italic y's tail and v's
+    # right arm, at Black): the curve runs past its end and turns back. It climbs the stem only as far as stays
+    # inside the tip's end.
+    while (far[0] - root[0]) * side < BRACKET_IN and height > tip + BRACKET_MIN:
+        height = max(tip + BRACKET_MIN, height - 2)
+        cove, root, shift = bracket(height)
+    if (far[0] - cove[0]) * side < FLAT_TOP:  # a shorter bracket follows the edge to a different cove
+        far = (cove[0] + side * FLAT_TOP, y)
     top = (far[0], y + up * tip)
     bulge = far[0] + side * tip * FOOT_NOSE * 0.6       # the round end leaves both flat edges along them
     return [(inner, y, 1), (*far, 1), (bulge, y, 0), (bulge, top[1], 0), (*top, 1), (*cove, 0), (*root, 1),
@@ -538,7 +556,10 @@ def grow(master, name, serifs, caps, bad=None):
         flat = abs(b[1] - c[1]) <= 2  # the cut must still be flat at this weight, or the master's outline differs
         short = far and run < 1.8 * (master.bar * FOOT_TIP + 4)  # no room for a bracket before the edge ends
         folded = (shape[1][0] - shape[5][0]) * side < FLAT_TOP / 2  # the tip could not keep a flat top
-        if far and bad is not None and (crosses(shape) or not flat or short or folded
+        # a stroke flatter than 45° that runs on out under its own serif meets the serif's underside at an acute
+        # angle: the bracket turns back into the overhang and curls (Serif Italic k's and K's arms, at Thin)
+        under = far and far[1] * into * side > 0 and abs(far[1]) > FLAT_ARM
+        if far and bad is not None and (crosses(shape) or not flat or short or folded or under
                                         or not 0.2 <= abs(slant) <= 2.5):
             bad.add(len(drawn))  # a diagonal serif that does not hold together at this weight is dropped everywhere
         if area(shape) > 0:

@@ -50,6 +50,8 @@ HITCH = 45.0      # degrees: a master turning a smooth point by more than this d
 JOG = 12.0        # units along the merged outline
 TURN = 20.0       # degrees: turns smaller than this are not a step
 DEEP = 1.0        # units: a step shallower than this is below what whole-unit coordinates can draw
+GRID = 0.02       # share of the way between two masters: where pieces overlap, steps are looked for this often
+OWN = 4           # edges this many either side of a vertex are its own curve, not an edge it can fold over
 
 
 # ---------------------------------------------------------------- outlines as moving points
@@ -269,18 +271,23 @@ def angle(u, v):
 # ---------------------------------------------------------------- the merged outline
 
 def events(polys0, polys1):
-    """Weights where a vertex of one piece crosses an edge of another, where the merged outline can change."""
+    """Weights where a vertex of a piece crosses an edge, where the merged outline can change. The edge may be the
+    piece's own, away from the vertex: a corner that folds over its own edge between two samples (Serif a's
+    terminal around weight 928) changes the merged outline as surely as two pieces meeting."""
     ts = set()
     for bi in range(len(polys0)):
         for ai in range(len(polys0)):
-            if ai == bi:
-                continue
             v0, v1 = polys0[bi], polys1[bi]
             e0, e1 = polys0[ai], polys1[ai]
             lo = np.minimum(np.minimum(e0, np.roll(e0, -1, 0)), np.minimum(e1, np.roll(e1, -1, 0)))
             hi = np.maximum(np.maximum(e0, np.roll(e0, -1, 0)), np.maximum(e1, np.roll(e1, -1, 0)))
             vlo, vhi = np.minimum(v0, v1), np.maximum(v0, v1)
             near = np.all(vlo[:, None] <= hi[None] + 1, -1) & np.all(vhi[:, None] >= lo[None] - 1, -1)
+            if ai == bi:  # not the edges next to the vertex: a curve's flattened run is nearly straight there
+                count = len(v0)
+                ring = np.arange(count)
+                for off in range(-OWN, OWN):
+                    near[ring, (ring + off) % count] = False
             vi, ei = np.nonzero(near)
             if not len(vi):
                 continue
@@ -311,15 +318,17 @@ def merged(polys):
     return out
 
 
-def jogs(polys):
+def jogs(polys, tell=False):
     """Steps on the merged outline where one piece hands over to another: [(x, y, degrees)]. The hand-overs are the
-    points the merge adds, where two pieces' edges cross."""
+    points the merge adds, where two pieces' edges cross. With tell, also whether there were any hand-overs."""
     known = {(round(x, 2), round(y, 2)) for poly in polys for x, y in poly}
     out = []
+    joined = False
     for c in merged(polys):
         joins = [i for i, (x, y) in enumerate(c) if (round(x, 2), round(y, 2)) not in known]
         if not joins:
             continue
+        joined = True
         seg = np.linalg.norm(np.roll(c, -1, 0) - c, axis=1)
         total = seg.sum()
         s = np.concatenate([[0], np.cumsum(seg)])
@@ -352,7 +361,7 @@ def jogs(polys):
             depth = np.abs(chord[0] * (run[:, 1] - run[0, 1]) - chord[1] * (run[:, 0] - run[0, 0])).max()
             if depth / max(float(np.linalg.norm(chord)), TINY) >= DEEP:
                 out.append((*map(float, c[j]), round(float(t0), 1)))
-    return out
+    return (out, joined) if tell else out
 
 
 # ---------------------------------------------------------------- driver
@@ -380,18 +389,29 @@ def faults(shapes, pairs):
                 out.append(("hook", pair, t, x, y, ""))
             for t, x, y, deg in smooth(pts, on, reg[ci][0])[:1]:
                 out.append(("smooth", pair, t, x, y, f"{deg}°"))
-        if len(flat0) < 2:
-            continue
         ts = [0.0, 1.0] + events(flat0, flat1)
         ts = sorted(set(ts + [(a + b) / 2 for a, b in zip(sorted(ts), sorted(ts)[1:])]))
         seen = set()
+        overlaps = False
         for t in ts:
+            polys = [a + (b - a) * t for a, b in zip(flat0, flat1)]
+            found, joined = jogs(polys, True)
+            overlaps |= joined
+            for x, y, deg in found:
+                key = (round(x / 10), round(y / 10))
+                if key not in seen:
+                    seen.add(key)
+                    out.append(("jog", pair, t, x, y, f"{deg}°"))
+        # a step can come and go between two of those weights without any point crossing an edge: where pieces
+        # overlap at all, every GRID of the way is checked too (Sans Italic u stepped at 668 and passed, while ù,
+        # whose grave added weights to the list, failed)
+        for t in np.arange(GRID, 1, GRID) if overlaps else ():
             polys = [a + (b - a) * t for a, b in zip(flat0, flat1)]
             for x, y, deg in jogs(polys):
                 key = (round(x / 10), round(y / 10))
                 if key not in seen:
                     seen.add(key)
-                    out.append(("jog", pair, t, x, y, f"{deg}°"))
+                    out.append(("jog", pair, float(t), x, y, f"{deg}°"))
     return out
 
 

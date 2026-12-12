@@ -4,7 +4,9 @@ The base's italic X, Ẋ and a few other glyphs number the heavy master's points
 (one extra straight point, and a different starting corner), so every weight between the masters folds in on itself.
 `repair` drops the redundant straight point and turns the heavy master's contour so the points match."""
 import math
+from pathlib import Path
 
+from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables._g_v_a_r import TupleVariation
@@ -14,6 +16,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 EDGE = 60       # edges shorter than this say nothing about which way a stroke runs
 TURN = 50       # degrees: an edge that turns more than this between masters means the points are not matched
 STRAIGHT = 4    # degrees: an on-curve point that bends the outline less than this adds nothing but an index
+ITALIC = Path(__file__).resolve().parent.parent / "sources" / "base" / "base-variable-italic.ttf"
 
 
 def turn(a, b):
@@ -259,18 +262,23 @@ def tail(font):
     return fixed
 
 
-COMMAS = (("tcommaaccent", "t"), ("uni021B", "t"), ("Tcommaaccent", "T"))  # glyph, the letter it is made on
+# glyph, the letter it is made on, and whether the comma stays where the base put it (rather than centred under the
+# letter: the tailed l's centre is off its stem)
+COMMAS = (("tcommaaccent", "t", False), ("uni021B", "t", False), ("Tcommaaccent", "T", False),
+          ("lcommaaccent", "l", True))
 
 
 def commas(font):
-    """The base draws these as one merged outline whose comma runs into the letter at weights between the masters.
-    Redraw each as the letter plus the comma from uni021A (T with comma), moved under the letter. Returns the names."""
+    """The base draws these as one merged outline whose comma runs into the letter at weights between the masters,
+    or (ļ) with a comma whose stub reaches up into the letter's foot at Thin and Regular but stops 24 units short of
+    it at Black, so the stub crossed the foot's edge at the weights between. Redraw each as the letter plus the
+    comma from uni021A (T with comma), moved under the letter. Returns the names."""
     if "gvar" not in font or "uni021A" not in font["glyf"].keys():
         return []
     thin, heavy = split_masters(font)
     sources = (font, thin, heavy)
     fixed = []
-    for name, letter in COMMAS:
+    for name, letter, stays in COMMAS:
         if name not in font["glyf"].keys() or font["glyf"][name].isComposite():
             continue
         new = []
@@ -285,6 +293,10 @@ def commas(font):
             continue
         bar = [[c for j, c in enumerate(marked[k]) if j != mark[k]] for k in range(3)]  # the T it hangs from
         shift = [centre(base[k]) - centre(bar[k]) for k in range(3)]
+        if stays:  # line the new comma's lower part up with the old one's, below the stub
+            old = [contours(m["glyf"][name], m["glyf"]) for m in sources]
+            body = lambda rows: [[p for c in rows for p in c if p[1] < 0.4 * min(q[1] for c in rows for q in c)]]
+            shift = [centre(body([old[k][low(old[k])]])) - centre(body([marked[k][mark[k]]])) for k in range(3)]
         comma = [[(x + shift[k], y, on) for x, y, on in marked[k][mark[k]]] for k in range(3)]
         new = [tuple(base[k][j] for k in range(3)) for j in range(len(base[0]))] + [tuple(comma[k] for k in range(3))]
         put(font, name, new)
@@ -346,6 +358,177 @@ def stems(font):
     return changed
 
 
+def meet(p0, p1, q0, q1):
+    """Where the line through p0 and p1 meets the line through q0 and q1, or None if they run parallel."""
+    d, e = (p1[0] - p0[0], p1[1] - p0[1]), (q1[0] - q0[0], q1[1] - q0[1])
+    cross = d[0] * e[1] - d[1] * e[0]
+    if abs(cross) < 1e-9:
+        return None
+    t = ((q0[0] - p0[0]) * e[1] - (q0[1] - p0[1]) * e[0]) / cross
+    return p0[0] + d[0] * t, p0[1] + d[1] * t
+
+
+SLIDE_RUN = 8.0  # units: in Regular, a run of points round a corner shorter than this is one corner however drawn
+SLIDE_NEAR = 15.0  # units: Regular's corner lies this close to one of the run's points, or the run is some other
+SLIDE_KEEP = 3.0   # units: a point further than this short of the corner is still on the edge running in
+THREES = ("three.numr", "three.dnom", "three.numr.ss08", "three.dnom.ss08", "uni00B3", "uni2083", "threesuperior",
+          "threeinferior", "threequarters", "threequarters.ss08")
+# glyph, two points on the edge running into a corner, two on the edge leaving it, and the points drawn round it;
+# point numbers count through the whole glyph, every contour
+SLID = (("cedilla", (2, 3), (6, 7), range(3, 7)), ("u", (7, 8), (13, 14), range(9, 14)),
+        *((name, (22, 23), (28, 29), range(23, 29)) for name in ("a.ordn", "a.ordn.ss08", "ordfeminine",
+                                                                  "ordfeminine.ss08")),
+        *((name, (5, 6), (9, 10), range(6, 10)) for name in THREES))
+# glyph, the points to redraw, and the points giving the box they are fitted to: its left, right, bottom and top
+REFIT = tuple((name, (*range(37, 42), *range(12, 18)), 18, 36, None, 18) for name in ("d.ordn", "d.ordn.ss08"))
+
+
+def points(font, thin, heavy, name):
+    """The glyph's points in Regular, Thin and Black, numbered through every contour, and its contours' sizes."""
+    rows = [contours(m["glyf"][name], m["glyf"]) for m in (font, thin, heavy)]
+    return [[p for c in r for p in c] for r in rows], [len(c) for c in rows[0]]
+
+
+def store(font, name, pts, sizes):
+    """Write points numbered through every contour back as contours."""
+    cut = [sum(sizes[:k]) for k in range(len(sizes) + 1)]
+    put(font, name, [tuple(pts[m][cut[k]:cut[k + 1]] for m in range(3)) for k in range(len(sizes))])
+
+
+def slid(font):
+    """Some base glyphs turn a corner at a different point in Black (or Thin) than in Regular, so the corner slides
+    along the outline between the masters and the outline folds there: the cedilla turns from its stem into its hook
+    at point 3 in Regular but at 6 in Black, a nick under ç Ç ş from weight 500 up; italic u turns from its stem
+    into its bowl at 13 in Regular but at 10 in Black, a step at weight 668; and the superior 3 crossed itself at
+    753, its round under the diagonal running backwards in Black. In such a master the points round the corner are
+    redrawn where Regular has them, measured from the corner the two edges make in each master (where the lines
+    through them meet), and scaled by how far that corner is from the edge's first point in each (italic ª's stem
+    runs 42 units into its bowl at Regular, 33 at Black). Returns the names."""
+    if "gvar" not in font:
+        return []
+    glyf = font["glyf"]
+    thin, heavy = split_masters(font)
+    fixed = []
+    unit = lambda a, b: ((b[0] - a[0]) / math.dist(a[:2], b[:2]), (b[1] - a[1]) / math.dist(a[:2], b[:2]))
+    for name, into, out, run in SLID:
+        if name not in glyf.keys() or glyf[name].isComposite():
+            continue
+        pts, sizes = points(font, thin, heavy, name)
+        if max(*run, *out, *into) >= len(pts[0]):
+            continue
+        corners = [meet(q[into[0]], q[into[1]], q[out[0]], q[out[1]]) for q in pts]
+        reg = pts[0]
+        if None in corners or math.dist(reg[run[0]][:2], reg[run[-1]][:2]) < SLIDE_RUN:
+            continue
+        if min(math.dist(reg[i][:2], corners[0]) for i in run) > SLIDE_NEAR:
+            continue  # Regular's edges do not meet at this run: these are not its points
+        axes = [(unit(q[into[0]], q[into[1]]), unit(q[out[0]], q[out[1]])) for q in pts]
+
+        def before(k):  # how many of the run's points still lie on the edge running in, short of the corner
+            (u, v), c = axes[k], corners[k]
+            det = u[0] * v[1] - u[1] * v[0]
+            return sum((((q[0] - c[0]) * v[1] - (q[1] - c[1]) * v[0]) / det) < -SLIDE_KEEP for q in (pts[k][i] for i in run))
+        (u, v) = axes[0]
+        det = u[0] * v[1] - u[1] * v[0]
+        hit = False
+        for k in (1, 2):
+            if abs(before(k) - before(0)) < 2:
+                continue  # this master turns where Regular does
+            q = pts[k]
+            u2, v2 = axes[k]
+            scale = math.dist(q[into[0]][:2], corners[k]) / math.dist(reg[into[0]][:2], corners[0])
+            for i in run:
+                dx, dy = reg[i][0] - corners[0][0], reg[i][1] - corners[0][1]
+                a, b = (dx * v[1] - dy * v[0]) / det, (u[0] * dy - u[1] * dx) / det  # reg[i] = corner + a u + b v
+                a, b = a * scale, b * scale
+                q[i] = (corners[k][0] + a * u2[0] + b * v2[0], corners[k][1] + a * u2[1] + b * v2[1], q[i][2])
+            hit = True
+        if hit:
+            store(font, name, pts, sizes)
+            fixed.append(name)
+    return fixed + refit(font, thin, heavy)
+
+
+def refit(font, thin, heavy):
+    """Where Black lays out a whole stem foot differently from Regular (superior d's foot in Black puts its corners
+    three points along from Regular's, so both corners slide between the masters), Black's points there are redrawn
+    as Regular's, stretched to the box Black's own stem and crotch give: x from the left and right points' x, y from
+    the bottom (the run's lowest point when None) to the top point's y. Only where Black's lower left corner is not
+    Regular's point. Returns the names."""
+    glyf, fixed = font["glyf"], []
+    for name, run, left, right, bottom, top in REFIT:
+        if name not in glyf.keys() or glyf[name].isComposite():
+            continue
+        pts, sizes = points(font, thin, heavy, name)
+        if max(*run, left, right, top) >= len(pts[0]):
+            continue
+        r, b = pts[0], pts[2]
+        low = lambda q: min(q[i][1] for i in run) if bottom is None else q[bottom][1]
+        lowest = lambda q: min(run, key=lambda i: (round(q[i][1]), q[i][0]))
+        if lowest(r) == lowest(b):
+            continue
+        (l0, r0, b0, t0), (l1, r1, b1, t1) = [(q[left][0], q[right][0], low(q), q[top][1]) for q in (r, b)]
+        for i in run:
+            b[i] = (l1 + (r[i][0] - l0) * (r1 - l1) / (r0 - l0), b1 + (r[i][1] - b0) * (t1 - b1) / (t0 - b0), b[i][2])
+        store(font, name, pts, sizes)
+        fixed.append(name)
+    return fixed
+
+
+def numeral_box(rows):
+    """A Roman numeral one's baseline-left corner, slab top, cap height and stem width: (left, slab, top, stem)."""
+    ys = sorted({p[1] for p in rows})
+    slab = ys[1]
+    xs = sorted(p[0] for p in rows if p[1] == slab)  # the slab's two ends and the stem's two corners
+    return min(p[0] for p in rows if p[1] == ys[0]), slab, ys[-1], xs[2] - xs[1]
+
+
+def numeral_m(font):
+    """Redraw the Roman numeral one thousand, Ⅿ, and its short form. The base traced three of them as one polygon of
+    some 400 points, whose Black master turns at other corners than Regular, so the stems bowed and stepped from
+    weight 600 up (160 of scripts/verify.py's failures). Only the italic short form is drawn cleanly, in 25 points,
+    and only in Thin and Regular: its Black is numbered from another corner and folds. So every Ⅿ is drawn from that
+    Thin and Regular. Black goes on past Regular as far again as the numeral one, Ⅰ, thickens beyond it: Ⅰ's stem and
+    slab grow 2.4 and 2.2 times as much from Regular to Black as from Thin to Regular. The full-height form lifts the
+    top half to Ⅰ's height, and the upright forms take the slant out; each stands where Ⅰ of its kind stands.
+    Returns the names."""
+    if "gvar" not in font or "uni216F.ss08" not in font["glyf"].keys():
+        return []
+    src = font if font["post"].italicAngle else TTFont(ITALIC)
+    if "uni216F.ss08" not in src["glyf"].keys() or src["glyf"]["uni216F.ss08"].numberOfContours != 1:
+        return []
+    s_thin, s_heavy = split_masters(src)
+    s_masters = (src, s_thin, s_heavy)
+    t_thin, t_heavy = split_masters(font)
+    t_masters = (font, t_thin, t_heavy)
+    one = [numeral_box(contours(m["glyf"]["uni2160.ss08"], m["glyf"])[0]) for m in s_masters]
+    grow = ((one[2][3] - one[0][3]) / (one[0][3] - one[1][3]), (one[2][1] - one[0][1]) / (one[0][1] - one[1][1]))
+    reg, thin = (contours(m["glyf"]["uni216F.ss08"], m["glyf"])[0] for m in s_masters[:2])
+    heavy = [(x + (x - tx) * grow[0], y + (y - ty) * grow[1], on) for (x, y, on), (tx, ty, _) in zip(reg, thin)]
+    adv = [m["hmtx"]["uni216F.ss08"][0] for m in s_masters[:2]]
+    drawn = (reg, thin, heavy)
+    advances = (adv[0], adv[1], adv[0] + (adv[0] - adv[1]) * grow[0])
+    slant = (math.tan(math.radians(-src["post"].italicAngle)), math.tan(math.radians(-font["post"].italicAngle)))
+    fixed = []
+    for name, ref in (("uni216F.ss08", "uni2160.ss08"), ("uni216F", "uni2160")):
+        if name not in font["glyf"].keys() or ref not in font["glyf"].keys():
+            continue
+        rows, widths = [], []
+        for k in range(3):
+            have = numeral_box(contours(s_masters[k]["glyf"]["uni2160.ss08"], s_masters[k]["glyf"])[0])
+            want = numeral_box(contours(t_masters[k]["glyf"][ref], t_masters[k]["glyf"])[0])
+            lift = want[2] - have[2]
+            new = []
+            for x, y, on in drawn[k]:
+                up = y + lift if y > have[2] / 2 else y
+                new.append((round(x - y * slant[0] + up * slant[1] + want[0] - have[0]), round(up), on))
+            rows.append(new)
+            widths.append(advances[k] + t_masters[k]["hmtx"][ref][0] - s_masters[k]["hmtx"]["uni2160.ss08"][0])
+        put(font, name, [tuple(rows)], advances=tuple(widths))
+        fixed.append(name)
+    return fixed
+
+
 def prepare(font):
     """Everything a base font needs before any drawing is done on it. Returns the names it changed."""
-    return repair(font) + tail(font) + commas(font) + stems(font)
+    return repair(font) + tail(font) + commas(font) + slid(font) + stems(font) + numeral_m(font)

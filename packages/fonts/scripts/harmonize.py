@@ -39,11 +39,13 @@ import verify
 
 ROOT = Path(__file__).resolve().parent.parent
 WEIGHTS = {"thin": 100, "regular": 400, "black": 950}
+ROUNDS = 3         # most times a glyph with faults left goes through the repairs again
 AXES = {"thin": (-1.0, -1.0, 0.0), "black": (0.0, 1.0, 1.0)}
 SMOOTH = 3.0      # degrees: a point that turns more than this (beyond what whole-unit coordinates explain) is a corner
 KINK = 25.0       # degrees: in Mono's one weight, a turn up to this between two handles is a hitch, not a corner
 HITCH = 45.0      # degrees: where Regular runs smooth, another master's bend up to this is a hitch to line up
 STUB_SHOWS = 4.0  # units: a handle shorter than this makes no corner anyone sees, whatever way it turns
+ROUND_BACK = 0.6  # a corner round redrawn where a master collapsed it ends this share of its run down the edge
 SAME_WAY = 1.0    # degrees: masters that agree this closely on direction mix smoothly whatever their proportions
 LEAST_SHARE = 0.5  # beside a straight edge, a point moves no more than this share of its shorter side
 MARK = "Curves harmonised."
@@ -428,12 +430,35 @@ def tuck(out, flags, glyph):
                     if dist > TICK or abs(coords[idx[k]][1]) < 0.5:
                         continue  # too far to be a tick, or on the baseline, which nothing leaves
                     shift = -(dist + MARGIN) * normal
+                    along = slide_in(coords, flags, idx, k, poly)
+                    if along is not None:  # along its own flat edge, so the edge stays flat (k's arm serif at Black)
+                        shift = along
                     for m in (-1, 0, 1):
                         q = idx[(k + m) % n]
                         if (m == 0 or not flags[q] & 1) and abs(coords[q][1]) >= 0.5:
                             coords[q] = (coords[q][0] + shift[0], coords[q][1] + shift[1])
                     moved += 1
     return moved
+
+
+def slide_in(coords, flags, idx, k, poly):
+    """How far to move point k along the straight edge it ends, level or upright, so it lies MARGIN inside poly:
+    a serif's inner corner on the cut it shares with a stroke, moved across the cut, keeps the cut flat where a move
+    along the nearest normal would notch it. None where no such edge leads inside within 2 TICK."""
+    n = len(idx)
+    p = np.array(coords[idx[k]], float)
+    for m in (-1, 1):
+        q = idx[(k + m) % n]
+        if not flags[q] & 1:
+            continue
+        d = np.array(coords[q], float) - p
+        if min(abs(d[0]), abs(d[1])) > 0.5 or np.linalg.norm(d) < 1:
+            continue
+        u = d / np.linalg.norm(d)
+        for step in np.arange(0.5, min(2 * TICK, np.linalg.norm(d) / 2), 0.5):
+            if inside(poly, p + u * step) and nearest(poly, p + u * step)[0] >= MARGIN:
+                return u * step
+    return None
 
 
 STUB = 2.0        # units: the shortest a handle turned back the right way is left
@@ -468,6 +493,42 @@ def unflip(out, flags, glyph):
                         continue
                     length = max(math.hypot(*v), STUB)
                     coords[h] = (coords[p][0] + r[0] / lr * length, coords[p][1] + r[1] / lr * length)
+                    fixed += 1
+    return fixed
+
+
+TURNED = 60.0     # degrees: a corner's handle turned further than this from Regular's is turned back
+
+
+def unturn(out, flags, glyph):
+    """Turn a corner's handles back toward Regular's direction where a master turns them more than TURNED but not
+    yet the opposite way (unflip takes those). Serif a's terminal at Black left its cut corner heading up and left,
+    80 degrees off Regular's up and right, and the outline crossed itself in a beak at the corner around weight 928.
+    Only handles at corners: a smooth point's handles are kept in line by tangents. Returns how many moved."""
+    fixed = 0
+    reg = out["regular"]
+    for idx in split(glyph):
+        n = len(idx)
+        for k, p in enumerate(idx):
+            if not flags[p] & 1:
+                continue
+            a, b = idx[k - 1], idx[(k + 1) % n]
+            if smooth(reg[p], reg[a], reg[b]):
+                continue
+            for h in (a, b):
+                if flags[h] & 1:
+                    continue
+                r = np.subtract(reg[h], reg[p])
+                if np.linalg.norm(r) < 1:
+                    continue
+                for key, coords in out.items():
+                    if key == "regular":
+                        continue
+                    v = np.subtract(coords[h], coords[p])
+                    if np.dot(r, v) <= 0 or angle(r, v) <= TURNED:
+                        continue
+                    length = max(float(np.linalg.norm(v)), STUB)
+                    coords[h] = tuple(np.add(coords[p], r / np.linalg.norm(r) * length))
                     fixed += 1
     return fixed
 
@@ -804,9 +865,53 @@ def tangents(out, flags, glyph, only=None):
                 # is no corner, and a weight between bends it the wrong way
                 if angle(u, v) - math.degrees(math.atan(1.0 / short)) > HITCH and short >= STUB_SHOWS:
                     continue
-                c[a], c[b] = align(c[i], c[a], c[b], flags[a], flags[b])
+                meet = corner_meet(c, flags, idx, k)
+                if meet:
+                    for q, xy in meet:
+                        c[q] = xy
+                else:
+                    c[a], c[b] = align(c[i], c[a], c[b], flags[a], flags[b])
                 fixed += 1
     return fixed
+
+
+def corner_meet(c, flags, idx, k):
+    """Where a curve runs into a straight edge, its handle moved to where the curve's starting tangent meets the
+    edge's line: the point then runs through smoothly and the curve's other end keeps its tangent. Turning the
+    handle instead (Sans Italic ľ's apostrophe at Thin, a 4-unit handle 28° off its edge) bent the other end.
+    Where they meet at the point itself, the round has collapsed in this master into a straight run with a corner
+    at its end (Sans Italic ľ at Thin); it is drawn again: the handle goes to the corner and the point moves down
+    the edge by ROUND_BACK of the run. Returns [(index, new place)], or None where the lines meet behind either end
+    or the curve's other end is a handle too."""
+    n = len(idx)
+    a, i, b = idx[k - 1], idx[k], idx[(k + 1) % n]
+    if flags[a] & 1 and not flags[b] & 1:
+        handle, start, edge = b, idx[(k + 2) % n], a
+    elif flags[b] & 1 and not flags[a] & 1:
+        handle, start, edge = a, idx[k - 2], b
+    else:
+        return None
+    if not flags[start] & 1:
+        return None
+    p, s, h, e = (np.array(c[q], float) for q in (i, start, handle, edge))
+    d1, d2 = h - s, p - e  # along the curve's start tangent, and along the edge running into the point
+    cross = d1[0] * d2[1] - d1[1] * d2[0]
+    if abs(cross) < 1e-9:
+        return None
+    w = e - s
+    t1 = (w[0] * d2[1] - w[1] * d2[0]) / cross   # s + t1 d1 = e + t2 d2
+    t2 = (w[0] * d1[1] - w[1] * d1[0]) / cross
+    if t1 <= 0.1:
+        return None  # the lines meet behind the curve's start
+    if abs(t2 - 1) * np.linalg.norm(d2) < 1:  # at the point: a collapsed round
+        back = p - d2 / np.linalg.norm(d2) * ROUND_BACK * np.linalg.norm(p - s)
+        return [(handle, (float(p[0]), float(p[1]))), (i, (float(back[0]), float(back[1])))]
+    if t2 <= 1.0:
+        return None  # on the edge short of the point
+    meet = s + d1 * t1
+    if np.linalg.norm(meet - h) > 3 * max(np.linalg.norm(h - p), 1.0):
+        return None  # too far from where the handle was: that is a different curve
+    return [(handle, (float(meet[0]), float(meet[1])))]
 
 
 def faults(out, flags, glyph):
@@ -821,37 +926,43 @@ def harmonise(masters, flags, glyph):
     """New coordinates for each master (a dict of lists), and how many points were changed."""
     out = {k: list(c) for k, c in masters.items()}
     changed, score = 0, None
-    for repair in (unflip, unhook, uncross, agree, tuck, sink, seat):
-        trial = {k: list(c) for k, c in out.items()}
-        moved = repair(trial, flags, glyph)
-        if not moved:
-            continue
-        if score is None:
-            score = faults(out, flags, glyph)
-        better = faults(trial, flags, glyph)
-        if better < score:  # a repair stays only if the verifier finds less wrong with the glyph afterwards
-            out, score, changed = trial, better, changed + moved
-    # the passes below line up handles and spacing; they too stay only if the verifier finds no more wrong
-    # (lining up b's and ¶'s handles alone made curves there hook at Thin and Black)
-    # point by point: one point lined up for the better must not wait on another that makes things worse (Serif
-    # Italic k's bracket kinked between Thin and Regular while a serif elsewhere in the glyph held the pass back)
-    for tidy in (tangents, even):
-        trial = {k: list(c) for k, c in out.items()}
-        if not tidy(trial, flags, glyph):
-            continue
-        if score is None:
-            score = faults(out, flags, glyph)
-        better = faults(trial, flags, glyph)
-        if better <= score:
-            out, score, changed = trial, better, changed + 1
-            continue
-        for i in range(len(flags)):
+    # tidying can leave a fault a repair before it would have fixed (Serif ķ jogged after the handles were lined
+    # up, where seat clears it): faults left after a round get another
+    for _ in range(ROUNDS):
+        before = changed
+        for repair in (unflip, unturn, unhook, uncross, agree, tuck, sink, seat):
             trial = {k: list(c) for k, c in out.items()}
-            if not tidy(trial, flags, glyph, only={i}):
+            moved = repair(trial, flags, glyph)
+            if not moved:
                 continue
+            if score is None:
+                score = faults(out, flags, glyph)
+            better = faults(trial, flags, glyph)
+            if better < score:  # a repair stays only if the verifier finds less wrong with the glyph afterwards
+                out, score, changed = trial, better, changed + moved
+        # the passes below line up handles and spacing; they too stay only if the verifier finds no more wrong
+        # (lining up b's and ¶'s handles alone made curves there hook at Thin and Black)
+        # point by point: one point lined up for the better must not wait on another that makes things worse (Serif
+        # Italic k's bracket kinked between Thin and Regular while a serif elsewhere in the glyph held the pass back)
+        for tidy in (tangents, even):
+            trial = {k: list(c) for k, c in out.items()}
+            if not tidy(trial, flags, glyph):
+                continue
+            if score is None:
+                score = faults(out, flags, glyph)
             better = faults(trial, flags, glyph)
             if better <= score:
                 out, score, changed = trial, better, changed + 1
+                continue
+            for i in range(len(flags)):
+                trial = {k: list(c) for k, c in out.items()}
+                if not tidy(trial, flags, glyph, only={i}):
+                    continue
+                better = faults(trial, flags, glyph)
+                if better <= score:
+                    out, score, changed = trial, better, changed + 1
+        if changed == before or not score:
+            break
     return out, changed
 
 

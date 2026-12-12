@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1", "numpy", "skia-pathops==0.9.2"]
 # ///
 """Soften the corners of the finished Compose fonts, the same way in every family.
 
@@ -19,16 +19,22 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
+import verify
+
 ROOT = Path(__file__).resolve().parent.parent
 RADIUS = 12      # font units at 1000 per em: how far the fillet reaches along each edge
 MIN_TURN = 30    # degrees: gentler bends than this are not corners
+SWING = 45       # degrees: an edge that turns more than this between masters makes its corner a different one
 MIN_GAP = 1.5     # a curve must turn around by at least this much before it gets its own extreme point
+OVERSHOOT = 1.0   # units: a master that turns round further than this from where Regular cuts disputes the cut
 SHARE = 0.34     # a fillet never takes more than this share of an edge
 NEAR = 1.5       # units: a corner this close to another contour's outline is where the two join
 MARK = "Corners softened."
@@ -133,6 +139,30 @@ def find_corners(coords, flags, glyph):
     return found
 
 
+def steady(corners, masters, gname):
+    """The corners whose two edges run the same way, within SWING, in every master. The base draws some corners in
+    Regular only: ampersand.ss04's bar steps down where its tail joins at Regular but is a plain box at Black, so the
+    edge into the step turns from level to upright. A fillet there is tangent to its edges in each master but not
+    between them, where its ends bend (17° at weight 606)."""
+    rows = {key: [[g[gname].coordinates[i] for i in idx] for idx in split(g[gname])] for key, g in masters.items()}
+    keep = []
+    for k, i in corners:
+        pts = {key: r[k] for key, r in rows.items()}
+        ok = True
+        for step in (-1, 1):
+            heading = {}
+            for key, c in pts.items():
+                (x, y), (tx, ty) = c[i], c[(i + step) % len(c)]
+                heading[key] = math.atan2(ty - y, tx - x) if (tx, ty) != (x, y) else None
+            base = heading["regular"]
+            for key, h in heading.items():
+                if h is None or base is None or abs((math.degrees(h - base) + 180) % 360 - 180) > SWING:
+                    ok = False
+        if ok:
+            keep.append((k, i))
+    return keep
+
+
 def round_corners(coords, flags, glyph, corners):
     """New coordinates, flags and contour ends, with a fillet at each chosen corner."""
     wanted = set(corners)
@@ -222,10 +252,10 @@ def split_curve(seg, ts):
 
 def extrema_plan(pts_by_contour):
     """Which curve segments need an on-curve point at their extremes, and where along them, judged on Regular:
-    {(contour, segment): [t, ...]}. Every master is cut at Regular's t. Cut each at its own extreme, a curve turning
+    every master is cut at Regular's t (but see choose). Cut each at its own extreme, a curve turning
     round near one end in Regular but midway in Thin (Serif Italic k's foot bracket) was cut into pieces whose
     proportions differ between the masters, and the weights between kinked where the pieces met. Cut at the same t,
-    every weight between draws the very curve it drew before."""
+    every weight between draws the very curve it drew before. {(contour, segment): [(t, axis), ...]}"""
     plan = {}
     for k, pts in enumerate(pts_by_contour):
         built = to_segments(pts)
@@ -235,31 +265,116 @@ def extrema_plan(pts_by_contour):
             if seg[0] == "Q":
                 found = extreme_axes(seg)
                 if found:
-                    ts = sorted(min(0.9, max(0.1, t)) for t in found.values())
-                    if len(ts) == 2 and ts[1] - ts[0] < 0.05:
-                        ts = [ts[0]]
-                    plan[(k, i)] = ts
+                    cuts = sorted((min(0.9, max(0.1, t)), axis) for axis, t in found.items())
+                    if len(cuts) == 2 and cuts[1][0] - cuts[0][0] < 0.05:
+                        cuts = cuts[:1]
+                    plan[(k, i)] = cuts
     return plan
 
 
-def add_extrema(coords, flags, ends, plan):
-    """Rewrite the contours with an on-curve point wherever the plan says a curve turns around."""
+def turn_at(seg, axis):
+    """Where a quadratic turns round along axis, as its parameter, or None if it does not between its ends."""
+    _, p0, c, p1 = seg
+    d = p0[axis] - 2 * c[axis] + p1[axis]
+    t = (p0[axis] - c[axis]) / d if abs(d) > 1e-9 else -1
+    return t if 0 < t < 1 else None
+
+
+def along(seg, axis, t):
+    _, p0, c, p1 = seg
+    return (1 - t) ** 2 * p0[axis] + 2 * (1 - t) * t * c[axis] + t * t * p1[axis]
+
+
+def own_cuts(seg, cuts):
+    """Where to cut this master's curve: at Regular's t, unless the master turns round more than OVERSHOOT away
+    from it, then at its own turn."""
+    out = []
+    for t, axis in cuts:
+        own = turn_at(seg, axis)
+        out.append(own if own is not None and abs(along(seg, axis, own) - along(seg, axis, t)) > OVERSHOOT else t)
+    return sorted(set(out))
+
+
+def segments_of(coords, flags, ends):
+    """{(contour, segment): segment} for one master."""
+    out, start = {}, 0
+    for k, end in enumerate(ends):
+        built = to_segments([(*coords[i], flags[i] & 1) for i in range(start, end + 1)])
+        start = end + 1
+        if built is not None:
+            out.update({(k, i): seg for i, seg in enumerate(built[1])})
+    return out
+
+
+def disputed(plan, rebuilt):
+    """The planned curves that some master turns round more than OVERSHOOT away from where Regular cuts it. Mostly
+    the brackets draw-serif.py fits under serifs, which turn near one end at Regular and midway at Thin or Black."""
+    segs = [segments_of(*parts) for parts in rebuilt.values()]
+    out = []
+    for key, cuts in plan.items():
+        for seg in (m.get(key) for m in segs):
+            if seg is None or seg[0] != "Q":
+                continue
+            if any((own := turn_at(seg, axis)) is not None and abs(along(seg, axis, own) - along(seg, axis, t)) > OVERSHOOT
+                   for t, axis in cuts):
+                out.append(key)
+                break
+    return out
+
+
+def score(rebuilt):
+    """How many failures scripts/verify.py finds in the glyph these masters draw, rounded to whole units, leaving out
+    hooks: harmonize.py pulls a hooked handle back later, but cannot undo a step where two pieces meet."""
+    coords, flags, ends = rebuilt["regular"]
+    starts = [0, *[e + 1 for e in ends[:-1]]]
+    shapes = [[(np.round(np.array(rebuilt[key][0][a:b + 1], float)), np.array([f & 1 for f in flags[a:b + 1]], bool))
+               for a, b in zip(starts, ends)] for key in ("thin", "regular", "black")]
+    return sum(f[0] != "hook" for f in verify.faults(shapes, [(0, 1), (1, 2)]))
+
+
+def choose(plan, rebuilt):
+    """How to cut each planned curve: "regular" at Regular's t in every master, "own" at each master's own turn
+    where it is far from Regular's (see own_cuts), or "whole", not at all. Most curves agree and are cut at Regular's
+    t. Where they do not, each way fails somewhere: cut at Regular's t, a master that turns elsewhere holds the turn
+    in one piece, which runs past its own end and back (Serif Italic v's bracket at Black, 6 units); cut at its own
+    turn, the curve divides in other proportions than Regular, and the weights between kink where the pieces meet
+    (Serif k's arm bracket); left whole, the bracket's handle swings and can hook or bend between masters (Serif V
+    at 939, X at Black). So each disputed curve takes whichever way leaves the fewest failures in the glyph."""
+    how = dict.fromkeys(plan, "regular")
+    doubt = disputed(plan, rebuilt)
+    if not doubt:
+        return how
+    build = lambda h: {key: add_extrema(*parts, plan, h) for key, parts in rebuilt.items()}
+    best = score(build(how))
+    for key in doubt:
+        for way in ("own", "whole"):
+            trial = {**how, key: way}
+            got = score(build(trial))
+            if got < best:
+                how, best = trial, got
+    return how
+
+
+def add_extrema(coords, flags, ends, plan, how):
+    """Rewrite the contours with an on-curve point wherever the plan says a curve turns around, cut as choose()
+    says."""
     out_coords, out_flags, out_ends, start = [], [], [], 0
     for k, end in enumerate(ends):
         pts = [(*coords[i], flags[i] & 1) for i in range(start, end + 1)]
         start = end + 1
         built = to_segments(pts)
-        if built is None or not any(key[0] == k for key in plan):
+        if built is None or not any(key[0] == k and how[key] != "whole" for key in plan):
             out_coords += [p[:2] for p in pts]
             out_flags += [p[2] for p in pts]
             out_ends.append(len(out_coords) - 1)
             continue
         first, segs, implied = built
-        split = [(k, i) in plan for i in range(len(segs))]
+        split = [(k, i) in plan and how[(k, i)] != "whole" for i in range(len(segs))]
         pieces = []
         for i, seg in enumerate(segs):
             if split[i]:
-                pieces.append(split_curve(seg, plan[(k, i)]))
+                cuts = own_cuts(seg, plan[(k, i)]) if how[(k, i)] == "own" else sorted({t for t, _ in plan[(k, i)]})
+                pieces.append(split_curve(seg, cuts))
             else:
                 pieces.append([seg])
         ring = []  # (point, on) in order, starting after the start point and ending on it
@@ -296,6 +411,7 @@ def soften(path):
             continue
         regular = masters["regular"][gname]
         corners = find_corners(list(regular.coordinates), list(regular.flags), regular)
+        corners = steady(corners, masters, gname) if variable else corners
         rebuilt = {}
         for key, g in masters.items():
             c, f = list(g[gname].coordinates), list(g[gname].flags)
@@ -305,7 +421,8 @@ def soften(path):
         starts = [0, *[e + 1 for e in re_[:-1]]]
         plan = extrema_plan([[(*rc[i], rf[i] & 1) for i in range(a, b + 1)] for a, b in zip(starts, re_)])
         if plan:
-            rebuilt = {key: add_extrema(*parts, plan) for key, parts in rebuilt.items()}
+            how = choose(plan, rebuilt) if variable else dict.fromkeys(plan, "regular")
+            rebuilt = {key: add_extrema(*parts, plan, how) for key, parts in rebuilt.items()}
         elif not corners:
             continue
         coords, flags, ends = rebuilt["regular"]

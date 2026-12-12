@@ -92,6 +92,9 @@ def seat(mark, merged):
 OGONEK = 0x328
 HIDE = 15          # units: how far beside the letter's feet an ogonek's top is still meant to hide in it
 HIDDEN = 2         # units: and how far inside it goes
+TOP_BAND = 6       # units: how far below a cedilla's top its points still count as its top
+OVERHANG = 4       # units: how far an ogonek fitted to a stem foot reaches past the foot's outer corner
+CLEAR = 6          # units: how far inside the ogonek a corner of the letter it runs past goes
 ROUND = 30         # units: the widest corner round an ogonek squares off where it hangs
 FIT = 50.0     # units: an ogonek corner this close to a corner of the letter on the baseline is meant to meet it
 SPAN = 0.4     # an ogonek is stretched to a stem foot only if that changes its width by less than this share
@@ -169,8 +172,9 @@ def join(mark, body):
     if left_edge:
         width = tip - min(left_edge)
         feet = [x for x in corners if x < right and abs((right - x) / width - 1) < SPAN]
-        if feet:
-            scale = (right - max(feet)) / width
+        if feet:  # OVERHANG past the foot, so its corner stays inside the ogonek between the masters as well (Sans
+            # Italic ų's curve met the stem's corner exactly at every master and passed half a unit inside it at 767)
+            scale = (right - max(feet) + OVERHANG) / width
     # the corner itself goes exactly onto the baseline (ą's stood a unit under it, so the stem's corner showed)
     out = [[(right + (x - tip) * scale, 0 if on and abs(y) <= 1 and abs(x - tip) < 0.5 else y, on) for x, y, on in c]
            for c in mark]
@@ -187,6 +191,42 @@ def join(mark, body):
                 if inside(polys, x + step * (d - HIDDEN), y) and inside(polys, x + step * d, y):
                     c[k] = (x + step * d, y, on)
                     break
+    # and the letter's other corners on the baseline that the ogonek's curve runs past go well inside it: Sans
+    # Italic ų's curve crossed the baseline at the stem's left corner, 3 to 5 units clear of it at the masters but
+    # half a unit outside it at weight 767, a step there. Not where the ogonek was fitted to a foot, which it meets.
+    if scale == 1.0:
+        hook = [flatten(c) for c in out]
+        for c in body:
+            for i, (x, y, on) in enumerate(c):
+                if not on or abs(y) > 1 or not low - HIDE <= x < right - 0.5:
+                    continue
+                if not inside(hook, x + 2 * CLEAR, 0.5) or inside(hook, x - CLEAR, 0.5):
+                    continue  # no ogonek beside it, or already well inside
+                for d in range(1, 2 * CLEAR + 1):
+                    if inside(hook, x + d - CLEAR, 0.5) and inside(hook, x + d, 0.5):
+                        c[i] = (x + d, y, on)
+                        break
+    return out
+
+
+def lift(mark, body):
+    """A cedilla's top tucked up into the letter it hangs from. The base sat Mono ş's cedilla just under the s's
+    curve, which rises to the right there, and the cedilla's rounded top corner showed below it as a nick. Points
+    within TOP_BAND of the cedilla's top that are outside the letter, but within HIDE under it, move straight up
+    until they are HIDDEN inside. mark and body: [(x, y, on)] for each contour. Returns the cedilla."""
+    polys = [flatten(c) for c in body]
+    top = max(y for c in mark for _, y, _ in c)
+    out = []
+    for c in mark:
+        row = list(c)
+        for k, (x, y, on) in enumerate(row):
+            if y < top - TOP_BAND or inside(polys, x, y):
+                continue
+            for d in range(1, HIDE + 1):
+                if inside(polys, x, y + d - HIDDEN) and inside(polys, x, y + d):
+                    row[k] = (x, y + d, on)
+                    break
+        out.append(row)
     return out
 
 
@@ -316,6 +356,8 @@ def rebuild(path):
             pieces = [[spot[k][sum(sizes[:i]):sum(sizes[:i + 1])] for i in range(len(sizes))] for k in range(3)]
             if ord(parts[1]) == OGONEK:
                 pieces = [join(pieces[k], [c[k] for c in body]) for k in range(3)]  # hang from the stem, not a serif
+            else:
+                pieces = [lift(pieces[k], [c[k] for c in body]) for k in range(3)]
             for i in range(len(sizes)):
                 new.append(tuple(pieces[k][i] for k in range(3)))
         put(font, accented, new, [m["hmtx"][plain][0] for m in now], overlap=merged)
