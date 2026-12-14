@@ -529,6 +529,66 @@ def numeral_m(font):
     return fixed
 
 
+# Where a master numbers a glyph's corners one point along from Regular. Each entry is: italic font or upright, the
+# glyph, its point count, the master to redraw (1 Thin, 2 Black), and the points to redraw in it, each taken from that
+# master's own point j, or (j, k, t) for the point t of the way from its point j to its point k, or (j, k) for the
+# point NOTCH units from j towards k. Point numbers count through the whole glyph, every contour.
+NOTCH = 2.5  # units: how far a notch that this master closes still opens, so none of its edges is empty
+RENUMBERED = (
+    # the bar's lower corners: Regular steps up from each stem into the bar, Black runs the stems flush into it
+    (False, "ampersand.ss04", 57, 2, {0: (0, 56), 1: 0, 2: 1, 3: 2, 4: 4, 5: 6, 6: 7, 7: (7, 8)}),
+    # the notch where the leg leaves the lower counter
+    (False, "ampersand", 67, 2, {45: (45, 44), 46: 45}),
+    # the notch where the upper loop meets the leg, and the leg's crotch with the arm
+    (True, "ampersand", 69, 2, {0: (0, 35), 1: 0, 2: 1}),
+    # the top bar's lower right corner, and the short flat where the diagonal leaves it
+    (True, "three.tf", 41, 2, {38: 39, 39: 40, 40: 0, 0: (0, 1)}),
+    # the base's left end, the crossbar's left end, and its right half's two corners at the stem
+    (True, "sterling.tf", 61, 2, {4: (3, 4, 0.5), 5: 4, 6: 5, 14: (13, 14, 0.5), 15: 14, 16: 15, 17: 16,
+                                  45: 46, 46: (46, 47, 0.5), 49: (48, 49, 0.5), 50: 49}),
+    # the base's left end
+    *((True, name, 38, 2, {37: (36, 37, 0.5), 0: 37}) for name in ("two.ss08", "two.tf.ss08")),
+)
+
+
+def renumbered(font):
+    """Some base glyphs turn a corner at a different point in Black than in Regular, one point along: Regular steps
+    from a stroke into a bar through a short notch, where Black runs flush and spends that point as a spare one
+    partway along the next edge. Every weight between then folds the corner across: Sans's ss04 ampersand's bar turns
+    into a chevron at weight 700, the italic tabular 3 loses the corner of its top bar, and the italic tabular £ is
+    notched at the base and the crossbar. In Black those points are redrawn where Regular has them: the corner on its
+    own number, the spare point back on its edge where Regular has one (halfway, as Regular), and a notch that Black
+    closes a few units deep, opening the way Regular's does: the stroke's end steps back along its own handle, so a
+    stroke Regular runs smooth into its notch stays smooth (a notch opened sideways had its stroke's handle turned
+    to match it later, a bulge on the stem under Sans's ss04 bar). Returns the names."""
+    if "gvar" not in font:
+        return []
+    glyf, italic = font["glyf"], bool(font["post"].italicAngle)
+    thin_heavy = None
+    fixed = []
+    for slanted, name, count, k, redraw in RENUMBERED:
+        if slanted != italic or name not in glyf.keys() or glyf[name].isComposite():
+            continue
+        if thin_heavy is None:
+            thin_heavy = split_masters(font)
+        pts, sizes = points(font, *thin_heavy, name)
+        if len(pts[0]) != count:
+            continue
+        old = list(pts[k])
+        for i, src in redraw.items():
+            if isinstance(src, int):
+                x, y = old[src][:2]
+            else:
+                (x0, y0, _), (x1, y1, _) = old[src[0]], old[src[1]]
+                t = src[2] if len(src) == 3 else NOTCH / math.dist((x0, y0), (x1, y1))
+                x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            pts[k][i] = (round(x), round(y), old[i][2])
+        store(font, name, pts, sizes)
+        fixed.append(name)
+    return fixed
+
+
 def prepare(font):
     """Everything a base font needs before any drawing is done on it. Returns the names it changed."""
-    return repair(font) + tail(font) + commas(font) + slid(font) + stems(font) + numeral_m(font)
+    return (repair(font) + tail(font) + commas(font) + slid(font) + stems(font) + numeral_m(font)
+            + renumbered(font))
