@@ -35,7 +35,9 @@ INSIDE = 4         # units: a serif's inner corners stay at least this far insid
 FOOT_TIP_MIN = 8   # units: the thinnest a foot's tip gets to keep its flat top; a foot that needs less is dropped
 BRACKET_IN = 3     # units: a foot's bracket starts at least this far inside the end of the tip's flat top
 BRACKET_MIN = 6    # units: the least a foot's bracket climbs above the tip's top
-FLAT_ARM = 1.0    # sideways per unit up: a diagonal flatter than this keeps no serif on the side it runs out under
+FLAT_ARM = 1.0    # sideways per unit up: a diagonal flatter than this runs out under its serif on that side
+UNDER_TIP = 0.30   # that serif is a thin beak: its tip, as a share of a foot's tip
+UNDER_SHARE = 0.40  # how far the beak reaches past the stroke, as a share of its partner's overhang
 LEAST = 28         # least room between a serif and the edge of its letter's advance
 TIGHT = {"K": 30, "k": 30, "r": 30}  # letters the base sets tight on the right: least room there
 FLAG_DROP = 0.45   # how far the flag on a stem's top slopes down, as a share of its length
@@ -415,10 +417,16 @@ def crossings_at(pts, y):
     return hits
 
 
-def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
+def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None, overhang=None, beak=False):
     """A stem's foot (or a capital's head), in the same hand as the flag: a thin rounded tip on a flat edge, and one
-    hollow bracket sweeping from the tip up into the stem. `up` is 1 for a foot and -1 for a head."""
+    hollow bracket sweeping from the tip up into the stem. `up` is 1 for a foot and -1 for a head. `overhang`, if
+    given, is how far the tip's flat top reaches past the stroke, in place of `reach` from the corner. `beak` is for
+    the side a stroke flatter than 45° runs out under (Serif Italic K's and k's arms): the stroke's edge meets the
+    tip's underside at an acute angle, so a full tip hangs down as a knob and the bracket turns back on itself. There
+    the tip is thin and the bracket runs as far along the edge as the tip reaches past it, a fillet that cannot curl."""
     tip = bar * FOOT_TIP + 4
+    if beak:
+        tip = max(FOOT_TIP_MIN, tip * UNDER_TIP)
     lean = slant * up                                    # a slanted stem moves sideways as it goes up
     far = (x + side * reach, y)
 
@@ -444,6 +452,8 @@ def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
         if (far[0] - cove[0]) * side >= FLAT_TOP or tip <= FOOT_TIP_MIN:
             break
         tip = max(FOOT_TIP_MIN, tip * 0.9)
+    if overhang:
+        far = (cove[0] + side * max(overhang, FLAT_TOP), y)
     if (far[0] - cove[0]) * side < FLAT_TOP:  # thin as it gets and still short: it reaches further out instead
         far = (cove[0] + side * FLAT_TOP, y)  # (Serif Italic y's tail serif at Black kept 4 units and hooked)
     # The bracket is one curve from the stem down to the tip's top, so it must end further out than it starts. A
@@ -453,7 +463,14 @@ def foot(x, y, up, side, reach, inner, bar, stem, slant, edge=None, run=None):
     while (far[0] - root[0]) * side < BRACKET_IN and height > tip + BRACKET_MIN:
         height = max(tip + BRACKET_MIN, height - 2)
         cove, root, shift = bracket(height)
-    if (far[0] - cove[0]) * side < FLAT_TOP:  # a shorter bracket follows the edge to a different cove
+    if beak:
+        reach_out = max(overhang or (far[0] - cove[0]) * side, FLAT_TOP)
+        height = tip + reach_out / math.hypot(1, lean)
+        cove, root, shift = bracket(height)
+        far = (cove[0] + side * reach_out, y)
+    elif overhang:  # a shorter bracket follows the edge to a different cove
+        far = (cove[0] + side * max(overhang, FLAT_TOP), y)
+    elif (far[0] - cove[0]) * side < FLAT_TOP:
         far = (cove[0] + side * FLAT_TOP, y)
     top = (far[0], y + up * tip)
     bulge = far[0] + side * tip * FOOT_NOSE * 0.6       # the round end leaves both flat edges along them
@@ -511,8 +528,9 @@ def crosses(shape):
     return False
 
 
-def grow(master, name, serifs, caps, bad=None):
-    """New contours for one master."""
+def grow(master, name, serifs, caps, bad=None, overhangs=None, measured=None):
+    """New contours for one master. `overhangs` maps a serif's index to how far its tip reaches past the stroke;
+    `measured`, if given, is filled with each serif's overhang as drawn (None for a flag)."""
     coords, flags = master.coords[name], master.flags[name]
     glyph = master.glyf[name]
     idx = contours(glyph)
@@ -535,13 +553,17 @@ def grow(master, name, serifs, caps, bad=None):
             here = edge(y + (1 if kind == "foot" else -1) * 2, x)
             slant = here[1] if here else far[1]
         run = abs(coords[idx[k][far[0]]][1] - y) if far else None
+        over = (overhangs or {}).get(len(drawn))
+        into = 1 if kind == "foot" else -1  # from the cut into the stroke
+        beak = runs_under(far, into, side)
         if kind == "foot":
-            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, slant, edge, run)
+            shape = foot(x, y, 1, side, reach, inner, master.bar, master.stem, slant, edge, run, over, beak)
         elif caps or far:
-            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, slant, edge, run)
+            shape = foot(x, y, -1, side, reach, inner, master.bar, master.stem, slant, edge, run, over, beak)
         else:
             shape = flag(x, y, side, reach, inner, master.bar, master.stem, master.slant, edge)
-        into = 1 if kind == "foot" else -1  # from the cut into the stroke
+        if measured is not None:
+            measured.append((shape[1][0] - shape[5][0]) * side if kind == "foot" or caps or far else None)
         for j, start in ((0, x), (len(shape) - 1, shape[-2][0])):
             # the serif's two inner corners sit inside the stroke, clear of its far edge: a diagonal's far edge
             # can lean differently from the edge the serif follows (Serif Italic A's left leg at Black put its
@@ -554,18 +576,49 @@ def grow(master, name, serifs, caps, bad=None):
             if (px - limit) * -side > 0 and (limit - start) * -side > INSIDE:
                 shape[j] = (limit, py, 1)
         flat = abs(b[1] - c[1]) <= 2  # the cut must still be flat at this weight, or the master's outline differs
-        short = far and run < 1.8 * (master.bar * FOOT_TIP + 4)  # no room for a bracket before the edge ends
+        # no room for a bracket before the edge ends (1.7 tips keeps Serif Italic k's outer arm serif at Black)
+        short = far and run < 1.7 * (master.bar * FOOT_TIP + 4)
         folded = (shape[1][0] - shape[5][0]) * side < FLAT_TOP / 2  # the tip could not keep a flat top
-        # a stroke flatter than 45° that runs on out under its own serif meets the serif's underside at an acute
-        # angle: the bracket turns back into the overhang and curls (Serif Italic k's and K's arms, at Thin)
-        under = far and far[1] * into * side > 0 and abs(far[1]) > FLAT_ARM
-        if far and bad is not None and (crosses(shape) or not flat or short or folded or under
+        if far and bad is not None and (crosses(shape) or not flat or short or folded
                                         or not 0.2 <= abs(slant) <= 2.5):
             bad.add(len(drawn))  # a diagonal serif that does not hold together at this weight is dropped everywhere
         if area(shape) > 0:
             shape.reverse()
         drawn.append(shape)
     return drawn
+
+
+def runs_under(far, into, side):
+    """True for a diagonal serif that its stroke runs out under at flatter than 45°: it is drawn as a beak."""
+    return bool(far) and far[1] * into * side > 0 and abs(far[1]) > FLAT_ARM
+
+
+def grow_inner(masters, name, serifs, caps):
+    """{master: {serif index: overhang}} for the inner serif at each diagonal stroke's end: the one the stroke leans
+    out under, so its tip reaches less far past the stroke than its partner's on the other side. Measured from the
+    corner, it shrank as the tip thickened (Serif v's inner serifs reached 47 units past the arm at Thin, 40 at
+    Regular and 15 at Black, beside outer serifs of 65, 73 and 91), and read as a spur beside the outer one at
+    Black. It keeps at least the share of its partner's overhang that it has at Regular, so it grows with the weight
+    as its partner does. It is never made shorter: at Thin it already reaches further than that share (47 units for
+    v), and cutting it back left Serif K's, k's and Serif Italic X's inner serifs too short to bracket cleanly. A beak
+    keeps UNDER_SHARE of its partner's overhang at every master: its share at Regular is only what the thick tip
+    left over (8 units of 104 on Serif Italic K's arm)."""
+    measured = {}
+    for key, m in masters.items():
+        measured[key] = []
+        grow(m, name, serifs, caps, measured=measured[key])
+    regular, targets = measured["regular"], {key: {} for key in masters}
+    for a, (k, i, kind, side, *far) in enumerate(serifs):
+        partner = next((b for b, s in enumerate(serifs)
+                        if s[:3] == (k, i, kind) and s[3] == -side and len(s) > 4), None)
+        if not far or partner is None or not regular[a] or not regular[partner] or regular[a] >= regular[partner]:
+            continue
+        beak = runs_under(far, 1 if kind == "foot" else -1, side)
+        for key in masters:
+            share = measured[key][partner] * (UNDER_SHARE if beak else regular[a] / regular[partner])
+            if share > measured[key][a]:
+                targets[key][a] = share
+    return targets
 
 
 def room(master, name, shapes, char):
@@ -637,12 +690,14 @@ def build(source, out_stem, italic):
         elif not caps:
             serifs = [s for s in serifs if s[2] == "foot" or s[3] == -1 or len(s) > 4]
         broken = set()
-        for m in masters.values():
-            grow(m, name, serifs, caps, broken)
+        inner = grow_inner(masters, name, serifs, caps)
+        for key, m in masters.items():
+            grow(m, name, serifs, caps, broken, inner[key])
         if broken:
             serifs = [x for n, x in enumerate(serifs) if n not in broken]
             build.dropped = getattr(build, "dropped", 0) + len(broken)
-        shapes = {key: grow(m, name, serifs, caps) for key, m in masters.items()}
+            inner = grow_inner(masters, name, serifs, caps)
+        shapes = {key: grow(m, name, serifs, caps, overhangs=inner[key]) for key, m in masters.items()}
         moves = {key: room(m, name, shapes[key], char) for key, m in masters.items()}
         changed[name] = (shapes, moves, len(serifs))
         detail[name] = " ".join(f"{kind[0]}{'-' if side < 0 else '+'}" for _, _, kind, side, *_ in serifs)
