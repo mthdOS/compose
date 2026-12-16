@@ -32,11 +32,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 import numpy as np
 from fontTools.otlLib import builder as otl
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.varLib import builder as varb
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,11 +51,30 @@ LEAST = 6          # corrections smaller than this many units are dropped
 MOST_TIGHT = -200  # largest tightening, in units at 1000 per em
 MOST_LOOSE = 40    # largest loosening
 LEAVE = 0.06       # a correction never leaves less than this (in x-heights) between the outlines
-CLEAR = 0.09       # nor brings the outlines' closest approach within this many x-heights at Regular ...
-CLEAR_HEAVY = 0.06  # ... or within this many at the heavy weight, where the same kern closes in further
-HEAVY = 800
+# Least distance between two outlines, in x-heights, measured on a slant as well as across a row (closest). The
+# references keep their tightest 2% of letter pairs about 0.04 apart at Regular (the median over the sans; the
+# serifs let 2% touch), so that is the floor here; Thin's thinner strokes and the heavy weight's fuller ones keep a
+# little less.
+CLEAR = 0.04       # at Regular ...
+CLEAR_HEAVY = 0.03  # ... at Black, where the strokes fill more of the space
+HEAVY = 950
 THIN = 100
-CLEAR_THIN = 0.07  # and within this many at the thin weight, where open terminals face the next letter
+CLEAR_THIN = 0.035  # ... and at Thin, where open terminals face the next letter
+MASTERS = ("regular", "thin", "black")  # kerning is set per master: Regular aims at the targets, and Thin and Black
+                                        # only open up as far as their own clearance needs (a value made for
+                                        # Regular left Serif Italic Yö 3 units apart at Black)
+# A corrected pair's closest approach stays near what the references give that pair, as a ratio of their own n-n
+# or H-H closest approach (sources/kern-closest.json, from kern-targets.py): the optical gap alone let Serif F's
+# middle arm run under a's terminal (Fa, 0.04 x-heights apart where every serif reference keeps 0.19 or more) and
+# left Sans La and Serif Italic TA twice as open as the references.
+CLOSE_LOW = 0.8    # no closer than this share of the references' closest approach ...
+CLOSE_HIGH = 1.25  # ... nor further than this share,
+CLOSE_SLACK = 0.02  # plus this many x-heights
+# Closing a pair up to the references' closest approach may not take its optical gap more than this far below the
+# gap target (as a share of it): the closest point alone pulled Serif Tu and f! 17% tighter than the references set
+# them, because Serif u's flag serif and the f's hook do not sit where the references' do.
+CLOSE_GIVE = 0.06
+CLOSEST = ROOT / "sources" / "kern-closest.json"
 MOST_REPAIR = 150  # a pair whose closest approach is too small is pushed apart by at most this much
 # Sides that sidebearings cannot space, because they lean, overhang or open away from the next letter. Following the
 # sidebearing method (round and straight sides are spaced by their bearings, and kerning is for the exceptions), a
@@ -90,18 +112,41 @@ def measure(audit, face, a, b):
 
 FULL = np.arange(-350, 1050, 5.0)  # every row a letter, figure or mark can reach, at 1000 units per em
 TOUCHING = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:!?'\"()-/&"
+# Checked for collisions too, after the corrections are spread over the accented letters: letters with a stroke or
+# a caron off to one side (ł's slash reached 78 units into a Serif Italic Y; ľ's caron hit the next ascender),
+# brackets and quotes.
+EXTRA = "łŁøØđĐħĦŧŦıȷßæÆœŒþÞðÐ[]{}\u2018\u2019\u201c\u201d\u00ab\u00bb\u2039\u203a*"
+REACH = 0.7        # x-heights: two outlines further apart than this, even on a slant, count as this far
 
 
-def closest(face, ga, gb, adv, hi=None):
-    """Smallest horizontal distance between the two outlines at any row of the full height, in x-heights (large if
-    they never share a row). The gap is read over body rows only, but a capital's top serif and an ascender's flag
-    meet above the x-height, so clearance is checked everywhere."""
-    rows = FULL
-    _, right = face.profile(ga, rows)
-    left, _ = face.profile(gb, rows)
+def edges(face, g):
+    """(left, right) ink at each row of FULL, with -inf/inf where the glyph has none; cached per face."""
+    cache = face.__dict__.setdefault("_edges", {})
+    if g not in cache:
+        left, right = face.profile(g, FULL)
+        cache[g] = (np.where(np.isnan(left), np.inf, left), np.where(np.isnan(right), -np.inf, right))
+    return cache[g]
+
+
+def closest(face, ga, gb, adv, hi=None, reach=REACH):
+    """Closest approach of the two outlines, in x-heights: across a row, or on a slant between rows up to `reach`
+    x-heights apart, since a terminal can hang right over the end of an arm without sharing a row with it (Serif F's
+    middle arm under a's terminal). Negative where they overlap on a row; `reach` where they are further apart. A
+    capital's top serif and an ascender's flag meet above the x-height, so every row of the full height counts."""
+    _, right = edges(face, ga)
+    left, _ = edges(face, gb)
     d = left + adv - right
-    d = d[~np.isnan(d)]
-    return float(d.min() / face.xh) if len(d) else 9.0
+    best = float(np.min(d))
+    if best < 0:
+        return best / face.xh
+    step = FULL[1] - FULL[0]
+    for k in range(1, int(reach * face.xh / step) + 1):
+        dy = k * step
+        if dy >= best:
+            break
+        for dx in (left[k:] + adv - right[:-k], left[:-k] + adv - right[k:]):
+            best = min(best, float(np.min(np.hypot(np.maximum(dx, 0), dy))))
+    return min(best / face.xh, reach)
 
 
 def solve(audit, face, ga, gb, adv, hi, target):
@@ -119,8 +164,19 @@ def solve(audit, face, ga, gb, adv, hi, target):
     return (low + high) / 2
 
 
-def corrections(audit, face, targets, heavy=None, thin=None):
+def base_closest(audit, face):
+    """The font's own closest approach of n-n and of H-H, kerning included, in x-heights: what a pair's closest
+    approach is read against, as the optical gap is read against kern_base."""
+    out = {}
+    for kind, pair in (("lc", "nn"), ("uc", "HH")):
+        (ga, adv, _), (gb, _, _) = audit.shape(face, pair)
+        out[kind] = closest(face, ga, gb, adv)
+    return out
+
+
+def corrections(audit, face, targets, heavy=None, thin=None, close_targets=None):
     base = {"lc": audit.kern_base(face, True), "uc": audit.kern_base(face, False)}
+    close_base = base_closest(audit, face)
     level = audit.kern_level(audit.pair_ratios(face, set(pair_list()) & set(targets)), targets)
     out = {}
     for a, b in pair_list():
@@ -135,25 +191,39 @@ def corrections(audit, face, targets, heavy=None, thin=None):
         exception = a in OPEN_RIGHT or b in OPEN_LEFT or a in audit.PUNCT or b in audit.PUNCT
         keep = not exception or abs(np.log(max(value, 1e-3) / target)) < DEAD
         units = 0 if keep else solve(audit, face, ga, gb, adv, hi, target)
-        fat = audit.shape(heavy, a + b) if heavy else None
-        if fat and len(fat) != 2:
-            fat = None
-        slim = audit.shape(thin, a + b) if thin else None
-        if slim and len(slim) != 2:
-            slim = None
+        want = (close_targets or {}).get(a + b)
+        if exception and want is not None:  # keep the closest approach near what the references give the pair
+            want *= close_base[kind]
+            low, high = CLOSE_LOW * want, CLOSE_HIGH * want + CLOSE_SLACK
+            while units < MOST_LOOSE and closest(face, ga, gb, adv + units) < low:
+                units += 5
+            floor = target * (1 - CLOSE_GIVE)
+            while units > MOST_TIGHT and closest(face, ga, gb, adv + units - 5) > high \
+                    and audit.gap(face, ga, gb, adv + units - 5, 0, hi)[0] >= floor:
+                units -= 5
+
+        stacked = (closest(face, ga, gb, adv + units + 20) - closest(face, ga, gb, adv + units)) * face.xh < 2
 
         def fits(units):
             after, hit = audit.gap(face, ga, gb, adv + units, 0, hi)
-            if hit or after < LEAVE and units < 0 or closest(face, ga, gb, adv + units, hi) < CLEAR:
-                return False
-            if slim and closest(thin, slim[0][0], slim[1][0], slim[0][1] + units, hi) < CLEAR_THIN:
-                return False
-            return not fat or closest(heavy, fat[0][0], fat[1][0], fat[0][1] + units, hi) >= CLEAR_HEAVY
+            near = not stacked and closest(face, ga, gb, adv + units, hi) < CLEAR  # moving apart must open a gap
+            return not (hit or after < LEAVE and units < 0 or near)
 
-        while units < MOST_REPAIR and not fits(units):  # never leave the pair touching, at any weight
+        while units < MOST_REPAIR and not fits(units):  # never leave the pair touching
             units += 5
-        if abs(units) >= LEAST:
-            out[(face.name(a), face.name(b))] = round(units)
+        values = [round(units)]
+        for other, clear in ((thin, CLEAR_THIN), (heavy, CLEAR_HEAVY)):  # Thin and Black open up only if they must
+            more = 0
+            shaped = audit.shape(other, a + b) if other else None
+            if shaped and len(shaped) == 2:
+                (oa, o_adv, _), (ob, _, _) = shaped
+                near = lambda push: closest(other, oa, ob, o_adv + units + push, reach=clear)
+                if near(0) < clear and (near(20) - near(0)) * other.xh >= 2:  # (not when one sits above the other)
+                    while more < MOST_REPAIR and near(more) < clear:
+                        more += 5
+            values.append(round(units) + more)
+        if max(abs(v) for v in values) >= LEAST:
+            out[(face.name(a), face.name(b))] = tuple(values)
     return out
 
 
@@ -173,29 +243,30 @@ def shaped_advances(face, chars):
     return {(text[i], text[i + 1]): out[i]["ax"] * face.k for i in range(len(text) - 1)}
 
 
-def repairs(audit, faces, done):
-    """Pairs among TOUCHING that no correction covers and that come too close at some weight: pushed apart just enough.
-    faces is [(face, clearance in x-heights)]; done holds the pairs already corrected."""
-    chars = [c for c in TOUCHING if all(f.name(c) for f, _ in faces)]
+def repairs(audit, faces, chars, kerned=lambda a, b: (0, 0, 0), skip=frozenset()):
+    """Pairs among chars that come too close at some master, with the kerning `kerned` gives them (per master, on
+    top of the font's own): {(glyph, glyph): (regular, thin, black)}, each master pushed apart just enough. faces is
+    [(face, clearance in x-heights)] in MASTERS order; pairs in skip were placed by a correction that already
+    checked them."""
+    chars = [c for c in chars if all(f.name(c) for f, _ in faces)]
     need = {}
-    for face, clear in faces:
+    for m, (face, clear) in enumerate(faces):
         adv = shaped_advances(face, chars)
-        prof = {c: face.profile(face.name(c), FULL) for c in chars}
         for a in chars:
-            right = np.where(np.isnan(prof[a][1]), -np.inf, prof[a][1])
+            ga = face.name(a)
             for b in chars:
-                if (face.name(a), face.name(b)) in done or a.isdigit() and b.isdigit():
+                gb = face.name(b)
+                if (ga, gb) in skip or a.isdigit() and b.isdigit():
                     continue  # figures keep their widths, so columns of them still line up
-                left = np.where(np.isnan(prof[b][0]), np.inf, prof[b][0])
-                d = float(np.min(left - right)) + adv[(a, b)]
-                short = clear * face.xh - d
-                if short > 0:
-                    need[(a, b)] = max(need.get((a, b), 0), short)
-    out = {}
-    for (a, b), short in need.items():
-        units = min(MOST_REPAIR, 5 * math.ceil(short / 5))
-        out[(faces[0][0].name(a), faces[0][0].name(b))] = units
-    return out
+                units = adv[(a, b)] + kerned(ga, gb)[m]
+                near = lambda push: closest(face, ga, gb, units + push, reach=clear)
+                if near(0) >= clear or (near(20) - near(0)) * face.xh < 2:
+                    continue  # clear already, or one sits above the other: moving it along would not open a gap
+                push = 5
+                while push < MOST_REPAIR and near(push) < clear:
+                    push += 5
+                need.setdefault((ga, gb), [0, 0, 0])[m] = push
+    return {pair: tuple(k + p for k, p in zip(kerned(*pair), push)) for pair, push in need.items()}
 
 
 WORD = 0.50  # least room, in x-heights, between two letters' outlines across a word space: every reference keeps 0.54
@@ -229,25 +300,34 @@ def word_space(face):
             need_left[b] = max(need_left.get(b, 0), short * (1 - share))
     out = {}
     for c, units in need_right.items():
-        out[(face.name(c), space)] = 5 * math.ceil(units / 5)
+        out[(face.name(c), space)] = (5 * math.ceil(units / 5),) * 3
     for c, units in need_left.items():
-        out[(space, face.name(c))] = 5 * math.ceil(units / 5)
+        out[(space, face.name(c))] = (5 * math.ceil(units / 5),) * 3
     return out
 
 
-def ligature_pairs(font, fixes):
-    """A ligature takes the kerning of the letters at its ends: f_i on the right is i, on the left it is f. Without
-    this, "fi" followed by a period would miss the i-period correction."""
-    names = set(font.getGlyphOrder())
-    out = {}
+def kerns_like(font):
+    """({glyph: the glyph it kerns like when it comes first}, {... when it comes second}). An accented letter kerns
+    like its plain letter on both sides (before this, every correction missed é, ñ, ü and the rest: Serif Fa was
+    -232 and Fà -32). A ligature kerns like its last letter when it comes first and its first letter when it comes
+    second: f_i before a period is i before a period."""
+    cmap, names = font.getBestCmap(), set(font.getGlyphOrder())
+    first, second = {}, {}
+    for code, glyph in cmap.items():
+        parts = unicodedata.normalize("NFD", chr(code))
+        base = cmap.get(ord(parts[0]))
+        if len(parts) > 1 and parts[0] in LOWER + UPPER and base and base != glyph \
+                and all(unicodedata.combining(c) for c in parts[1:]):
+            first[glyph] = second[glyph] = base
     for lig in (n for n in names if "_" in n and all(part in names for part in n.split("_"))):
-        first, last = lig.split("_")[0], lig.split("_")[-1]
-        for (a, b), units in fixes.items():
-            if a == last and (lig, b) not in fixes:
-                out[(lig, b)] = units
-            if b == first and (a, lig) not in fixes:
-                out[(a, lig)] = units
-    return out
+        first[lig], second[lig] = lig.split("_")[-1], lig.split("_")[0]
+    return first, second
+
+
+def accented(font):
+    """Every character whose glyph kerns like a plain letter: the accented letters, for the collision check."""
+    first, _ = kerns_like(font)
+    return [chr(c) for c, g in sorted(font.getBestCmap().items()) if g in first]
 
 
 def static_face(audit, path, label, cls, weight=400):
@@ -260,10 +340,28 @@ def static_face(audit, path, label, cls, weight=400):
     return face
 
 
+def deltas_of(lookup):
+    """The variation-store rows (outer index) the lookup's values point at."""
+    outer = set()
+    for sub in lookup.SubTable:
+        records = ([r.Value1 for ps in sub.PairSet for r in ps.PairValueRecord] if sub.Format == 1 else
+                   [r.Value1 for c1 in sub.Class1Record for r in c1.Class2Record])
+        outer |= {v.XAdvDevice.StartSize for v in records if v is not None and getattr(v, "XAdvDevice", None)}
+    return outer
+
+
 def undo(font):
-    """Remove the correction lookup a previous run added (always the last one, in the kern feature) and its mark."""
+    """Remove the correction lookup a previous run added (always the last one, in the kern feature), the deltas it
+    added to GDEF's variation store (always the last row), and its mark."""
     gpos = font["GPOS"].table
     index = gpos.LookupList.LookupCount - 1
+    store = font["GDEF"].table.VarStore
+    mine = deltas_of(gpos.LookupList.Lookup[index])
+    if mine:
+        if mine != {store.VarDataCount - 1}:
+            sys.exit("the last variation-store row is not this pass's own: rebuild the fonts first (bun run build)")
+        del store.VarData[-1]
+        store.VarDataCount = len(store.VarData)
     for record in gpos.FeatureList.FeatureRecord:
         if record.FeatureTag == "kern" and index in record.Feature.LookupListIndex:
             record.Feature.LookupListIndex.remove(index)
@@ -274,6 +372,52 @@ def undo(font):
     gpos.LookupList.LookupCount = index
     for rec in [r for r in font["name"].names if r.nameID == 10]:
         rec.string = rec.toUnicode().replace(f" {MARK}", "")
+
+
+def master_values(font, all_values):
+    """A function giving the GPOS value for (regular, thin, black) units: Regular's units, plus a device table
+    pointing at one new row of GDEF's variation store with Thin's and Black's differences from it."""
+    axes = [a.axisTag for a in font["fvar"].axes]
+    store = font["GDEF"].table.VarStore
+    regions = store.VarRegionList.Region
+
+    def region(peak):
+        """Index of the region that peaks at wght = peak (-1 Thin, 1 Black) and spans no other axis."""
+        for i, r in enumerate(regions):
+            spans = [(a.StartCoord, a.PeakCoord, a.EndCoord) for a in r.VarRegionAxis]
+            if all(s == ((min(peak, 0), peak, max(peak, 0)) if tag == "wght" else (0, 0, 0))
+                   for tag, s in zip(axes, spans)):
+                return i
+        new = ot.VarRegion()
+        new.VarRegionAxis = []
+        for tag in axes:
+            axis = ot.VarRegionAxis()
+            axis.StartCoord, axis.PeakCoord, axis.EndCoord = (min(peak, 0), peak, max(peak, 0)) if tag == "wght" \
+                else (0, 0, 0)
+            new.VarRegionAxis.append(axis)
+        new.VarRegionAxisCount = len(axes)
+        regions.append(new)
+        store.VarRegionList.RegionCount = len(regions)
+        return len(regions) - 1
+
+    rows = sorted({(t - r, b - r) for r, t, b in all_values if (t, b) != (r, r)})
+    index = {}
+    if rows:
+        store.VarData.append(varb.buildVarData([region(-1), region(1)], [list(row) for row in rows], optimize=False))
+        store.VarDataCount = len(store.VarData)
+        outer = store.VarDataCount - 1
+        index = {row: (outer, inner) for inner, row in enumerate(rows)}
+
+    def value(units):
+        regular, thin, black = units
+        fields = {"XAdvance": regular}
+        if (thin - regular, black - regular) in index:
+            device = ot.Device()
+            device.StartSize, device.EndSize = index[(thin - regular, black - regular)]
+            device.DeltaFormat = 0x8000
+            fields["XAdvDevice"] = device
+        return otl.buildValue(fields), None
+    return value
 
 
 def apply(path, audit):
@@ -293,18 +437,35 @@ def apply(path, audit):
     face = static_face(audit, source, cls, cls)
     heavy = static_face(audit, source, "heavy", cls, HEAVY)
     thin = static_face(audit, source, "thin", cls, THIN)
-    fixes = corrections(audit, face, targets[cls], heavy, thin)
-    pushed = repairs(audit, [(face, CLEAR), (heavy, CLEAR_HEAVY), (thin, CLEAR_THIN)], fixes)
+    close = json.loads(CLOSEST.read_text())[cls] if CLOSEST.exists() else None
+    if close is None:
+        sys.exit(f"{CLOSEST.relative_to(ROOT)} is missing: run scripts/kern-targets.py")
+    faces = [(face, CLEAR), (thin, CLEAR_THIN), (heavy, CLEAR_HEAVY)]  # in MASTERS order
+    fixes = corrections(audit, face, targets[cls], heavy, thin, close)
+    pushed = repairs(audit, faces, TOUCHING, skip=set(fixes))
     fixes.update(pushed)
     spaced = word_space(face)
     fixes.update(spaced)
-    fixes.update(ligature_pairs(font, fixes))
+    # The corrections are made on plain letters and spread by class to the accented letters and ligatures that
+    # kern like them. Where an accent, a stroke or a caron then comes too close, that pair gets its own value.
+    first, second = kerns_like(font)
+    kerned = lambda a, b: fixes.get((first.get(a, a), second.get(b, b)), (0, 0, 0))
+    alone = repairs(audit, faces, TOUCHING + "".join(accented(font)) + EXTRA, kerned)
+    alone = {pair: units for pair, units in alone.items() if units != kerned(*pair)}
     order = font.getReverseGlyphMap()
-    pairs = {pair: (otl.buildValue({"XAdvance": units}), None) for pair, units in fixes.items()}
-    if pairs:
+    value = master_values(font, list(fixes.values()) + list(alone.values()))
+    members = {}  # class member lists, by the glyph the class kerns like, for each side
+    for side, like in ((0, first), (1, second)):
+        for glyph in order:
+            members.setdefault((side, like.get(glyph, glyph)), []).append(glyph)
+    classes = {(tuple(sorted(members[(0, a)])), tuple(sorted(members[(1, b)]))): value(units)
+               for (a, b), units in fixes.items() if (0, a) in members and (1, b) in members}
+    if classes:
         gpos = font["GPOS"].table
-        subtables = otl.buildPairPosGlyphsSubtable(pairs, order)
-        lookup = otl.buildLookup([subtables])
+        # a pair listed on its own is found first; any other pair falls through to the classes
+        subtables = ([otl.buildPairPosGlyphsSubtable({p: value(u) for p, u in alone.items()}, order)] if alone else [])
+        subtables.append(otl.buildPairPosClassesSubtable(classes, order))
+        lookup = otl.buildLookup(subtables)
         gpos.LookupList.Lookup.append(lookup)
         gpos.LookupList.LookupCount = len(gpos.LookupList.Lookup)
         index = gpos.LookupList.LookupCount - 1
@@ -319,9 +480,10 @@ def apply(path, audit):
     for target, flavor in ((path, None), (woff2, "woff2")):
         font.flavor = flavor
         font.save(target)
-    tight = sum(1 for u in fixes.values() if u < 0)
+    tight = sum(1 for u in fixes.values() if u[0] < 0)
     print(f"{path.relative_to(ROOT)}: {len(fixes)} pairs corrected ({tight} tightened, {len(fixes) - tight} loosened,"
-          f" {len(pushed)} of them only pushed apart, {len(spaced)} against the word space)")
+          f" {len(pushed)} of them only pushed apart, {len(spaced)} against the word space), spread to accented"
+          f" letters and ligatures, with {len(alone)} pairs set apart where an accent or stroke came too close")
 
 
 if __name__ == "__main__":
