@@ -22,7 +22,10 @@ pairs that already agree are left alone. Only pairs where one side leans, overha
 give them, and are only pushed apart if they would come too close. Ligatures take the kerning of their end letters.
 The font's own kerning stays; the correction goes on top.
 
-Run after bearings.py (bun run build does all of them). Rewrites fonts/ComposeSans and fonts/ComposeSerif in place;
+display.py sets Serif tighter at opsz 32. A pair that this brings closer than the clearance gets room back at that
+size only, never more than display.py took.
+
+Run after bearings.py and display.py (bun run build does all of them). Rewrites fonts/ComposeSans and fonts/ComposeSerif in place;
 running it again replaces its own lookup, so kerning can be redone without rebuilding.
 """
 import importlib.util
@@ -42,6 +45,8 @@ from fontTools.ttLib.tables import otTables as ot
 from fontTools.varLib import builder as varb
 from fontTools.varLib.instancer import instantiateVariableFont
 
+from display import TIGHTEN
+
 ROOT = Path(__file__).resolve().parent.parent
 LOWER = "abcdefghijklmnopqrstuvwxyz"
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -60,6 +65,7 @@ CLEAR_HEAVY = 0.03  # ... at Black, where the strokes fill more of the space
 HEAVY = 950
 THIN = 100
 CLEAR_THIN = 0.035  # ... and at Thin, where open terminals face the next letter
+DISPLAY_OPSZ = 32   # the optical size display.py tightens
 MASTERS = ("regular", "thin", "black")  # kerning is set per master: Regular aims at the targets, and Thin and Black
                                         # only open up as far as their own clearance needs (a value made for
                                         # Regular left Serif Italic Yö 3 units apart at Black)
@@ -330,14 +336,27 @@ def accented(font):
     return [chr(c) for c, g in sorted(font.getBestCmap().items()) if g in first]
 
 
-def static_face(audit, path, label, cls, weight=400):
+def static_face(audit, path, label, cls, weight=400, opsz=None):
     font = TTFont(path)
-    location = {a.axisTag: (weight if a.axisTag == "wght" else a.defaultValue) for a in font["fvar"].axes}
+    location = {a.axisTag: a.defaultValue for a in font["fvar"].axes}
+    location["wght"] = weight
+    if opsz:
+        location["opsz"] = opsz
     static = Path(tempfile.mkdtemp()) / f"{label}-{weight}.ttf"
     instantiateVariableFont(font, location, inplace=False).save(static)
     face = audit.Face(f"{label} {weight}", cls, static)
     face.xh, face.cap = face.ymax("x"), face.ymax("H")
     return face
+
+
+def display_room(audit, path, cls, chars, kerned):
+    """The room pairs among chars need at the display optical size, on top of the kerning `kerned` gives them at
+    every size: {(glyph, glyph): units}. One value serves every weight, the largest any of them needs, up to what
+    display.py took, so no pair is set looser at display size than at text size."""
+    faces = [(static_face(audit, path, f"display-{weight}", cls, weight, DISPLAY_OPSZ), clear)
+             for weight, clear in ((400, CLEAR), (THIN, CLEAR_THIN), (HEAVY, CLEAR_HEAVY))]  # in MASTERS order
+    return {pair: min(TIGHTEN, max(need - have for need, have in zip(units, kerned(*pair))))
+            for pair, units in repairs(audit, faces, chars, kerned).items()}
 
 
 def deltas_of(lookup):
@@ -375,24 +394,25 @@ def undo(font):
 
 
 def master_values(font, all_values):
-    """A function giving the GPOS value for (regular, thin, black) units: Regular's units, plus a device table
-    pointing at one new row of GDEF's variation store with Thin's and Black's differences from it."""
+    """A function giving the GPOS value for (regular, thin, black[, display]) units: Regular's units, plus a device
+    table pointing at one new row of GDEF's variation store with Thin's and Black's differences from it, and the
+    units added at the display optical size."""
     axes = [a.axisTag for a in font["fvar"].axes]
     store = font["GDEF"].table.VarStore
     regions = store.VarRegionList.Region
 
-    def region(peak):
-        """Index of the region that peaks at wght = peak (-1 Thin, 1 Black) and spans no other axis."""
+    def region(axis_tag, peak):
+        """Index of the region that peaks at axis_tag = peak (normalized) and spans no other axis."""
         for i, r in enumerate(regions):
             spans = [(a.StartCoord, a.PeakCoord, a.EndCoord) for a in r.VarRegionAxis]
-            if all(s == ((min(peak, 0), peak, max(peak, 0)) if tag == "wght" else (0, 0, 0))
+            if all(s == ((min(peak, 0), peak, max(peak, 0)) if tag == axis_tag else (0, 0, 0))
                    for tag, s in zip(axes, spans)):
                 return i
         new = ot.VarRegion()
         new.VarRegionAxis = []
         for tag in axes:
             axis = ot.VarRegionAxis()
-            axis.StartCoord, axis.PeakCoord, axis.EndCoord = (min(peak, 0), peak, max(peak, 0)) if tag == "wght" \
+            axis.StartCoord, axis.PeakCoord, axis.EndCoord = (min(peak, 0), peak, max(peak, 0)) if tag == axis_tag \
                 else (0, 0, 0)
             new.VarRegionAxis.append(axis)
         new.VarRegionAxisCount = len(axes)
@@ -400,20 +420,26 @@ def master_values(font, all_values):
         store.VarRegionList.RegionCount = len(regions)
         return len(regions) - 1
 
-    rows = sorted({(t - r, b - r) for r, t, b in all_values if (t, b) != (r, r)})
+    has_display = any(len(units) > 3 for units in all_values)
+
+    def deltas(units):
+        regular, thin, black, *display = units
+        return (thin - regular, black - regular) + ((display[0] if display else 0,) if has_display else ())
+
+    rows = sorted({deltas(units) for units in all_values if any(deltas(units))})
     index = {}
     if rows:
-        store.VarData.append(varb.buildVarData([region(-1), region(1)], [list(row) for row in rows], optimize=False))
+        regions_used = [region("wght", -1), region("wght", 1)] + ([region("opsz", 1)] if has_display else [])
+        store.VarData.append(varb.buildVarData(regions_used, [list(row) for row in rows], optimize=False))
         store.VarDataCount = len(store.VarData)
         outer = store.VarDataCount - 1
         index = {row: (outer, inner) for inner, row in enumerate(rows)}
 
     def value(units):
-        regular, thin, black = units
-        fields = {"XAdvance": regular}
-        if (thin - regular, black - regular) in index:
+        fields = {"XAdvance": units[0]}
+        if deltas(units) in index:
             device = ot.Device()
-            device.StartSize, device.EndSize = index[(thin - regular, black - regular)]
+            device.StartSize, device.EndSize = index[deltas(units)]
             device.DeltaFormat = 0x8000
             fields["XAdvDevice"] = device
         return otl.buildValue(fields), None
@@ -452,6 +478,10 @@ def apply(path, audit):
     kerned = lambda a, b: fixes.get((first.get(a, a), second.get(b, b)), (0, 0, 0))
     alone = repairs(audit, faces, TOUCHING + "".join(accented(font)) + EXTRA, kerned)
     alone = {pair: units for pair, units in alone.items() if units != kerned(*pair)}
+    if cls == "serif":
+        final = lambda a, b: alone.get((a, b), kerned(a, b))
+        room = display_room(audit, source, cls, TOUCHING + "".join(accented(font)) + EXTRA, final)
+        alone.update({pair: final(*pair) + (units,) for pair, units in room.items()})
     order = font.getReverseGlyphMap()
     value = master_values(font, list(fixes.values()) + list(alone.values()))
     members = {}  # class member lists, by the glyph the class kerns like, for each side
@@ -483,7 +513,8 @@ def apply(path, audit):
     tight = sum(1 for u in fixes.values() if u[0] < 0)
     print(f"{path.relative_to(ROOT)}: {len(fixes)} pairs corrected ({tight} tightened, {len(fixes) - tight} loosened,"
           f" {len(pushed)} of them only pushed apart, {len(spaced)} against the word space), spread to accented"
-          f" letters and ligatures, with {len(alone)} pairs set apart where an accent or stroke came too close")
+          f" letters and ligatures, with {len(alone)} pairs listed on their own (an accent or stroke came too close,"
+          f" or display spacing did)")
 
 
 if __name__ == "__main__":
