@@ -18,6 +18,10 @@ How bias is kept out (all of it is in this file, and none of it was changed afte
   and a reference is never scored against itself.
 - Serif and sans are compared like for like (own class), and the overall table is shown too.
 - Metrics Compose was tuned for in this project are marked `tuned`, and the score is also given without them.
+- Two supplementary confusables measures were added after the declared results were seen, to answer two limits of
+  the declared one (see `distinct`): `confusables_cell` places letters in their cell instead of measuring each from
+  its own left edge, and `confusables_ink` counts the ink in each row, so interior strokes such as a zero's slash
+  count. They are reported under `supplementary` and in their own printed table. They never enter `scores`.
 - Popularity is not evidence of readability. The reference list is "widely used for long reading and installed
   here", not a ranking of love. Fonts not installed here (Bookerly, Literata, Caecilia) cannot be measured.
 
@@ -448,17 +452,35 @@ def mouth(face, ch):
     return max(r[i + 1][0] - r[i][1] for i in range(len(r) - 1)) / face.xh
 
 
-def distinct(face, a, b):
+def distinct(face, a, b, in_cell=False):
+    """How different two letters' outer outlines are, row by row. By default each letter is measured from its own
+    left edge, which suits letters of different widths. in_cell=True keeps each letter where it sits in its cell, which
+    is what separates them on the page in a monospaced face (all share one advance)."""
     ga, gb = face.name(a), face.name(b)
     ba, bb = face.bounds(ga), face.bounds(gb)
     rows = np.arange(-300, 901, 10.0)
     la, ra = face.profile(ga, rows)
     lb, rb = face.profile(gb, rows)
-    la, ra, lb, rb = la - ba[0], ra - ba[0], lb - bb[0], rb - bb[0]
+    if not in_cell:
+        la, ra, lb, rb = la - ba[0], ra - ba[0], lb - bb[0], rb - bb[0]
     miss = np.isnan(la) ^ np.isnan(lb)
     both = ~np.isnan(la) & ~np.isnan(lb)
     d = np.where(miss, 150.0, 0.0)
     d[both] = (np.abs(la[both] - lb[both]) + np.abs(ra[both] - rb[both])) / 2
+    return float(np.sum(d) / len(rows) / face.xh * 10)
+
+
+def distinct_ink(face, a, b):
+    """How different two letters are in the ink each row holds, interior strokes included (a slashed zero holds more
+    ink than an O in the rows the slash crosses, which outer outlines cannot show). Same scale as distinct()."""
+    ga, gb = face.name(a), face.name(b)
+    rows = np.arange(-300, 901, 10.0)
+    ink = lambda g: np.array([sum(e - s for s, e in face.runs(g, y)) or np.nan for y in rows])
+    ia, ib = ink(ga), ink(gb)
+    miss = np.isnan(ia) ^ np.isnan(ib)
+    both = ~np.isnan(ia) & ~np.isnan(ib)
+    d = np.where(miss, 150.0, 0.0)
+    d[both] = np.abs(ia[both] - ib[both])
     return float(np.sum(d) / len(rows) / face.xh * 10)
 
 
@@ -519,6 +541,12 @@ def measure(face):
     pairs = [("I", "l"), ("I", "1"), ("l", "1"), ("O", "0")]
     m["confusables"] = float(np.mean([distinct(f, a, b) for a, b in pairs]))
     m["confusable_each"] = {a + b: round(distinct(f, a, b), 3) for a, b in pairs}
+    # Supplementary, never scored: the same pairs placed in their cell (monospaced faces only) and by row ink.
+    cell = f.cls == "mono"
+    m["confusables_cell"] = float(np.mean([distinct(f, a, b, in_cell=True) for a, b in pairs])) if cell else None
+    m["confusable_cell_each"] = {a + b: round(distinct(f, a, b, in_cell=True), 3) for a, b in pairs} if cell else None
+    m["confusables_ink"] = float(np.mean([distinct_ink(f, a, b) for a, b in pairs]))
+    m["confusable_ink_each"] = {a + b: round(distinct_ink(f, a, b), 3) for a, b in pairs}
     # Spacing rhythm.
     lc_straight, lc_round = "nhmulib", "oce"
     pairs_lc = [a + b for a in lc_straight for b in lc_straight] + [a + b for a in lc_straight for b in "o"] + \
@@ -755,6 +783,17 @@ def main():
             cats = {k: (cc[k] if k == "reading" else cw[k]) for k in ITEMS}
             loo[c].append(sum(cats[k] * WEIGHTS[k] for k in WEIGHTS) / 100)
     result["leave_one_out"] = {c: {"min": min(v), "max": max(v)} for c, v in loo.items()}
+    # Supplementary measures: where each face stands among its own class (share of peers it beats), never scored.
+    supplementary = {}
+    for key, only in (("confusables_cell", "mono"), ("confusables_ink", None)):
+        for label in metrics:
+            cls = metrics[label]["class"]
+            if only and cls != only:
+                continue
+            peers = [metrics[r][key] for r in refs if r != label and metrics[r]["class"] == cls]
+            supplementary.setdefault(label, {})[key] = {
+                "value": metrics[label][key], "beats_peers_pct": percentile(metrics[label][key], peers, True)}
+    result["supplementary"] = supplementary
     OUT.write_text(json.dumps(result, indent=1, default=float))
     print("wrote", OUT.relative_to(ROOT))
     print("sensitivity", json.dumps(result["sensitivity"]))
@@ -764,6 +803,15 @@ def main():
         for label, row in sorted(result["scores"][name].items(), key=lambda kv: -kv[1]["overall"]):
             cats = " ".join(f"{k[:4]} {v:5.1f}" for k, v in row["categories"].items())
             print(f"{label:16} {row['overall']:5.1f}  {metrics[label]['class']:5}  {cats}")
+    print("\n== supplementary confusables (not scored; higher is more distinct)")
+    print(f"{'':16} {'declared':>8} {'in cell':>8} {'by ink':>8}   by ink: Il    I1    l1    O0")
+    for label in sorted(metrics, key=lambda l: (metrics[l]["class"], -metrics[l]["confusables_ink"])):
+        m = metrics[label]
+        if m["class"] != "mono":
+            continue
+        each = m["confusable_ink_each"]
+        print(f"{label:16} {m['confusables']:8.3f} {m['confusables_cell']:8.3f} {m['confusables_ink']:8.3f}   "
+              + " ".join(f"{each[k]:5.2f}" for k in ("Il", "I1", "l1", "O0")))
 
 
 if __name__ == "__main__":
