@@ -165,6 +165,15 @@
         "l1": 0.869,
         "O0": 1.328
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.6442339763227259,
+      "confusable_ink_each": {
+        "Il": 0.539,
+        "I1": 0.594,
+        "l1": 0.806,
+        "O0": 0.637
+      },
       "rhythm_lc": 0.06250679219483893,
       "rhythm_uc": 0.06618776374115333,
       "gap_lc": 0.3640126321028316,
@@ -278,6 +287,15 @@
         "l1": 1.103,
         "O0": 1.03
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.4026082747699756,
+      "confusable_ink_each": {
+        "Il": 0.411,
+        "I1": 0.313,
+        "l1": 0.46,
+        "O0": 0.427
+      },
       "rhythm_lc": 0.05049827599509128,
       "rhythm_uc": 0.046753937900706456,
       "gap_lc": 0.3600940533953085,
@@ -390,6 +408,15 @@
         "I1": 0.485,
         "l1": 0.893,
         "O0": 1.464
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.449289548047997,
+      "confusable_ink_each": {
+        "Il": 0.479,
+        "I1": 0.316,
+        "l1": 0.332,
+        "O0": 0.671
       },
       "rhythm_lc": 0.07968622922566752,
       "rhythm_uc": 0.04407186791333952,
@@ -521,6 +548,15 @@
         "l1": 1.006,
         "O0": 1.899
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.4359442546146737,
+      "confusable_ink_each": {
+        "Il": 0.328,
+        "I1": 0.318,
+        "l1": 0.369,
+        "O0": 0.729
+      },
       "rhythm_lc": 0.07154939201986985,
       "rhythm_uc": 0.08686997367073705,
       "gap_lc": 0.37245496954360663,
@@ -633,6 +669,15 @@
         "I1": 0.651,
         "l1": 0.749,
         "O0": 1.659
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.6659011867636382,
+      "confusable_ink_each": {
+        "Il": 0.387,
+        "I1": 0.691,
+        "l1": 0.827,
+        "O0": 0.758
       },
       "rhythm_lc": 0.07003330147619125,
       "rhythm_uc": 0.0424555702196623,
@@ -747,6 +792,15 @@
         "l1": 0.18,
         "O0": 2.155
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.5827746040405073,
+      "confusable_ink_each": {
+        "Il": 0.545,
+        "I1": 0.593,
+        "l1": 0.209,
+        "O0": 0.984
+      },
       "rhythm_lc": 0.06314761077159851,
       "rhythm_uc": 0.04284680695078613,
       "gap_lc": 0.39857343229540765,
@@ -860,6 +914,15 @@
         "l1": 1.005,
         "O0": 2.156
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.9087422823209119,
+      "confusable_ink_each": {
+        "Il": 0.452,
+        "I1": 0.93,
+        "l1": 0.956,
+        "O0": 1.297
+      },
       "rhythm_lc": 0.0541382440894625,
       "rhythm_uc": 0.05117964166350343,
       "gap_lc": 0.3710892664838722,
@@ -972,6 +1035,15 @@
         "I1": 0.193,
         "l1": 0.366,
         "O0": 1.398
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.3348614517979139,
+      "confusable_ink_each": {
+        "Il": 0.334,
+        "I1": 0.316,
+        "l1": 0.171,
+        "O0": 0.518
       },
       "rhythm_lc": 0.08203857125156866,
       "rhythm_uc": 0.06362480083840034,
@@ -1097,6 +1169,15 @@
         "I1": 1.652,
         "l1": 1.684,
         "O0": 0.962
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.27872490145872575,
+      "confusable_ink_each": {
+        "Il": 0.203,
+        "I1": 0.211,
+        "l1": 0.399,
+        "O0": 0.302
       },
       "rhythm_lc": 0.05124317819350783,
       "rhythm_uc": 0.1315537800435521,
@@ -1233,6 +1314,15 @@
         "I1": 1.927,
         "l1": 1.944,
         "O0": 0.786
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.2349608214922917,
+      "confusable_ink_each": {
+        "Il": 0.034,
+        "I1": 0.291,
+        "l1": 0.278,
+        "O0": 0.338
       },
       "rhythm_lc": 0.04516873307365826,
       "rhythm_uc": 0.2253554645104238,
@@ -1388,6 +1478,15 @@
         "l1": 1.671,
         "O0": 0.993
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.5233460211045727,
+      "confusable_ink_each": {
+        "Il": 0.555,
+        "I1": 0.525,
+        "l1": 0.629,
+        "O0": 0.385
+      },
       "rhythm_lc": 0.01794865363420068,
       "rhythm_uc": 0.09416593553520645,
       "gap_lc": 0.33571838991396574,
@@ -1500,6 +1599,15 @@
         "I1": 1.929,
         "l1": 1.986,
         "O0": 1.292
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.3124794982266408,
+      "confusable_ink_each": {
+        "Il": 0.115,
+        "I1": 0.365,
+        "l1": 0.296,
+        "O0": 0.474
       },
       "rhythm_lc": 0.03798270861836263,
       "rhythm_uc": 0.17147744208895127,
@@ -1614,6 +1722,15 @@
         "l1": 2.219,
         "O0": 1.702
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.4185177579887316,
+      "confusable_ink_each": {
+        "Il": 0.208,
+        "I1": 0.272,
+        "l1": 0.479,
+        "O0": 0.715
+      },
       "rhythm_lc": 0.03672511746281477,
       "rhythm_uc": 0.08952328628600731,
       "gap_lc": 0.34115601943802776,
@@ -1727,6 +1844,15 @@
         "l1": 0.056,
         "O0": 1.887
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.26833636453542253,
+      "confusable_ink_each": {
+        "Il": 0.112,
+        "I1": 0.0,
+        "l1": 0.112,
+        "O0": 0.85
+      },
       "rhythm_lc": 0.04980419412575406,
       "rhythm_uc": 0.11808286702169732,
       "gap_lc": 0.29659408397316933,
@@ -1839,6 +1965,15 @@
         "I1": 0.499,
         "l1": 1.468,
         "O0": 1.026
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.4856648780008008,
+      "confusable_ink_each": {
+        "Il": 0.544,
+        "I1": 0.456,
+        "l1": 0.556,
+        "O0": 0.386
       },
       "rhythm_lc": 0.0226220831787517,
       "rhythm_uc": 0.1779554052163847,
@@ -1966,6 +2101,15 @@
         "l1": 1.49,
         "O0": 0.786
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.29044670624628766,
+      "confusable_ink_each": {
+        "Il": 0.154,
+        "I1": 0.247,
+        "l1": 0.391,
+        "O0": 0.37
+      },
       "rhythm_lc": 0.12074988827666436,
       "rhythm_uc": 0.18355916971450534,
       "gap_lc": 0.2894791138970677,
@@ -2078,6 +2222,20 @@
         "I1": 0.518,
         "l1": 0.753,
         "O0": 0.119
+      },
+      "confusables_cell": 0.4535694325840033,
+      "confusable_cell_each": {
+        "Il": 0.501,
+        "I1": 0.547,
+        "l1": 0.65,
+        "O0": 0.117
+      },
+      "confusables_ink": 0.6003003607669798,
+      "confusable_ink_each": {
+        "Il": 0.761,
+        "I1": 0.431,
+        "l1": 0.727,
+        "O0": 0.483
       },
       "rhythm_lc": 0.21435770177863533,
       "rhythm_uc": 0.19138844182872927,
@@ -2192,6 +2350,20 @@
         "l1": 0.628,
         "O0": 0.29
       },
+      "confusables_cell": 0.43847998326606497,
+      "confusable_cell_each": {
+        "Il": 0.388,
+        "I1": 0.595,
+        "l1": 0.498,
+        "O0": 0.273
+      },
+      "confusables_ink": 0.5167309916487488,
+      "confusable_ink_each": {
+        "Il": 0.446,
+        "I1": 0.534,
+        "l1": 0.526,
+        "O0": 0.56
+      },
       "rhythm_lc": 0.18673396214805071,
       "rhythm_uc": 0.17511071874317868,
       "gap_lc": 0.40478475340231523,
@@ -2305,6 +2477,20 @@
         "l1": 0.59,
         "O0": 0.0
       },
+      "confusables_cell": 0.4928540943753448,
+      "confusable_cell_each": {
+        "Il": 0.616,
+        "I1": 0.508,
+        "l1": 0.848,
+        "O0": 0.0
+      },
+      "confusables_ink": 0.6082990605545686,
+      "confusable_ink_each": {
+        "Il": 0.61,
+        "I1": 0.589,
+        "l1": 0.626,
+        "O0": 0.609
+      },
       "rhythm_lc": 0.31837201477250027,
       "rhythm_uc": 0.22818837203759726,
       "gap_lc": 0.36108995509665076,
@@ -2417,6 +2603,20 @@
         "I1": 0.246,
         "l1": 0.391,
         "O0": 0.844
+      },
+      "confusables_cell": 0.32400603067658756,
+      "confusable_cell_each": {
+        "Il": 0.265,
+        "I1": 0.251,
+        "l1": 0.184,
+        "O0": 0.596
+      },
+      "confusables_ink": 0.32212092186710434,
+      "confusable_ink_each": {
+        "Il": 0.412,
+        "I1": 0.322,
+        "l1": 0.252,
+        "O0": 0.302
       },
       "rhythm_lc": 0.07860523949337427,
       "rhythm_uc": 0.0535644280198611,
@@ -2543,6 +2743,20 @@
         "l1": 0.38,
         "O0": 0.118
       },
+      "confusables_cell": 0.3152140111870242,
+      "confusable_cell_each": {
+        "Il": 0.236,
+        "I1": 0.401,
+        "l1": 0.514,
+        "O0": 0.109
+      },
+      "confusables_ink": 0.3611261946399895,
+      "confusable_ink_each": {
+        "Il": 0.294,
+        "I1": 0.363,
+        "l1": 0.421,
+        "O0": 0.367
+      },
       "rhythm_lc": 0.14701990644421092,
       "rhythm_uc": 0.0957075773741128,
       "gap_lc": 0.4353583674927947,
@@ -2655,6 +2869,20 @@
         "I1": 0.48,
         "l1": 1.199,
         "O0": 0.083
+      },
+      "confusables_cell": 0.6253560765590207,
+      "confusable_cell_each": {
+        "Il": 0.877,
+        "I1": 0.604,
+        "l1": 0.942,
+        "O0": 0.077
+      },
+      "confusables_ink": 0.6662549754193177,
+      "confusable_ink_each": {
+        "Il": 0.804,
+        "I1": 0.787,
+        "l1": 0.557,
+        "O0": 0.517
       },
       "rhythm_lc": 0.2310082960568965,
       "rhythm_uc": 0.1847673916473284,
@@ -2781,6 +3009,15 @@
         "I1": 1.9,
         "l1": 1.913,
         "O0": 1.01
+      },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.2895048291458574,
+      "confusable_ink_each": {
+        "Il": 0.134,
+        "I1": 0.293,
+        "l1": 0.364,
+        "O0": 0.367
       },
       "rhythm_lc": 0.016868008821357795,
       "rhythm_uc": 0.07332525904313514,
@@ -2925,6 +3162,15 @@
         "l1": 1.224,
         "O0": 1.017
       },
+      "confusables_cell": null,
+      "confusable_cell_each": null,
+      "confusables_ink": 0.25336396605215517,
+      "confusable_ink_each": {
+        "Il": 0.226,
+        "I1": 0.245,
+        "l1": 0.299,
+        "O0": 0.244
+      },
       "rhythm_lc": 0.0471191566059571,
       "rhythm_uc": 0.09724025270474812,
       "gap_lc": 0.364738372233942,
@@ -3061,18 +3307,32 @@
       "contrast_o": 0.9220489338423089,
       "tilt": 22.0,
       "mouth": 0.5032570780064898,
-      "confusables": 0.5777392719440934,
+      "confusables": 0.6471785282386594,
       "confusable_each": {
-        "Il": 0.606,
+        "Il": 0.62,
         "I1": 0.807,
-        "l1": 0.759,
+        "l1": 1.022,
         "O0": 0.139
       },
-      "rhythm_lc": 0.2008457157398079,
+      "confusables_cell": 0.4381278796366222,
+      "confusable_cell_each": {
+        "Il": 0.581,
+        "I1": 0.466,
+        "l1": 0.62,
+        "O0": 0.086
+      },
+      "confusables_ink": 0.7195422163083337,
+      "confusable_ink_each": {
+        "Il": 0.925,
+        "I1": 0.7,
+        "l1": 0.755,
+        "O0": 0.499
+      },
+      "rhythm_lc": 0.2124785254493952,
       "rhythm_uc": 0.19277194310180265,
-      "gap_lc": 0.3923399321192461,
+      "gap_lc": 0.397517480092214,
       "gap_uc": 0.4197416252583545,
-      "kern_resid": 0.057353510920424476,
+      "kern_resid": 0.05732473017191726,
       "kern_collisions": 0,
       "kern_applied": 0.0,
       "kern_pairs": {
@@ -3166,7 +3426,7 @@
       "fig_old": 0.0,
       "fig_lining": 1.0,
       "int_fraction": 0.0,
-      "rhythm": 0.19680882942080527,
+      "rhythm": 0.20262523427559892,
       "overshoot": 0.02819548872180451,
       "f_ok": 1.0,
       "class": "mono"
@@ -3466,13 +3726,13 @@
         "categories": {
           "integrity": 58.333333333333336,
           "spacing": 70.0,
-          "legibility": 72.91666666666667,
+          "legibility": 83.33333333333333,
           "consistency": 73.33333333333333,
           "figures": 66.66666666666667,
           "features": 72.43993993993993,
           "reading": 63.370144847651
         },
-        "overall": 67.85184181209243
+        "overall": 69.41434181209243
       }
     },
     "without_tuned": {
@@ -3768,13 +4028,13 @@
         "categories": {
           "integrity": 58.333333333333336,
           "spacing": 70.0,
-          "legibility": 66.66666666666667,
+          "legibility": 83.33333333333333,
           "consistency": 73.33333333333333,
           "figures": 66.66666666666667,
           "features": 72.43993993993993,
           "reading": 76.53493426171424
         },
-        "overall": 68.23082075349876
+        "overall": 70.73082075349876
       }
     }
   },
@@ -3977,12 +4237,6 @@
     ],
     "Mono": [
       {
-        "char": "j",
-        "side": "rsb",
-        "value": 170,
-        "median": 77.5
-      },
-      {
         "char": "1",
         "side": "rsb",
         "value": 110,
@@ -4026,8 +4280,188 @@
       "max": 67.51272315531587
     },
     "Compose Mono": {
-      "min": 60.92170219183573,
-      "max": 70.0489178641101
+      "min": 62.79670219183573,
+      "max": 71.9239178641101
+    }
+  },
+  "supplementary": {
+    "Menlo": {
+      "confusables_cell": {
+        "value": 0.4535694325840033,
+        "beats_peers_pct": 60.0
+      },
+      "confusables_ink": {
+        "value": 0.6003003607669798,
+        "beats_peers_pct": 60.0
+      }
+    },
+    "SF Mono": {
+      "confusables_cell": {
+        "value": 0.43847998326606497,
+        "beats_peers_pct": 40.0
+      },
+      "confusables_ink": {
+        "value": 0.5167309916487488,
+        "beats_peers_pct": 40.0
+      }
+    },
+    "Monaco": {
+      "confusables_cell": {
+        "value": 0.4928540943753448,
+        "beats_peers_pct": 80.0
+      },
+      "confusables_ink": {
+        "value": 0.6082990605545686,
+        "beats_peers_pct": 80.0
+      }
+    },
+    "Courier New": {
+      "confusables_cell": {
+        "value": 0.32400603067658756,
+        "beats_peers_pct": 20.0
+      },
+      "confusables_ink": {
+        "value": 0.32212092186710434,
+        "beats_peers_pct": 0.0
+      }
+    },
+    "Andale Mono": {
+      "confusables_cell": {
+        "value": 0.3152140111870242,
+        "beats_peers_pct": 0.0
+      },
+      "confusables_ink": {
+        "value": 0.3611261946399895,
+        "beats_peers_pct": 20.0
+      }
+    },
+    "PT Mono": {
+      "confusables_cell": {
+        "value": 0.6253560765590207,
+        "beats_peers_pct": 100.0
+      },
+      "confusables_ink": {
+        "value": 0.6662549754193177,
+        "beats_peers_pct": 100.0
+      }
+    },
+    "Compose Mono": {
+      "confusables_cell": {
+        "value": 0.4381278796366222,
+        "beats_peers_pct": 33.333333333333336
+      },
+      "confusables_ink": {
+        "value": 0.7195422163083337,
+        "beats_peers_pct": 100.0
+      }
+    },
+    "Georgia": {
+      "confusables_ink": {
+        "value": 0.6442339763227259,
+        "beats_peers_pct": 71.42857142857143
+      }
+    },
+    "Charter": {
+      "confusables_ink": {
+        "value": 0.4026082747699756,
+        "beats_peers_pct": 14.285714285714286
+      }
+    },
+    "Iowan Old Style": {
+      "confusables_ink": {
+        "value": 0.449289548047997,
+        "beats_peers_pct": 42.857142857142854
+      }
+    },
+    "Palatino": {
+      "confusables_ink": {
+        "value": 0.4359442546146737,
+        "beats_peers_pct": 28.571428571428573
+      }
+    },
+    "Athelas": {
+      "confusables_ink": {
+        "value": 0.6659011867636382,
+        "beats_peers_pct": 85.71428571428571
+      }
+    },
+    "Baskerville": {
+      "confusables_ink": {
+        "value": 0.5827746040405073,
+        "beats_peers_pct": 57.142857142857146
+      }
+    },
+    "Hoefler Text": {
+      "confusables_ink": {
+        "value": 0.9087422823209119,
+        "beats_peers_pct": 100.0
+      }
+    },
+    "Times New Roman": {
+      "confusables_ink": {
+        "value": 0.3348614517979139,
+        "beats_peers_pct": 0.0
+      }
+    },
+    "Seravek": {
+      "confusables_ink": {
+        "value": 0.27872490145872575,
+        "beats_peers_pct": 28.571428571428573
+      }
+    },
+    "SF Pro": {
+      "confusables_ink": {
+        "value": 0.2349608214922917,
+        "beats_peers_pct": 0.0
+      }
+    },
+    "Verdana": {
+      "confusables_ink": {
+        "value": 0.5233460211045727,
+        "beats_peers_pct": 100.0
+      }
+    },
+    "Helvetica Neue": {
+      "confusables_ink": {
+        "value": 0.3124794982266408,
+        "beats_peers_pct": 57.142857142857146
+      }
+    },
+    "Avenir": {
+      "confusables_ink": {
+        "value": 0.4185177579887316,
+        "beats_peers_pct": 71.42857142857143
+      }
+    },
+    "Gill Sans": {
+      "confusables_ink": {
+        "value": 0.26833636453542253,
+        "beats_peers_pct": 14.285714285714286
+      }
+    },
+    "Tahoma": {
+      "confusables_ink": {
+        "value": 0.4856648780008008,
+        "beats_peers_pct": 85.71428571428571
+      }
+    },
+    "Trebuchet MS": {
+      "confusables_ink": {
+        "value": 0.29044670624628766,
+        "beats_peers_pct": 42.857142857142854
+      }
+    },
+    "Compose Sans": {
+      "confusables_ink": {
+        "value": 0.2895048291458574,
+        "beats_peers_pct": 37.5
+      }
+    },
+    "Compose Serif": {
+      "confusables_ink": {
+        "value": 0.25336396605215517,
+        "beats_peers_pct": 0.0
+      }
     }
   }
 }

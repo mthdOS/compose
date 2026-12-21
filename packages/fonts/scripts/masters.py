@@ -6,6 +6,7 @@ The base's italic X, Ẋ and a few other glyphs number the heavy master's points
 import math
 from pathlib import Path
 
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
@@ -186,6 +187,74 @@ def tailed(rows):
            (*at(end, thick), 1), (*at(end, 0), 1),
            (*at(x0 + outer, 0), 1), (*at(x0, 0), 0), (*at(x0, outer), 1)]
     return pts, end, x1
+
+
+TAIL_THICK = 0.93   # the tail's thickness, as a share of the stem's width: the same as the letters' horizontal strokes
+TAIL_INNER = 0.6    # radius on the inside of the turn, in stem widths
+TAIL_REACH = 0.9    # how far the tail runs on past the end of the turn, in stem widths
+
+
+MERGED_L = ("lslash",)  # drawn on the base mono's l, but merged with a stroke into one outline
+
+
+def foot_run(rows):
+    """Where the base l's symmetric foot starts in this contour: six corner points, in this order, going round the foot
+    (stem's right side, foot's right end, its bottom, its left end, stem's left side). None if the contour has no foot."""
+    n = len(rows)
+    for i in range(n):
+        a, b, c, d, e, f = (rows[(i + k) % n] for k in range(6))
+        if (all(p[2] for p in (a, b, c, d, e, f)) and a[1] == b[1] == e[1] == f[1] > 0
+                and c[1] == d[1] == 0 and b[0] == c[0] and d[0] == e[0] and e[0] < f[0] < a[0] < b[0]):
+            return i
+    return None
+
+
+def is_plain_l(rows, plain):
+    """Whether this contour is the base's l: ten points, the serif's top at the same height and the foot where the
+    base's l has it. Glyphs that make room for a mark (ŀ) draw it narrower or moved sideways, so only the shape counts."""
+    return len(rows) == len(plain) and rows[3][1] == plain[3][1] and rows[0][1] == plain[0][1] and foot_run(rows) == 4
+
+
+def with_tail(rows, at):
+    """The contour with its foot (six points from `at`) replaced by a tail that turns to the right."""
+    n = len(rows)
+    x1, x0 = rows[at][0], rows[(at + 5) % n][0]
+    width = x1 - x0
+    thick, inner = round(TAIL_THICK * width), round(TAIL_INNER * width)
+    outer, end = inner + width, x1 + inner + round(TAIL_REACH * width)
+    run = [(x1, thick + inner, 1), (x1, thick, 0), (x1 + inner, thick, 1), (end, thick, 1), (end, 0, 1),
+           (x0 + outer, 0, 1), (x0, 0, 0), (x0, outer, 1)]
+    if at + 6 <= n:
+        return rows[:at] + run + rows[at + 6:]
+    return rows[at + 6 - n:at] + run  # the foot runs past the contour's start point: the rest of the outline, then the tail
+
+
+def tail_mono(font):
+    """Mono's l has the base's serif at the top left and a symmetric foot bar. Replace the foot with a tail that turns
+    to the right, so a tall l with a serif and a foot cannot be read as a capital I, whose slabs are the same. Every
+    glyph drawn on that l (ĺ ľ ŀ ļ ł ḷ ...) gets the same tail: those that carry the l's contour (even drawn narrower or moved sideways), and the
+    merged ones named in MERGED_L. The foot keeps its place on the baseline and no advance changes (every glyph
+    shares one cell). Returns the names it changed; nothing for a font that is not static Mono."""
+    glyf = font["glyf"]
+    if "fvar" in font or "l" not in glyf.keys() or glyf["l"].isComposite():
+        return []
+    plain = contours(glyf["l"], glyf)[0]
+    if foot_run(plain) is None:
+        return []
+    fixed = []
+    for name in glyf.keys():
+        if glyf[name].isComposite() or not glyf[name].numberOfContours:
+            continue
+        rows = contours(glyf[name], glyf)
+        changed = False
+        for k, c in enumerate(rows):
+            at = foot_run(c) if name in MERGED_L or is_plain_l(c, plain) else None
+            if at is not None:
+                rows[k], changed = with_tail(c, at), True
+        if changed:
+            put(font, name, [(r, r, r) for r in rows], [font["hmtx"][name][0]] * 3)
+            fixed.append(name)
+    return fixed
 
 
 TAILED_LIGATURES = ("f_l", "f_f_l")
@@ -590,5 +659,5 @@ def renumbered(font):
 
 def prepare(font):
     """Everything a base font needs before any drawing is done on it. Returns the names it changed."""
-    return (repair(font) + tail(font) + commas(font) + slid(font) + stems(font) + numeral_m(font)
+    return (repair(font) + tail(font) + tail_mono(font) + commas(font) + slid(font) + stems(font) + numeral_m(font)
             + renumbered(font))
