@@ -14,6 +14,10 @@ overall (audit.kern_level), since that is the font's own spacing and not kerning
 e and y, and a period after v, w or y, measure wider than that in every good font; aiming them all at it would crowd
 them.
 
+In the italics every pair is corrected, not only those with an open side: their sidebearings come from the slanted
+base, which spaces a stem followed by a round letter (l-a, p-a, b-o, u-a) up to half a gap too tight, so the pairs
+cannot be left to their bearings. A pair's loosening may go as far as ITALIC_LOOSE there.
+
 Pairs are measured at Regular and the values apply to every weight. Capitals followed by lowercase are measured over
 the x-height only, so a capital's overhang is not mistaken for space. Corrections are limited, never bring two
 outlines closer than a clearance at Thin, Regular or the heavy weight, and are skipped inside a dead zone so that
@@ -55,6 +59,7 @@ AFTER_LETTER = {"A": ".,", "F": ".,", "L": ".,", "P": ".,", "T": ".,", "V": ".,"
 LEAST = 6          # corrections smaller than this many units are dropped
 MOST_TIGHT = -200  # largest tightening, in units at 1000 per em
 MOST_LOOSE = 40    # largest loosening
+ITALIC_LOOSE = 160  # largest loosening in the italics, where every pair is corrected and a stem-to-round pair can need it
 LEAVE = 0.06       # a correction never leaves less than this (in x-heights) between the outlines
 # Least distance between two outlines, in x-heights, measured on a slant as well as across a row (closest). The
 # references keep their tightest 2% of letter pairs about 0.04 apart at Regular (the median over the sans; the
@@ -155,11 +160,11 @@ def closest(face, ga, gb, adv, hi=None, reach=REACH):
     return min(best / face.xh, reach)
 
 
-def solve(audit, face, ga, gb, adv, hi, target):
+def solve(audit, face, ga, gb, adv, hi, target, most_loose=MOST_LOOSE):
     """The change of advance, within the limits, that gives the pair this optical gap. The gap is capped per row, so
     it falls more slowly than the advance does while the letters are far apart: it is found by bisection."""
     gap = lambda units: audit.gap(face, ga, gb, adv + units, 0, hi)[0]
-    low, high = MOST_TIGHT, MOST_LOOSE
+    low, high = MOST_TIGHT, most_loose
     if gap(low) >= target:
         return low
     if gap(high) <= target:
@@ -180,11 +185,12 @@ def base_closest(audit, face):
     return out
 
 
-def corrections(audit, face, targets, heavy=None, thin=None, close_targets=None):
+def corrections(audit, face, targets, heavy=None, thin=None, close_targets=None, italic=False):
     base = {"lc": audit.kern_base(face, True), "uc": audit.kern_base(face, False)}
     close_base = base_closest(audit, face)
     level = audit.kern_level(audit.pair_ratios(face, set(pair_list()) & set(targets)), targets)
     out = {}
+    most_loose = ITALIC_LOOSE if italic else MOST_LOOSE
     for a, b in pair_list():
         got = measure(audit, face, a, b)
         if got is None or a + b not in targets:
@@ -195,13 +201,13 @@ def corrections(audit, face, targets, heavy=None, thin=None, close_targets=None)
         # pairs with no open side are spaced by their bearings alone, and pairs near their target are left as they
         # are; both are still pushed apart below if they come too close
         exception = a in OPEN_RIGHT or b in OPEN_LEFT or a in audit.PUNCT or b in audit.PUNCT
-        keep = not exception or abs(np.log(max(value, 1e-3) / target)) < DEAD
-        units = 0 if keep else solve(audit, face, ga, gb, adv, hi, target)
+        keep = not (exception or italic) or abs(np.log(max(value, 1e-3) / target)) < DEAD
+        units = 0 if keep else solve(audit, face, ga, gb, adv, hi, target, most_loose)
         want = (close_targets or {}).get(a + b)
         if exception and want is not None:  # keep the closest approach near what the references give the pair
             want *= close_base[kind]
             low, high = CLOSE_LOW * want, CLOSE_HIGH * want + CLOSE_SLACK
-            while units < MOST_LOOSE and closest(face, ga, gb, adv + units) < low:
+            while units < most_loose and closest(face, ga, gb, adv + units) < low:
                 units += 5
             floor = target * (1 - CLOSE_GIVE)
             while units > MOST_TIGHT and closest(face, ga, gb, adv + units - 5) > high \
@@ -467,7 +473,7 @@ def apply(path, audit):
     if close is None:
         sys.exit(f"{CLOSEST.relative_to(ROOT)} is missing: run scripts/kern-targets.py")
     faces = [(face, CLEAR), (thin, CLEAR_THIN), (heavy, CLEAR_HEAVY)]  # in MASTERS order
-    fixes = corrections(audit, face, targets[cls], heavy, thin, close)
+    fixes = corrections(audit, face, targets[cls], heavy, thin, close, italic="Italic" in path.name)
     pushed = repairs(audit, faces, TOUCHING, skip=set(fixes))
     fixes.update(pushed)
     spaced = word_space(face)
@@ -519,6 +525,6 @@ def apply(path, audit):
 
 if __name__ == "__main__":
     audit = load_audit()
-    for family in FAMILIES:
+    for family in sys.argv[1:] or FAMILIES:
         for path in sorted((ROOT / "fonts" / family / "variable").glob("*.ttf")):
             apply(path, audit)
