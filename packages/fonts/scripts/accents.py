@@ -395,7 +395,9 @@ def rebuild(path):
             left, right = tuck_ends(left, right, [[(x + shifts[k], y) for x, y, on in c if on] for c in cur_plain[k]])
             stroke.append([(left[0][0], left[0][1], 1), (left[1][0], left[1][1], 1),
                            (right[1][0], right[1][1], 1), (right[0][0], right[0][1], 1)])
-            advances.append(max(before[k]["hmtx"][slashed][0], now[k]["hmtx"][plain][0] + shifts[k]))
+            # a proportional letter grows to hold its shifted outline; Mono's cell stays as wide as every other glyph's
+            advances.append(before[k]["hmtx"][slashed][0] if static
+                            else max(before[k]["hmtx"][slashed][0], now[k]["hmtx"][plain][0] + shifts[k]))
         new.append(tuple(stroke))
         put(font, slashed, new, advances, overlap=True)
         changed.append(chr(cp))

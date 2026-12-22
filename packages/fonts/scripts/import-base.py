@@ -6,7 +6,7 @@
 """Release Compose Sans and Compose Mono from the compiled base fonts in sources/base/.
 
 The name table changes, and glyphs whose heavy master numbers its outline points differently from the Regular
-master are renumbered to match, and `l` gets a tail so it is not mistaken for I or 1 (see masters.py). Metrics and features are the base fonts' as shipped.
+master are renumbered to match, and `l` gets a tail so it is not mistaken for I or 1 (see masters.py). Mono also gets vertical metrics that agree across tables (fit_mono). Features are the base fonts' as shipped.
 Writes fonts/<Family>/variable/*.ttf and fonts/<Family>/webfonts/*.woff2.
 """
 from pathlib import Path
@@ -58,10 +58,26 @@ def rename(font, family, italic):
     name.removeUnusedNames(font)
 
 
+def fit_mono(font):
+    """Make Compose Mono's vertical metrics agree across tables, as the other families' do: the typographic ascender,
+    descender and gap equal hhea's, Use Typo Metrics is on, and the Windows ascent and descent cover the tallest and
+    deepest glyph, so Windows neither clips nor spaces lines differently from macOS. (The spacing accents get the
+    cell's width in bearings.py, after the accented letters have been built from them.)"""
+    glyf = font["glyf"]
+    os2, hhea = font["OS/2"], font["hhea"]
+    top = max(glyf[n].yMax for n in font.getGlyphOrder() if glyf[n].numberOfContours)
+    bottom = min(glyf[n].yMin for n in font.getGlyphOrder() if glyf[n].numberOfContours)
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = hhea.ascent, hhea.descent, hhea.lineGap
+    os2.fsSelection |= 1 << 7
+    os2.usWinAscent, os2.usWinDescent = max(hhea.ascent, top), max(-hhea.descent, -bottom)
+
+
 def release(src, family, italic, axes):
     font = TTFont(SRC / src)
     rename(font, family, italic)
     print(f"{src}: prepared {' '.join(prepare(font)) or 'nothing'}")
+    if not axes:
+        fit_mono(font)
     ps, folder = family.replace(" ", ""), ROOT / "fonts" / family.replace(" ", "")
     stem = f"{ps}{'-Italic' if italic else ''}"
     ttf = folder / "variable" / (f"{stem}[{axes}].ttf" if axes else f"{stem}.ttf")
