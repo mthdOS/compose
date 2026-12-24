@@ -1,0 +1,56 @@
+version: 2.1
+
+# Runs `bun run ci`, the same sequence AGENTS.md tells you to run locally. The font build needs uv (the build scripts
+# declare their own Python dependencies) and hb-shape (libharfbuzz-bin), so both are installed first. Node comes from
+# the image (keep its major version equal to .nvmrc); Bun's version comes from .bun-version.
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:24.0
+    resource_class: large
+    environment:
+      UV_CACHE_DIR: /home/circleci/.cache/uv
+
+commands:
+  install-tools:
+    steps:
+      - run:
+          name: Install hb-shape
+          command: sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin
+      - run:
+          name: Install uv
+          command: |
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+      - run:
+          name: Install Bun (version from .bun-version)
+          command: |
+            curl -fsSL https://bun.sh/install | bash -s "bun-v$(cat .bun-version)"
+            echo 'export PATH="$HOME/.bun/bin:$PATH"' >> "$BASH_ENV"
+
+jobs:
+  check:
+    executor: node
+    steps:
+      - checkout
+      - install-tools
+      - restore_cache:
+          keys:
+            - deps-v1-{{ arch }}-{{ checksum "bun.lock" }}-{{ checksum ".bun-version" }}
+            - deps-v1-{{ arch }}-
+      - run: bun install --frozen-lockfile
+      - save_cache:
+          key: deps-v1-{{ arch }}-{{ checksum "bun.lock" }}-{{ checksum ".bun-version" }}
+          paths:
+            - ~/.bun/install/cache
+            - ~/.cache/uv
+      - run:
+          name: Check node major matches .nvmrc
+          command: test "$(node -p 'process.versions.node.split(".")[0]')" = "$(tr -d 'v \n' < .nvmrc | cut -d. -f1)"
+      - run: bun run ci
+
+workflows:
+  ci:
+    jobs:
+      - check
