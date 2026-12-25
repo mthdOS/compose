@@ -136,7 +136,9 @@ def open_mouths(coords, glyph, gname, amount, shares=None):
 # Mono draws its curves as short quadratics with explicit on-curve points, so a cut runs over several of them. It is
 # one static weight, with no masters to keep in step, so its terminals are trimmed and redrawn outright. A site is
 # the straight end of a terminal: (a, b), the base's point numbers where the curve meets the end and leaves it.
-MONO_SITES = {"c": [(26, 27), (63, 64)], "e": [(43, 44)], "s": [(8, 9), (43, 44)], "a": [(17, 18)], "g": [(62, 0)]}
+# Mono's s is not cut: its terminals already end about as steeply as the S's (24 against 18 degrees off horizontal), and
+# every cut turns them flatter (37 to 41 degrees), until the s no longer reads as the small S.
+MONO_SITES = {"c": [(26, 27), (63, 64)], "e": [(43, 44)], "a": [(17, 18)], "g": [(62, 0)]}
 MONO_MORE = {"e": 0.7}  # Mono's e starts out more open than Sans's: this cut leaves the same mouth, measured across
 
 
