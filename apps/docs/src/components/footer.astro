@@ -1,4 +1,5 @@
 ---
+import Method from "./method.astro";
 import Tab from "./tab.astro";
 import type { Group } from "@/lib/pages";
 
@@ -11,10 +12,16 @@ const LIMIT = 6;
 ---
 
 <footer class="bg-(--shade-5)">
-  <div class="mx-auto flex w-full max-w-[calc(var(--margin-width)*2+var(--column-width))] justify-center">
-    <p class="hidden w-(--margin-width) shrink-0 ps-7 pt-13.5 text-sm text-muted-foreground lg:block">
-      The design system<br />of Method Computer
-    </p>
+  <div
+    class="mx-auto flex w-full max-w-[calc(var(--margin-width)*2+var(--column-width))] flex-col justify-center lg:flex-row"
+  >
+    {/* Under the links on a phone. From `lg` it fills the left margin, and the logo ends level with the longest list. */}
+    <div
+      class="order-last flex shrink-0 items-end justify-between gap-6 px-6 pb-12 text-muted-foreground lg:order-none lg:w-(--margin-width) lg:flex-col lg:items-stretch lg:px-7 lg:pt-13.5 lg:pb-13"
+    >
+      <p class="text-sm">The design system<br />of Method Computer</p>
+      <Method class="h-auto w-28 lg:w-full" />
+    </div>
     <nav
       aria-label="Footer"
       class="grid flex-1 grid-cols-2 gap-y-10 py-12 sm:grid-cols-4 lg:max-w-(--column-width) xl:me-(--margin-width) lg:py-0"
