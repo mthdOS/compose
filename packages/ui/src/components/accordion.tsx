@@ -1,7 +1,7 @@
 "use client";
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import { ChevronDownIcon } from "@compose/symbols";
+import { PlusMediumIcon } from "@compose/symbols";
 import type React from "react";
 import { cn } from "../lib/utils";
 
@@ -31,15 +31,15 @@ export function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left font-medium text-sm outline-none transition-opacity focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-panel-open:*:data-[slot=accordion-indicator]:rotate-180",
+          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left font-medium text-sm outline-none transition-opacity focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-panel-open:*:data-[slot=accordion-indicator]:rotate-45",
           className,
         )}
         data-slot="accordion-trigger"
         {...props}
       >
         {children}
-        <ChevronDownIcon
-          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-(--opacity-icon) transition-transform duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
+        <PlusMediumIcon
+          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-(--opacity-icon) [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
           data-slot="accordion-indicator"
         />
       </AccordionPrimitive.Trigger>
