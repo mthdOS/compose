@@ -50,7 +50,9 @@ export function SelectButton({
   const defaultProps = {
     children: (
       <>
-        <span className="flex-1 truncate in-data-placeholder:text-muted-subtle">{children}</span>
+        <span className="flex-1 truncate in-data-placeholder:text-field-placeholder">
+          {children}
+        </span>
         <ChevronsUpDownIcon className={selectTriggerIconClassName} />
       </>
     ),
@@ -92,7 +94,7 @@ export function SelectValue({
 }: SelectPrimitive.Value.Props): React.ReactElement {
   return (
     <SelectPrimitive.Value
-      className={cn("flex-1 truncate data-placeholder:text-muted-foreground", className)}
+      className={cn("flex-1 truncate data-placeholder:text-field-placeholder", className)}
       data-slot="select-value"
       {...props}
     />

@@ -84,7 +84,7 @@
   }
 
   .compose-command [cmdk-input]::placeholder {
-    color: color-mix(in srgb, var(--muted-foreground) 72%, transparent);
+    color: var(--field-placeholder);
   }
 
   .compose-command [cmdk-group]:not(:first-child) {

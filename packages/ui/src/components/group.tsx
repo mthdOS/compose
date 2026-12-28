@@ -9,7 +9,7 @@ import { Separator } from "./separator";
 import { cn } from "../lib/utils";
 
 export const groupVariants = cva(
-  "flex w-fit *:focus-visible:z-1 has-[>[data-slot=group]]:gap-2 *:has-focus-visible:z-1 *:[[data-slot=button]:focus-visible,[data-slot=toggle]:focus-visible]:z-3 dark:pointer-fine:*:[[data-slot=separator]:has(~button:hover):not(:has(~[data-slot=separator]~[data-slot]:hover))]:before:bg-input/64 dark:*:[[data-slot=separator]:has(~[data-slot][data-pressed]):not(:has(~[data-slot=separator]~[data-slot][data-pressed]))]:before:bg-input/64 dark:pointer-fine:*:[button:hover~[data-slot=separator]:not([data-slot]:hover~[data-slot=separator]~[data-slot=separator])]:before:bg-input/64 dark:*:[[data-slot][data-pressed]~[data-slot=separator]:not([data-slot][data-pressed]~[data-slot=separator]~[data-slot=separator])]:before:bg-input/64",
+  "flex w-fit **:[:is(:focus-visible,:has(:focus-visible)):not([data-loading])]:ring-inset **:[:is(:focus-visible,:has(:focus-visible)):not([data-loading])]:ring-current/60 *:focus-visible:z-1 has-[>[data-slot=group]]:gap-2 *:has-focus-visible:z-1 *:[[data-slot=button]:focus-visible,[data-slot=toggle]:focus-visible]:z-3 dark:pointer-fine:*:[[data-slot=separator]:has(~button:hover):not(:has(~[data-slot=separator]~[data-slot]:hover))]:before:bg-input/64 dark:*:[[data-slot=separator]:has(~[data-slot][data-pressed]):not(:has(~[data-slot=separator]~[data-slot][data-pressed]))]:before:bg-input/64 dark:pointer-fine:*:[button:hover~[data-slot=separator]:not([data-slot]:hover~[data-slot=separator]~[data-slot=separator])]:before:bg-input/64 dark:*:[[data-slot][data-pressed]~[data-slot=separator]:not([data-slot][data-pressed]~[data-slot=separator]~[data-slot=separator])]:before:bg-input/64",
   {
     defaultVariants: {
       orientation: "horizontal",
@@ -77,10 +77,7 @@ export function GroupSeparator({
 } & React.ComponentProps<typeof Separator>): React.ReactElement {
   return (
     <Separator
-      className={cn(
-        "pointer-events-none relative z-2 bg-input ltr:has-[+[data-slot=input-control]:focus-within,+[data-slot=input-group]:focus-within,+[data-slot=select-trigger]:focus-visible+*,+[data-slot=number-field]:focus-within]:translate-x-px rtl:has-[+[data-slot=input-control]:focus-within,+[data-slot=input-group]:focus-within,+[data-slot=select-trigger]:focus-visible+*,+[data-slot=number-field]:focus-within]:-translate-x-px has-[+[data-slot=input-control]:focus-within,+[data-slot=input-group]:focus-within,+[data-slot=select-trigger]:focus-visible+*,+[data-slot=number-field]:focus-within]:bg-ring dark:before:bg-input/32 [[data-slot=input-control]:focus-within+&,[data-slot=input-group]:focus-within+&,[data-slot=select-trigger]:focus-visible+*+&,[data-slot=number-field]:focus-within+&,[data-slot=number-field]:focus-within+input+&]:bg-ring ltr:[[data-slot=input-control]:focus-within+&,[data-slot=input-group]:focus-within+&,[data-slot=select-trigger]:focus-visible+*+&,[data-slot=number-field]:focus-within+input+&]:-translate-x-px rtl:[[data-slot=input-control]:focus-within+&,[data-slot=input-group]:focus-within+&,[data-slot=select-trigger]:focus-visible+*+&,[data-slot=number-field]:focus-within+input+&]:translate-x-px",
-        className,
-      )}
+      className={cn("pointer-events-none relative z-2 bg-input dark:before:bg-input/32", className)}
       orientation={orientation}
       {...props}
     />

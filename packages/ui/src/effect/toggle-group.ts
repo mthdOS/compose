@@ -19,7 +19,7 @@ export const groupClass = (
   className?: string,
 ): string =>
   cn(
-    "flex w-fit *:focus-visible:z-10 dark:*:[[data-slot=separator]:has(+[data-slot=toggle]:hover)]:before:bg-input/64 dark:*:[[data-slot=separator]:has(+[data-slot=toggle][data-pressed])]:before:bg-input dark:*:[[data-slot=toggle]:hover+[data-slot=separator]]:before:bg-input/64 dark:*:[[data-slot=toggle][data-pressed]+[data-slot=separator]]:before:bg-input",
+    "flex w-fit **:[:is(:focus-visible,:has(:focus-visible)):not([data-loading])]:ring-inset **:[:is(:focus-visible,:has(:focus-visible)):not([data-loading])]:ring-current/60 *:focus-visible:z-10 dark:*:[[data-slot=separator]:has(+[data-slot=toggle]:hover)]:before:bg-input/64 dark:*:[[data-slot=separator]:has(+[data-slot=toggle][data-pressed])]:before:bg-input dark:*:[[data-slot=toggle]:hover+[data-slot=separator]]:before:bg-input/64 dark:*:[[data-slot=toggle][data-pressed]+[data-slot=separator]]:before:bg-input",
     orientation === "horizontal"
       ? "*:pointer-coarse:after:min-w-auto"
       : "*:pointer-coarse:after:min-h-auto",

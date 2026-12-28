@@ -60,7 +60,7 @@ export function TabsList({
           variant === "pill"
             ? "inline-flex gap-0 rounded-(--corner-pill) border border-(--field-edge) bg-muted p-1"
             : variant === "segmented"
-              ? "gap-x-0.5 rounded-lg border border-(--field-edge) bg-muted p-0.5 text-muted-subtle"
+              ? "gap-x-0.5 rounded-lg border border-(--field-edge) bg-muted p-0.5 text-muted-foreground"
               : "data-[orientation=vertical]:px-1 data-[orientation=horizontal]:py-1 *:data-[slot=tabs-tab]:hover:bg-accent",
           className,
         )}
@@ -105,7 +105,7 @@ export function TabsTab({
         variant === "pill"
           ? "z-[1] h-(--control-md) select-none sm:h-(--control-sm) rounded-[max(0px,calc(var(--corner-pill)-0.25rem-var(--stroke-width)))] px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled)"
           : cn(
-              "shrink-0 grow rounded-md border border-transparent text-base hover:text-muted-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-active:text-foreground sm:text-sm",
+              "shrink-0 grow rounded-md border border-transparent text-base hover:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-active:text-foreground sm:text-sm",
               segmentedControlItemLayoutClassName,
               segmentedControlItemSizeClassNames[resolvedSize],
             ),
@@ -121,7 +121,10 @@ export function TabsTab({
 export function TabsPanel({ className, ...props }: TabsPrimitive.Panel.Props): React.ReactElement {
   return (
     <TabsPrimitive.Panel
-      className={cn("flex-1 outline-none", className)}
+      className={cn(
+        "flex-1 outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring",
+        className,
+      )}
       data-slot="tabs-content"
       {...props}
     />

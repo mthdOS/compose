@@ -35,7 +35,7 @@ export const emptyVariants = cva(
         md: "min-h-72 gap-5 px-6 py-10",
         default: "gap-6 px-6 py-12 md:py-20",
         /** Takes over the viewport, such as error and not-found pages. */
-        page: "min-h-svh gap-5 px-6 py-10",
+        page: "min-h-(--screen) gap-5 px-6 py-10",
       },
     },
   },

@@ -4,10 +4,11 @@ import { cn } from "./utils";
 
 /**
  * The control surface shared by Input, Textarea, Select, Combobox, Autocomplete, NumberField,
- * OTPField and InputGroup: a tinted fill with no visible outline. The 1px border stays, transparent,
+ * OTPField and InputGroup: a tinted fill, one step darker under a mouse, with no visible outline. The 1px border stays, transparent,
  * so every `calc(... - var(--stroke-width))` inset and control height keeps its geometry (and
- * forced-colors mode still paints a border). Focus is a fill step (`--field` to `--field-focus`),
- * invalid a destructive-tinted fill, disabled the opacity token. `state` names where the focus,
+ * forced-colors mode still paints a border). Focus is a fill step (`--field` to `--field-focus`) and one
+ * band around the whole control: the focus ring from the keyboard, the fainter wash from a pointer (see
+ * `trackPointerFocus`). Invalid is a destructive-tinted fill and ring, disabled the opacity token. `state` names where the focus,
  * invalid and disabled signals come from:
  * - `self`: the surface is the focusable element (select trigger, OTP cell)
  * - `child`: a descendant is (Input, Textarea)
@@ -16,18 +17,18 @@ import { cn } from "./utils";
  * Layout (height, padding, flex) stays with the component.
  */
 export const controlVariants = cva(
-  "relative inline-flex w-full rounded-lg border border-(--field-edge) bg-field text-base text-foreground transition-[background-color] duration-(--duration-control) ease-out-quint motion-reduce:transition-none sm:text-sm",
+  "relative inline-flex w-full rounded-lg border border-(--field-edge) bg-field text-base text-foreground not-has-disabled:pointer-fine:hover:[--field:var(--field-hover)] transition-[background-color] duration-(--duration-control) ease-out-quint motion-reduce:transition-none sm:text-sm pointer-coarse:text-base",
   {
     defaultVariants: { state: "child" },
     variants: {
       state: {
         child:
-          "has-focus-visible:bg-field-focus has-aria-invalid:bg-destructive/8 has-focus-visible:has-aria-invalid:bg-destructive/12 has-disabled:opacity-(--opacity-disabled)",
+          "has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-aria-invalid:has-focus-visible:ring-destructive-foreground pointer-focus:has-focus-visible:ring-(length:--focus-wash-width) pointer-focus:has-focus-visible:ring-focus-wash has-focus-visible:bg-field-focus has-aria-invalid:bg-destructive/8 has-focus-visible:has-aria-invalid:bg-destructive/12 has-disabled:opacity-(--opacity-disabled)",
         group:
-          "has-[input:focus-visible,textarea:focus-visible]:bg-field-focus has-[input[aria-invalid],textarea[aria-invalid]]:bg-destructive/8 has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:bg-destructive/12 has-[input:disabled,textarea:disabled]:opacity-(--opacity-disabled)",
-        self: "focus-visible:bg-field-focus aria-invalid:bg-destructive/8 focus-visible:aria-invalid:bg-destructive/12 data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
+          "has-[input:focus-visible,textarea:focus-visible]:ring-(length:--focus-ring-width) has-[input:focus-visible,textarea:focus-visible]:ring-ring has-[input[aria-invalid],textarea[aria-invalid]]:has-[input:focus-visible,textarea:focus-visible]:ring-destructive-foreground pointer-focus:has-[input:focus-visible,textarea:focus-visible]:ring-(length:--focus-wash-width) pointer-focus:has-[input:focus-visible,textarea:focus-visible]:ring-focus-wash has-[input:focus-visible,textarea:focus-visible]:bg-field-focus has-[input[aria-invalid],textarea[aria-invalid]]:bg-destructive/8 has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:bg-destructive/12 has-[input:disabled,textarea:disabled]:opacity-(--opacity-disabled)",
+        self: "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring aria-invalid:focus-visible:ring-destructive-foreground pointer-focus:focus-visible:ring-(length:--focus-wash-width) pointer-focus:focus-visible:ring-focus-wash focus-visible:bg-field-focus aria-invalid:bg-destructive/8 focus-visible:aria-invalid:bg-destructive/12 data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
         within:
-          "focus-within:bg-field-focus has-aria-invalid:bg-destructive/8 focus-within:has-aria-invalid:bg-destructive/12 has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
+          "has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-aria-invalid:has-focus-visible:ring-destructive-foreground pointer-focus:has-focus-visible:ring-(length:--focus-wash-width) pointer-focus:has-focus-visible:ring-focus-wash focus-within:bg-field-focus has-aria-invalid:bg-destructive/8 focus-within:has-aria-invalid:bg-destructive/12 has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
       },
     },
   },
@@ -41,7 +42,7 @@ export type InputSize = "sm" | "default" | "lg" | number;
  */
 export function inputClass(size: InputSize = "default", type?: string): string {
   return cn(
-    "h-[calc(var(--control-md)-2*var(--stroke-width))] w-full min-w-0 rounded-[inherit] px-[calc(--spacing(3)-var(--stroke-width))] leading-[calc(var(--control-md)-2*var(--stroke-width))] outline-none [transition:background-color_5000000s_ease-in-out_0s] placeholder:text-muted-subtle sm:h-[calc(var(--control-sm)-2*var(--stroke-width))] sm:leading-[calc(var(--control-sm)-2*var(--stroke-width))]",
+    "h-[calc(var(--control-md)-2*var(--stroke-width))] w-full min-w-0 rounded-[inherit] px-[calc(--spacing(3)-var(--stroke-width))] leading-[calc(var(--control-md)-2*var(--stroke-width))] outline-none [transition:background-color_5000000s_ease-in-out_0s] sm:h-[calc(var(--control-sm)-2*var(--stroke-width))] sm:leading-[calc(var(--control-sm)-2*var(--stroke-width))]",
     size === "sm" &&
       "h-[calc(var(--control-sm)-2*var(--stroke-width))] px-[calc(--spacing(2.5)-var(--stroke-width))] leading-[calc(var(--control-sm)-2*var(--stroke-width))] sm:h-[calc(var(--control-xs)-2*var(--stroke-width))] sm:leading-[calc(var(--control-xs)-2*var(--stroke-width))]",
     size === "lg" &&

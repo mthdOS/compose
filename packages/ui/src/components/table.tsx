@@ -18,7 +18,7 @@ export function Table({
       data-slot="table-container"
       data-variant={variant}
     >
-      <ScrollAreaPrimitive.Viewport className="w-full rounded-[inherit] outline-none data-has-overflow-x:overscroll-x-contain">
+      <ScrollAreaPrimitive.Viewport className="w-full rounded-[inherit] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-inset data-has-overflow-x:overscroll-x-contain">
         <table
           className={cn(
             "w-full caption-bottom in-data-[variant=card]:border-separate in-data-[variant=card]:border-spacing-0 text-sm",

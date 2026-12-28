@@ -71,7 +71,7 @@ describe("ToastProvider", () => {
     const types = ["success", "error", "info", "warning", "loading"] as const;
 
     for (const type of types) {
-      showToast({ title: `Toast ${type}`, type });
+      showToast({ id: type, title: `Toast ${type}`, type });
     }
 
     await waitFor(() => {
@@ -98,17 +98,10 @@ describe("ToastProvider", () => {
       toastManager.update(id, { title: "Code sent", type: "success" });
     });
 
-    // jsdom has no Web Animations, so the outgoing icon never finishes exiting: during the swap the
-    // slot holds both glyphs, stacked in one grid cell, inside the one toast.
     await waitFor(() => {
-      const slot = toastNode('[data-slot="toast-icon"]');
-      const markup = [...slot.querySelectorAll("svg")].map((svg) => svg.innerHTML);
-      expect(markup).toHaveLength(2);
-      expect(markup).toContain(loadingMarkup);
-      for (const layer of slot.children) {
-        expect(layer.className).toContain("col-start-1");
-        expect(layer.className).toContain("row-start-1");
-      }
+      const glyphs = toastNode('[data-slot="toast-icon"]').querySelectorAll("svg");
+      expect(glyphs).toHaveLength(1);
+      expect(glyphs[0]?.innerHTML).not.toBe(loadingMarkup);
     });
     expect(document.querySelectorAll('[data-slot="toast-icon"]')).toHaveLength(1);
     expect(document.querySelectorAll('[data-slot="toast-title"]')).toHaveLength(1);
@@ -195,20 +188,16 @@ describe("ToastProvider", () => {
     expect(onUndo).toHaveBeenCalledTimes(1);
   });
 
-  test("shapes the glass as a squircle and strokes its edge along the same path", async () => {
+  test("shapes the surface as a squircle", async () => {
     render(<ToastProvider>{null}</ToastProvider>);
 
     showToast({ title: "Folder created", type: "success" });
 
     await waitFor(() => {
-      expect(document.querySelector('[data-slot="toast-surface"] svg path')).not.toBeNull();
+      const surface = toastNode('[data-slot="toast-surface"]') as HTMLElement;
+      expect(surface.className).toContain("rounded-(--toast-radius)");
+      expect(surface.style.clipPath).toMatch(/^path\('M/);
     });
-    const surface = toastNode('[data-slot="toast-surface"]') as HTMLElement;
-    const edge = toastNode('[data-slot="toast-surface"] svg path');
-    expect(surface.className).toContain("rounded-(--toast-radius)");
-    expect(surface.style.clipPath).toMatch(/^path\('M/);
-    expect(edge.getAttribute("d")).toMatch(/^M/);
-    expect(edge.getAttribute("stroke")).toMatch(/^url\(#toast-edge-/);
   });
 });
 

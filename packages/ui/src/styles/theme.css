@@ -39,11 +39,13 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-ring: var(--ring);
+  --color-focus-wash: var(--focus-wash);
   --color-input: var(--input);
   --color-field: var(--field);
   --color-raised: var(--surface-raised);
   --color-raised-hover: var(--surface-raised-hover);
   --color-field-focus: var(--field-focus);
+  --color-field-placeholder: var(--field-placeholder);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -113,3 +115,6 @@
 }
 
 @custom-variant dark (&:is(.dark *));
+
+/* The last input was a pointer: `trackPointerFocus` (lib/focus.ts) keeps the attribute on <html>. */
+@custom-variant pointer-focus (&:is([data-pointer-focus] *));

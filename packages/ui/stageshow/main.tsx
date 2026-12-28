@@ -1,5 +1,6 @@
 import { Switch } from "@compose/ui/components/switch";
 import { ToastProvider } from "@compose/ui/components/toast";
+import { trackPointerFocus } from "@compose/ui/lib/focus";
 import { Agentation } from "agentation";
 import {
   StrictMode,
@@ -22,6 +23,16 @@ function stagger(index: number): CSSProperties {
   return { "--i": Math.min(index, STAGGER_CAP) } as CSSProperties;
 }
 
+/** Swaps the palette in one frame: controls fade colour on hover, and would otherwise trail behind the page. */
+function switchPalette(dark: boolean) {
+  document.documentElement.classList.toggle("dark", dark);
+  for (const animation of document.getAnimations()) {
+    if (animation instanceof CSSTransition && animation.transitionProperty.endsWith("color")) {
+      animation.finish();
+    }
+  }
+}
+
 /** Theme is a primitive like the rest: a switch in a tile of its own, placed with the others. */
 function ThemeSwitch() {
   const [dark, setDark] = useState(true);
@@ -31,7 +42,7 @@ function ThemeSwitch() {
         checked={dark}
         onCheckedChange={(checked) => {
           setDark(checked);
-          document.documentElement.classList.toggle("dark", checked);
+          switchPalette(checked);
         }}
       />
       Dark
@@ -227,6 +238,8 @@ function Stageshow() {
     </ToastProvider>
   );
 }
+
+trackPointerFocus();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

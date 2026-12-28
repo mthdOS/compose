@@ -12,10 +12,33 @@ body,
   ::after {
     border-color: var(--border);
   }
+
+  ::placeholder {
+    color: var(--field-placeholder);
+    opacity: 1;
+  }
+
+  /* The browser's own selection is blue. This is a wash of the text's colour, so it shows on any fill. */
+  ::selection {
+    background-color: color-mix(in srgb, currentcolor 28%, transparent);
+  }
+
+  /* Controls draw their own pressed state, so no tap flash, and a double tap does not zoom. */
+  :is(a, button, input, label, select, textarea, [role="button"]) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
 }
 
 html {
   background-color: var(--background);
+}
+
+/* A browser tints a field it filled in (blue in dark mode), and that fill cannot be overridden. Delaying the
+   change to it for a day keeps the field's own. */
+:autofill {
+  transition: background-color 0s 86400s;
+  -webkit-text-fill-color: var(--foreground);
 }
 
 body {
@@ -25,6 +48,45 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Forced colors drops box shadows and fills, which draw the focus rings and the state of these controls,
+   so system colours take over. Unlayered, so it wins over the components' utilities. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  :is([data-slot="toggle"][data-pressed], [data-slot="tabs-tab"][data-active]) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  [data-slot="switch"] {
+    forced-color-adjust: none;
+    background: Canvas;
+    box-shadow: inset 0 0 0 1px ButtonText;
+  }
+
+  [data-slot="switch"][data-checked] {
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  [data-slot="switch-thumb"] {
+    background: ButtonText;
+  }
+
+  [data-slot="switch"][data-checked] [data-slot="switch-thumb"] {
+    background: HighlightText;
+  }
+
+  [data-slot="radio-indicator"]::before,
+  :is([data-slot="progress-indicator"], [data-slot="meter-indicator"], [data-slot="slider-thumb"]) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 :root {

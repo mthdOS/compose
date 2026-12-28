@@ -66,6 +66,7 @@
   --sidebar-ring: var(--ring);
   /* Outlined fields: the page colour inside a drawn edge (the 55 step, 4:1, since a field boundary needs 3:1). */
   --field: var(--background);
+  --field-hover: var(--background);
   --field-focus: var(--background);
   --field-edge: var(--shade-55);
 }
@@ -88,6 +89,7 @@
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-ring: var(--ring);
   --field: var(--background);
+  --field-hover: var(--background);
   --field-focus: var(--background);
   --field-edge: var(--shade-55);
 }

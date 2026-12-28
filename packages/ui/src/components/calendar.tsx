@@ -6,7 +6,7 @@ import { DayPicker } from "react-day-picker";
 import { cn } from "../lib/utils";
 
 const buttonClassNames =
-  "relative flex size-(--cell-size) text-base sm:text-sm items-center justify-center rounded-lg text-foreground not-in-data-selected:hover:bg-accent disabled:pointer-events-none disabled:opacity-(--opacity-disabled) [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0";
+  "relative flex size-(--cell-size) text-base sm:text-sm items-center justify-center rounded-lg text-foreground outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring not-in-data-selected:hover:bg-accent disabled:pointer-events-none disabled:opacity-(--opacity-disabled) [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
 const DEFAULT_CLASS_NAMES = {
   button_next: buttonClassNames,
@@ -15,7 +15,7 @@ const DEFAULT_CLASS_NAMES = {
   day: "size-(--cell-size) text-sm py-px",
   day_button: cn(
     buttonClassNames,
-    "in-data-disabled:pointer-events-none in-[.range-middle]:rounded-none in-[.range-end:not(.range-start)]:rounded-s-none in-[.range-start:not(.range-end)]:rounded-e-none in-[.range-middle]:in-data-selected:bg-accent in-data-selected:bg-primary in-[.range-middle]:in-data-selected:text-foreground in-data-disabled:text-muted-subtle in-data-outside:text-muted-subtle in-data-selected:in-data-outside:text-primary-foreground in-data-selected:text-primary-foreground in-data-disabled:line-through outline-none in-[[data-selected]:not(.range-middle)]:transition-[color,background-color,border-radius] focus-visible:z-1 focus-visible:ring-(length:--field-ring-width) focus-visible:ring-ring/50",
+    "in-data-disabled:pointer-events-none in-[.range-middle]:rounded-none in-[.range-end:not(.range-start)]:rounded-s-none in-[.range-start:not(.range-end)]:rounded-e-none in-[.range-middle]:in-data-selected:bg-accent in-data-selected:bg-primary in-[.range-middle]:in-data-selected:text-foreground in-data-disabled:text-muted-subtle in-data-outside:text-muted-foreground in-data-selected:in-data-outside:text-primary-foreground in-data-selected:text-primary-foreground in-data-disabled:line-through in-[[data-selected]:not(.range-middle)]:transition-[color,background-color,border-radius] focus-visible:z-1",
   ),
   dropdown: "absolute bg-popover inset-0 opacity-0",
   dropdown_root:
@@ -34,8 +34,8 @@ const DEFAULT_CLASS_NAMES = {
   range_start: "range-start",
   today:
     "*:after:pointer-events-none *:after:absolute *:after:bottom-1 *:after:start-1/2 *:after:z-1 *:after:size-[calc(var(--stroke-width)*3)] *:after:-translate-x-1/2 *:after:rounded-(--corner-full) *:after:bg-primary [&[data-selected]:not(.range-middle)>*]:after:bg-background [&[data-disabled]>*]:after:bg-foreground/30 *:after:transition-colors",
-  week_number: "size-(--cell-size) p-0 text-xs font-medium text-muted-subtle",
-  weekday: "size-(--cell-size) p-0 text-xs font-medium text-muted-subtle",
+  week_number: "size-(--cell-size) p-0 text-xs font-medium text-muted-foreground",
+  weekday: "size-(--cell-size) p-0 text-xs font-medium text-muted-foreground",
 };
 
 export function Calendar({

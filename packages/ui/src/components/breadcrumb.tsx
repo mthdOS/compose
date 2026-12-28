@@ -45,7 +45,10 @@ export function BreadcrumbLink({
   ...props
 }: useRender.ComponentProps<"a">): React.ReactElement {
   const defaultProps = {
-    className: cn("transition-colors hover:text-foreground", className),
+    className: cn(
+      "rounded-sm transition-colors hover:text-foreground outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring",
+      className,
+    ),
     "data-slot": "breadcrumb-link",
   };
 

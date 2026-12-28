@@ -132,6 +132,8 @@ export function MenuPopup({
             <ScrollAreaPrimitive.Viewport
               className="max-h-[inherit] rounded-[inherit] outline-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden data-has-overflow-y:overscroll-y-contain"
               data-slot="scroll-area-viewport"
+              // The items take focus and scroll it; a focusable box is not allowed between a menu and its items.
+              tabIndex={undefined}
             >
               <div className="w-full p-1">{children}</div>
             </ScrollAreaPrimitive.Viewport>
@@ -338,7 +340,7 @@ export function MenuShortcut({
   return (
     <kbd
       className={cn(
-        "ms-auto font-medium font-sans text-muted-subtle text-xs tracking-widest",
+        "ms-auto font-medium font-sans text-muted-foreground text-xs tracking-widest",
         className,
       )}
       data-slot="menu-shortcut"

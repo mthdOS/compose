@@ -13,7 +13,7 @@ export function NativeSelect({ className, size = "default", ...props }: NativeSe
         {...props}
         data-slot="native-select"
         className={cn(
-          "w-full min-w-0 appearance-none truncate rounded-lg border border-(--field-edge) bg-field ps-[calc(--spacing(3)-var(--stroke-width))] pe-8 text-base text-foreground outline-none transition-[background-color] duration-(--duration-control) ease-out-quint focus-visible:bg-field-focus aria-invalid:bg-destructive/8 aria-invalid:focus-visible:bg-destructive/12 disabled:pointer-events-none disabled:opacity-(--opacity-disabled) motion-reduce:transition-none sm:text-sm forced-colors:appearance-auto forced-colors:pe-3 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid",
+          "w-full min-w-0 appearance-none truncate rounded-lg border border-(--field-edge) bg-field enabled:pointer-fine:hover:[--field:var(--field-hover)] ps-[calc(--spacing(3)-var(--stroke-width))] pe-8 text-base text-foreground outline-none transition-[background-color] duration-(--duration-control) ease-out-quint focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring aria-invalid:focus-visible:ring-destructive-foreground pointer-focus:focus-visible:ring-(length:--focus-wash-width) pointer-focus:focus-visible:ring-focus-wash focus-visible:bg-field-focus aria-invalid:bg-destructive/8 aria-invalid:focus-visible:bg-destructive/12 disabled:pointer-events-none disabled:opacity-(--opacity-disabled) motion-reduce:transition-none sm:text-sm pointer-coarse:text-base forced-colors:appearance-auto forced-colors:pe-3",
           size === "xl" ? "h-(--control-xl)" : "h-(--control-md) sm:h-(--control-sm)",
         )}
       />

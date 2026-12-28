@@ -5,24 +5,17 @@
 import { Toast, type ToastObject } from "@base-ui/react/toast";
 import {
   CheckCircle2FilledIcon,
+  CircleInfoFilledIcon,
   CircleXFilledIcon,
   ExclamationCircleFilledIcon,
-  LoaderCircleFilledIcon,
-  LoaderCircleIcon,
-  TriangleAlertIcon,
+  LoadingCircleFilledIcon,
 } from "@compose/symbols";
-import React, { useId, useEffect, useState, type CSSProperties } from "react";
-import {
-  AnimatePresence,
-  EASE_OUT_QUINT,
-  LazyMotion,
-  domAnimation,
-  m,
-  useReducedMotion,
-} from "../lib/motion";
+import React, { useEffect, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { TextMorph } from "./text-morph";
-import { numbers } from "torph";
+import { fade, numbers } from "torph";
+import { words } from "torph/plugins/words";
 import { useSquircle } from "../lib/squircle";
 
 type AnchorRect = {
@@ -194,10 +187,10 @@ function formatToastProgress(progress: NonNullable<ToastProgressData["progress"]
 
 const TOAST_ICONS = {
   error: CircleXFilledIcon,
-  info: ExclamationCircleFilledIcon,
-  loading: LoaderCircleIcon,
+  info: CircleInfoFilledIcon,
+  loading: LoadingCircleFilledIcon,
   success: CheckCircle2FilledIcon,
-  warning: TriangleAlertIcon,
+  warning: ExclamationCircleFilledIcon,
 } as const;
 
 function ToastProgressIcon({
@@ -207,21 +200,21 @@ function ToastProgressIcon({
 }): React.ReactElement {
   const max = Math.max(1, progress.max);
   const value = Math.min(Math.max(progress.value, 0), max);
-  // Outer diameter 15 of the 18-unit box (13.3px of 16), the drawn size of the other status icons,
-  // so the ring starts as far from the toast's edge as they do.
+  // Outer diameter 15 of the 18px box, the drawn size of the other status icons, so the ring starts
+  // as far from the toast's edge as they do.
   const radius = 6.5;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (value / max) * circumference;
 
   return (
-    <div className="grid h-4 w-4 shrink-0 place-items-center text-muted-foreground">
+    <div className="grid size-4.5 shrink-0 place-items-center text-muted-foreground">
       <progress
         aria-label={progress.label ?? "Import progress"}
         className="sr-only"
         max={max}
         value={value}
       />
-      <svg aria-hidden="true" className="h-4 w-4 -rotate-90" viewBox="0 0 18 18">
+      <svg aria-hidden="true" className="size-4.5 -rotate-90" viewBox="0 0 18 18">
         <circle
           className="opacity-20"
           cx="9"
@@ -248,71 +241,50 @@ function ToastProgressIcon({
   );
 }
 
-// A state change swaps the glyph in place: the old icon shrinks and fades out while the new one
-// grows in from the same spot a beat later, so a toast never shows two icons side by side.
-const ICON_SPRING = {
-  type: "spring",
-  mass: 4,
-  stiffness: 800,
-  damping: 80,
-  restDelta: 0.0001,
-} as const;
-const ICON_HIDDEN = { opacity: 0, scale: 0.6 };
-const ICON_SHOWN = { opacity: 1, scale: 1 };
-const ICON_INSTANT = { duration: 0 };
-
+/**
+ * The status icon. A new state pops its glyph in (from 0.8, with a slight overshoot) in place of the
+ * old one. The slot is always there and closes to nothing for a plain toast, on the title morph's own
+ * duration and curve, so the text and the space beside it move together when a state comes or goes.
+ */
 function ToastStatusIcon({
   toast,
 }: {
   toast: ToastObject<Record<string, unknown>>;
-}): React.ReactElement | null {
-  const prefersReducedMotion = useReducedMotion();
+}): React.ReactElement {
   const progress = getToastProgress(toast);
-  const defaultIcon = toast.type ? TOAST_ICONS[toast.type as keyof typeof TOAST_ICONS] : null;
-  const Icon =
-    toast.type === "loading" && toast.data?.filledLoading === true
-      ? LoaderCircleFilledIcon
-      : defaultIcon;
-  if (!progress && !Icon) {
-    return null;
-  }
-
+  const Icon = toast.type ? TOAST_ICONS[toast.type as keyof typeof TOAST_ICONS] : undefined;
   // The ring and each type are separate states; the ring keeps its key while the count moves, so
   // its stroke still eases between steps instead of remounting.
-  const state = progress ? "progress" : (toast.type ?? "none");
+  const state = progress ? "progress" : Icon ? toast.type : undefined;
 
   return (
-    <LazyMotion features={domAnimation}>
-      <div
-        className="grid h-lh w-4 shrink-0 place-items-center [&_svg]:pointer-events-none [&_svg]:shrink-0"
-        data-slot="toast-icon"
-      >
-        <AnimatePresence initial={false}>
-          <m.div
-            animate={ICON_SHOWN}
-            className="col-start-1 row-start-1 grid place-items-center"
-            exit={{
-              ...ICON_HIDDEN,
-              transition: prefersReducedMotion ? ICON_INSTANT : ICON_SPRING,
-            }}
-            initial={ICON_HIDDEN}
-            key={state}
-            transition={prefersReducedMotion ? ICON_INSTANT : { ...ICON_SPRING, delay: 0.1 }}
-          >
-            {progress ? (
-              <ToastProgressIcon progress={progress} />
-            ) : Icon ? (
-              <Icon className={cn("h-4 w-4 shrink-0", toastIconClassName(toast.type))} />
-            ) : null}
-          </m.div>
-        </AnimatePresence>
-      </div>
-    </LazyMotion>
+    <div
+      className={cn(
+        "grid h-lh shrink-0 place-items-center transition-[width,margin] duration-(--toast-morph-duration) ease-(--toast-morph-ease) motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        // A closed slot also takes back the row's gap.
+        state ? "w-4.5" : "-me-2 w-0",
+      )}
+      data-slot="toast-icon"
+      style={TITLE_MORPH_STYLE}
+    >
+      {state ? (
+        <div
+          className="grid place-items-center transition-[scale,opacity] duration-180 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none starting:scale-80 starting:opacity-0"
+          key={state}
+        >
+          {progress ? (
+            <ToastProgressIcon progress={progress} />
+          ) : Icon ? (
+            <Icon className={cn("size-4.5 shrink-0", toastIconClassName(toast.type))} />
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 const TOAST_ICON_CLASS_NAMES = {
-  error: "text-destructive",
+  error: "text-destructive dark:text-destructive-foreground",
   info: "text-info",
   loading: "motion-safe:animate-spin text-muted-foreground opacity-90",
   success: "text-success",
@@ -327,20 +299,26 @@ function toastIconClassName(type: string | undefined): string {
 
 type ToastData = ToastObject<Record<string, unknown>>;
 
-// Match the icon handoff for promise results. Progress uses the same timing as its ring and count.
-// The icon hands off on a spring (see `ICON_SPRING` in status-icon.tsx), which a cubic-bezier cannot
-// reproduce, so the title keeps the shared quint ease (TextMorph's default) over the same duration.
-const TITLE_MORPH_DURATION_MS = 600;
+// A changed word swaps whole and fades, so the letters inside a word keep their shaping. One stable
+// array keeps torph on the same plugin set.
+const TITLE_PLUGINS = [words(), fade()];
+const TITLE_MORPH_DURATION_MS = 240;
+const TITLE_MORPH_EASE = "cubic-bezier(0.25, 0.8, 0.25, 1)";
+const TITLE_MORPH_STYLE = {
+  "--toast-morph-duration": `${TITLE_MORPH_DURATION_MS}ms`,
+  "--toast-morph-ease": TITLE_MORPH_EASE,
+} as CSSProperties;
 
-/** The toast's title, morphing in place when a loading toast settles into success or error. */
+/** The toast's title, morphing in place when the toast changes to another message. */
 function ToastTitle({
   toast,
   ...props
 }: Omit<Toast.Title.Props, "children"> & { toast: ToastData }): React.ReactElement | null {
-  const progress = getToastProgress(toast);
   return toast.title ? (
     <Toast.Title {...props}>
-      <TextMorph duration={progress ? undefined : TITLE_MORPH_DURATION_MS}>{toast.title}</TextMorph>
+      <TextMorph duration={TITLE_MORPH_DURATION_MS} ease={TITLE_MORPH_EASE} plugins={TITLE_PLUGINS}>
+        {toast.title}
+      </TextMorph>
     </Toast.Title>
   ) : null;
 }
@@ -350,13 +328,13 @@ const COUNT_PLUGINS = [numbers()];
 
 /**
  * Padding at a toast's start and end, from the icon's edge and the end slot's edge. The icon's
- * glyph is drawn 1.3px inside its 16px box, so the start reads 13.3px from the edge; a count at
- * the end takes the same 13px so both ends of the line sit equally far in. An action button
+ * glyph is drawn 1.5px inside its 18px box, so the start reads 13.5px from the edge; a count at
+ * the end takes the same 13.5px so both ends of the line sit equally far in. An action button
  * instead sits `--toast-inset` from the end (see `ToastContent`), concentric with the toast's
  * corner, and its own padding brings its label to the same optical inset.
  */
 const TOAST_CONTENT_CLASS_NAME =
-  "pointer-events-auto flex min-h-10 items-center gap-2 overflow-hidden ps-3 pe-[13px] text-sm leading-5 transition-opacity duration-(--duration-control) has-data-[slot=toast-action]:pe-(--toast-inset) data-behind:not-data-expanded:pointer-events-none data-behind:opacity-0 data-expanded:opacity-100";
+  "pointer-events-auto flex min-h-10 items-center gap-2 overflow-hidden ps-3 pe-[13.5px] text-sm leading-5 transition-opacity duration-(--duration-control) has-data-[slot=toast-action]:pe-(--toast-inset) data-behind:not-data-expanded:pointer-events-none data-behind:opacity-0 data-expanded:opacity-100";
 
 /**
  * One line: status icon, title, then an end slot for a count (`4/10`) or the toast's action
@@ -397,20 +375,23 @@ interface ToastSurfaceProps extends React.ComponentProps<"div"> {
 }
 
 const BOUNCE_KEYFRAMES = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.04)", offset: 0.4 },
-  { transform: "scale(1)" },
+  { scale: 1 },
+  { scale: 1.055, offset: 0.35 },
+  { scale: 0.985, offset: 0.7 },
+  { scale: 1 },
 ];
 
 /** Plays one short scale bounce on `element` whenever `count` rises; never on mount. */
 function useBounce(element: React.RefObject<HTMLElement | null>, count: number): void {
   const previous = React.useRef(count);
+  const running = React.useRef<Animation | undefined>(undefined);
   const reduced = useReducedMotion();
   useEffect(() => {
     if (count > previous.current && !reduced) {
-      element.current?.animate(BOUNCE_KEYFRAMES, {
-        duration: 240,
-        easing: `cubic-bezier(${EASE_OUT_QUINT.join(", ")})`,
+      running.current?.cancel();
+      running.current = element.current?.animate(BOUNCE_KEYFRAMES, {
+        duration: 310,
+        easing: "ease-out",
       });
     }
     previous.current = count;
@@ -418,14 +399,9 @@ function useBounce(element: React.RefObject<HTMLElement | null>, count: number):
 }
 
 /**
- * The frosted-glass body of a toast: the glass tokens (`--glass*` in theme.css) blurred over what
- * is behind, clipped to a squircle. A clip path cuts a border and a shadow, so the 1px edge is
- * stroked along the same path (twice as wide, the outer half clipped away) and the shadow sits on
- * the toast root, outside the clip.
- *
- * The surface carries its own fades: an ancestor with `opacity` below 1 would become the
- * backdrop root and the blur would sample nothing but the toast itself. A stacked toast sets
- * `--toast-shade` to darken itself a little for each toast in front of it.
+ * The body of a toast: the popover colour, solid and with no edge, clipped to a squircle. The clip would
+ * cut a shadow, so the shadow sits on the toast root. A stacked toast sets `--toast-shade` to darken
+ * itself a little for each toast in front of it.
  */
 function ToastSurface({
   bounce = 0,
@@ -436,30 +412,18 @@ function ToastSurface({
 }: ToastSurfaceProps): React.ReactElement {
   const squircle = useSquircle<HTMLDivElement>();
   useBounce(squircle.ref, bounce);
-  const gradientId = `toast-edge-${useId().replaceAll(":", "")}`;
 
   return (
     <div
       {...props}
       className={cn(
-        "relative rounded-(--toast-radius) bg-[color-mix(in_srgb,var(--glass),var(--color-black)_var(--toast-shade,0%))] bg-linear-to-b from-(--glass-sheen) to-transparent backdrop-blur-(--glass-blur) backdrop-saturate-(--glass-saturate)",
+        "relative rounded-(--toast-radius) bg-[color-mix(in_srgb,var(--popover),var(--color-black)_var(--toast-shade,0%))]",
         className,
       )}
       data-slot="toast-surface"
       ref={squircle.ref}
       style={{ ...style, ...squircle.style }}
     >
-      {squircle.path ? (
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-          <defs>
-            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" style={{ stopColor: "var(--glass-highlight)" }} />
-              <stop offset="1" style={{ stopColor: "var(--glass-edge)" }} />
-            </linearGradient>
-          </defs>
-          <path d={squircle.path} fill="none" stroke={`url(#${gradientId})`} strokeWidth={2} />
-        </svg>
-      ) : null}
       {children}
     </div>
   );
@@ -555,7 +519,7 @@ function AnchoredToastItem({
     >
       <Toast.Root
         className={cn(
-          "group/toast pointer-events-auto relative text-popover-foreground text-xs shadow-(--glass-shadow) transition-[scale,box-shadow] data-ending-style:scale-98 data-ending-style:shadow-none data-starting-style:scale-98 data-starting-style:shadow-none",
+          "group/toast pointer-events-auto relative text-popover-foreground text-xs shadow-(--elevation-toast) transition-[scale,box-shadow] data-ending-style:scale-98 data-ending-style:shadow-none data-starting-style:scale-98 data-starting-style:shadow-none",
           tooltipStyle
             ? "rounded-(--toast-radius) [--toast-radius:var(--radius-xl)]"
             : "rounded-(--toast-radius) [--toast-inset:6px] [--toast-radius:var(--radius-2xl)]",
@@ -643,7 +607,7 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
           return (
             <Toast.Root
               className={cn(
-                "group/toast absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-(--toast-radius) text-popover-foreground shadow-(--glass-shadow) [--toast-inset:6px] [--toast-radius:var(--radius-2xl)] [--toast-shade:calc(1%*max(0,var(--toast-index,0)))] [transition:transform_var(--duration-overlay)_var(--ease-out-quint),box-shadow_var(--duration-overlay),height_var(--duration-control)] data-expanded:[--toast-shade:0%] dark:[--toast-shade:calc(6%*max(0,var(--toast-index,0)))] dark:data-expanded:[--toast-shade:0%]",
+                "group/toast absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-(--toast-radius) text-popover-foreground shadow-(--elevation-toast) [--toast-inset:6px] [--toast-radius:var(--radius-2xl)] [--toast-shade:calc(1%*max(0,var(--toast-index,0)))] [transition:transform_var(--duration-overlay)_var(--ease-out-quint),box-shadow_var(--duration-overlay),height_var(--duration-control)] data-expanded:[--toast-shade:0%] dark:[--toast-shade:calc(6%*max(0,var(--toast-index,0)))] dark:data-expanded:[--toast-shade:0%]",
                 // Base positioning using data-position
                 "data-[position*=right]:right-0 data-[position*=right]:left-auto",
                 "data-[position*=left]:right-auto data-[position*=left]:left-0",
@@ -712,45 +676,97 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
   );
 }
 
-/**
- * A toast that repeats one already on screen (same type and title) bounces that one and counts the
- * repeat in `data.bounce`, instead of stacking a second copy. The entry leaves with its toast.
- */
-function createDedupedToastManager(): ToastManager {
-  const manager = Toast.createToastManager();
-  const add = manager.add.bind(manager);
-  const update = manager.update.bind(manager);
-  const open = new Map<string, { id: ToastId; bounce: number }>();
+/** The surface shared by every toast added without an id. */
+const STATUS_TOAST_ID = "compose-status";
 
-  manager.add = ((toast: ToastInput) => {
-    const key = `${toast.type ?? ""}\u0000${toast.title ?? ""}`;
-    const existing = open.get(key);
-    if (existing) {
-      existing.bounce += 1;
-      update(existing.id, { data: { ...toast.data, bounce: existing.bounce } });
-      return existing.id as ReturnType<BaseToastManager["add"]>;
-    }
-    const forget = () => {
-      open.delete(key);
-    };
-    const id = add({
+/**
+ * Toasts without an `id` share one surface, the live status of what the user is doing: a new message
+ * takes over the one on screen, morphing its icon and title. Give work that runs on its own an `id`,
+ * and it stacks as a toast of its own.
+ *
+ * Repeating the message on a surface restarts its timer and bounces it (`data.bounce` counts the
+ * repeats). A promise that settles after its surface moved on, or was dismissed, says nothing.
+ */
+function createStatusToastManager(): ToastManager {
+  const manager = Toast.createToastManager();
+  const baseAdd = manager.add.bind(manager);
+  const baseUpdate = manager.update.bind(manager);
+  const open = new Map<string, { type?: string; title?: React.ReactNode; bounce: number }>();
+  /** The promise each surface is waiting on. */
+  const tasks = new Map<string, symbol>();
+
+  const add = (toast: ToastInput): string => {
+    const id = toast.id ?? STATUS_TOAST_ID;
+    const last = open.get(id);
+    const repeated = last !== undefined && last.type === toast.type && last.title === toast.title;
+    const bounce = (last?.bounce ?? 0) + (repeated ? 1 : 0);
+    open.set(id, { type: toast.type, title: toast.title, bounce });
+    tasks.delete(id);
+    // Base UI merges into an open toast, so what the last message set is cleared by name.
+    return baseAdd({
+      actionProps: undefined,
+      onRemove: undefined,
+      priority: undefined,
+      timeout: undefined,
+      type: undefined,
       ...toast,
+      data: { ...toast.data, bounce },
+      id,
       onClose: () => {
-        forget();
+        open.delete(id);
+        tasks.delete(id);
         toast.onClose?.();
       },
-      onRemove: () => {
-        forget();
-        toast.onRemove?.();
-      },
-    }) as ToastId;
-    open.set(key, { id, bounce: 0 });
-    return id as ReturnType<BaseToastManager["add"]>;
-  }) as BaseToastManager["add"];
-  return manager as ToastManager;
+    });
+  };
+
+  const line = (options: ToastPromiseLine): ToastLine =>
+    typeof options === "string" ? { title: options } : options;
+
+  return {
+    ...manager,
+    add,
+    update(id, updates) {
+      const last = open.get(id);
+      if (last) {
+        open.set(id, {
+          type: updates.type ?? last.type,
+          title: updates.title ?? last.title,
+          bounce: last.bounce,
+        });
+        if (updates.data) {
+          baseUpdate(id, { ...updates, data: { ...updates.data, bounce: last.bounce } });
+          return;
+        }
+      }
+      baseUpdate(id, updates);
+    },
+    promise(promise, options) {
+      const id = add({ ...line(options.loading), type: "loading" });
+      const task = Symbol(id);
+      tasks.set(id, task);
+      const settle = (type: "success" | "error", options: () => ToastPromiseLine) => {
+        if (tasks.get(id) === task) {
+          add({ ...line(options()), id, type });
+        }
+      };
+      return promise.then(
+        (result) => {
+          const { success } = options;
+          settle("success", () => (typeof success === "function" ? success(result) : success));
+          return result;
+        },
+        (reason: unknown) => {
+          const { error } = options;
+          settle("error", () => (typeof error === "function" ? error(reason) : error));
+          throw reason;
+        },
+      );
+    },
+  };
 }
 
-export const toastManager: ToastManager = createDedupedToastManager();
+export const toastManager: ToastManager = createStatusToastManager();
 export type ToastPosition =
   | "top-left"
   | "top-center"

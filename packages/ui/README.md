@@ -30,19 +30,31 @@ Import `@compose/ui/styles/tokens.css` for plain CSS custom properties and
 palette, spacing, corners, control heights, stroke, focus, opacity, touch target, and motion roles.
 Tailwind apps import `@compose/ui/globals.css` for the Tailwind theme bridge and existing UI CSS.
 
-| Token                      | Utility                          | Use                                                                                  |
-| -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
-| `--highlight`              | `bg-highlight`, `text-highlight` | Current-position indicators (scrubber preview tick)                                  |
-| `--bar-blur-dim`           | (`BarBlur` only)                 | Backdrop brightness behind blurred bars; dark mode only                              |
-| `--glass*`                 | (toast surfaces only)            | Frosted glass: tint, sheen, edge, blur, saturation, lift                             |
-| `--field`, `--field-focus` | `bg-field`, `bg-field-focus`     | Text-entry fill (6%, 10% on focus), the cmd+k search field's look; no border or ring |
-| `--muted-solid`            | `bg-muted-solid`                 | Opaque muted chrome that floats over content                                         |
-| `--muted-subtle`           | `text-muted-subtle`              | Placeholders, shortcuts, inactive tabs (muted at 72%)                                |
-| `--tracking-title`         | `tracking-title`                 | Tight list and article titles (−0.012em)                                             |
-| `--ease-out-quint`         | `ease-out-quint`                 | Default UI ease-out: control colour changes, popovers, label swaps                   |
-| `--ease-in-out-quart`      | `ease-in-out-quart`              | On-screen movement between two positions                                             |
-| `--ease-standard`          | `ease-standard`                  | Crossfades and blur reveals                                                          |
-| `--ease-drawer`            | `ease-drawer`                    | Drawers (iOS curve)                                                                  |
+| Token                                       | Utility                          | Use                                                                            |
+| ------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| `--highlight`                               | `bg-highlight`, `text-highlight` | Current-position indicators (scrubber preview tick)                            |
+| `--bar-blur-dim`                            | (`BarBlur` only)                 | Backdrop brightness behind blurred bars; dark mode only                        |
+| `--elevation-toast`                         | `shadow-(--elevation-toast)`     | The lift under a toast                                                         |
+| `--field`, `--field-hover`, `--field-focus` | `bg-field`, `bg-field-focus`     | Text-entry fill and its hovered and focused steps; no outline (`--field-edge`) |
+| `--field-placeholder`                       | `text-field-placeholder`         | Placeholder text on a field                                                    |
+| `--screen`                                  | `h-(--screen)`                   | Full screen height, right behind Safari's toolbar too                          |
+| `--muted-solid`                             | `bg-muted-solid`                 | Opaque muted chrome that floats over content                                   |
+| `--muted-subtle`                            | `text-muted-subtle`              | Decorative icons, disabled days (muted at 72%); too faint for text             |
+| `--tracking-title`                          | `tracking-title`                 | Tight list and article titles (−0.012em)                                       |
+| `--ease-out-quint`                          | `ease-out-quint`                 | Default UI ease-out: control colour changes, popovers, label swaps             |
+| `--ease-in-out-quart`                       | `ease-in-out-quart`              | On-screen movement between two positions                                       |
+| `--ease-standard`                           | `ease-standard`                  | Crossfades and blur reveals                                                    |
+| `--ease-drawer`                             | `ease-drawer`                    | Drawers (iOS curve)                                                            |
+
+### Focus
+
+Focus is one translucent band (`--ring`, `--focus-ring-width`) against the control's edge, with no gap.
+A field draws it once around the whole control, in `--destructive-foreground` while invalid. Inside a
+`Group`, `ButtonGroup` or `ToggleGroup` it sits inside the focused segment, in that segment's text colour.
+
+Call `trackPointerFocus()` from `@compose/ui/lib/focus` once when the app starts, and a field focused with
+a pointer draws the fainter `--focus-wash` instead. Without the call every focused field draws the full
+ring. Forced colors replaces both with a `Highlight` outline (`styles/base.css`).
 
 ### Palette (iro)
 
@@ -85,35 +97,36 @@ Torph reads `plugins` once per instance. `WHOLE_WORD_MORPH` (`[words()]`) swaps 
 
 ## Toast
 
-`@compose/ui/components/toast` renders every toast as one line of frosted glass: a status icon, a
+`@compose/ui/components/toast` renders every toast as one line on a solid surface: a status icon, a
 title, and an end slot. There is no description, and the managers are typed to refuse one
 (`ToastLine`), so say the one thing in the title and log the detail.
 
-- Status icons: filled `CheckCircle2FilledIcon` success, `CircleXFilledIcon` error,
-  `ExclamationCircleFilledIcon` info, line `TriangleAlertIcon` warning, and a spinner for loading. A
-  toast with `data.progress` draws a progress ring in place of the spinner.
+- Toasts added without an `id` share one surface: a new message takes over the one on screen instead of
+  stacking. Give work that runs on its own an `id`, and it stacks. A message replaces everything the last one
+  set (action, timeout, `onClose`), and only the message on screen when the toast closes gets its `onClose`.
+- Repeating the same type and title restarts the timer and bounces the toast once (310ms, to 1.055 and back).
+- `toastManager.promise` shows a loading toast and settles it in place. If another message took over the
+  surface, or the toast was dismissed, the late result says nothing.
+- Status icons are 18px and filled: `CheckCircle2FilledIcon` success, `CircleXFilledIcon` error,
+  `CircleInfoFilledIcon` info, `ExclamationCircleFilledIcon` warning, and a spinning
+  `LoadingCircleFilledIcon` for loading. A toast with no type is plain text. A toast with `data.progress`
+  draws a progress ring in place of the spinner.
 - The end slot holds a count (`data.progress` renders `4/10`) or the
-  toast's action (`actionProps`: undo, retry). Both sit on the end edge. A count insets 13px, the
+  toast's action (`actionProps`: undo, retry). Both sit on the end edge. A count insets 13.5px, the
   icon's own optical inset at the start; an action sits 6px from the top, bottom and end with a
   radius of the toast's 14px minus that 6px, so it stays concentric.
 - The count is tabular (`tabular-nums`, one digit width), so a step never moves the title or the end
   edge; only a new digit place widens it. It morphs by place value on the progress ring's own 240ms
   `ease-out-quint`, so a step up or down moves the digits and the ring together.
-- A state change (loading → success or error) updates the one toast in place, never a second one.
-  The title morphs with Torph over 600ms on `cubic-bezier(0.41, 1.03, 0.6, 1.03)`. The icon swaps
-  inside a single grid cell: the old glyph scales to 0.6 and fades out while the new one grows in
-  from 0.6 after 0.1s, on one spring (`mass 4, stiffness 800, damping 80`). Reduced motion swaps
-  instantly. While a progress ring is present, the title and count both use its 240ms curve.
+- A new message morphs the title with Torph over 240ms on `cubic-bezier(0.25, 0.8, 0.25, 1)`: words the two
+  share glide to their new place and the rest swap whole and fade. The new icon pops in from 0.8 in 180ms, and the
+  icon's slot opens or closes on the title's own duration and curve. Reduced motion swaps instantly and skips
+  the bounce.
 - Loading titles carry no ellipsis (`Importing feeds`, not `Importing feeds...`); the spinner and
   the count say it is in progress.
-- The body is a squircle (`useSquircle`, radius from `--radius-2xl`; `--radius-xl` for anchored tooltips). A clip path cuts a
-  border and a shadow, so the 1px edge is stroked along the same measured path and the shadow sits on
-  the toast root. The surface fades itself: an ancestor with `opacity` below 1 would make the blur
-  sample nothing.
-- The glass comes from `--glass`, `--glass-sheen`, `--glass-edge`, `--glass-highlight`,
-  `--glass-blur`, `--glass-saturate` and `--glass-shadow` in `styles/theme.css`, derived from
-  `--popover` and `--border` so both themes follow. `prefers-reduced-transparency` makes it solid,
-  as do engines without `backdrop-filter`.
+- The body is a squircle (`useSquircle`, radius from `--radius-2xl`; `--radius-xl` for anchored tooltips) in
+  the solid `--popover` colour, with no outline. Only the shadow (`--elevation-toast`) lifts it off the page;
+  it sits on the toast root, since the clip would cut it.
 
 ## Button
 

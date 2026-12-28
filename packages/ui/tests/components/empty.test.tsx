@@ -16,7 +16,7 @@ describe("Empty", () => {
     ["sm", "py-6"],
     ["md", "min-h-72"],
     ["default", "md:py-20"],
-    ["page", "min-h-svh"],
+    ["page", "min-h-(--screen)"],
   ] as const)("sizes the %s layout", (size, expected) => {
     expect(emptyVariants({ size })).toContain(expected);
   });

@@ -1,5 +1,5 @@
 /* oxlint-disable max-lines, react-doctor/no-multi-comp, react-doctor/no-giant-component, react-doctor/only-export-components */
-import { HeartIcon, StarIcon, TrashCanIcon } from "@compose/symbols";
+import { ChevronDownIcon, HeartIcon, StarIcon, TrashCanIcon } from "@compose/symbols";
 import {
   Accordion,
   AccordionItem,
@@ -160,7 +160,7 @@ import {
   TooltipTrigger,
 } from "@compose/ui/components/tooltip";
 import { cn } from "@compose/ui/lib/utils";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 
 export type SpecimenGroup =
   | "Actions and inputs"
@@ -311,19 +311,25 @@ function ComboboxSpecimen() {
 }
 
 function OtpSpecimen() {
+  const id = useId();
   return (
-    <OTPField
-      aria-label="Verification code"
-      length={6}
-      onValueComplete={() => toastManager.add({ title: "Code accepted", type: "success" })}
-    >
-      {Array.from({ length: 6 }, (_, index) => (
-        <Fragment key={index}>
-          {index === 3 && <OTPFieldSeparator />}
-          <OTPFieldInput aria-label={`Digit ${index + 1}`} />
-        </Fragment>
-      ))}
-    </OTPField>
+    <>
+      <Label className="sr-only" htmlFor={id}>
+        Verification code
+      </Label>
+      <OTPField
+        id={id}
+        length={6}
+        onValueComplete={() => toastManager.add({ title: "Code accepted", type: "success" })}
+      >
+        {Array.from({ length: 6 }, (_, index) => (
+          <Fragment key={index}>
+            {index === 3 && <OTPFieldSeparator />}
+            <OTPFieldInput aria-label={index === 0 ? undefined : `Digit ${index + 1}`} />
+          </Fragment>
+        ))}
+      </OTPField>
+    </>
   );
 }
 
@@ -617,6 +623,45 @@ function MenuSpecimen() {
   );
 }
 
+const TOASTS = {
+  Success: () => toastManager.add({ title: "Changes saved", type: "success" }),
+  Error: () => toastManager.add({ title: "Couldn’t save changes", type: "error" }),
+  Info: () => toastManager.add({ title: "Waiting for approval", type: "info" }),
+  Warning: () => toastManager.add({ title: "Request expires soon", type: "warning" }),
+  Loading: () =>
+    void toastManager.promise(new Promise((resolve) => setTimeout(resolve, 1600)), {
+      loading: "Saving changes",
+      success: "Changes saved",
+      error: "Couldn’t save changes",
+    }),
+  Plain: () => toastManager.add({ title: "Link copied" }),
+  Separate: () =>
+    toastManager.add({ id: crypto.randomUUID(), title: "Report exported", type: "success" }),
+};
+
+/** Every example shares one toast, so one morphs into the next; Separate stacks a toast of its own. */
+function ToastSpecimen() {
+  return (
+    <Row className="flex-nowrap justify-center">
+      <Button onClick={TOASTS.Success} variant="raised">
+        Show toast
+      </Button>
+      <Menu>
+        <MenuTrigger render={<Button aria-label="Toast examples" size="icon" variant="raised" />}>
+          <ChevronDownIcon />
+        </MenuTrigger>
+        <MenuPopup>
+          {Object.entries(TOASTS).map(([name, show]) => (
+            <MenuItem closeOnClick={false} key={name} onClick={() => void show()}>
+              {name}
+            </MenuItem>
+          ))}
+        </MenuPopup>
+      </Menu>
+    </Row>
+  );
+}
+
 /* Order: importance, then group. DOM order is reading order. */
 
 export const SPECIMENS: Specimen[] = [
@@ -722,4 +767,5 @@ export const SPECIMENS: Specimen[] = [
   { group: "Overlays and feedback", title: "Popover", body: <PopoverSpecimen /> },
   { group: "Overlays and feedback", title: "Tooltip", body: <TooltipSpecimen /> },
   { group: "Overlays and feedback", title: "Menu", body: <MenuSpecimen /> },
+  { group: "Overlays and feedback", title: "Toast", body: <ToastSpecimen /> },
 ];

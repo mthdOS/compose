@@ -11,7 +11,7 @@ import { Spinner } from "./spinner";
 import { TextMorph } from "./text-morph";
 
 export const buttonVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-[color,background-color,box-shadow,scale] duration-(--duration-control) ease-out-quint not-disabled:active:scale-(--press-scale) motion-reduce:active:scale-100 pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-loading:pointer-events-none data-loading:select-none data-loading:text-transparent data-loading:opacity-(--opacity-disabled) sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-[color,background-color,scale] duration-(--duration-control) ease-out-quint not-disabled:active:scale-(--press-scale) motion-reduce:active:scale-100 pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-loading:pointer-events-none data-loading:select-none data-loading:text-transparent data-loading:opacity-(--opacity-disabled) sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
   {
     defaultVariants: {
       shape: "pill",
@@ -46,7 +46,7 @@ export const buttonVariants = cva(
           "border-transparent bg-destructive text-solid-foreground hover:bg-destructive/90 data-pressed:bg-destructive/90 active:bg-destructive/80 *:data-[slot=button-loading-indicator]:text-solid-foreground",
         /** A quiet destructive action: the secondary surface with destructive text. */
         "destructive-flat":
-          "border-transparent bg-secondary text-destructive hover:bg-destructive/10 data-pressed:bg-destructive/10 *:data-[slot=button-loading-indicator]:text-destructive [:active,[data-pressed]]:bg-secondary/80",
+          "border-transparent bg-secondary text-destructive dark:text-destructive-foreground hover:bg-destructive/10 data-pressed:bg-destructive/10 *:data-[slot=button-loading-indicator]:text-destructive dark:*:data-[slot=button-loading-indicator]:text-destructive-foreground [:active,[data-pressed]]:bg-secondary/80",
         /** A lifted fill with a contact drop and no ring; ink restores the ring. */
         "destructive-raised":
           "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-destructive-foreground pointer-fine:hover:bg-raised-hover active:bg-raised-hover data-pressed:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
@@ -158,7 +158,7 @@ export const buttonGroupVariants = cva("", {
       attached: "",
       /** Separate pill segments: capsule outer ends, small inner corners, a hairline gap. */
       split:
-        "inline-flex w-fit gap-(--split-gap) [--split-gap:round(calc(var(--split-h)/24),1px)] [--split-inner:calc(var(--split-h)/8)] *:data-[slot=button]:rounded-(--split-inner)",
+        "inline-flex w-fit **:[:is(:focus-visible,:has(:focus-visible)):not([data-loading])]:ring-inset **:[:is(:focus-visible,:has(:focus-visible)):not([data-loading])]:ring-current/60 gap-(--split-gap) [--split-gap:round(calc(var(--split-h)/24),1px)] [--split-inner:calc(var(--split-h)/8)] *:data-[slot=button]:rounded-(--split-inner)",
     },
     /**
      * Split only: the segment height the gap and inner corners scale from. Match the Button size.
