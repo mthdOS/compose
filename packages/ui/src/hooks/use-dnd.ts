@@ -34,6 +34,8 @@ const LONG_PRESS_MS = 250;
 const SCROLL_ZONE = 56;
 /** Pixels per millisecond with the pointer right at the edge. */
 const SCROLL_SPEED = 1;
+/** The longest time one frame scrolls for, in milliseconds, so a page that froze does not jump when it is back. */
+const SCROLL_FRAME_MAX = 100;
 
 /**
  * How the item is held: `drag` with the button down, `carry` after a click, until the next one, and `keys`
@@ -320,7 +322,7 @@ export function useDnd({ layout, rules, onChange, onNews }: UseDndOptions) {
     const run = (now: number) => {
       held.frame = 0;
       if (session.current !== held || !grid.current) return;
-      const elapsed = held.time ? Math.min(32, now - held.time) : 16;
+      const elapsed = held.time ? Math.min(SCROLL_FRAME_MAX, now - held.time) : 16;
       const scrolled = held.mode === "drag" && scrollNearEdge(grid.current, held, elapsed);
       held.time = scrolled ? now : 0;
       paint();
