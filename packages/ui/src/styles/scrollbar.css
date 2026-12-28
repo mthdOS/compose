@@ -24,6 +24,45 @@
   background-color: var(--scrollbar-thumb-hover);
 }
 
+/*
+ * The browser's own scrollbar, shown only while it is in use. `trackScrolling` in `lib/scrollbar.ts` sets
+ * `data-scrolling`, and the timing is the scroll area's below. The bar keeps its width, so nothing beside it moves. The
+ * colour is a registered property because browsers don't agree on whether `scrollbar-color` itself can fade.
+ */
+@property --scrollbar-fade {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+[data-scrollbar="fade"] {
+  --scrollbar-fade: transparent;
+  scrollbar-color: var(--scrollbar-fade) transparent;
+  transition: --scrollbar-fade 400ms var(--ease-out-quint) 300ms;
+}
+
+[data-scrollbar="fade"][data-scrolling] {
+  --scrollbar-fade: var(--scrollbar-thumb);
+  transition-delay: 0ms;
+  transition-duration: var(--duration-control);
+}
+
+/* Safari before 26.2 has no `scrollbar-color`. Its thumb appears and goes without a fade. */
+[data-scrollbar="fade"]:not([data-scrolling])::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* These readers asked for clearer edges, so the scrollbar stays. */
+@media (prefers-contrast: more) or (forced-colors: active) {
+  [data-scrollbar="fade"] {
+    scrollbar-color: auto;
+  }
+
+  [data-scrollbar="fade"]:not([data-scrolling])::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+  }
+}
+
 [data-slot="scroll-area-viewport"] {
   scrollbar-width: none;
   -ms-overflow-style: none;

@@ -17,3 +17,15 @@ import Horizontal from "@/demos/scroll-area/horizontal";
 <Demo source="scroll-area/horizontal">
   <Horizontal client:visible />
 </Demo>
+
+## Without the component
+
+Any element that scrolls can have a scrollbar that shows only while it's in use. Put `data-scrollbar="fade"` on the element, and call `trackScrolling` once when the app starts. Without the call, the scrollbar never shows.
+
+```ts
+import { trackScrolling } from "@compose/ui/lib/scrollbar";
+
+trackScrolling();
+```
+
+A scroll that a script starts doesn't show the scrollbar. For readers who ask for more contrast, it always shows.

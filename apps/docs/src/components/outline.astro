@@ -10,7 +10,7 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
 
 {
   headings.length > 1 && (
-    <nav aria-label="On this page" class="sticky top-0 max-h-(--screen) overflow-y-auto ps-7 pt-24 pb-8 [scrollbar-width:none]">
+    <nav aria-label="On this page" data-scrollbar="fade" class="sticky top-0 max-h-(--screen) overflow-y-auto ps-7 pt-24 pb-8">
       <h2 class="mb-2 text-xs text-muted-foreground">On this page</h2>
       <ul data-outline>
         {headings.map(({ slug, text }) => (

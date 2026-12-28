@@ -68,6 +68,13 @@ Call `trackPointerFocus()` from `@compose/ui/lib/focus` once when the app starts
 a pointer draws the fainter `--focus-wash` instead. Without the call every focused field draws the full
 ring. Forced colors replaces both with a `Highlight` outline (`styles/base.css`).
 
+### Scrollbars that fade
+
+Put `data-scrollbar="fade"` on an element that scrolls, and its own scrollbar shows only while someone scrolls it
+or has a pointer on the scrollbar. Call `trackScrolling()` from `@compose/ui/lib/scrollbar` once when the app
+starts, or the scrollbar never shows. With more contrast or forced colors it always shows. `ScrollArea` does the
+same on its own.
+
 ### Palette (iro)
 
 `styles/palette.css` holds eight eleven-step ramps named for traditional Japanese dyes, so any
