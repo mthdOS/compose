@@ -199,3 +199,12 @@ test("a secondary button and a card have different fills", () => {
   const fillOf = (element: Element) => getComputedStyle(element).backgroundColor;
   expect(fillOf(screen.getByRole("button"))).not.toBe(fillOf(screen.getByTestId("card")));
 });
+
+test("the paper grain is a layer on the page only while it is on", () => {
+  const grain = () => getComputedStyle(document.body, "::after").display;
+  expect(grain()).toBe("none");
+  document.documentElement.style.setProperty("--grain", "0.5");
+  expect(grain()).toBe("block");
+  document.documentElement.style.removeProperty("--grain");
+  expect(grain()).toBe("none");
+});
