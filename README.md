@@ -11,6 +11,10 @@
 | `packages/fonts`    | `@compose/fonts`    | Compose Sans, Serif and Mono       |
 | `packages/tsconfig` | `@compose/tsconfig` | Shared TypeScript settings         |
 
+`skills/compose` teaches a coding agent to build with Compose, and `skills/compose-symbols` covers the icons. The
+documentation is at [compose.method.computer](https://compose.method.computer), with a list for agents at
+[/llms.txt](https://compose.method.computer/llms.txt).
+
 ## Setup
 
 Needs Node 24 and the Bun version in `.bun-version`. Rebuilding fonts also needs [uv](https://docs.astral.sh/uv/).

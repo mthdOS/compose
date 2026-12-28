@@ -20,7 +20,7 @@ an agent. A production build has neither Agentation nor `/stageshow`.
 
 ```text
 src/
-  pages/            Routes: the home page, one page per MDX file, and the Markdown of each
+  pages/            Routes: the home page, one page per MDX file, the Markdown of each, and llms.txt
   content/<group>/  One MDX file per page. The folder is its group in the navigation
   demos/<page>/     One live example per file, shown with its own source
   components/       The site's own parts
@@ -28,7 +28,8 @@ src/
   lib/              Page list, demo sources, Markdown, token lists and the router
   styles/           globals.css, and prose.css for rendered MDX
 public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black.
-                    share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches
+                    share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches,
+                    and the type of the Markdown and text files
 redirect/           The Cloudflare Worker that sends design.method.computer to the site
 stageshow/          The development-only stage and Agentation
 screenshot-*.png    The picture on the root README, in light and dark: 1600 by 900 at double density, with the home
@@ -53,6 +54,20 @@ redirect only when it changes, from `apps/docs`:
 ```sh
 bunx wrangler@4.177.0 deploy -c redirect/wrangler.jsonc
 ```
+
+## For coding agents
+
+The build writes these from the same MDX files and examples as the pages, so a new page is in them without
+extra work. `src/lib/files.ts` puts them together.
+
+| Address          | Has                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `/llms.txt`      | Every page with its description, in the format of [llmstxt.org](https://llmstxt.org) |
+| `/<name>.md`     | One page as a Markdown file. The home page is `/index.md`                            |
+| `/llms-full.txt` | Every page in one file                                                               |
+
+Each page points to its Markdown file with `<link rel="alternate">`. `skills/compose` in this repository
+teaches an agent to build with Compose, and starts from `/llms.txt`.
 
 ## Moving between pages
 
