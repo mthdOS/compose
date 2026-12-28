@@ -14,4 +14,4 @@ bun run changeset
 
 - Run repo commands from the repository root
 - Create a changeset for user-facing changes to `packages/symbols`
-- The package is private: do not suggest publishing it
+- The package is private: do not suggest publishing it, or installing it from npm
