@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "@compose/ui/globals.css";
+
+/* Tailwind scans from this folder, so point it at the component sources. */
+@source "../src";
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sheet {
+  max-inline-size: 88rem;
+  margin-inline: auto;
+  padding: 3rem 1.5rem 8rem;
+  font-family: var(--font-sans);
+}
+
+.head h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.head p {
+  color: var(--muted-foreground);
+}
+
+.bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto auto minmax(12rem, 16rem) auto auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-block: 1.5rem 0;
+  padding-block: 0.75rem;
+  background-color: var(--background);
+}
+
+@media (width < 70rem) {
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .bar > :nth-child(1),
+  .bar > :nth-child(4) {
+    flex: 1 1 14rem;
+  }
+}
+
+@media (width < 48rem) or (height < 40rem) {
+  .bar {
+    position: static;
+  }
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.category {
+  margin-block-start: 3rem;
+}
+
+.category h2 {
+  margin-block-end: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.category h2 span,
+.need p,
+.code {
+  color: var(--muted-foreground);
+}
+
+.sentence {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: var(--weight);
+  line-height: 1.6;
+}
+
+.sentence[data-family="Serif"] {
+  font-family: var(--font-serif);
+}
+
+.sentence[data-family="Mono"] {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.need {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+@media (width < 48rem) {
+  .need {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.need h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.need p {
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, var(--size) * 2 + 1rem), 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  scroll-margin-block-start: 6rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.pair {
+  display: flex;
+  gap: 0.75rem;
+  margin-block-end: 0.5rem;
+}
+
+.slot {
+  position: relative;
+  inline-size: var(--size);
+  block-size: var(--size);
+}
+
+.icon {
+  inline-size: var(--size);
+  block-size: var(--size);
+  stroke-width: var(--stroke);
+}
+
+/* An icon's glyph is 1.2em wide, and its middle is the middle of the line. */
+.glyph {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  font-family: "Compose Symbols";
+  font-size: calc(var(--size) / 1.2);
+  font-weight: var(--weight);
+  line-height: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.code {
+  font-family: var(--font-mono);
+}
+
+.none {
+  margin-block-start: 3rem;
+  color: var(--muted-foreground);
+}
+
+/* The keylines: a 20-unit circle, an 18-unit square and the wide and tall 20 by 16. */
+[data-grid] .slot::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: center / 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5484d' stroke-width='.15'%3E%3Cpath d='M0 0h24v24H0zM3 3h18v18H3zM2 4h20v16H2zM4 2h16v20H4z'/%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");
+}
