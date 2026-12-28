@@ -1,12 +1,13 @@
 version: 2.1
 
 # The pipeline config.yml continues into. `bun run ci` is check && validate && build && check:types && test; here each
-# part is its own job so they run side by side, and each only runs when the change touches what it reads (see the
+# part, plus the browser tests that only run here (packages/ui's test:browser), is its own job so they run side by side, and each only runs when the change touches what it reads (see the
 # flags config.yml sets). The root scripts rebuild the symbols before type checks and tests, so the jobs below call
 # the underlying commands and reuse one symbols build instead.
 #
 # Cached:
 #   - bun's and uv's download caches, keyed on the lockfile and the font scripts' inputs
+#   - Playwright's browsers, keyed on the Playwright version and the engine
 #   - the symbols build, keyed on everything it reads; the jobs that need it get it from the workspace
 #   - the font build, keyed on everything it reads: a hit means this exact build already passed, so the job stops
 #     before installing anything
@@ -130,6 +131,43 @@ jobs:
       - store_test_results:
           path: test-results
 
+  # One job per engine, so a failure names the browser. The engine comes from the installed Playwright, so upgrading
+  # the package upgrades the browser with it.
+  test-browser:
+    parameters:
+      engine:
+        type: enum
+        enum: [chromium, firefox, webkit]
+    executor: node
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - install-bun
+      - run:
+          name: Read the Playwright version
+          working_directory: packages/ui
+          command: node -p 'require("playwright/package.json").version' > /tmp/playwright-version
+      - restore_cache:
+          keys:
+            - playwright-v1-{{ arch }}-<< parameters.engine >>-{{ checksum "/tmp/playwright-version" }}
+      - run:
+          name: Install << parameters.engine >> and the system libraries it needs
+          working_directory: packages/ui
+          command: bun run playwright install --with-deps << parameters.engine >>
+      - save_cache:
+          key: playwright-v1-{{ arch }}-<< parameters.engine >>-{{ checksum "/tmp/playwright-version" }}
+          paths:
+            - ~/.cache/ms-playwright
+      - run:
+          name: Run the browser tests in << parameters.engine >>
+          command: |
+            mkdir -p test-results
+            bun run --cwd packages/ui test:browser --project << parameters.engine >> \
+              --reporter=default --reporter=junit --outputFile.junit="$PWD/test-results/junit-<< parameters.engine >>.xml"
+      - store_test_results:
+          path: test-results
+
   fonts-build:
     executor: node
     resource_class: xlarge
@@ -186,6 +224,12 @@ workflows:
       - types:
           requires: [symbols-build]
       - test:
+          requires: [symbols-build]
+      - test-browser:
+          name: test-<< matrix.engine >>
+          matrix:
+            parameters:
+              engine: [chromium, firefox, webkit]
           requires: [symbols-build]
   fonts:
     when: << pipeline.parameters.run-fonts >>

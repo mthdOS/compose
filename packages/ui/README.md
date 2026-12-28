@@ -17,11 +17,23 @@ src/
   lib/                     Utilities and engines           @compose/ui/lib/utils | motion | squircle | scrubber
   styles/                  globals.css + token modules     @compose/ui/globals.css, @compose/ui/styles/<file>.css
 stageshow/                 Local scenes of real primitives on Stageshow's kit, with a flavour and dark switch (not published)
-tests/                     Vitest suites (`bun run test`)
+tests/                     Vitest suites in jsdom (`bun run test`)
+tests/browser/             Keyboard, focus and WCAG AA tests in real engines (`bun run test:browser`)
 ```
 
 Import concrete subpaths; there is no root barrel. Web resolves `@compose/ui` through the export map
 in `package.json`, so a file that is not exported is private.
+
+## Browser tests
+
+`bun run --cwd packages/ui test:browser` runs `tests/browser/` in Chromium, Firefox and WebKit. CircleCI runs
+each engine as its own job; `bun run ci` leaves them out. Install the engines once with `bunx playwright install` from this folder. Pass
+`--project chromium` for one engine, or a file name for one suite.
+
+- `specimens.test.tsx` checks every Stageshow specimen with axe in light and dark, so a new primitive is
+  covered once it has a specimen.
+- `expectAccessible` waits for motion to finish, then fails with each broken WCAG 2.2 A or AA rule. It
+  cannot judge what a screen reader says; check that by hand.
 
 ## Tokens
 

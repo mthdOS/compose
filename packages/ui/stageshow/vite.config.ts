@@ -16,6 +16,14 @@ export default defineConfig({
   // Pre-bundle React and the other entry deps in one pass, so a late re-optimisation cannot leave
   // react and react-dom/client on different ?v hashes (two copies of React: "Invalid hook call").
   optimizeDeps: {
-    include: ["react", "react-dom", "react-dom/client", "react/jsx-dev-runtime", "agentation"],
+    include: [
+      // Linked source: unbundled it is thousands of module requests, which hangs Firefox.
+      "@compose/symbols",
+      "react",
+      "react-dom",
+      "react-dom/client",
+      "react/jsx-dev-runtime",
+      "agentation",
+    ],
   },
 });

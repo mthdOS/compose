@@ -22,7 +22,8 @@
     "stageshow": "vp dev stageshow",
     "check:types": "tsc -p tsconfig.json && tsc -p tsconfig.effect.json",
     "tokens": "bun scripts/export-tokens.ts",
-    "test": "vp test run"
+    "test": "vp test run",
+    "test:browser": "vp test run --config browser.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -48,9 +49,12 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.0",
+    "@vitest/browser-playwright": "5.1.2",
     "agentation": "^3.1.2",
+    "axe-core": "^4.14.1",
     "jsdom": "^28.1.0",
     "lucide-react": "0.468.0",
+    "playwright": "1.65.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "tailwindcss": "^4.3.5",
