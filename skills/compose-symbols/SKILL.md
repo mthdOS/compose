@@ -1,11 +1,13 @@
 ---
 name: compose-symbols
-description: Guides work on the @compose/symbols package in this monorepo. Covers install and import paths, Lucide-compatible aliases, DynamicIcon naming, repo conventions, and release workflow. Use when working with @compose/symbols, blode-icons, icon quick starts, docs examples, export changes, or maintaining the React icon package in this repo.
+description: Guides work on the @compose/symbols package in this monorepo. Covers setup and import paths, Lucide-compatible aliases, DynamicIcon naming, repo conventions, and release workflow. Use when working with @compose/symbols, blode-icons, icon quick starts, docs examples, export changes, or maintaining the React icon package in this repo.
 ---
 
 # Blode Icons React
 
 `@compose/symbols` is the React icon package in this monorepo. Treat it as the default context when the request mentions `@compose/symbols`, `blode-icons`, icon imports from this repo, package quick starts, or docs examples built from this library.
+
+The package is private. It works only inside this repository, as a workspace dependency, and it is not on npm. An app outside the repository needs another set of React icons, such as `lucide-react`.
 
 Use generic icon-library or Lucide knowledge only for concepts this skill does not override.
 
@@ -15,7 +17,7 @@ Load only what the task needs.
 
 | File                              | Read when                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `references/install-and-usage.md` | Explaining installation, quick starts, import styles, props, or `DynamicIcon` usage                    |
+| `references/install-and-usage.md` | Explaining setup, quick starts, import styles, props, or `DynamicIcon` usage                           |
 | `references/api-surface.md`       | Changing exports, validating import paths, or writing examples that rely on the public package surface |
 | `references/repo-conventions.md`  | Editing the package, running builds, or recording a change                                             |
 | `references/source-of-truth.md`   | Existing docs or examples disagree and you need to resolve the conflict                                |
@@ -60,7 +62,7 @@ Sort the task into one of these modes:
 
 ### Step 2: Load the matching references
 
-- Installation or usage help: read `references/install-and-usage.md`
+- Setup or usage help: read `references/install-and-usage.md`
 - Export paths or API questions: read `references/api-surface.md`
 - In-repo changes or release workflow: read `references/repo-conventions.md`
 - Conflicting examples or docs drift: read `references/source-of-truth.md`
@@ -69,7 +71,7 @@ Sort the task into one of these modes:
 
 Unless the user explicitly asks for something else:
 
-- Prefer `npm install @compose/symbols` as the default quick-start command; use `pnpm`, `yarn`, or `bun` variants when the context calls for them
+- Set it up with `"@compose/symbols": "workspace:*"` in the `dependencies` of a package in this repo, then `bun install`. Never write an install command such as `npm install @compose/symbols`: it fails
 - Treat the root package entrypoint as the default import path for named icons and type exports
 - Use `@compose/symbols/icons/<kebab-name>` only for per-icon default imports
 - Use `@compose/symbols/dynamic` for `DynamicIcon` and `@compose/symbols/dynamicIconImports` only when the raw import map is required
@@ -81,7 +83,7 @@ Unless the user explicitly asks for something else:
 
 - Import paths or naming questions: `rules/api-import-paths.md`
 - Lucide-compatibility claims or `DynamicIcon` examples: `rules/api-lucide-compatibility.md`
-- Quick starts, install docs, or README snippets: `rules/docs-quickstart-and-examples.md`
+- Quick starts, setup docs, or README snippets: `rules/docs-quickstart-and-examples.md`
 - Release, changesets, or monorepo workflow: `rules/repo-release-and-changesets.md`
 
 ### Step 5: Validate before finishing
@@ -94,7 +96,7 @@ Unless the user explicitly asks for something else:
 
 ## Guardrails
 
-- Do not answer package-specific requests with `lucide-react` imports unless the task is explicitly about migration comparison.
+- Do not answer package-specific requests with `lucide-react` imports, unless the code is for an app outside this repository or the task compares the two for a migration. The docs site shows `lucide-react` in its code samples for that reason, while its demos import `@compose/symbols`.
 - Do not recommend internal `src/*` or `dist/*` imports as public API.
 - Do not assume every icon has a Lucide alias; only the mapped subset does.
-- The package is private; do not suggest a publish step.
+- Do not suggest a publish step or an install from npm.

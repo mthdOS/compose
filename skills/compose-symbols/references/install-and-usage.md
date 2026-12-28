@@ -1,17 +1,23 @@
-# Install And Usage
+# Set Up And Use
 
-## Canonical Install Commands
+## Set Up
 
-Use these commands for package-manager-specific install snippets:
+The package is private, so no package manager can install it from npm. Add it to the `package.json` of a package or app in this repository:
 
-```bash
-npm install @compose/symbols
-pnpm add @compose/symbols
-yarn add @compose/symbols
-bun add @compose/symbols
+```json
+"dependencies": {
+  "@compose/symbols": "workspace:*"
+}
 ```
 
-Default answer: use the `npm` example unless the user names a different package manager.
+Then run these from the root. The second one generates the icons, which are not committed:
+
+```bash
+bun install
+bun run build:symbols
+```
+
+An app outside this repository can't use the package. Its components come from `@mthd/compose`, which has the icons they draw built in. For the app's own icons, use any React set, such as `lucide-react`.
 
 ## Canonical Usage Patterns
 
@@ -29,7 +35,7 @@ export function Example() {
 
 ### Lucide-compatible aliases
 
-Use aliases without the `Icon` suffix for Lucide drop-in replacement. The package maps the full Lucide export surface (canonical names and historical aliases such as `AlertCircle`):
+Aliases use Lucide names, with or without the `Icon` suffix, and include historical ones such as `AlertCircle`. A Lucide name with no matching icon is not exported, so it fails at build time:
 
 ```tsx
 import { ChevronDown, Search, Plus, AlertCircle } from "@compose/symbols";
