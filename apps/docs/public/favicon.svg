@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <style>g { stroke: #141414 } @media (prefers-color-scheme: dark) { g { stroke: #f7f7f7 } }</style>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#141414" transform="translate(0 2)"><path stroke-width="1.25" d="M12 0.625H0.625V15.375H12A7.375 7.375 0 0 0 12 0.625A7.375 7.375 0 0 0 12 15.375V0.625"/><path stroke-width=".9" d="M0.625 4.625L4.625 0.625M0.625 8.312L8.312 0.625M0.625 12L4.625 8M0.938 15.375L5.278 11.034M4.625 15.375L6.785 13.215M12 4.312L15.034 1.278M12 8L17.215 2.785M12 11.688L18.722 4.966M12 15.375L19.375 8"/></g>
+</svg>

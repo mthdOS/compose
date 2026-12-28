@@ -1,0 +1,27 @@
+---
+import { buttonVariants } from "@compose/ui/components/button";
+import MarkdownIcon from "@/icons/markdown.svg";
+import { otherLabel, otherView, viewOf } from "@/lib/address";
+
+/** Switches between a page and its Markdown. In the browser, lib/navigation.ts keeps it up to date. */
+const { pathname } = Astro.url;
+const label = otherLabel(pathname);
+---
+
+{!pathname.startsWith("/404") && <a
+  href={otherView(pathname)}
+  aria-label={label}
+  data-view-link
+  data-open={viewOf(pathname) === "markdown" ? "" : undefined}
+  class:list={[
+    buttonVariants({ variant: "ghost-muted", size: "icon-lg" }),
+    "group/view data-open:bg-(--shade-10)",
+  ]}
+>
+  <MarkdownIcon aria-hidden="true" class="h-auto w-6!" />
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute start-full ms-2 hidden text-xs font-normal whitespace-nowrap text-muted-foreground opacity-0 transition-opacity duration-(--duration-control) group-hover/view:opacity-100 group-focus-visible/view:opacity-100 lg:block"
+    ><span data-view-label>{label}</span></span
+  >
+</a>}

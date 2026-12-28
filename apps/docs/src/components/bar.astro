@@ -1,0 +1,32 @@
+---
+import SearchIcon from "@compose/symbols/icons/magnifying-glass";
+import { buttonVariants } from "@compose/ui/components/button";
+import Logo from "./logo.astro";
+import { Menu } from "./menu";
+import View from "./view.astro";
+import type { Group } from "@/lib/pages";
+
+interface Props {
+  groups: Group[];
+}
+
+const { groups } = Astro.props;
+---
+
+<header
+  class="sticky top-0 z-(--layer-float) flex h-(--bar-height) items-center justify-between border-b bg-background px-6 lg:hidden"
+>
+  <a href="/"><Logo /></a>
+  <div class="-me-2 flex items-center gap-1">
+    <button
+      type="button"
+      data-search
+      aria-label="Search"
+      class={buttonVariants({ variant: "ghost", size: "icon-lg" })}
+    >
+      <SearchIcon />
+    </button>
+    <View />
+    <Menu client:media="(width < 64rem)" groups={groups} />
+  </div>
+</header>

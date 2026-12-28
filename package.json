@@ -2,17 +2,20 @@
   "name": "compose",
   "private": true,
   "workspaces": [
+    "apps/*",
     "packages/*"
   ],
   "type": "module",
   "scripts": {
-    "build": "vp run --filter './packages/*' build",
+    "build": "vp run --filter './packages/*' --filter './apps/*' build",
     "build:symbols": "bun run --cwd packages/symbols build",
     "build:fonts": "bun run --cwd packages/fonts build:fonts",
     "stageshow": "bun run build:symbols && bun run --cwd packages/ui stageshow",
+    "docs": "bun run build:symbols && bun run --cwd apps/docs dev",
+    "docs:stageshow": "bun run build:symbols && bun run --cwd apps/docs stageshow",
     "check": "vp check",
     "fix": "vp check --fix",
-    "check:types": "bun run build:symbols && vp run --filter './packages/*' check:types",
+    "check:types": "bun run build:symbols && vp run --filter './packages/*' --filter './apps/*' check:types",
     "test": "bun run build:symbols && vp run --filter './packages/*' test",
     "validate": "bun run --cwd packages/symbols validate",
     "ci": "bun run check && bun run validate && bun run build && bun run check:types && bun run test",

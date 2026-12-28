@@ -1,0 +1,74 @@
+---
+title: Toast
+description: A short message about something that just happened.
+---
+
+import Default from "@/demos/toast/default";
+import States from "@/demos/toast/states";
+import Progress from "@/demos/toast/progress";
+import Promise from "@/demos/toast/promise";
+import Action from "@/demos/toast/action";
+import Stacking from "@/demos/toast/stacking";
+
+## Default
+
+Render `ToastProvider` once, around the app. Any module can then call `toastManager`.
+
+<Demo source="toast/default">
+  <Default client:load />
+</Demo>
+
+A toast closes after 5 seconds. Pointing at it or focusing it holds the timer. To close it sooner, swipe it
+away, or press F6, Tab to the toast and press Escape.
+
+## States
+
+The `type` sets the icon. A new message takes over the toast on screen, and repeating the same message
+bounces it.
+
+<Demo source="toast/states">
+  <States client:visible />
+</Demo>
+
+| State   | Type      | Use                                              |
+| ------- | --------- | ------------------------------------------------ |
+| Plain   | None      | A small action worked, and the title says it all |
+| Info    | `info`    | Something changed, and there is nothing to do    |
+| Success | `success` | Work finished                                    |
+| Warning | `warning` | Something needs attention soon                   |
+| Error   | `error`   | Work failed                                      |
+| Loading | `loading` | Work is running. It stays until the next message |
+
+## Progress
+
+Set `data.progress` when the work has a known length. A ring replaces the spinner, and the count sits at the
+end.
+
+<Demo source="toast/progress">
+  <Progress client:visible />
+</Demo>
+
+## Promise
+
+The toast loads until the promise settles, then shows the result in place.
+
+<Demo source="toast/promise">
+  <Promise client:visible />
+</Demo>
+
+## Action
+
+Allow more time to reach an action. A `timeout` of 0 keeps the toast until it is closed.
+
+<Demo source="toast/action">
+  <Action client:visible />
+</Demo>
+
+## Stacking
+
+Toasts without an `id` share one surface. Give work that runs on its own an `id`, and its toast stacks. Up to
+three show at once.
+
+<Demo source="toast/stacking">
+  <Stacking client:visible />
+</Demo>

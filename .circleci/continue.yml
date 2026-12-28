@@ -25,6 +25,9 @@ parameters:
   run-fonts:
     type: boolean
     default: false
+  run-docs:
+    type: boolean
+    default: false
 
 executors:
   node:
@@ -168,6 +171,16 @@ jobs:
       - store_test_results:
           path: test-results
 
+  docs:
+    executor: node
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - install-bun
+      - run: bun run --cwd apps/docs check:types
+      - run: bun run --cwd apps/docs build
+
   fonts-build:
     executor: node
     resource_class: xlarge
@@ -230,6 +243,12 @@ workflows:
           matrix:
             parameters:
               engine: [chromium, firefox, webkit]
+          requires: [symbols-build]
+  docs:
+    when: << pipeline.parameters.run-docs >>
+    jobs:
+      - symbols-build
+      - docs:
           requires: [symbols-build]
   fonts:
     when: << pipeline.parameters.run-fonts >>

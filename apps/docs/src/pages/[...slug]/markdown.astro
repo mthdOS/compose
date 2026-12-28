@@ -1,0 +1,11 @@
+---
+import Page, { getStaticPaths as listPaths } from "../[slug].astro";
+import Home from "../index.astro";
+
+/** Each page again at its Markdown address. The shell shows the Markdown there and hides the page. */
+export async function getStaticPaths() {
+  return [{ params: { slug: undefined }, props: {} }, ...(await listPaths())];
+}
+---
+
+{Astro.params.slug ? <Page {...Astro.props} /> : <Home />}

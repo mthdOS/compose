@@ -2,13 +2,9 @@
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import type React from "react";
-import { useSyncExternalStore } from "react";
+import { useHydrated } from "../hooks/use-hydrated";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/utils";
-
-const subscribeNever = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
 
 const VIEWPORT_EDGE_STYLE = {
   horizontal: { position: "fixed", insetInline: 0, bottom: 0 },
@@ -39,7 +35,7 @@ export function ScrollBar({
   track?: "hover" | "none";
   style?: React.CSSProperties;
 }): React.ReactElement {
-  const canPortal = useSyncExternalStore(subscribeNever, getClientSnapshot, getServerSnapshot);
+  const canPortal = useHydrated();
   const isViewportPlacement = placement === "viewport";
   const resolvedTrack = track ?? (isViewportPlacement ? "hover" : "none");
   const scrollbar = (

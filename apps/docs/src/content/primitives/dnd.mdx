@@ -1,0 +1,98 @@
+---
+title: Dnd
+description: A grid of items that people drag into place and resize.
+---
+
+import Default from "@/demos/dnd/default";
+import Surface from "@/demos/dnd/surface";
+import Resize from "@/demos/dnd/resize";
+import Limits from "@/demos/dnd/limits";
+import Sizes from "@/demos/dnd/sizes";
+import Packing from "@/demos/dnd/packing";
+import Collision from "@/demos/dnd/collision";
+import Responsive from "@/demos/dnd/responsive";
+
+## Default
+
+Each item has a cell in the layout with the same `id`: `x` and `w` count columns, `y` and `h` count rows.
+Drag the handle to move an item, or the corner to resize it. `onLayoutChange` gets the whole layout when an
+item is dropped.
+
+<Demo source="dnd/default">
+  <Default client:visible />
+</Demo>
+
+## Without dragging
+
+A click on the handle or the corner picks the item up, and the next click puts it down. On a touch screen, tap
+the handle and then tap the new place.
+
+From the keyboard, focus the handle or the corner:
+
+| Key          | Does                             |
+| ------------ | -------------------------------- |
+| Enter, Space | Picks the item up, or drops it   |
+| Arrow keys   | Move or resize the item it holds |
+| Escape       | Puts the item back               |
+| Tab          | Drops the item and moves on      |
+
+## Surface
+
+With `drag="surface"` a press anywhere on the item drags it, except on its own controls. On a touch screen,
+press and hold first, so a swipe still scrolls the page. Add a `DndHandle` as well when people need to move
+items by clicking.
+
+<Demo source="dnd/surface">
+  <Surface client:visible />
+</Demo>
+
+## Resize
+
+`resize` sets which edges pull. Set it on a `DndItem` to change one item.
+
+<Demo source="dnd/resize">
+  <Resize client:visible />
+</Demo>
+
+## Limits
+
+A cell can have `minW`, `maxW`, `minH` and `maxH`. `ratio` holds a number of columns per row, and `fixed`
+keeps the cell where it is.
+
+<Demo source="dnd/limits">
+  <Limits client:visible />
+</Demo>
+
+## Sizes
+
+`size` sets the row height and the gap. Both grow with the reader's text size.
+
+<Demo source="dnd/sizes">
+  <Sizes client:visible />
+</Demo>
+
+## Packing
+
+`pack` closes the gaps upwards, towards the start of the row, or not at all.
+
+<Demo source="dnd/packing" room="22.5rem">
+  <Packing client:visible />
+</Demo>
+
+## Collision
+
+`collision` decides what happens to the items in the way: `push` moves them down, `block` refuses the place,
+and `overlap` covers them. With `overlap` nothing packs.
+
+<Demo source="dnd/collision">
+  <Collision client:visible />
+</Demo>
+
+## Responsive
+
+`useDndColumns` gives the number of columns for the grid's width, and `fitLayout` reflows a layout into it.
+Keep one layout per number of columns, so a change on a phone leaves the wide layout alone.
+
+<Demo source="dnd/responsive">
+  <Responsive client:visible />
+</Demo>

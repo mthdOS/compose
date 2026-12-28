@@ -1,0 +1,138 @@
+import { swapFunctions } from "astro:transitions/client";
+import { type View, pageOf, viewOf } from "./address";
+import { point, prepareLabels, track, untrack } from "./navigation";
+
+/** What differs between pages: the reading column and the margin beside it. Everything else stays as it is. */
+const REGIONS = ["main", "[data-margin]"];
+const root = document.documentElement;
+
+/** Where to scroll once a page and its Markdown have swapped. Unset, the router decides. */
+let place: number | undefined;
+/** How far down each view of this page was when it was last left. */
+let tops: Partial<Record<View, number>> = {};
+
+/** The newest click, and the one whose page is going in. They differ when a second click comes midway. */
+let newest: AbortSignal | undefined;
+let swapping: AbortSignal | undefined;
+
+const samePage = (from: URL, to: URL) => pageOf(from.pathname) === pageOf(to.pathname);
+const sameView = (from: URL, to: URL) =>
+  samePage(from, to) && viewOf(from.pathname) === viewOf(to.pathname);
+
+/** Longer than any fade. Firefox sometimes never reports the end of a fade that turned around midway. */
+const PATIENCE = 250;
+
+/** Fades the content out and waits for it. globals.css has the timing. */
+async function leave() {
+  root.dataset.switching = "";
+  const parts = [...document.querySelectorAll("[data-view]")];
+  await Promise.race([
+    Promise.allSettled(
+      parts.flatMap((part) => part.getAnimations()).map(({ finished }) => finished),
+    ),
+    new Promise((resolve) => setTimeout(resolve, PATIENCE)),
+  ]);
+}
+
+function enter() {
+  // Reading a style makes the browser take the hidden state as the start of the fade.
+  for (const part of document.querySelectorAll("[data-view]")) void getComputedStyle(part).opacity;
+  delete root.dataset.switching;
+}
+
+/** Shows a page or its Markdown. Both are already in the document. */
+function show(view: View) {
+  for (const part of document.querySelectorAll<HTMLElement>("[data-view]")) {
+    part.hidden = part.dataset.view !== view;
+    if (!part.hidden && part.dataset.title) document.title = part.dataset.title;
+  }
+}
+
+/** Puts the content of the next page in this document. */
+function replace(next: Document) {
+  swapFunctions.deselectScripts(next);
+  document.title = next.title;
+  for (const selector of ["meta[name=description]", "link[rel=canonical]"]) {
+    const [old, fresh] = [document, next].map((page) => page.head.querySelector(selector));
+    if (old && fresh) old.replaceWith(fresh);
+  }
+  // Styles only add up. The ones on this page may belong to the parts that stay.
+  for (const sheet of next.head.querySelectorAll<HTMLLinkElement>("link[rel=stylesheet]")) {
+    const href = sheet.getAttribute("href");
+    if (!document.head.querySelector(`link[rel=stylesheet][href="${href}"]`)) {
+      document.head.append(sheet);
+    }
+  }
+  for (const selector of REGIONS) {
+    const [old, fresh] = [document, next].map((page) => page.querySelector(selector));
+    if (old && fresh) old.replaceChildren(...fresh.childNodes);
+  }
+}
+
+/** Makes a link change only the content of the page. Astro's router loads the page and keeps the history. */
+export function start(): void {
+  /** Set while the browser shows its own animation for a swipe back, which a second one would repeat. */
+  let swiped = false;
+  addEventListener("popstate", (event) => (swiped = event.hasUAVisualTransition), {
+    capture: true,
+  });
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    const { from, loader, navigationType, signal, to } = event;
+    const still = sameView(from, to) || (swiped && navigationType === "traverse");
+    swiped = false;
+    newest = signal;
+    untrack();
+    point(to);
+    event.loader = async () => {
+      if (!samePage(from, to)) await loader();
+      if (!still && !signal.aborted && !event.defaultPrevented) await leave();
+    };
+    // Another click takes over: the content comes back unless that one fades it too.
+    signal.addEventListener("abort", () => {
+      delete root.dataset.switching;
+      point(location);
+      track();
+    });
+  });
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const { from, navigationType, newDocument, sourceElement, to } = event;
+    swapping = event.signal;
+    event.swap = () => {
+      const focused = document.activeElement;
+      tops[viewOf(from.pathname)] = scrollY;
+      if (samePage(from, to)) {
+        show(viewOf(to.pathname));
+        const link = sourceElement?.matches("[data-view-link]");
+        if (link && navigationType !== "traverse") place = tops[viewOf(to.pathname)] ?? 0;
+      } else {
+        tops = {};
+        replace(newDocument);
+      }
+      // Focus on something that has gone moves to the new content.
+      if (focused !== document.activeElement || focused?.closest("[hidden]")) {
+        document.querySelector("main")?.focus({ preventScroll: true });
+      }
+    };
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    // The router adds one announcement for each page and expects the body to be replaced.
+    for (const old of document.querySelectorAll(".astro-route-announcer")) old.remove();
+    if (place !== undefined) scrollTo({ top: place, behavior: "instant" });
+    place = undefined;
+    if (swapping !== newest) return;
+    point(location);
+    track();
+    enter();
+  });
+
+  // A page kept in memory by the browser comes back as it was left, which may be halfway through a fade.
+  addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) enter();
+  });
+
+  prepareLabels();
+  track();
+}

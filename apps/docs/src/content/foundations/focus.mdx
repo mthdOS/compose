@@ -1,0 +1,39 @@
+---
+title: Focus
+description: One band on the edge of the control that has the keyboard.
+order: 6
+---
+
+import Default from "@/demos/focus/default";
+
+## Ring
+
+Press Tab to move through these controls. Then click the field, and its ring is fainter.
+
+<Demo source="focus/default">
+  <Default client:visible />
+</Demo>
+
+A field draws one ring around the whole control. In a group of buttons, the ring sits inside the focused one.
+
+## Setup
+
+Call `trackPointerFocus` once when the app starts. Without it, a field you click has the full ring too.
+
+```ts
+import { trackPointerFocus } from "@compose/ui/lib/focus";
+
+trackPointerFocus();
+```
+
+## Tokens
+
+| Token                | Use                               |
+| -------------------- | --------------------------------- |
+| `--ring`             | The colour of the ring            |
+| `--focus-ring-width` | Its width, 2px                    |
+| `--focus-wash`       | The colour on a field you clicked |
+
+## High contrast
+
+When the system sets its own colours, the ring is a solid outline in the system’s highlight colour.

@@ -69,6 +69,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@compose/ui/components/dialog";
+import { Dnd, DndHandle, DndItem, type DndLayout } from "@compose/ui/components/dnd";
 import {
   Drawer,
   DrawerClose,
@@ -350,6 +351,30 @@ function ScrubberSpecimen() {
         getLabel={label}
       />
     </div>
+  );
+}
+
+const DND_LAYOUT: DndLayout = [
+  { id: "One", x: 0, y: 0, w: 2, h: 1 },
+  { id: "Two", x: 2, y: 0, w: 1, h: 2 },
+  { id: "Three", x: 0, y: 1, w: 2, h: 1 },
+];
+
+function DndSpecimen() {
+  return (
+    <Dnd aria-label="Items" columns={3} defaultLayout={DND_LAYOUT}>
+      {DND_LAYOUT.map(({ id }) => (
+        <DndItem
+          className="flex items-start gap-1 p-1.5 text-sm leading-7 sm:leading-6"
+          id={id}
+          key={id}
+          label={id}
+        >
+          <DndHandle />
+          {id}
+        </DndItem>
+      ))}
+    </Dnd>
   );
 }
 
@@ -730,6 +755,7 @@ export const SPECIMENS: Specimen[] = [
       </Avatar>
     ),
   },
+  { group: "Display", title: "Dnd", body: <DndSpecimen /> },
   { group: "Display", title: "Table", body: <TableSpecimen /> },
   { group: "Display", title: "Progress", body: <ProgressSpecimen /> },
   { group: "Display", title: "Meter", body: <Meter aria-label="Usage" value={40} /> },

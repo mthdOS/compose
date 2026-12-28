@@ -1,0 +1,46 @@
+---
+/** The mark, with the name beside it unless `mark` is set. The browser tab has a simpler drawing, `public/favicon.svg`. */
+interface Props {
+  mark?: boolean;
+  size?: "sm" | "lg";
+}
+
+const { mark = false, size = "sm" } = Astro.props;
+
+/** Two drawings of one mark. Below 48px the shading needs fewer, thicker lines. */
+const SMALL = {
+  width: 1,
+  line: 0.5,
+  shape: "M12 0.5H0.5V15.5H12A7.5 7.5 0 0 0 12 0.5A7.5 7.5 0 0 0 12 15.5V0.5",
+  shading: "M0.5 2L2 0.5M0.5 4.5L4.5 0.5M0.5 7L7 0.5M0.5 9.5L5.232 4.768M0.5 12L4.5 8M0.5 14.5L4.823 10.177M2 15.5L5.596 11.904M4.5 15.5L6.697 13.303M12 3L14.177 0.823M12 5.5L15.904 1.596M12 8L17.303 2.697M12 10.5L18.404 4.096M12 13L19.177 5.823M12 15.5L19.5 8",
+};
+const LARGE = {
+  width: 0.5,
+  line: 0.3,
+  shape: "M12 0.25H0.25V15.75H12A7.75 7.75 0 0 0 12 0.25A7.75 7.75 0 0 0 12 15.75V0.25",
+  shading: "M0.25 1.15L1.15 0.25M0.25 2.7L2.7 0.25M0.25 4.25L4.25 0.25M0.25 5.8L5.8 0.25M0.25 7.35L7.35 0.25M0.25 8.9L5.8 3.35M7.35 1.8L8.9 0.25M0.25 10.45L4.45 6.25M0.25 12L4.25 8M0.25 13.55L4.381 9.419M0.25 15.1L4.713 10.637M1.15 15.75L5.194 11.706M2.7 15.75L5.8 12.65M4.25 15.75L6.52 13.48M5.8 15.75L7.35 14.2M7.35 15.75L8.294 14.806M12 1.8L13.419 0.381M12 3.35L14.637 0.713M12 4.9L15.706 1.194M12 6.45L16.65 1.8M12 8L17.48 2.52M12 9.55L18.2 3.35M12 11.1L18.806 4.294M12 12.65L19.287 5.363M12 14.2L19.619 6.581M12 15.75L19.75 8M13.75 15.55L19.55 9.75",
+};
+const { width, line, shape, shading } = mark && size === "lg" ? LARGE : SMALL;
+---
+
+<span class:list={["inline-flex items-center gap-[0.4em]", size === "sm" ? "text-xl" : "text-5xl"]}>
+  {/* Beside the name, the mark is as tall as its capital C, and centred on a box 16px wide in the navigation. That is the search icon's box below, so the two share a centre line. */}
+  <span class:list={["flex shrink-0 items-center justify-center", !mark && "w-[0.8em]"]}>
+    <svg
+      viewBox="0 0 20 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      role={mark ? "img" : undefined}
+      aria-label={mark ? "Compose" : undefined}
+      aria-hidden={mark ? undefined : "true"}
+      class:list={["aspect-[5/4] shrink-0", mark ? "h-[1em]" : "h-[0.7em]"]}
+    >
+      <path stroke-width={width} d={shape}></path>
+      <path stroke-width={line} d={shading}></path>
+    </svg>
+  </span>
+  {/* The C stands a little inside its own space. Pulling it back lines it up with the search label below. */}
+  {!mark && <span class="-ms-[0.025em] font-serif leading-none tracking-[-0.02em]">Compose</span>}
+</span>

@@ -1,9 +1,11 @@
-# compose
-
-The Compose design system.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/docs/screenshot-dark.png">
+  <img src="apps/docs/screenshot-light.png" width="1600" height="900" alt="Compose, the design system of Method Computer: a set of primitives and variable typefaces. Beside it, the home page of its documentation site.">
+</picture>
 
 | Path                | Package             | Contents                           |
 | ------------------- | ------------------- | ---------------------------------- |
+| `apps/docs`         | `@compose/docs`     | Documentation site                 |
 | `packages/ui`       | `@compose/ui`       | Base UI primitives, tokens, motion |
 | `packages/symbols`  | `@compose/symbols`  | Icon library                       |
 | `packages/fonts`    | `@compose/fonts`    | Compose Sans, Serif and Mono       |
@@ -20,16 +22,18 @@ bun run ci
 
 ## Commands
 
-| Command                         | Does                                                      |
-| ------------------------------- | --------------------------------------------------------- |
-| `bun run build`                 | Build every package that has a build, in dependency order |
-| `bun run check` / `bun run fix` | Format and lint                                           |
-| `bun run check:types`           | TypeScript 7 across packages                              |
-| `bun run test`                  | UI tests                                                  |
-| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation)     |
-| `bun run validate`              | Icon SVGs and metadata                                    |
-| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)               |
-| `bun run changeset`             | Record a user-facing change                               |
+| Command                         | Does                                                       |
+| ------------------------------- | ---------------------------------------------------------- |
+| `bun run build`                 | Build every package and app, in dependency order           |
+| `bun run check` / `bun run fix` | Format and lint                                            |
+| `bun run check:types`           | TypeScript 7 across packages and apps                      |
+| `bun run test`                  | UI tests                                                   |
+| `bun run docs`                  | Serve the documentation site                               |
+| `bun run docs:stageshow`        | Serve the documentation site in a staged browser and phone |
+| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation)      |
+| `bun run validate`              | Icon SVGs and metadata                                     |
+| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                |
+| `bun run changeset`             | Record a user-facing change                                |
 
 The toolchain is [Vite+](https://viteplus.dev): `vp run` for tasks, Oxfmt and Oxlint for checks,
 tsdown (Rolldown) for the icon build, Vitest for tests. Repo-wide settings are in `vite.config.ts`.

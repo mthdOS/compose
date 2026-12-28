@@ -1,0 +1,16 @@
+---
+import { SHADOWS } from "@/lib/tokens";
+---
+
+<ul class="grid list-none! gap-3 ps-0! sm:grid-cols-2">
+  {
+    SHADOWS.map(({ name, utility, token }) => (
+      <li class="mt-0! grid min-h-44 place-items-center border p-8">
+        <div class="w-full max-w-56 bg-card px-4 py-5" style={`box-shadow:var(${token})`}>
+          <p class="text-sm leading-normal text-foreground">{name}</p>
+          <p class="font-mono text-xs leading-normal wrap-anywhere text-muted-foreground">{utility}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>

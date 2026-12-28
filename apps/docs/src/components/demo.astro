@@ -1,0 +1,39 @@
+---
+import PlusIcon from "@compose/symbols/icons/plus-medium";
+import Snippet from "./snippet.astro";
+import { demoSource } from "@/lib/demos";
+
+/** A live example above its source. `source` is a path in `src/demos`, and the slot is that component. */
+interface Props {
+  source: string;
+  /** The least height of the box, for an example that grows in place. It fits the example at its largest, so nothing around it moves. */
+  room?: string;
+}
+
+const { source, room } = Astro.props;
+---
+
+<div data-demo class="border">
+  <div
+    class:list={[
+      "flex min-h-40 min-w-0 justify-center-safe overflow-x-auto px-4 py-10 text-foreground sm:px-6",
+      room ? "items-start" : "items-center",
+    ]}
+    style={room && { minBlockSize: room }}
+  >
+    <slot />
+  </div>
+  <details class="group/code border-t">
+    <summary
+      class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground focus-visible:-outline-offset-2! [&::-webkit-details-marker]:hidden"
+    >
+      <PlusIcon
+        aria-hidden="true"
+        className="size-4 [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-overlay) ease-out-quint group-open/code:rotate-45"
+      />
+      <span class="group-open/code:hidden">Show code</span>
+      <span class="hidden group-open/code:inline">Hide code</span>
+    </summary>
+    <Snippet code={demoSource(source)} />
+  </details>
+</div>

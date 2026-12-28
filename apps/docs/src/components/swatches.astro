@@ -1,0 +1,31 @@
+---
+/** Colours to look at and copy. Each is a name and the token behind it. */
+interface Props {
+  colours: Record<string, string>;
+}
+---
+
+<ul class="grid list-none! grid-cols-2 gap-x-3 gap-y-6 ps-0! sm:grid-cols-4">
+  {
+    Object.entries(Astro.props.colours).map(([name, token]) => (
+      <li class="mt-0! min-w-0">
+        <button
+          type="button"
+          data-copy={`var(${token})`}
+          class="group/copy block w-full cursor-pointer text-start"
+        >
+          <span class="sr-only">Copy</span>
+          <span
+            class="block h-20 border transition-colors duration-(--duration-control) group-hover/copy:border-(--shade-55)"
+            style={`background-color:var(${token})`}
+          />
+          <span class="mt-2.5 block text-sm text-foreground">{name}</span>
+          <span class="block font-mono text-xs wrap-anywhere text-muted-foreground transition-colors duration-(--duration-control) group-hover/copy:text-foreground">
+            <span class="group-data-copied/copy:hidden">{token}</span>
+            <span class="hidden group-data-copied/copy:inline">Copied</span>
+          </span>
+        </button>
+      </li>
+    ))
+  }
+</ul>

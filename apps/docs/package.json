@@ -1,0 +1,37 @@
+{
+  "name": "@compose/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Compose documentation site.",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "stageshow": "bun --bun astro dev --open /stageshow",
+    "build": "bun --bun astro build",
+    "preview": "bun --bun astro preview",
+    "build:glyphs": "uv run --script scripts/glyphs.py",
+    "check:types": "bun --bun astro sync && tsc --noEmit"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.11",
+    "@compose/fonts": "workspace:*",
+    "@compose/symbols": "workspace:*",
+    "@compose/ui": "workspace:*",
+    "astro": "^7.5.3",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "torph": "^0.2.0"
+  },
+  "devDependencies": {
+    "@compose/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "agentation": "^3.1.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.1.1-rc",
+    "vite": "^8.4.0",
+    "vite-plus": "1.9.0"
+  }
+}

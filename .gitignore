@@ -2,6 +2,8 @@
 .claude/
 node_modules/
 dist/
+.astro/
+.wrangler/
 build/
 __pycache__/
 *.tsbuildinfo
