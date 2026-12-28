@@ -45,9 +45,27 @@ const titles = {
     <link rel="canonical" href={address} />
     {markdown !== undefined && <link rel="alternate" type="text/markdown" href={`${path === "/" ? "/index" : path}.md`} />}
     <Share title={title ?? HOME.title} description={description} address={address} />
-    {/* The SVG follows light and dark tabs. The .ico is for browsers that can't show it. */}
+    {/* The SVG follows light and dark tabs, except in Safari, which gets a PNG from the script. The .ico is for browsers that can't show the SVG. */}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Safari ignores the theme inside an SVG icon. Every browser on iPhone and iPad runs on its engine and reports the same vendor.
+      if (navigator.vendor.startsWith("Apple")) {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const pick = () => {
+          for (const icon of document.querySelectorAll('link[rel="icon"]')) icon.remove();
+          const icon = document.createElement("link");
+          icon.rel = "icon";
+          icon.type = "image/png";
+          icon.href = system.matches ? "/favicon-dark.png" : "/favicon-light.png";
+          document.head.append(icon);
+        };
+        pick();
+        system.addEventListener("change", pick);
+        // ClientRouter puts the page's own icon links back on every visit.
+        document.addEventListener("astro:after-swap", pick);
+      }
+    </script>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     {[sans, serif].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
