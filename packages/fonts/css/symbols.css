@@ -1,0 +1,55 @@
+/* Compose Symbols, on its own and as part of each text family. Text in a Compose family can hold an icon's
+   character directly, and the browser fetches this file only when a page uses one. */
+@font-face {
+  font-family: "Compose Symbols";
+  font-style: normal;
+  font-weight: 100 950;
+  font-display: block;
+  src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Compose Sans";
+  font-style: normal;
+  font-weight: 100 950;
+  font-display: block;
+  src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
+  unicode-range: U+F5000-F6FFF;
+}
+
+/* Icons stay upright in italic text. */
+@font-face {
+  font-family: "Compose Sans";
+  font-style: italic;
+  font-weight: 100 950;
+  font-display: block;
+  src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
+  unicode-range: U+F5000-F6FFF;
+}
+
+@font-face {
+  font-family: "Compose Serif";
+  font-style: normal;
+  font-weight: 100 950;
+  font-display: block;
+  src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
+  unicode-range: U+F5000-F6FFF;
+}
+
+@font-face {
+  font-family: "Compose Serif";
+  font-style: italic;
+  font-weight: 100 950;
+  font-display: block;
+  src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
+  unicode-range: U+F5000-F6FFF;
+}
+
+@font-face {
+  font-family: "Compose Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
+  unicode-range: U+F5000-F6FFF;
+}

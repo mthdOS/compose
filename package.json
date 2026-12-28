@@ -10,6 +10,7 @@
     "build": "vp run --filter './packages/*' --filter './apps/*' build",
     "build:symbols": "bun run --cwd packages/symbols build",
     "build:fonts": "bun run --cwd packages/fonts build:fonts",
+    "build:symbols-font": "bun run --cwd packages/fonts symbols",
     "stageshow": "bun run build:symbols && bun run --cwd packages/ui stageshow",
     "docs": "bun run build:symbols && bun run --cwd apps/docs dev",
     "docs:stageshow": "bun run build:symbols && bun run --cwd apps/docs stageshow",
@@ -17,7 +18,7 @@
     "fix": "vp check --fix",
     "check:types": "bun run build:symbols && vp run --filter './packages/*' --filter './apps/*' check:types",
     "test": "bun run build:symbols && vp run --filter './packages/*' test",
-    "validate": "bun run --cwd packages/symbols validate",
+    "validate": "bun run --cwd packages/symbols validate && node packages/fonts/scripts/check-symbols.mts",
     "ci": "bun run check && bun run validate && bun run build && bun run check:types && bun run test",
     "changeset": "changeset",
     "pack": "bun run build:symbols && bun scripts/pack/pack.ts"

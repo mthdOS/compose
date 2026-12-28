@@ -3,7 +3,8 @@
  * typefaces, from `packages/ui` and `packages/fonts`.
  *
  * Inside this repository the packages are `@compose/*`, a scope that belongs to someone else on npm. The version comes
- * from `packages/ui`. Needs the icons built first, which `bun run pack` does. The icon library itself is not published.
+ * from `packages/ui`. Needs the icons built first, which `bun run pack` does. The icon library itself is not published,
+ * and neither is its font, Compose Symbols.
  */
 import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -109,7 +110,11 @@ for (const file of globSync("**/*.css", { cwd: path.join(UI, "src/styles") })) {
 
 // The TTFs are for desktop apps. The web needs only the WOFF2 files.
 cpSync(path.join(FONTS, "css"), path.join(out, "fonts/css"), { recursive: true });
+rmSync(path.join(out, "fonts/css/symbols.css"));
+const fontsCss = path.join(out, "fonts/css/compose.css");
+writeFileSync(fontsCss, read(fontsCss).replace(/@import "\.\/symbols\.css";\n+/, ""));
 for (const file of globSync("fonts/**/*.woff2", { cwd: FONTS })) {
+  if (file.includes("ComposeSymbols")) continue;
   cpSync(path.join(FONTS, file), path.join(out, "fonts", file));
 }
 cpSync(path.join(FONTS, "LICENSE"), path.join(out, "fonts/LICENSE"));

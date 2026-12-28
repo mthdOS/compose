@@ -17,6 +17,8 @@ workflows:
           - packages/tsconfig/**
           - packages/fonts/css/**
           - packages/fonts/proof/**
+          - packages/fonts/fonts/ComposeSymbols/**
+          - packages/fonts/scripts/check-symbols.mts
           - packages/fonts/package.json
           - packages/fonts/README.md
           - .changeset/**
