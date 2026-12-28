@@ -14,8 +14,9 @@ React icon components generated from `icons-svg/` and `icons-data/`. Run these f
 
 ## Boundary
 
-- Exports: `.` (all icons and Lucide aliases), `./icons/*` (one default export per icon), `./dynamic` (`DynamicIcon`), `./dynamicIconImports`, `./codepoints` (each icon's Unicode character)
+- Exports: `.` (all icons and Lucide aliases, as SVGs), `./unicode` (the same names as characters of the font, which is what `packages/ui` and the sites use), `./icons/*` (one default export per icon), `./dynamic` (`DynamicIcon`), `./dynamicIconImports`, `./codepoints` (each icon's Unicode character)
 - No runtime dependencies, only a `react` peer dependency
+- On npm as `@mthd/symbols`, made by `scripts/pack/symbols.ts`. A name or character that was published stays, so renaming or removing an icon is a major version
 - `src/` and `dist/` are generated and gitignored: edit `icons-svg/`, `icons-data/` or `scripts/` instead
 
 ## Drawing

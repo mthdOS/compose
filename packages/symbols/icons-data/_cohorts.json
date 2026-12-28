@@ -27,15 +27,15 @@
     "bars-two"
   ],
   "bell": [
-    "bell-2",
-    "bell-2-active",
-    "bell-2-off",
-    "bell-2-snooze"
+    "bell",
+    "bell-active",
+    "bell-off",
+    "bell-snooze"
   ],
   "bell#filled": [
-    "bell-2-active-filled",
-    "bell-2-filled",
-    "bell-2-off-filled"
+    "bell-active-filled",
+    "bell-filled",
+    "bell-off-filled"
   ],
   "bookmark": [
     "bookmark",
@@ -58,31 +58,31 @@
     "call-outgoing"
   ],
   "camera": [
-    "camera-1",
-    "camera-off-1"
+    "camera",
+    "camera-off"
   ],
   "car": [
-    "car-front-view",
+    "car",
     "car-taxi"
   ],
   "circle-state": [
     "circle-dashed",
-    "circle-half-fill"
+    "circle-half"
   ],
   "circle-status": [
-    "circle-ban-sign",
+    "circle-ban",
     "circle-info",
     "circle-minus",
     "circle-plus",
-    "circle-questionmark",
+    "circle-question",
     "circle-x"
   ],
   "circle-status#filled": [
-    "circle-ban-sign-filled",
+    "circle-ban-filled",
     "circle-info-filled",
     "circle-minus-filled",
     "circle-plus-filled",
-    "circle-questionmark-filled",
+    "circle-question-filled",
     "circle-x-filled"
   ],
   "cloud-sync": [
@@ -99,20 +99,20 @@
     "coin-pounds",
     "coin-yen"
   ],
-  "column-wide": [
-    "column-wide",
-    "column-wide-add",
-    "column-wide-half",
-    "column-wide-half-add",
-    "column-wide-half-remove",
-    "column-wide-remove"
+  "columns": [
+    "columns",
+    "column-add",
+    "rows",
+    "row-add",
+    "row-remove",
+    "column-remove"
   ],
   "credit-card": [
-    "credit-card-1",
+    "credit-card",
     "credit-card-add"
   ],
   "cursor": [
-    "cursor-1",
+    "cursor",
     "cursor-click"
   ],
   "emoji-face": [
@@ -135,8 +135,8 @@
     "eye-slash-filled"
   ],
   "folder": [
-    "folder-1",
-    "folder-add-right",
+    "folder",
+    "folder-add",
     "folder-delete",
     "folder-download",
     "folder-edit",
@@ -147,13 +147,13 @@
     "folder-upload"
   ],
   "folder#filled": [
-    "folder-1-filled",
+    "folder-filled",
     "folder-open-filled"
   ],
   "horizontal-alignment": [
-    "horizontal-alignment-bottom",
-    "horizontal-alignment-center",
-    "horizontal-alignment-top"
+    "align-objects-bottom",
+    "align-objects-middle",
+    "align-objects-top"
   ],
   "image-sparkle": [
     "image-alt-text",
@@ -214,11 +214,11 @@
     "page-link",
     "page-lock",
     "page-text",
-    "page-text-search"
+    "page-search"
   ],
   "phone-device": [
     "phone",
-    "phone-dynamic-island"
+    "smartphone"
   ],
   "receipt": [
     "receipt-bill",
@@ -231,10 +231,10 @@
   ],
   "server": [
     "server",
-    "server-1"
+    "database"
   ],
   "server#filled": [
-    "server-1-filled",
+    "database-filled",
     "server-filled"
   ],
   "shield": [
@@ -254,14 +254,14 @@
     "shield-filled"
   ],
   "sidebar-wide": [
-    "sidebar-hidden-left-wide",
-    "sidebar-hidden-right-wide",
-    "sidebar-simple-left-wide",
-    "sidebar-simple-right-wide"
+    "sidebar-left-hidden",
+    "sidebar-right-hidden",
+    "sidebar-left",
+    "sidebar-right"
   ],
   "sidebar-wide#filled": [
-    "sidebar-simple-left-wide-filled",
-    "sidebar-simple-right-wide-filled"
+    "sidebar-left-filled",
+    "sidebar-right-filled"
   ],
   "solo:ai-tokens": [
     "ai-tokens"
@@ -284,17 +284,17 @@
   "solo:desk-lamp": [
     "desk-lamp"
   ],
-  "solo:edit-big": [
-    "edit-big"
+  "solo:square-pencil": [
+    "square-pencil"
   ],
-  "solo:emoji-add-reaction": [
-    "emoji-add-reaction"
+  "solo:add-reaction": [
+    "add-reaction"
   ],
-  "solo:exclamation-triangle": [
-    "exclamation-triangle"
+  "solo:triangle-alert": [
+    "triangle-alert"
   ],
-  "solo:exclamation-triangle-filled": [
-    "exclamation-triangle-filled"
+  "solo:triangle-alert-filled": [
+    "triangle-alert-filled"
   ],
   "solo:heart-beat": [
     "heart-beat"
@@ -326,12 +326,12 @@
     "star-half-filled"
   ],
   "subscription": [
-    "subscription-star",
-    "subscription-tick-2"
+    "badge-star",
+    "badge-check"
   ],
   "subscription#filled": [
-    "subscription-star-filled",
-    "subscription-tick-2-filled"
+    "badge-star-filled",
+    "badge-check-filled"
   ],
   "suitcase": [
     "suitcase",
@@ -342,14 +342,14 @@
     "trash-permanently"
   ],
   "trending": [
-    "trending-1",
-    "trending-3",
-    "trending-5",
-    "trending-6"
+    "activity",
+    "trending-up",
+    "line-chart",
+    "trending-down"
   ],
   "vertical-alignment": [
-    "vertical-alignment-center",
-    "vertical-alignment-left",
-    "vertical-alignment-right"
+    "align-objects-center",
+    "align-objects-left",
+    "align-objects-right"
   ]
 }

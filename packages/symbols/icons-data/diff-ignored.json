@@ -1,0 +1,12 @@
+{
+  "icon": "diff-ignored",
+  "category": "Build",
+  "tags": [
+    "diff",
+    "version-control",
+    "compare",
+    "git",
+    "skipped",
+    "unchanged"
+  ]
+}

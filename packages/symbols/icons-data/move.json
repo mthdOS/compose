@@ -1,0 +1,14 @@
+{
+  "icon": "move",
+  "category": "Arrange",
+  "tags": [
+    "move",
+    "drag",
+    "pan",
+    "reposition",
+    "navigate",
+    "relocate",
+    "scan",
+    "focus"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "icon": "nfc",
+  "category": "Devices",
+  "tags": [
+    "tap",
+    "contactless",
+    "wireless",
+    "payment",
+    "near-field",
+    "scan"
+  ]
+}

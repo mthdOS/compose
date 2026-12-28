@@ -1,12 +1,14 @@
 // Validates the icons-svg/ tree before the build. Exits 1 on any error.
 //
-// The first half guards the package: slugs, component names, and a line icon
-// behind every filled one. The second half guards the drawing rules in
+// The first half guards the package: slugs with no size, weight or leftover
+// number in them, component names, and a line icon behind every filled one. The second half guards the drawing rules in
 // DESIGN.md, so the set still looks like one hand drew it after the next icon:
 //   - a 24×24 grid, painted with currentColor only
-//   - line icons drawn with one live pen: 2 units, round caps, round joins
+//   - line icons drawn with one live pen: 2 units, or 2.5 or 3 for waves with
+//     nothing around them, round caps, round joins
 //   - filled icons drawn as solids, the same size as their line icon
 //   - at least 1 unit of clear space inside every edge of the grid
+//   - no two icons that look the same, a line icon and its filled one included
 //   - no more than MAX_ICONS files
 //
 // Usage: node scripts/icons/validate.mts
@@ -23,7 +25,18 @@ const SLUG_RE = /^[a-z][a-z0-9-]*$/;
 const FILLED_SUFFIX = "-filled";
 const MAX_ICONS = 840;
 
+/** `size` and `weight` are props, so no name says one, and `bell-2` asks where `bell` is. A number stays where it is
+ *  what the icon shows, and `scissors` or `text-size` are not sizes of an icon. */
+const SIZED_NAME_RE =
+  /-(?:small|medium|large|big|wide|narrow|thin|heavy|simple|classic|soft|\d)(?:-|$)/;
+const COUNTED = new Set(["columns-3"]);
+
+/** Pen widths on the grid. The heavier two are for waves with nothing around them, which look lighter than a shape. */
+const PENS = new Set(["2", "2.5", "3"]);
+
 const GRID = 24;
+/** The least ink, in square grid units, that has to differ between two icons, or a line icon and its filled one. */
+const MIN_DIFFERENCE = 2;
 /** Pixels per grid unit when an icon is rendered to be measured. */
 const SCALE = 8;
 /** Clear space the grid keeps, less half a pixel of antialiasing. */
@@ -51,6 +64,7 @@ function paintErrors(svg: string, filled: boolean): string[] {
   if (!svg.includes(`viewBox="0 0 ${GRID} ${GRID}"`)) {
     errors.push(`viewBox must be 0 0 ${GRID} ${GRID}`);
   }
+  const pens = new Set<string>();
   for (const [, tag, raw] of svg.matchAll(ELEMENT_RE)) {
     const attrs = Object.fromEntries(
       [...raw.matchAll(ATTR_RE)].map(([, key, value]) => [key, value]),
@@ -65,21 +79,23 @@ function paintErrors(svg: string, filled: boolean): string[] {
     if (filled) {
       errors.push("a filled icon must be solid, with no strokes");
     }
-    if (attrs["stroke-width"] !== "2") {
-      errors.push(`stroke-width is ${attrs["stroke-width"] ?? "missing"}, expected 2`);
-    }
-    // A faint track has no ends to cap.
-    if (
-      !attrs["stroke-opacity"] &&
-      (attrs["stroke-linecap"] !== "round" || attrs["stroke-linejoin"] !== "round")
-    ) {
+    pens.add(attrs["stroke-width"] ?? "missing");
+    if (attrs["stroke-linecap"] !== "round" || attrs["stroke-linejoin"] !== "round") {
       errors.push("strokes need round caps and round joins");
     }
+  }
+  if (pens.size > 1 || [...pens].some((pen) => !PENS.has(pen))) {
+    errors.push(
+      `stroke-width is ${[...pens].join(" and ")}, expected one of ${[...PENS].join(", ")}`,
+    );
   }
   return errors;
 }
 
-async function inkBox(svg: string): Promise<Box | null> {
+/** The ink of each half unit of the grid, 0 to 1. */
+type Cells = Float32Array;
+
+async function measure(svg: string): Promise<{ box: Box; cells: Cells } | null> {
   const size = GRID * SCALE;
   const { data, info } = await sharp(Buffer.from(svg.replaceAll("currentColor", "#000")), {
     density: 72 * SCALE,
@@ -90,10 +106,14 @@ async function inkBox(svg: string): Promise<Box | null> {
     .raw()
     .toBuffer({ resolveWithObject: true });
 
+  const cells = new Float32Array(GRID * 2 * (GRID * 2));
+  const cell = SCALE / 2;
   let [left, top, right, bottom] = [size, size, -1, -1];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      if (data[(y * size + x) * info.channels] > 127) {
+      const ink = data[(y * size + x) * info.channels];
+      cells[Math.floor(y / cell) * GRID * 2 + Math.floor(x / cell)] += ink / 255 / cell ** 2;
+      if (ink > 127) {
         left = Math.min(left, x);
         right = Math.max(right, x);
         top = Math.min(top, y);
@@ -101,7 +121,30 @@ async function inkBox(svg: string): Promise<Box | null> {
       }
     }
   }
-  return right < 0 ? null : [left / SCALE, top / SCALE, (right + 1) / SCALE, (bottom + 1) / SCALE];
+  if (right < 0) {
+    return null;
+  }
+  return { box: [left / SCALE, top / SCALE, (right + 1) / SCALE, (bottom + 1) / SCALE], cells };
+}
+
+/** Pairs of icons that draw the same thing, for all anyone can see. */
+function twins(drawings: Map<string, Cells>): string[] {
+  const all = [...drawings];
+  const errors: string[] = [];
+  for (const [i, [slug, cells]] of all.entries()) {
+    for (const [other, others] of all.slice(i + 1)) {
+      let difference = 0;
+      for (let at = 0; at < cells.length && difference < MIN_DIFFERENCE * 4; at++) {
+        difference += Math.abs(cells[at] - others[at]);
+      }
+      if (difference < MIN_DIFFERENCE * 4) {
+        errors.push(
+          `${slug} and ${other} look the same (${(difference / 4).toFixed(1)} units differ).`,
+        );
+      }
+    }
+  }
+  return errors;
 }
 
 async function main(): Promise<void> {
@@ -113,6 +156,7 @@ async function main(): Promise<void> {
   const errors: string[] = [];
   const componentToSlugs = new Map<string, string[]>();
   const boxes = new Map<string, Box>();
+  const drawings = new Map<string, Cells>();
 
   if (slugs.length > MAX_ICONS) {
     errors.push(
@@ -129,6 +173,9 @@ async function main(): Promise<void> {
       if (!SLUG_RE.test(slug)) {
         errors.push(`${slug}: invalid slug (must match ${SLUG_RE}).`);
       }
+      if (SIZED_NAME_RE.test(slug) && !COUNTED.has(slug)) {
+        errors.push(`${slug}: a name says no size, weight or version.`);
+      }
       if (filled && !slugSet.has(slug.slice(0, -FILLED_SUFFIX.length))) {
         errors.push(`${slug}: a filled icon needs its line icon.`);
       }
@@ -138,11 +185,13 @@ async function main(): Promise<void> {
         errors.push(`${slug}: ${error}.`);
       }
 
-      const box = await inkBox(svg);
-      if (!box) {
+      const measured = await measure(svg);
+      if (!measured) {
         errors.push(`${slug}: draws nothing.`);
         return;
       }
+      const { box } = measured;
+      drawings.set(slug, measured.cells);
       boxes.set(slug, box);
       if (Math.min(box[0], box[1], GRID - box[2], GRID - box[3]) < MARGIN) {
         errors.push(
@@ -160,6 +209,8 @@ async function main(): Promise<void> {
       );
     }
   }
+
+  errors.push(...twins(drawings));
 
   for (const [component, owners] of componentToSlugs) {
     if (owners.length > 1) {

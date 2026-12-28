@@ -1,0 +1,13 @@
+{
+  "icon": "circle-alert",
+  "category": "Status",
+  "tags": [
+    "info",
+    "warning",
+    "alert",
+    "error",
+    "attention",
+    "important",
+    "caution"
+  ]
+}

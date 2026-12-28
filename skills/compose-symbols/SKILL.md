@@ -7,9 +7,11 @@ description: Guides work on the @compose/symbols package in this monorepo. Cover
 
 `@compose/symbols` is the React icon package in this monorepo. Treat it as the default context when the request mentions `@compose/symbols`, `blode-icons`, icon imports from this repo, package quick starts, or docs examples built from this library.
 
-The package is private. It works only inside this repository, as a workspace dependency, and it is not on npm. An app outside the repository needs another set of React icons, such as `lucide-react`.
+It has two names. Inside this repository it is `@compose/symbols`, a workspace dependency. On npm it is `@mthd/symbols`, the same code with a stylesheet that loads the font. Use that name in every app outside the repository.
 
-The set has 694 icons, and 140 of them also have a filled form, such as `BookmarkIcon` and `BookmarkFilledIcon`. Each one answers a need that a product has. To find the icon for an idea, look the idea up in `packages/symbols/icons-data/_concepts.json`: each concept has one icon. The same icons are a variable font, Compose Symbols, for use in a line of text.
+Every icon comes in two forms with the same name: a character of the font from `/unicode`, and an SVG from the root. Use `/unicode` in Compose, its sites and any app that loads the font. Use the SVG where the font can't load, such as an email or an image.
+
+The set has 691 icons, and 138 of them also have a filled form, such as `BookmarkIcon` and `BookmarkFilledIcon`. Each one answers a need that a product has. To find the icon for an idea, look the idea up in `packages/symbols/icons-data/_concepts.json`: each concept has one icon. The same icons are a variable font, Compose Symbols, for use in a line of text.
 
 Before adding, drawing or replacing an icon, read `packages/symbols/DESIGN.md`.
 
@@ -75,8 +77,9 @@ Sort the task into one of these modes:
 
 Unless the user explicitly asks for something else:
 
-- Set it up with `"@compose/symbols": "workspace:*"` in the `dependencies` of a package in this repo, then `bun install`. Never write an install command such as `npm install @compose/symbols`: it fails
-- Treat the root package entrypoint as the default import path for named icons and type exports
+- In this repo, set it up with `"@compose/symbols": "workspace:*"` in the `dependencies` of a package, then `bun install`. Everywhere else, run `npm install @mthd/symbols`. Never write `npm install @compose/symbols`: that scope belongs to someone else
+- Import named icons from `/unicode`, and from the root entrypoint only when they have to be SVGs
+- Set the lines of a `/unicode` icon with `weight` or the text's own font weight, and those of an SVG with `strokeWidth`
 - Use `@compose/symbols/icons/<kebab-name>` only for per-icon default imports
 - Use `@compose/symbols/dynamic` for `DynamicIcon` and `@compose/symbols/dynamicIconImports` only when the raw import map is required
 - Treat `DynamicIcon` names as exported component keys such as `SearchIcon`, `Search`, or `ChevronDownIcon`, not kebab-case filenames
@@ -100,9 +103,9 @@ Unless the user explicitly asks for something else:
 
 ## Guardrails
 
-- Do not answer package-specific requests with `lucide-react` imports, unless the code is for an app outside this repository or the task compares the two for a migration. The docs site shows `lucide-react` in its code samples for that reason, while its demos import `@compose/symbols`.
+- Do not answer package-specific requests with `lucide-react` imports, unless the task compares the two for a migration.
 - Do not recommend internal `src/*` or `dist/*` imports as public API.
-- Do not assume every icon has a Lucide alias, or that every Lucide icon has one here: 623 Lucide names are mapped.
+- Do not assume every icon has a Lucide alias, or that every Lucide icon has one here: 634 Lucide names are mapped.
 - Do not assume an icon has a filled form. Filled is for a lasting state, severity, playback and the current place.
 - Do not draw a second icon for a concept that has one.
-- Do not suggest a publish step or an install from npm.
+- Do not rename or remove a published icon without a major version, and never give its character to another one.

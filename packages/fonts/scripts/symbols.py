@@ -48,6 +48,7 @@ OUT = ROOT / "fonts/ComposeSymbols"
 UNIT = 50                      # font units per grid unit
 GRID = 24
 MASTERS = (100, 400, 950)      # the second is the default
+HEAVIEST = 3.82                # grid units: the pen of the last master, also in packages/symbols/scripts/build.mts
 WEIGHTS = {100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold",
            700: "Bold", 800: "ExtraBold", 900: "Black", 950: "ExtraBlack"}
 STEP = math.radians(45)        # one quadratic turns at most this far
@@ -220,14 +221,13 @@ def box(d):
 
 
 def shapes(svg):
-    """The icon's strokes, dots and solids."""
-    strokes, dots, solids = [], [], []
+    """The icon's strokes, dots and solids, and the width of its pen when the others are 2 wide."""
+    strokes, dots, solids, own = [], [], [], 2
     for raw in PATH.findall(svg):
         attrs = dict(ATTR.findall(raw))
         if "stroke" in attrs:
-            # Text has one colour at one strength, so a faint track is left out.
-            if "stroke-opacity" not in attrs:
-                strokes += walks(attrs["d"])
+            strokes += walks(attrs["d"])
+            own = float(attrs["stroke-width"])
             continue
         for d in re.findall(r"[Mm][^Mm]*", attrs["d"]) if "fill-rule" not in attrs else [attrs["d"]]:
             found = ROUND.match(d.strip())
@@ -239,7 +239,7 @@ def shapes(svg):
     # A circle inside a solid part is a hole in it, such as a gear's.
     boxes = [box(d) for d in solids]
     holes = [dot for dot in dots if any(a < dot[0] < c and b < dot[1] < d for a, b, c, d in boxes)]
-    return strokes, [dot[:3] for dot in dots if dot not in holes], solids + [dot[3] for dot in holes]
+    return strokes, [dot[:3] for dot in dots if dot not in holes], solids + [dot[3] for dot in holes], own
 
 
 def solid(paths):
@@ -262,15 +262,17 @@ def solid(paths):
 
 def outline(svg, pen, middle):
     """The icon's contours in font units for a pen of the given width."""
-    strokes, dots, solids = shapes(svg)
+    strokes, dots, solids, own = shapes(svg)
     h = pen / 2 / UNIT
+    # Waves with nothing around them have a heavier pen, until the last master, where every icon has the same one.
+    heavy = max(h, (own + (2 * h - 2) * (HEAVIEST - own) / (HEAVIEST - 2)) / 2)
     place = lambda p: (p[0] * UNIT, middle + (GRID / 2 - p[1]) * UNIT)
     out = []
     for run, closed in strokes:
         # The page's y runs down and the font's runs up, which turns every contour over: walk them backwards.
-        out += [[(place(p), on) for p, on in reversed(c)] for c in stroke(run, closed, h)]
+        out += [[(place(p), on) for p, on in reversed(c)] for c in stroke(run, closed, heavy)]
     for x, y, r in dots:
-        size = r * (0.55 + 0.45 * h)
+        size = r * (0.55 + 0.45 * heavy / (own / 2))
         ring = [((x + size, y), 1)]
         ways = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 0)]
         for a, b in zip(ways, ways[1:]):

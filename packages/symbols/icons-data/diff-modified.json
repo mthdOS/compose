@@ -1,0 +1,12 @@
+{
+  "icon": "diff-modified",
+  "category": "Build",
+  "tags": [
+    "diff",
+    "version-control",
+    "compare",
+    "git",
+    "changed",
+    "edited"
+  ]
+}

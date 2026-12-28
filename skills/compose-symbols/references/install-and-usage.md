@@ -2,7 +2,9 @@
 
 ## Set Up
 
-The package is private, so no package manager can install it from npm. Add it to the `package.json` of a package or app in this repository:
+### In this repository
+
+Add it to the `package.json` of a package or app:
 
 ```json
 "dependencies": {
@@ -17,20 +19,42 @@ bun install
 bun run build:symbols
 ```
 
-An app outside this repository can't use the package. Its components come from `@mthd/compose`, which has the icons they draw built in. For the app's own icons, use any React set, such as `lucide-react`.
+`@compose/ui/globals.css` loads the font.
+
+### In any other app
+
+```bash
+npm install @mthd/symbols
+```
+
+```css
+@import "@mthd/symbols/styles.css";
+```
+
+The stylesheet loads the font. Leave it out if the app has `@mthd/compose/styles.css`, which loads the same one. In the examples below, write `@mthd/symbols` for `@compose/symbols`.
 
 ## Canonical Usage Patterns
 
-### Root imports
+### Characters
 
-Use the root entrypoint for named exports:
+Use `/unicode` for named icons. Each one takes the weight of the text around it, or its own `weight`:
 
 ```tsx
-import { SearchIcon, PlusIcon } from "@compose/symbols";
+import { SearchIcon, PlusIcon } from "@compose/symbols/unicode";
 
 export function Example() {
-  return <SearchIcon size={32} />;
+  return <SearchIcon size={32} weight={400} />;
 }
+```
+
+### SVGs
+
+Use the root entrypoint where the font can't load:
+
+```tsx
+import { SearchIcon } from "@compose/symbols";
+
+<SearchIcon size={32} strokeWidth={1.5} />;
 ```
 
 ### Lucide-compatible aliases
@@ -38,7 +62,7 @@ export function Example() {
 Aliases use Lucide names, with or without the `Icon` suffix, and include historical ones such as `AlertCircle`. A Lucide name with no matching icon is not exported, so it fails at build time:
 
 ```tsx
-import { ChevronDown, Search, Plus, AlertCircle } from "@compose/symbols";
+import { ChevronDown, Search, Plus, AlertCircle } from "@compose/symbols/unicode";
 ```
 
 ### Individual icon import
@@ -76,10 +100,15 @@ Hide the character from screen readers, as above, and say in words what it means
 
 ## Props
 
-The package wrapper explicitly sets the same core props documented today:
+Both forms take:
 
 - `size`: default `24`
 - `color`: default `"currentColor"`
+
+A character also takes `weight`, from `100` to `950`, which defaults to the weight of the text. It is hidden from screen readers until it has an `aria-label`.
+
+An SVG also takes:
+
 - `strokeWidth`: default `2`
 - `absoluteStrokeWidth`: default `false` (scales stroke with `size` when `true`)
 

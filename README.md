@@ -7,7 +7,7 @@
 | ------------------- | ------------------- | ---------------------------------- |
 | `apps/docs`         | `@compose/docs`     | Documentation site                 |
 | `packages/ui`       | `@compose/ui`       | Base UI primitives, tokens, motion |
-| `packages/symbols`  | `@compose/symbols`  | 694 icons, 140 of them also filled |
+| `packages/symbols`  | `@compose/symbols`  | 691 icons, 138 of them also filled |
 | `packages/fonts`    | `@compose/fonts`    | Compose Sans, Serif, Mono, Symbols |
 | `packages/tsconfig` | `@compose/tsconfig` | Shared TypeScript settings         |
 
@@ -15,8 +15,9 @@
 documentation is at [compose.method.computer](https://compose.method.computer), with a list for agents at
 [/llms.txt](https://compose.method.computer/llms.txt).
 
-On npm, the UI and the typefaces are one package, [`@mthd/compose`](https://www.npmjs.com/package/@mthd/compose). The
-icon library and its font are not published. See [RELEASING.md](RELEASING.md).
+Two packages are on npm. [`@mthd/compose`](https://www.npmjs.com/package/@mthd/compose) is the UI and the typefaces, and
+[`@mthd/symbols`](https://www.npmjs.com/package/@mthd/symbols) is the icons, as components and as a font. See
+[RELEASING.md](RELEASING.md).
 
 ## Setup
 
@@ -42,7 +43,7 @@ bun run ci
 | `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                                              |
 | `bun run build:symbols-font`    | Regenerate only the icon font, after an icon changes (seconds)                           |
 | `bun run changeset`             | Record a user-facing change                                                              |
-| `bun run pack`                  | Write the npm package to `dist/`                                                         |
+| `bun run pack`                  | Write the npm packages to `dist/`                                                        |
 
 The toolchain is [Vite+](https://viteplus.dev): `vp run` for tasks, Oxfmt and Oxlint for checks,
 tsdown (Rolldown) for the icon build, Vitest for tests. Repo-wide settings are in `vite.config.ts`.

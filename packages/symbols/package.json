@@ -35,6 +35,10 @@
       "types": "./dist/codepoints.d.ts",
       "import": "./dist/codepoints.js"
     },
+    "./unicode": {
+      "types": "./dist/unicode.d.ts",
+      "import": "./dist/unicode.js"
+    },
     "./dynamic": {
       "types": "./dist/dynamic.d.ts",
       "import": "./dist/dynamic.js"

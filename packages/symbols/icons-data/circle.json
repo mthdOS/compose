@@ -1,0 +1,19 @@
+{
+  "icon": "circle",
+  "category": "Status",
+  "tags": [
+    "round",
+    "ellipse",
+    "dot",
+    "ring",
+    "shape",
+    "empty",
+    "unselected",
+    "radio",
+    "placeholder",
+    "selected",
+    "active",
+    "filled",
+    "enabled"
+  ]
+}

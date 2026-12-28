@@ -2,6 +2,9 @@
 
 ## Public Entrypoints
 
+On npm the same entrypoints start with `@mthd/symbols`, which also has `/styles.css` and `/fonts/*`.
+
+- `@compose/symbols/unicode` Exports the same names as the root, each drawn as a character of the Compose Symbols font, and the `GlyphProps` and `GlyphIcon` types.
 - `@compose/symbols` Exports the full icon library as named components with the `Icon` suffix, Lucide-compatible aliases from the mapping file, and the `LucideProps` and `LucideIcon` types.
 - `@compose/symbols/icons/<kebab-name>` Exports a single icon component as the default export for that file.
 - `@compose/symbols/dynamic` Exports `DynamicIcon` for client-side lazy loading by export name.
@@ -27,7 +30,8 @@ When validating or changing the API, inspect these files first:
 ## Canonical Import Shapes
 
 ```tsx
-import { SearchIcon, type LucideProps } from "@compose/symbols";
+import { SearchIcon } from "@compose/symbols/unicode";
+import { SearchIcon as SearchSvg, type LucideProps } from "@compose/symbols";
 import { DynamicIcon } from "@compose/symbols/dynamic";
 import dynamicIconImports from "@compose/symbols/dynamicIconImports";
 import { codepoints } from "@compose/symbols/codepoints";

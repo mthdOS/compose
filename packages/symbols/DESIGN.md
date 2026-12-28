@@ -45,27 +45,31 @@ Three things follow from this table:
 
 ## The pen
 
-- 24 by 24 grid, one 2-unit stroke, round caps and round joins (**checked**). No second width, no hairline, no tapered line.
-- One colour, `currentColor` (**checked**). `loading-circle` is the one icon with a faint part: the track behind its arc.
+- 24 by 24 grid, one 2-unit stroke, round caps and round joins (**checked**). An icon never mixes two widths. No hairline, no tapered line.
+- **Waves with nothing around them get a heavier pen,** because short lines in open space look lighter than the same line
+  round a shape. `wifi`, `wifi-weak`, `wifi-no-signal` and `rss-feed` are drawn at 3, and `live`, `nfc` and
+  `signal-tower`, which have more lines, at 2.5. Like SF Symbols' `wifi`, they gain less as the weight goes up, and at the
+  heaviest weight every icon has the same pen. The waves of `volume-full` sit beside a shape and stay at 2.
+- One colour, `currentColor` (**checked**). Every part has full strength, because a character can’t have a faint part.
 - Lines are straight or 45° where the object allows, and curves are arcs of circles.
-- A dot is a filled circle: radius 1.25 for punctuation and status (`circle-info`), 1 in groups (`calendar-days`), 2 when
-  the dots are the icon (`dot-grid-1x3-horizontal`). A dot is never a tiny ring, which would open at a thin stroke.
+- A dot is a filled circle: radius 1.5 for punctuation (`circle-info`), 1 to 1.25 in groups (`calendar-days`), 2 or more
+  when the dots are the icon (`dots-horizontal`) or the source of a wave (`live`). A dot is never a tiny ring, which would open at a thin stroke.
 
-`createLucideIcon` puts `strokeWidth` on the root `<svg>`, and the build removes the `stroke-width` of the children, so
-the prop and the `--icon-stroke` token reach every line. Filled icons have no stroke, so neither changes them.
+`createLucideIcon` puts `strokeWidth` on the root `<svg>`, a little more of it for the waves, and the build removes the
+`stroke-width` of the children, so the prop and the `--icon-stroke` token reach every line. Filled icons have no stroke, so neither changes them.
 
 ## Keylines
 
 Shapes that look the same size are not the same size: a square looks bigger than a circle of the same width. Each basic
 shape has its own box, measured to the outside of the pen.
 
-| Shape     | Compose | SF Symbols  | Examples                                        |
-| --------- | ------- | ----------- | ----------------------------------------------- |
-| Circle    | 20      | 20          | `check-circle-2`, `clock`, `globe`              |
-| Square    | 18      | 18          | `square-check`, `calendar-1`, `package`         |
-| Tall      | 16 × 20 | 16.4 × 21   | `file-text`, `bookmark`, `phone-dynamic-island` |
-| Wide      | 20 × 16 | 23 × 18     | `email-3`, `credit-card-1`, `folder-1`          |
-| Bare mark | 16      | 15.6 – 16.8 | `checkmark-1`, `cross-large`, `plus-medium`     |
+| Shape     | Compose | SF Symbols  | Examples                              |
+| --------- | ------- | ----------- | ------------------------------------- |
+| Circle    | 20      | 20          | `circle-check`, `clock`, `globe`      |
+| Square    | 18      | 18          | `square-check`, `calendar`, `package` |
+| Tall      | 16 × 20 | 16.4 × 21   | `file-text`, `bookmark`, `smartphone` |
+| Wide      | 20 × 16 | 23 × 18     | `email`, `credit-card`, `folder`      |
+| Bare mark | 16      | 15.6 – 16.8 | `checkmark`, `cross`, `plus`          |
 
 Circle, square, tall and mark follow SF Symbols, so a Compose icon beside an Apple one looks the same size. **Wide
 doesn't, on purpose.** SF Symbols sets its icons in lines of text, where a wide icon takes a wide space. Compose sets
@@ -77,43 +81,43 @@ No icon is larger than 22 units, and all ink is at least 1 unit from the edge (*
 
 The same part is the same drawing everywhere it appears, so a tick in a circle and a tick on a calendar are one tick.
 
-| Part                                 | Drawing                                                                                                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Corner of a container                | Radius 3 at the centre of the line. Every card, window, page, package and folder                                                                                         |
-| Tick, cross, plus, minus             | `checkmark-1`, `cross-large`, `plus-medium` and `minus-medium`, at one of three sizes: alone (14 units between ends), inside a container (6 to 8), as a badge (4.5 to 6) |
-| Arrowhead and chevron                | Two straight lines at 90° that meet in the pen's own round join. Never curved, never filled                                                                              |
-| Folded corner                        | `file-*` has one, because it is a file on disk. `page-*` has none, because it is a document in the app                                                                   |
-| Person                               | A head of radius 3.5 above open shoulders                                                                                                                                |
-| Lock, shield, pencil, magnifier, ban | One drawing each as the icon, and one smaller drawing as the badge                                                                                                       |
-| Sparkle                              | Four points with drawn-in sides. It means "made or done by a model", and nothing else                                                                                    |
-| Letters and figures                  | Drawn with the pen. No outlines from a font                                                                                                                              |
+| Part                                 | Drawing                                                                                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Corner of a container                | Radius 3 at the centre of the line. Every card, window, page, package and folder                                                                   |
+| Tick, cross, plus, minus             | `checkmark`, `cross`, `plus` and `minus`, at one of three sizes: alone (14 units between ends), inside a container (6 to 8), as a badge (4.5 to 6) |
+| Arrowhead and chevron                | Two straight lines at 90° that meet in the pen's own round join. Never curved, never filled                                                        |
+| Folded corner                        | `file-*` has one, because it is a file on disk. `page-*` has none, because it is a document in the app                                             |
+| Person                               | A head of radius 3.5 above open shoulders                                                                                                          |
+| Lock, shield, pencil, magnifier, ban | One drawing each as the icon, and one smaller drawing as the badge                                                                                 |
+| Sparkle                              | Four points with drawn-in sides. It means "made or done by a model", and nothing else                                                              |
+| Letters and figures                  | Drawn with the pen. No outlines from a font                                                                                                        |
 
 ## Badges
 
 A badge says what happens to an object: `calendar-add`, `folder-shared`, `package-security`.
 
 - It sits at the lower right, centred on 18, 18. The object opens there to make room and doesn't move, so a row of
-  `folder-1`, `folder-add-right` and `folder-delete` holds still.
+  `folder`, `folder-add` and `folder-delete` holds still.
 - It is the shared part at badge size. There are no badge-only symbols.
 - A settings gear is the only solid badge, because its teeth close up as a line.
 
 ## Slashes
 
-"Off" is a line from 3, 3 to 21, 21 over the icon: `bell-2-off`, `eye-slash`, `microphone-off`. Lines meet it on its lower
+"Off" is a line from 3, 3 to 21, 21 over the icon: `bell-off`, `eye-slash`, `microphone-off`. Lines meet it on its lower
 left and stop short on its upper right, so it stays clear without a halo.
 
 ## Filled icons
 
-There are 140. Filled is for a state that lasts (saved, liked, selected), for severity (success, error, warning), for
+There are 138. Filled is for a state that lasts (saved, liked, selected), for severity (success, error, warning), for
 playback, and for the current destination in a navigation bar. An action is always a line icon, so a filled icon always
 says something is so, not that something can be done.
 
 - **Same outline, same size.** The two swap in place without a jump (**checked**: within 1 unit).
 - **A line inside the outline becomes a gap as wide as the pen.** If the line reaches the edge, the gap runs out through
-  the edge: the shelf of `server-1` and the lid of `trash-can` cut the shape in two.
+  the edge: the shelf of `database` and the lid of `trash-can` cut the shape in two.
 - **Parts that touch stay apart.** The clapper of a bell and its body keep a gap between them.
 - **A line that only sticks out joins the body,** such as the rings of a calendar.
-- **A hole is only for a hole.** The pupil of `eye-open` and the lens of `camera-1` are solid inside a ring-shaped gap, as an eye is.
+- **A hole is only for a hole.** The pupil of `eye-open` and the lens of `camera` are solid inside a ring-shaped gap, as an eye is.
 
 If a filled drawing can't be told apart from its line icon, as with `history`, or loses what makes it recognisable, as
 with `brain` or `rocket`, there is no filled icon. Use colour or a label for the state.
@@ -122,20 +126,30 @@ with `brain` or `rocket`, there is no filled icon. Use colour or a label for the
 
 `icons-data/_concepts.json` answers "which icon for X", and gives one icon for each concept. These are the choices that had more than one good answer:
 
-| Concept  | Icon                     | Why this one                                                                           |
-| -------- | ------------------------ | -------------------------------------------------------------------------------------- |
-| Confirm  | `checkmark-1`            | A plain tick with a long arm, the closest to `checkmark` on iOS and macOS              |
-| Close    | `cross-large`            | As large as the tick, because the two often swap                                       |
-| Warning  | `exclamation-triangle`   | The only triangle. An error is a circle with a cross, so the two differ without colour |
-| Settings | `settings-gear-2`        | Its teeth stay open at 16px                                                            |
-| Copy     | `square-behind-square-1` | Two objects, not a clipboard. `clipboard` is paste                                     |
-| Edit     | `pencil`                 | `edit-big` is for "compose something new"                                              |
-| Delete   | `trash-can`              | `archive-1` is for what comes back, and `trash-permanently` for what doesn't           |
-| Home     | `home-roof-door`         | The door tells it from `shift`, which has the same outline                             |
-| Agent    | `robot`                  | `sparkle` marks what a model made. `agent` is an agent with others under it            |
-| Person   | `people`                 | `group-1` is two people, and `team` is three                                           |
+| Concept  | Icon             | Why this one                                                                           |
+| -------- | ---------------- | -------------------------------------------------------------------------------------- |
+| Confirm  | `checkmark`      | A plain tick with a long arm, the closest to `checkmark` on iOS and macOS              |
+| Close    | `cross`          | As large as the tick, because the two often swap                                       |
+| Warning  | `triangle-alert` | The only triangle. An error is a circle with a cross, so the two differ without colour |
+| Settings | `settings-gear`  | Its teeth stay open at 16px                                                            |
+| Copy     | `copy`           | Two objects, not a clipboard. `clipboard` is paste                                     |
+| Edit     | `pencil`         | `square-pencil` is for "compose something new"                                         |
+| Delete   | `trash-can`      | `archive` is for what comes back, and `trash-permanently` for what doesn't             |
+| Home     | `home`           | The door tells it from `shift`, which has the same outline                             |
+| Agent    | `robot`          | `sparkle` marks what a model made. `agent` is an agent with others under it            |
+| Person   | `people`         | `group` is two people, and `team` is three                                             |
 
-Names are the ones from Blode Icons. `_successors.json` maps every Blode name that Compose doesn't carry to the icon that takes its place.
+## Names
+
+A name says what the icon shows, in one or two words: `magnifying-glass`, `trash-can`, `calendar-add`.
+
+- **No size, weight or version** (**checked**). `size` and `weight` are props, so there is a `cross` and no `cross-large`,
+  and a `bell` and no `bell-2`. When a drawing came in several sizes, the one that reads best at 16px stayed.
+- **A number only for what the icon shows:** `h1`, `columns-3`, `progress-25`, `rewind-15s`.
+- **No two icons look the same** (**checked**), a line icon and its filled one included.
+- **A name never means something else in Lucide.** `cross` closes things here, so Lucide's first-aid `Cross` isn't an alias.
+
+Most names come from Blode Icons. `_successors.json` maps every Blode name that Compose doesn't carry to the icon that takes its place.
 
 ## With the typefaces
 

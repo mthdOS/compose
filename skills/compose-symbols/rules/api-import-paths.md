@@ -28,6 +28,7 @@ import AirplaneIcon from "@compose/symbols/icons/airplane";
 Use these import rules:
 
 - Root entrypoint for named icon exports and type exports
+- `@compose/symbols/unicode` for named icons, and the root for the same names as SVGs
 - `@compose/symbols/icons/<kebab-name>` for per-icon default imports only
 - `@compose/symbols/dynamic` for `DynamicIcon`
 - `@compose/symbols/dynamicIconImports` only when the raw generated map is required

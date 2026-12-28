@@ -1,0 +1,17 @@
+{
+  "icon": "sidebar-left",
+  "category": "Arrange",
+  "tags": [
+    "panel",
+    "navigation",
+    "menu",
+    "drawer",
+    "layout",
+    "list",
+    "window",
+    "floating-window",
+    "overlay",
+    "detached",
+    "grid"
+  ]
+}

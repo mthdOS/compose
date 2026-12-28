@@ -21,7 +21,7 @@
         "general"
       ],
       "icons": [
-        "checkmark-1"
+        "checkmark"
       ]
     },
     {
@@ -32,7 +32,7 @@
         "general"
       ],
       "icons": [
-        "double-checkmark-1"
+        "double-checkmark"
       ]
     },
     {
@@ -46,7 +46,7 @@
         "general"
       ],
       "icons": [
-        "cross-large"
+        "cross"
       ]
     },
     {
@@ -60,7 +60,7 @@
         "general"
       ],
       "icons": [
-        "plus-medium"
+        "plus"
       ]
     },
     {
@@ -72,7 +72,7 @@
         "general"
       ],
       "icons": [
-        "minus-medium"
+        "minus"
       ]
     },
     {
@@ -87,9 +87,9 @@
         "general"
       ],
       "icons": [
-        "check-circle-2",
+        "circle-check",
         "circle-x",
-        "circle-ban-sign"
+        "circle-ban"
       ]
     },
     {
@@ -118,7 +118,7 @@
         "square-check",
         "square-minus",
         "square-plus",
-        "square-placeholder"
+        "square"
       ]
     },
     {
@@ -136,7 +136,7 @@
         "star-half",
         "thumbs-up",
         "thumbs-down",
-        "emoji-add-reaction",
+        "add-reaction",
         "emoji-smile",
         "emoji-neutral",
         "emoji-sad"
@@ -155,9 +155,9 @@
       ],
       "icons": [
         "circle-info",
-        "circle-questionmark",
-        "exclamation-circle",
-        "exclamation-triangle"
+        "circle-question",
+        "circle-alert",
+        "triangle-alert"
       ]
     },
     {
@@ -185,7 +185,7 @@
         "progress-25",
         "progress-50",
         "progress-75",
-        "form-circle"
+        "circle"
       ]
     },
     {
@@ -196,10 +196,10 @@
         "general"
       ],
       "icons": [
-        "bell-2",
-        "bell-2-active",
-        "bell-2-off",
-        "bell-2-snooze"
+        "bell",
+        "bell-active",
+        "bell-off",
+        "bell-snooze"
       ]
     },
     {
@@ -211,7 +211,7 @@
         "general"
       ],
       "icons": [
-        "flag-1",
+        "flag",
         "siren",
         "wip",
         "traffic-cone"
@@ -225,8 +225,8 @@
         "general"
       ],
       "icons": [
-        "subscription-tick-2",
-        "subscription-star"
+        "badge-check",
+        "badge-star"
       ]
     },
     {
@@ -300,8 +300,8 @@
         "general"
       ],
       "icons": [
-        "chevron-grabber-vertical",
-        "chevron-grabber-vertical-toward"
+        "chevrons-up-down",
+        "chevrons-down-up"
       ]
     },
     {
@@ -313,10 +313,10 @@
         "general"
       ],
       "icons": [
-        "chevron-triangle-up-medium",
-        "chevron-triangle-right-medium",
-        "chevron-triangle-down-medium",
-        "chevron-triangle-left-medium"
+        "caret-up",
+        "caret-right",
+        "caret-down",
+        "caret-left"
       ]
     },
     {
@@ -356,8 +356,8 @@
         "general"
       ],
       "icons": [
-        "arrow-corner-down-left",
-        "arrow-corner-down-right"
+        "corner-down-left",
+        "corner-down-right"
       ]
     },
     {
@@ -370,8 +370,8 @@
         "general"
       ],
       "icons": [
-        "square-arrow-top-right-2",
-        "square-arrow-in-top-left"
+        "square-arrow-out",
+        "square-arrow-in"
       ]
     },
     {
@@ -386,9 +386,9 @@
       "icons": [
         "bars-three",
         "bars-two",
-        "dot-grid-1x3-horizontal",
-        "dot-grid-1x3-vertical",
-        "dot-grid-3x3"
+        "dots-horizontal",
+        "dots-vertical",
+        "dot-grid"
       ]
     },
     {
@@ -401,9 +401,9 @@
         "general"
       ],
       "icons": [
-        "home-roof-door",
-        "compass-round",
-        "direction-1",
+        "home",
+        "compass",
+        "direction",
         "apps"
       ]
     },
@@ -443,10 +443,10 @@
         "general"
       ],
       "icons": [
-        "dot-grid-2x3-vertical",
-        "arrow-up-down-left-right",
+        "drag-handle",
+        "move",
         "reorder",
-        "hand-5-finger"
+        "hand"
       ]
     },
     {
@@ -472,8 +472,8 @@
       "icons": [
         "arrow-expand-hor",
         "arrow-expand-ver",
-        "expand-45",
-        "minimize-45",
+        "expand",
+        "shrink",
         "textarea-drag"
       ]
     },
@@ -486,7 +486,7 @@
       ],
       "icons": [
         "full-screen",
-        "downsize"
+        "exit-full-screen"
       ]
     },
     {
@@ -525,10 +525,10 @@
         "general"
       ],
       "icons": [
-        "sidebar-simple-left-wide",
-        "sidebar-simple-right-wide",
-        "sidebar-hidden-left-wide",
-        "sidebar-hidden-right-wide",
+        "sidebar-left",
+        "sidebar-right",
+        "sidebar-left-hidden",
+        "sidebar-right-hidden",
         "layout-align-bottom",
         "layout-bottom"
       ]
@@ -543,10 +543,10 @@
         "general"
       ],
       "icons": [
-        "column-wide",
-        "columns-3-wide",
-        "column-wide-half",
-        "layout-grid-3",
+        "columns",
+        "columns-3",
+        "rows",
+        "layout-grid",
         "layout-dashboard"
       ]
     },
@@ -560,10 +560,10 @@
       ],
       "icons": [
         "table",
-        "column-wide-add",
-        "column-wide-remove",
-        "column-wide-half-add",
-        "column-wide-half-remove"
+        "column-add",
+        "column-remove",
+        "row-add",
+        "row-remove"
       ]
     },
     {
@@ -578,7 +578,7 @@
         "kanban-view",
         "layers-three",
         "layers-behind",
-        "slides-wide"
+        "slides"
       ]
     },
     {
@@ -589,8 +589,8 @@
         "general"
       ],
       "icons": [
-        "boolean-group-union",
-        "square-placeholder-dashed"
+        "boolean-union",
+        "square-dashed"
       ]
     },
     {
@@ -602,12 +602,12 @@
         "general"
       ],
       "icons": [
-        "horizontal-alignment-top",
-        "horizontal-alignment-center",
-        "horizontal-alignment-bottom",
-        "vertical-alignment-left",
-        "vertical-alignment-center",
-        "vertical-alignment-right"
+        "align-objects-top",
+        "align-objects-middle",
+        "align-objects-bottom",
+        "align-objects-left",
+        "align-objects-center",
+        "align-objects-right"
       ]
     },
     {
@@ -647,8 +647,8 @@
         "general"
       ],
       "icons": [
-        "page-text-search",
-        "search-intelligence",
+        "page-search",
+        "search-sparkle",
         "deep-search"
       ]
     },
@@ -661,12 +661,12 @@
         "general"
       ],
       "icons": [
-        "filter-1",
-        "filter-2",
-        "filter-asc",
-        "filter-desc",
-        "filter-ascending",
-        "filter-descending"
+        "filter",
+        "filter-lines",
+        "sort-ascending",
+        "sort-descending",
+        "sort-a-z",
+        "sort-z-a"
       ]
     },
     {
@@ -679,9 +679,9 @@
         "general"
       ],
       "icons": [
-        "settings-gear-2",
-        "settings-slider-hor",
-        "settings-toggle-1"
+        "settings-gear",
+        "sliders",
+        "toggle"
       ]
     },
     {
@@ -707,8 +707,8 @@
         "general"
       ],
       "icons": [
-        "square-behind-square-1",
-        "scissors-1",
+        "copy",
+        "scissors",
         "clipboard"
       ]
     },
@@ -723,7 +723,7 @@
       ],
       "icons": [
         "pencil",
-        "edit-big",
+        "square-pencil",
         "text-edit",
         "signature"
       ]
@@ -753,7 +753,7 @@
         "general"
       ],
       "icons": [
-        "archive-1",
+        "archive",
         "unarchive"
       ]
     },
@@ -780,10 +780,10 @@
         "general"
       ],
       "icons": [
-        "arrow-rotate-clockwise",
-        "arrow-rotate-counter-clockwise",
-        "arrow-rotate-right-left",
-        "arrows-repeat-right-left"
+        "rotate-right",
+        "rotate-left",
+        "refresh",
+        "arrows-repeat"
       ]
     },
     {
@@ -795,11 +795,11 @@
         "general"
       ],
       "icons": [
-        "share-os",
         "share",
+        "share-nodes",
         "arrow-share-right",
         "arrow-share-left",
-        "paper-plane-top-right"
+        "paper-plane"
       ]
     },
     {
@@ -815,7 +815,7 @@
         "arrow-inbox",
         "arrow-out-of-box",
         "import",
-        "floppy-disk-1"
+        "floppy-disk"
       ]
     },
     {
@@ -828,9 +828,9 @@
         "general"
       ],
       "icons": [
-        "chain-link-1",
-        "broken-chain-link-1",
-        "paperclip-1"
+        "chain-link",
+        "broken-chain-link",
+        "paperclip"
       ]
     },
     {
@@ -932,11 +932,11 @@
         "general"
       ],
       "icons": [
-        "cursor-1",
+        "cursor",
         "cursor-click",
         "pointer",
         "touch",
-        "mouse-classic"
+        "mouse"
       ]
     },
     {
@@ -1001,7 +1001,7 @@
         "h2",
         "h3",
         "paragraph",
-        "text-1",
+        "text",
         "text-size",
         "title-case"
       ]
@@ -1062,7 +1062,7 @@
         "general"
       ],
       "icons": [
-        "open-quote-2",
+        "quote",
         "math-scientific",
         "subscript",
         "superscript"
@@ -1107,7 +1107,7 @@
       ],
       "icons": [
         "page-text",
-        "blank-page-portrait",
+        "blank-page",
         "book",
         "books",
         "book-open",
@@ -1146,8 +1146,8 @@
         "file-bend",
         "file-text",
         "files",
-        "file-arrow-left-in",
-        "file-arrow-right-out",
+        "file-import",
+        "file-export",
         "file-lock",
         "file-chart",
         "file-zip",
@@ -1167,10 +1167,10 @@
         "general"
       ],
       "icons": [
-        "folder-1",
+        "folder",
         "folder-open",
         "folders",
-        "folder-add-right",
+        "folder-add",
         "folder-delete",
         "folder-edit",
         "folder-link",
@@ -1189,7 +1189,7 @@
         "general"
       ],
       "icons": [
-        "note-1",
+        "note",
         "notebook",
         "library",
         "note-text",
@@ -1235,7 +1235,7 @@
         "general"
       ],
       "icons": [
-        "numbers-123",
+        "numbers",
         "letter-a-square"
       ]
     },
@@ -1264,8 +1264,8 @@
       ],
       "icons": [
         "sparkle",
-        "sparkles-soft",
-        "magic-wand-2",
+        "sparkles",
+        "magic-wand",
         "image-sparkle",
         "file-sparkle",
         "bubble-sparkle",
@@ -1283,7 +1283,7 @@
       "icons": [
         "brain",
         "thinking-bubble",
-        "light-bulb-simple",
+        "light-bulb",
         "concise"
       ]
     },
@@ -1327,7 +1327,7 @@
         "factory"
       ],
       "icons": [
-        "raising-hand-5-finger",
+        "raised-hand",
         "judge-gavel"
       ]
     },
@@ -1339,7 +1339,7 @@
         "general"
       ],
       "icons": [
-        "voice-1",
+        "voice",
         "speech-to-text",
         "text-to-speech"
       ]
@@ -1352,9 +1352,9 @@
         "general"
       ],
       "icons": [
-        "prompt-text-to-image",
-        "prompt-text-to-video",
-        "rewrite-2"
+        "text-to-image",
+        "text-to-video",
+        "rewrite"
       ]
     },
     {
@@ -1369,10 +1369,9 @@
       ],
       "icons": [
         "code",
-        "code-large",
-        "brackets-2",
+        "braces",
         "code-lines",
-        "brackets-1"
+        "brackets"
       ]
     },
     {
@@ -1384,8 +1383,7 @@
         "general"
       ],
       "icons": [
-        "console",
-        "console-simple"
+        "console"
       ]
     },
     {
@@ -1404,8 +1402,8 @@
         "merge-conflict",
         "fork-code",
         "changes",
-        "difference-modified",
-        "difference-ignored"
+        "diff-modified",
+        "diff-ignored"
       ]
     },
     {
@@ -1420,7 +1418,7 @@
         "components",
         "blocks",
         "variables",
-        "threed-box-top"
+        "cube"
       ]
     },
     {
@@ -1435,10 +1433,10 @@
         "api-connection",
         "webhooks",
         "integrations",
-        "plugin-1",
+        "plugin",
         "puzzle",
         "hook",
-        "connectors-2"
+        "connectors"
       ]
     },
     {
@@ -1482,11 +1480,11 @@
         "globe",
         "website",
         "window",
-        "window-square-plus",
-        "window-square-delete",
+        "window-plus",
+        "window-delete",
         "browser-tabs",
-        "window-square-locked",
-        "window-square-security"
+        "window-locked",
+        "window-security"
       ]
     },
     {
@@ -1547,7 +1545,7 @@
         "factory"
       ],
       "icons": [
-        "calendar-clock-4",
+        "calendar-clock",
         "calendar-repeat",
         "send-later",
         "ongoing",
@@ -1576,7 +1574,7 @@
       ],
       "icons": [
         "power-plant",
-        "construction-helmet",
+        "hard-hat",
         "package-delivery",
         "truck"
       ]
@@ -1591,10 +1589,9 @@
       ],
       "icons": [
         "server",
-        "server-1",
+        "database",
         "storage",
-        "chip-simple",
-        "processor"
+        "chip"
       ]
     },
     {
@@ -1624,10 +1621,10 @@
         "general"
       ],
       "icons": [
-        "trending-1",
+        "activity",
         "radar",
         "signal-tower",
-        "live-full",
+        "live",
         "heart-beat",
         "analytics"
       ]
@@ -1640,17 +1637,17 @@
         "general"
       ],
       "icons": [
-        "chart-7",
-        "line-chart-1",
-        "line-chart-2",
-        "pie-chart-1",
+        "bar-chart-horizontal",
+        "bar-chart",
+        "poll",
+        "pie-chart",
         "point-chart",
-        "stacked-bar-chart-2",
+        "stacked-bar-chart",
         "sankey-chart",
         "chart-waterfall",
-        "trending-5",
+        "line-chart",
         "combo-chart-axis",
-        "line-chart-3"
+        "signal-bars"
       ]
     },
     {
@@ -1661,8 +1658,8 @@
         "general"
       ],
       "icons": [
-        "trending-3",
-        "trending-6",
+        "trending-up",
+        "trending-down",
         "leaderboard",
         "initiatives",
         "plan"
@@ -1679,9 +1676,9 @@
       "icons": [
         "lock",
         "unlocked",
-        "key-2",
+        "key",
         "passkeys",
-        "finger-print-1",
+        "fingerprint",
         "face-id"
       ]
     },
@@ -1729,7 +1726,7 @@
         "general"
       ],
       "icons": [
-        "calendar-1",
+        "calendar",
         "calendar-days",
         "calendar-add",
         "calendar-remove",
@@ -1761,7 +1758,7 @@
         "general"
       ],
       "icons": [
-        "bubble-3",
+        "chat-bubble",
         "chat-bubbles"
       ]
     },
@@ -1775,7 +1772,7 @@
         "general"
       ],
       "icons": [
-        "bubble-wide",
+        "bubble",
         "bubble-text",
         "bubble-plus",
         "bubble-check",
@@ -1784,7 +1781,7 @@
         "bubble-alert",
         "bubble-quotes",
         "bubble-dots",
-        "bubble-wide-notification"
+        "bubble-unread"
       ]
     },
     {
@@ -1796,14 +1793,14 @@
         "general"
       ],
       "icons": [
-        "email-3",
-        "email-2-plus",
-        "email-2-unread",
-        "email-2-check",
-        "email-2-incoming",
+        "email",
+        "email-plus",
+        "email-unread",
+        "email-check",
+        "email-incoming",
         "invite",
-        "email-2-block",
-        "email-2-remove",
+        "email-block",
+        "email-remove",
         "mailbox"
       ]
     },
@@ -1872,7 +1869,7 @@
         "general"
       ],
       "icons": [
-        "group-1",
+        "group",
         "team",
         "handshake"
       ]
@@ -1904,7 +1901,7 @@
         "general"
       ],
       "icons": [
-        "images-1",
+        "image",
         "add-image",
         "multi-media",
         "crop"
@@ -1917,8 +1914,8 @@
         "general"
       ],
       "icons": [
-        "camera-1",
-        "camera-off-1",
+        "camera",
+        "camera-off",
         "video",
         "video-off",
         "video-clip",
@@ -1985,7 +1982,7 @@
       ],
       "icons": [
         "headphones",
-        "podcast-1",
+        "podcast",
         "playlist",
         "audio",
         "microphone",
@@ -2002,7 +1999,7 @@
       "icons": [
         "volume-full",
         "volume-half",
-        "volume-minimum",
+        "volume-low",
         "volume-off"
       ]
     },
@@ -2017,7 +2014,7 @@
         "color-palette",
         "color-swatch",
         "eyedropper",
-        "circle-half-fill",
+        "circle-half",
         "sun",
         "moon"
       ]
@@ -2060,8 +2057,8 @@
         "sapling"
       ],
       "icons": [
-        "write-2",
-        "paint-bucket-drop",
+        "pen-nib",
+        "paint-bucket",
         "draw"
       ]
     },
@@ -2074,8 +2071,8 @@
         "general"
       ],
       "icons": [
-        "form-rectangle",
-        "forms-circle-square"
+        "rectangle",
+        "shapes"
       ]
     },
     {
@@ -2088,12 +2085,12 @@
         "general"
       ],
       "icons": [
-        "phone-dynamic-island",
+        "smartphone",
         "tablet",
         "macbook",
         "studio-display",
-        "devices-2",
-        "smartwatch-1",
+        "devices",
+        "smartwatch",
         "television"
       ]
     },
@@ -2119,15 +2116,15 @@
       ],
       "icons": [
         "battery-full",
-        "battery-medium",
+        "battery-half",
         "battery-low",
         "battery-loading",
-        "wifi-full",
+        "wifi",
         "wifi-weak",
         "wifi-no-signal",
         "bluetooth",
         "battery-empty",
-        "nfc-1"
+        "nfc"
       ]
     },
     {
@@ -2149,12 +2146,12 @@
         "general"
       ],
       "icons": [
-        "credit-card-1",
+        "credit-card",
         "credit-card-add",
-        "wallet-1",
+        "wallet",
         "coin-dollar",
         "coins",
-        "banknote-1",
+        "banknote",
         "piggy-bank",
         "bank",
         "coin-stack",
@@ -2171,12 +2168,12 @@
         "general"
       ],
       "icons": [
-        "basket-1",
+        "basket",
         "add-to-basket",
         "remove-from-basket",
-        "shopping-bag-1",
+        "shopping-bag",
         "tag",
-        "gift-1",
+        "gift",
         "ticket"
       ]
     },
@@ -2201,7 +2198,7 @@
       ],
       "icons": [
         "buildings",
-        "store-1",
+        "store",
         "school"
       ]
     },
@@ -2213,9 +2210,9 @@
       ],
       "icons": [
         "airplane",
-        "car-front-view",
+        "car",
         "bus",
-        "train-front-view",
+        "train",
         "bike",
         "suitcase",
         "boat",
@@ -2242,7 +2239,7 @@
         "thermostat",
         "sunrise",
         "sunset",
-        "umbrella-security",
+        "umbrella",
         "moon-star"
       ]
     },
@@ -2261,7 +2258,7 @@
         "crown",
         "celebrate",
         "diamond",
-        "fire-1",
+        "fire",
         "growth",
         "tree",
         "pets",

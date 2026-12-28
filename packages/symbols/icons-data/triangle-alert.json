@@ -1,0 +1,11 @@
+{
+  "icon": "triangle-alert",
+  "category": "Status",
+  "tags": [
+    "error",
+    "warning",
+    "alert",
+    "attention",
+    "coution"
+  ]
+}

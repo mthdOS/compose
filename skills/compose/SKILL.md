@@ -8,7 +8,7 @@ description: Builds interfaces with Compose, the design system in @mthd/compose 
 Compose has React primitives on Base UI and Tailwind 4. The package has two names:
 
 - `@mthd/compose` is the one on npm. Use it in every app outside the Compose repository.
-- `@compose/ui` is the same code inside that repository. The `@compose` packages are not on npm.
+- `@compose/ui` is the same code inside that repository. The `@compose` scope on npm belongs to someone else.
 
 ## Find a primitive
 
@@ -49,7 +49,8 @@ npm install @mthd/compose
 import { Button } from "@mthd/compose";
 ```
 
-There is no icon package. Use the app's own React icons, or `lucide-react` if it has none.
+For icons, use the set the app has. If it has none, run `npm install @mthd/symbols` and import from
+`@mthd/symbols/unicode`. The styles above load their font. Find one at <https://compose.method.computer/symbols.md>.
 
 ### Inside the Compose repository
 
@@ -74,8 +75,8 @@ The `@source` path is relative to the stylesheet. If components render with no s
 ## Rules
 
 - From npm, import from `@mthd/compose` or a primitive's own path, such as `@mthd/compose/button`. In the repository,
-  the path is `@compose/ui/components/button`, and there is no root import. Icons come from `@compose/symbols`, which has
-  its own skill, `compose-symbols`.
+  the path is `@compose/ui/components/button`, and there is no root import. Icons come from `@compose/symbols/unicode`, which
+  has its own skill, `compose-symbols`.
 - Use tokens for colour, radius, shadow and motion: `bg-card`, `text-muted-foreground`, `rounded-lg`,
   `shadow-popup`, `duration-(--duration-control)`. Don't write a hex value.
 - Pick a variant or size before overriding with `className`.

@@ -80,7 +80,9 @@ const STROKE_NONE_RE = /\sstroke="none"/;
 const HAS_STROKE_RE = /\sstroke="/;
 const ROOT_STROKED_RE = /\sstroke="(?!none)/;
 const SVG_OPEN_TAG_RE = /<svg\b([^>]*)>/;
-const BASE_STROKE_WIDTH = "2";
+/** The pens an icon can be drawn with: 2, or a heavier one for waves with nothing around them. */
+const PENS = new Set(["2", "2.5", "3"]);
+const WRAPPED_RE = /createLucideIcon\('(\w+)', ForwardRef\)/;
 
 /**
  * Let the svg-level `strokeWidth` prop reach the artwork.
@@ -90,19 +92,9 @@ const BASE_STROKE_WIDTH = "2";
  * prop `createLucideIcon` puts on the root is dead on arrival. Removing the
  * child attributes lets it inherit.
  *
- * The strip is per icon and all-or-nothing, never per attribute. Some icons
- * thin an interior stroke below the 2px base so it does not clog beside a
- * container (see DESIGN.md, "the 1.8 tier"). Stripping the 2s while leaving a
- * hardcoded 1.8 behind would, at `strokeWidth={1}`, render the thinned stroke
- * *thicker* than the one it was thinning — inverting the optical adjustment.
- *
- * So an icon is only stripped when every stroked child agrees on one width and
- * that width is the 2px base:
- *  - disagreeing widths: an optical adjustment, left hardcoded.
- *  - a stroked child with no width of its own: it already tracks the prop, so
- *    the icon's widths disagree the moment the prop moves off 2.
- *  - a uniform width that is not 2: the whole icon is drawn off-base, and
- *    stripping would retune it at default props.
+ * An icon has one pen (scripts/icons/validate.mts checks it), so every stroked
+ * child agrees on one width. When that width is not 2, the wrapper is told, and
+ * keeps the icon heavier than the prop.
  */
 function stripUniformChildStrokeWidth(code: string): string {
   const rootMatch = code.match(SVG_OPEN_TAG_RE);
@@ -114,7 +106,8 @@ function stripUniformChildStrokeWidth(code: string): string {
   const children = code.slice(childrenStart);
 
   const widths = new Set([...children.matchAll(STROKE_WIDTH_ATTR_RE)].map((m) => m[1]));
-  if (widths.size !== 1 || !widths.has(BASE_STROKE_WIDTH)) {
+  const [pen] = widths;
+  if (widths.size !== 1 || !PENS.has(pen)) {
     return code;
   }
 
@@ -128,7 +121,10 @@ function stripUniformChildStrokeWidth(code: string): string {
     }
   }
 
-  return code.slice(0, childrenStart) + children.replaceAll(STROKE_WIDTH_ATTR_RE, "");
+  const stripped = code.slice(0, childrenStart) + children.replaceAll(STROKE_WIDTH_ATTR_RE, "");
+  return pen === "2"
+    ? stripped
+    : stripped.replace(WRAPPED_RE, `createLucideIcon('$1', ForwardRef, ${pen})`);
 }
 
 function toComponentName(str: string): string {
@@ -211,15 +207,24 @@ export type LucideIcon = ForwardRefExoticComponent<
     `import * as React from 'react'
 import type { LucideIcon, LucideProps } from './lucide-types'
 
+/** The pen of the font's heaviest weight, where every icon has the same one. */
+const HEAVIEST = 3.82
+
+/** The width of a pen that is \`own\` when the others are 2. The two meet at the heaviest. */
+const heavier = (width: number, own: number) =>
+  Math.max(width, own + ((width - 2) * (HEAVIEST - own)) / (HEAVIEST - 2))
+
 /**
  * Wraps an icon component so it accepts lucide-compatible props
  * (size, color, strokeWidth, absoluteStrokeWidth) and supports forwardRef.
+ * \`own\` is the width the icon is drawn with when \`strokeWidth\` is 2.
  */
 export function createLucideIcon(
   name: string,
   IconComponent: React.ForwardRefExoticComponent<
     React.SVGProps<SVGSVGElement> & React.RefAttributes<SVGSVGElement>
   >,
+  own = 2,
 ): LucideIcon {
   const WrappedIcon = React.forwardRef<SVGSVGElement, LucideProps>(
     (
@@ -234,13 +239,12 @@ export function createLucideIcon(
     ) => {
       const numericSize = Number(size)
       const numericStroke = Number(strokeWidth)
+      const isNumber = Number.isFinite(numericStroke)
+      const pen = isNumber && own !== 2 ? heavier(numericStroke, own) : strokeWidth
       const calculatedStrokeWidth =
-        absoluteStrokeWidth &&
-        Number.isFinite(numericSize) &&
-        numericSize > 0 &&
-        Number.isFinite(numericStroke)
-          ? (numericStroke * 24) / numericSize
-          : strokeWidth
+        absoluteStrokeWidth && Number.isFinite(numericSize) && numericSize > 0 && isNumber
+          ? (Number(pen) * 24) / numericSize
+          : pen
 
       return React.createElement(IconComponent, {
         ref,
@@ -255,6 +259,79 @@ export function createLucideIcon(
 
   WrappedIcon.displayName = name
   return WrappedIcon
+}
+`,
+  );
+
+  fs.writeFileSync(
+    path.join(srcDir, "create-glyph.ts"),
+    `import * as React from 'react'
+
+/** The size of 1em on the 24 grid, and where the text's baseline sits on it: both follow from the font. */
+const EM = 20
+const BASELINE = 19.08
+
+export interface GlyphProps extends Omit<React.SVGProps<SVGSVGElement>, 'ref' | 'strokeWidth'> {
+  /** Sets both width and height. Default: 24 */
+  size?: string | number
+  /** Thickness of the lines, from 100 to 950. Default: the weight of the text around the icon. */
+  weight?: string | number
+}
+
+export type GlyphIcon = React.ForwardRefExoticComponent<
+  GlyphProps & React.RefAttributes<SVGSVGElement>
+>
+
+/**
+ * An icon set as its character in the Compose Symbols font. The \`svg\` gives the character a box, so CSS that sizes
+ * an icon sizes this one too.
+ */
+export function createGlyph(name: string, codepoint: number): GlyphIcon {
+  const Icon = React.forwardRef<SVGSVGElement, GlyphProps>(
+    ({ color = 'currentColor', size = 24, style, weight, ...rest }, ref) => {
+      const named = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined
+      return React.createElement(
+        'svg',
+        {
+          // A screen reader can't read the character, so it needs a label or is hidden.
+          'aria-hidden': named ? undefined : true,
+          color,
+          height: size,
+          ref,
+          role: named ? 'img' : undefined,
+          viewBox: '0 0 24 24',
+          width: size,
+          xmlns: 'http://www.w3.org/2000/svg',
+          ...rest,
+          style: {
+            direction: 'ltr',
+            fontFamily: '"Compose Symbols"',
+            fontStyle: 'normal',
+            fontWeight: weight,
+            letterSpacing: 0,
+            textAnchor: 'start',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            ...style,
+          },
+        },
+        React.createElement(
+          'text',
+          {
+            fill: 'currentColor',
+            fontSize: EM,
+            stroke: 'none',
+            textRendering: 'geometricPrecision',
+            y: BASELINE,
+          },
+          String.fromCodePoint(codepoint),
+        ),
+      )
+    },
+  )
+
+  Icon.displayName = name
+  return Icon
 }
 `,
   );
@@ -338,7 +415,7 @@ function generateCodepoints(): void {
     path.join(srcDir, "codepoints.ts"),
     `/**
  * The Unicode codepoint of every icon in the Compose Symbols font.
- * \`String.fromCodePoint(codepoints['checkmark-1'])\` is the character to set.
+ * \`String.fromCodePoint(codepoints['checkmark'])\` is the character to set.
  */
 export const codepoints = {
 ${lines.join("\n")}
@@ -625,7 +702,45 @@ async function generateLucideAliases(): Promise<void> {
   console.log(`Appended ${seen.size} lucide aliases to all-icons.ts`);
 }
 
-// ─── Step 3: Generate dynamicIconImports.ts ─────────────────────────
+// ─── Step 3: Generate unicode.ts ────────────────────────────────────
+/** `unicode.ts`: every name in `all-icons.ts`, drawn as a character of the font instead of as paths. */
+function generateUnicode(): void {
+  const codepoints = new Map(
+    [
+      ...fs
+        .readFileSync(path.join(srcDir, "codepoints.ts"), "utf-8")
+        .matchAll(/'([^']+)': (0x[0-9a-f]+)/g),
+    ].map(([, name, codepoint]) => [name, codepoint]),
+  );
+  const allIconsContent = fs.readFileSync(path.join(srcDir, "all-icons.ts"), "utf-8");
+  const first = new Map<string, string>();
+  const lines: string[] = [];
+  for (const [, name, file] of allIconsContent.matchAll(
+    /export \{ default as (\w+) \} from '\.\/([^']+)'/g,
+  )) {
+    const original = first.get(file);
+    if (original) {
+      lines.push(`export { ${original} as ${name} }`);
+      continue;
+    }
+    const codepoint = codepoints.get(file);
+    if (!codepoint) throw new Error(`${file} has no codepoint in codepoints.ts.`);
+    first.set(file, name);
+    lines.push(`export const ${name} = /* @__PURE__ */ createGlyph('${name}', ${codepoint})`);
+  }
+  fs.writeFileSync(
+    path.join(srcDir, "unicode.ts"),
+    `// Auto-generated by scripts/build.mts — do not edit manually.
+import { createGlyph } from './create-glyph'
+export type { GlyphIcon, GlyphProps } from './create-glyph'
+
+${lines.join("\n")}
+`,
+  );
+  console.log(`Generated unicode.ts with ${lines.length} names`);
+}
+
+// ─── Step 4: Generate dynamicIconImports.ts ─────────────────────────
 function generateDynamicImports(): void {
   const allIconsContent = fs.readFileSync(path.join(srcDir, "all-icons.ts"), "utf-8");
   const reExportRegex = /export \{ default as (\w+) \} from '\.\/([^']+)'/g;
@@ -670,6 +785,7 @@ async function main(): Promise<void> {
   generateCodepoints();
   await generateIcons();
   await generateLucideAliases();
+  generateUnicode();
   generateDynamicImports();
 
   const elapsed = ((performance.now() - t0) / 1000).toFixed(1);

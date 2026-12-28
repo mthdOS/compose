@@ -22,9 +22,9 @@ bun run stageshow    # every icon, at /symbols.html
 ## Versioning
 
 - User-facing changes to `packages/symbols` need a changeset (`bun run changeset`)
-- The package is private; there is no publish step, and it is not on npm
+- The package goes to npm as `@mthd/symbols`. `RELEASING.md` has the steps, and `bun run pack` writes it to `dist/symbols`
 
 ## Implementation Notes
 
-- `packages/symbols/scripts/build.mts` generates support files, icon components, aliases, `dynamicIconImports` and `codepoints`; `vp pack` compiles them
+- `packages/symbols/scripts/build.mts` generates support files, icon components, aliases, `unicode`, `dynamicIconImports` and `codepoints`; `vp pack` compiles them
 - Base package guidance on exports and built output, not `src/*` paths
