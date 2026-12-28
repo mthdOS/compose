@@ -58,6 +58,9 @@ scripts/            glyphs.py, which writes src/lib/glyphs.json and public/favic
    </Demo>
    ```
 
+`client:visible` starts an example when it scrolls into view. Use `client:load` when other examples on the
+page need it, as the toast page does for the one with `ToastProvider`: a link can open the page further down.
+
 The page joins the navigation, the search and the footer. Its Markdown is at `/<name>/markdown`. If the
 page uses a new component other than `Demo`, add a rule for it in `src/lib/markdown.ts`. The build fails
 until the rule exists.
