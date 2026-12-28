@@ -18,4 +18,4 @@ Use this file when repo docs, examples, or habits disagree.
 
 - If a README conflicts with generated output, prefer the generated output
 - If docs snippets conflict with `package.json` exports, prefer the exported public subpaths
-- If Lucide compatibility claims drift, prefer `scripts/lucide-mapping.ts` and the generated wrapper logic over marketing copy
+- If Lucide compatibility claims drift, prefer `scripts/lucide/mapping.ts` and the generated wrapper logic over marketing copy

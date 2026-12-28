@@ -14,7 +14,7 @@ const svgDir = path.join(ROOT, "icons-svg");
 const _dataDir = path.join(ROOT, "icons-data");
 const srcDir = path.join(ROOT, "src");
 const manifestPath = path.join(ROOT, ".cache-manifest.json");
-const mappingFile = path.join(__dirname, "lucide-mapping.ts");
+const mappingFile = path.join(__dirname, "lucide/mapping.ts");
 const ICON_SUFFIX_RE = /Icon$/;
 
 // CLI flags
@@ -512,7 +512,7 @@ async function generateLucideAliases(): Promise<void> {
     };
   });
 
-  console.log(`Found ${entries.length} mappings in lucide-mapping.ts`);
+  console.log(`Found ${entries.length} mappings in lucide/mapping.ts`);
 
   const validEntries = entries.filter((e) => e.hasMatch);
   console.log(`${validEntries.length} entries with hasMatch: true`);
@@ -620,12 +620,12 @@ async function main(): Promise<void> {
   const t0 = performance.now();
 
   // Gate: validate the SVG tree and its metadata before generating anything.
-  // validate-icons-data.mts was written, wired to an npm script, and then
+  // data/validate.mts was written, wired to an npm script, and then
   // invoked by nothing — not the build, not prepublishOnly, not lefthook — so
   // a malformed category or a duplicate tag shipped unnoticed. Running it here
   // costs milliseconds and is the only place every path to a published package
   // passes through.
-  for (const gate of ["validate-icons.mts", "validate-icons-data.mts"]) {
+  for (const gate of ["icons/validate.mts", "data/validate.mts"]) {
     execFileSync("node", [path.join(__dirname, gate)], { stdio: "inherit" });
   }
 

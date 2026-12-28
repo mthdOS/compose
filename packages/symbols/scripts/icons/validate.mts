@@ -4,13 +4,13 @@
 // name). Cosmetic issues (non-24 viewBox, stray colors) are warnings so the
 // existing brand-icon outliers don't block builds.
 //
-// Usage: node scripts/validate-icons.mts   (exit 1 on any error)
+// Usage: node scripts/icons/validate.mts   (exit 1 on any error)
 
 import fs from "node:fs";
 import path from "node:path";
 
 const __dirname = import.meta.dirname;
-const ROOT = path.join(__dirname, "..");
+const ROOT = path.join(__dirname, "../..");
 const SVG_DIR = path.join(ROOT, "icons-svg");
 
 const SLUG_RE = /^[a-z][a-z0-9-]*$/;

@@ -5,13 +5,13 @@
 // each other exactly, and that _concepts.json gives every concept exactly one
 // answer that resolves to a real icon. Exits non-zero on any error.
 //
-// Usage: node scripts/validate-icons-data.mts
+// Usage: node scripts/data/validate.mts
 
 import fs from "node:fs";
 import path from "node:path";
 
 const __dirname = import.meta.dirname;
-const ROOT = path.join(__dirname, "..");
+const ROOT = path.join(__dirname, "../..");
 const DATA_DIR = path.join(ROOT, "icons-data");
 const SVG_DIR = path.join(ROOT, "icons-svg");
 
