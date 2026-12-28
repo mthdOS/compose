@@ -75,6 +75,7 @@ const FLUID = new Set([
   "Autocomplete",
   "Card",
   "Combobox",
+  "Dnd",
   "Input",
   "Native select",
   "Number field",

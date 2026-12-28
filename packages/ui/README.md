@@ -243,6 +243,28 @@ squircle search field and `--radius-2xl` rows. `Command size="compact"` is for p
 </CommandDialog>
 ```
 
+## Dnd
+
+`Dnd` (`components/dnd.tsx`) is a grid of items that people move and resize. It needs no drag library: the
+layout maths is in `lib/dnd.ts` (pure, no DOM), and the pointer, keyboard and motion are in `hooks/use-dnd.ts`.
+
+- A layout is a list of cells, `{ id, x, y, w, h }`, in columns and rows. A `DndItem` takes its cell by `id`. An
+  item with no cell goes to the end at one by one, and a cell with no item is left out.
+- `onLayoutChange` runs once, on the drop. A controlled grid that keeps its old `layout` sends the item back.
+- `drag`: `handle` (default), `surface`, `none`. `resize`: `corner` (default), `edges`, `all`, `none`. Both can be
+  set on one `DndItem`. `pack`: `vertical` (default), `horizontal`, `none`. `collision`: `push` (default),
+  `block`, `overlap`. `size`: `sm`, `default`, `lg` for the row height and gap.
+- Cells take `minW`, `maxW`, `minH`, `maxH`, `ratio` and `fixed`.
+- Every drag can be done without dragging: a click on a handle picks the item up and the next click drops it,
+  and so do Enter, the arrow keys and Enter. `drag="surface"` keeps the keyboard, but needs a `DndHandle` for
+  the click.
+- Each step is worked out from the layout before the drag, so dragging away again puts the others back.
+- The browser lays the grid out with CSS Grid, so the server renders it in place and a resize needs no script.
+  A held item stays in its own cell and is drawn under the pointer with `translate`.
+- Render items in reading order. `reading-flow` keeps Tab in visual order after a move, in browsers that have it.
+- `labels` replaces every string that assistive technology hears.
+- Items cannot be dragged between two grids, or in from outside one.
+
 ## Scrubber
 
 `Scrubber` (`components/scrubber.tsx`) is a tick-mark timeline built on the Base UI slider, so it
