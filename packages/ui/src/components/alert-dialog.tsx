@@ -118,7 +118,7 @@ export function AlertDialogTitle({
 }: AlertDialogPrimitive.Title.Props): React.ReactElement {
   return (
     <AlertDialogPrimitive.Title
-      className={cn("font-heading font-semibold text-xl leading-none", className)}
+      className={cn("-my-0.75 font-heading font-semibold text-xl/6.5", className)}
       data-slot="alert-dialog-title"
       {...props}
     />

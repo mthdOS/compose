@@ -87,7 +87,7 @@ export function ProgressValue({
 }: ProgressPrimitive.Value.Props): React.ReactElement {
   return (
     <ProgressPrimitive.Value
-      className={cn("text-sm tabular-nums", className)}
+      className={cn("shrink-0 whitespace-nowrap text-sm tabular-nums", className)}
       data-slot="progress-value"
       {...props}
     />

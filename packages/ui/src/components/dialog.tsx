@@ -91,7 +91,8 @@ export function DialogPopup({
           {showCloseButton && (
             <DialogPrimitive.Close
               aria-label="Close"
-              className="absolute end-4 top-[19px]"
+              className="absolute end-4 top-[17px] sm:top-[19px]"
+              data-slot="dialog-close"
               render={<Button size="icon" variant="ghost-muted" />}
               {...closeProps}
             >
@@ -157,7 +158,10 @@ export function DialogTitle({
 }: DialogPrimitive.Title.Props): React.ReactElement {
   return (
     <DialogPrimitive.Title
-      className={cn("font-heading font-semibold text-xl leading-none", className)}
+      className={cn(
+        "-my-0.75 font-heading font-semibold text-xl/6.5 in-[[data-slot=dialog-popup]:has(>[data-slot=dialog-close])]:pe-8",
+        className,
+      )}
       data-slot="dialog-title"
       {...props}
     />

@@ -80,9 +80,9 @@
       var(--scroll-mask-t), var(--scroll-mask-b), var(--scroll-mask-l), var(--scroll-mask-r);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
-    animation:
-      scroll-mask-y-scroll linear,
-      scroll-mask-x-scroll linear;
+    /* Not the shorthand: Lightning CSS folds the timeline into it, which no browser accepts. */
+    animation-name: scroll-mask-y-scroll, scroll-mask-x-scroll;
+    animation-timing-function: linear;
     animation-timeline: scroll(self block), scroll(self inline);
   }
 }

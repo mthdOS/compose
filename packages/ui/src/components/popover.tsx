@@ -95,7 +95,7 @@ export function PopoverTitle({
 }: PopoverPrimitive.Title.Props): React.ReactElement {
   return (
     <PopoverPrimitive.Title
-      className={cn("font-semibold text-lg leading-none", className)}
+      className={cn("-my-0.75 font-semibold text-lg/6", className)}
       data-slot="popover-title"
       {...props}
     />

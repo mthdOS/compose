@@ -196,7 +196,8 @@ export function DrawerPopup({
           {showCloseButton && (
             <DrawerPrimitive.Close
               aria-label="Close"
-              className="absolute end-2 top-2"
+              className="absolute end-4 top-[17px] sm:top-[19px]"
+              data-slot="drawer-close"
               render={<Button size="icon" variant="ghost" />}
             >
               <XIcon />
@@ -270,7 +271,10 @@ export function DrawerTitle({
 }: DrawerPrimitive.Title.Props): React.ReactElement {
   return (
     <DrawerPrimitive.Title
-      className={cn("font-heading font-semibold text-xl leading-none", className)}
+      className={cn(
+        "-my-0.75 font-heading font-semibold text-xl/6.5 in-[[data-slot=drawer-popup]:has(>[data-slot=drawer-close])]:pe-8",
+        className,
+      )}
       data-slot="drawer-title"
       {...props}
     />

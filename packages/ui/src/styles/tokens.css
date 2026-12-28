@@ -115,7 +115,8 @@
     monospace;
   --background: oklch(0.971 calc(0.005 * var(--warmth)) var(--paper-hue));
   --foreground: color-mix(in oklab, var(--neutral-800) 92%, var(--background));
-  --card: color-mix(in oklab, var(--background) 78%, var(--paper));
+  /* One step under a control's fill, so buttons and fields show on it. */
+  --card: var(--shade-5);
   --card-foreground: var(--foreground);
   --popover: color-mix(in oklab, var(--background) 72%, var(--paper));
   --popover-foreground: var(--foreground);
@@ -190,7 +191,7 @@
   color-scheme: dark;
   --background: color-mix(in srgb, var(--neutral-950) 95%, var(--paper));
   --foreground: var(--neutral-100);
-  --card: color-mix(in srgb, var(--background) 94%, var(--paper));
+  --card: var(--shade-5);
   --card-foreground: var(--neutral-100);
   --popover: color-mix(in srgb, var(--background) 94%, var(--paper));
   --popover-foreground: var(--neutral-100);
@@ -260,8 +261,8 @@
 }
 
 /* The shade ladder: six steps of the foreground over the page, so every role names a step, not a
-   percentage. 5 is a quiet band, 10 a tile (fields, raised controls, muted and hover fills), 17 a held or
-   focused tile, 22 a hairline between rows, 55 a drawn edge, 70 secondary text (4.5:1 on both themes).
+   percentage. 5 is a quiet band or a card, 10 a tile (fields, raised controls, muted and hover fills), 17 a
+   held or focused tile, 22 a hairline between rows, 55 a drawn edge, 70 secondary text (4.5:1 on both themes).
    Declared on :root and .dark so a nested .dark subtree re-resolves them against its own colours. */
 :root,
 [data-flavour],

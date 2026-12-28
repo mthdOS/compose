@@ -4,6 +4,7 @@ import { Field as FieldPrimitive } from "@base-ui/react/field";
 import type React from "react";
 import { BaseUiControlScope } from "../lib/toggle";
 import { cn } from "../lib/utils";
+import { labelClass } from "./label";
 
 /**
  * Base UI Field. Its label, description, validity and disabled state reach the control through
@@ -28,10 +29,7 @@ export function FieldLabel({
 }: FieldPrimitive.Label.Props): React.ReactElement {
   return (
     <FieldPrimitive.Label
-      className={cn(
-        "inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground data-disabled:opacity-(--opacity-disabled) sm:text-sm/4",
-        className,
-      )}
+      className={cn(labelClass, "data-disabled:opacity-(--opacity-disabled)", className)}
       data-slot="field-label"
       {...props}
     />
