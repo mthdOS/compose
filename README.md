@@ -7,8 +7,8 @@
 | ------------------- | ------------------- | ---------------------------------- |
 | `apps/docs`         | `@compose/docs`     | Documentation site                 |
 | `packages/ui`       | `@compose/ui`       | Base UI primitives, tokens, motion |
-| `packages/symbols`  | `@compose/symbols`  | Icon library                       |
-| `packages/fonts`    | `@compose/fonts`    | Compose Sans, Serif and Mono       |
+| `packages/symbols`  | `@compose/symbols`  | 694 icons, 140 of them also filled |
+| `packages/fonts`    | `@compose/fonts`    | Compose Sans, Serif, Mono, Symbols |
 | `packages/tsconfig` | `@compose/tsconfig` | Shared TypeScript settings         |
 
 `skills/compose` teaches a coding agent to build with Compose, and `skills/compose-symbols` covers the icons. The
@@ -16,7 +16,7 @@ documentation is at [compose.method.computer](https://compose.method.computer), 
 [/llms.txt](https://compose.method.computer/llms.txt).
 
 On npm, the UI and the typefaces are one package, [`@mthd/compose`](https://www.npmjs.com/package/@mthd/compose). The
-icon library is not published. See [RELEASING.md](RELEASING.md).
+icon library and its font are not published. See [RELEASING.md](RELEASING.md).
 
 ## Setup
 
@@ -29,19 +29,20 @@ bun run ci
 
 ## Commands
 
-| Command                         | Does                                                       |
-| ------------------------------- | ---------------------------------------------------------- |
-| `bun run build`                 | Build every package and app, in dependency order           |
-| `bun run check` / `bun run fix` | Format and lint                                            |
-| `bun run check:types`           | TypeScript 7 across packages and apps                      |
-| `bun run test`                  | UI tests                                                   |
-| `bun run docs`                  | Serve the documentation site                               |
-| `bun run docs:stageshow`        | Serve the documentation site in a staged browser and phone |
-| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation)      |
-| `bun run validate`              | Icon SVGs and metadata                                     |
-| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                |
-| `bun run changeset`             | Record a user-facing change                                |
-| `bun run pack`                  | Write the npm package to `dist/`                           |
+| Command                         | Does                                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `bun run build`                 | Build every package and app, in dependency order                                         |
+| `bun run check` / `bun run fix` | Format and lint                                                                          |
+| `bun run check:types`           | TypeScript 7 across packages and apps                                                    |
+| `bun run test`                  | UI tests                                                                                 |
+| `bun run docs`                  | Serve the documentation site                                                             |
+| `bun run docs:stageshow`        | Serve the documentation site in a staged browser and phone                               |
+| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation), and every icon at `/symbols.html` |
+| `bun run validate`              | Icon SVGs and metadata, and that the icon font matches them                              |
+| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                                              |
+| `bun run build:symbols-font`    | Regenerate only the icon font, after an icon changes (seconds)                           |
+| `bun run changeset`             | Record a user-facing change                                                              |
+| `bun run pack`                  | Write the npm package to `dist/`                                                         |
 
 The toolchain is [Vite+](https://viteplus.dev): `vp run` for tasks, Oxfmt and Oxlint for checks,
 tsdown (Rolldown) for the icon build, Vitest for tests. Repo-wide settings are in `vite.config.ts`.

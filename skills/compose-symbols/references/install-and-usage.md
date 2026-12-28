@@ -59,6 +59,21 @@ import { DynamicIcon } from "@compose/symbols/dynamic";
 <DynamicIcon name="SearchIcon" size={24} />;
 ```
 
+### In a line of text
+
+Compose Symbols sets an icon as a character, at the size and weight of the words around it. `@compose/fonts/css/compose.css` loads it, and any text in Compose Sans, Serif or Mono can use it:
+
+```tsx
+import { codepoints } from "@compose/symbols/codepoints";
+
+<p>
+  Press <span aria-hidden="true">{String.fromCodePoint(codepoints["magnifying-glass"])}</span> to
+  search
+</p>;
+```
+
+Hide the character from screen readers, as above, and say in words what it means. Use a component for a button or anything else that is not a sentence.
+
 ## Props
 
 The package wrapper explicitly sets the same core props documented today:

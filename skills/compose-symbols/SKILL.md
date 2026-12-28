@@ -9,6 +9,10 @@ description: Guides work on the @compose/symbols package in this monorepo. Cover
 
 The package is private. It works only inside this repository, as a workspace dependency, and it is not on npm. An app outside the repository needs another set of React icons, such as `lucide-react`.
 
+The set has 694 icons, and 140 of them also have a filled form, such as `BookmarkIcon` and `BookmarkFilledIcon`. Each one answers a need that a product has. To find the icon for an idea, look the idea up in `packages/symbols/icons-data/_concepts.json`: each concept has one icon. The same icons are a variable font, Compose Symbols, for use in a line of text.
+
+Before adding, drawing or replacing an icon, read `packages/symbols/DESIGN.md`.
+
 Use generic icon-library or Lucide knowledge only for concepts this skill does not override.
 
 ## Reference Files
@@ -98,5 +102,7 @@ Unless the user explicitly asks for something else:
 
 - Do not answer package-specific requests with `lucide-react` imports, unless the code is for an app outside this repository or the task compares the two for a migration. The docs site shows `lucide-react` in its code samples for that reason, while its demos import `@compose/symbols`.
 - Do not recommend internal `src/*` or `dist/*` imports as public API.
-- Do not assume every icon has a Lucide alias; only the mapped subset does.
+- Do not assume every icon has a Lucide alias, or that every Lucide icon has one here: 623 Lucide names are mapped.
+- Do not assume an icon has a filled form. Filled is for a lasting state, severity, playback and the current place.
+- Do not draw a second icon for a concept that has one.
 - Do not suggest a publish step or an install from npm.

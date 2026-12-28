@@ -16,7 +16,7 @@ src/
   hooks/use-<word>.ts      Presentation hooks, two words max @compose/ui/hooks/<name>
   lib/                     Utilities and engines           @compose/ui/lib/utils | motion | squircle | scrubber
   styles/                  globals.css + token modules     @compose/ui/globals.css, @compose/ui/styles/<file>.css
-stageshow/                 Local scenes of real primitives on Stageshow's kit, with a flavour and dark switch (not published)
+stageshow/                 Local scenes of real primitives on Stageshow's kit, with a flavour and dark switch, and every icon at /symbols.html (not published)
 tests/                     Vitest suites in jsdom (`bun run test`)
 tests/browser/             Keyboard, focus and WCAG AA tests in real engines (`bun run test:browser`)
 ```
@@ -127,9 +127,9 @@ title, and an end slot. There is no description, and the managers are typed to r
 - `toastManager.promise` shows a loading toast and settles it in place. If another message took over the
   surface, or the toast was dismissed, the late result says nothing.
 - Status icons are 18px and filled: `CheckCircle2FilledIcon` success, `CircleXFilledIcon` error,
-  `CircleInfoFilledIcon` info, `ExclamationCircleFilledIcon` warning, and a spinning
-  `LoadingCircleFilledIcon` for loading. A toast with no type is plain text. A toast with `data.progress`
-  draws a progress ring in place of the spinner.
+  `CircleInfoFilledIcon` info and `ExclamationTriangleFilledIcon` warning, the only triangle, so a warning never
+  reads as an error in another colour. Loading is a spinning `LoadingCircleIcon`. A toast with no type is plain
+  text. A toast with `data.progress` draws a progress ring in place of the spinner.
 - The end slot holds a count (`data.progress` renders `4/10`) or the
   toast's action (`actionProps`: undo, retry). Both sit on the end edge. A count insets 13.5px, the
   icon's own optical inset at the start; an action sits 6px from the top, bottom and end with a

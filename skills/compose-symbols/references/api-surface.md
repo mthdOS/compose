@@ -6,6 +6,7 @@
 - `@compose/symbols/icons/<kebab-name>` Exports a single icon component as the default export for that file.
 - `@compose/symbols/dynamic` Exports `DynamicIcon` for client-side lazy loading by export name.
 - `@compose/symbols/dynamicIconImports` Exports the generated import map keyed by root export names.
+- `@compose/symbols/codepoints` Exports `codepoints`, the Unicode number of each icon in the Compose Symbols font, keyed by kebab-case name. `String.fromCodePoint` turns one into a character.
 
 ## Naming Rules
 
@@ -29,5 +30,6 @@ When validating or changing the API, inspect these files first:
 import { SearchIcon, type LucideProps } from "@compose/symbols";
 import { DynamicIcon } from "@compose/symbols/dynamic";
 import dynamicIconImports from "@compose/symbols/dynamicIconImports";
+import { codepoints } from "@compose/symbols/codepoints";
 import AirplaneIcon from "@compose/symbols/icons/airplane";
 ```
