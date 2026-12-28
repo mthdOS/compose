@@ -1,19 +1,23 @@
 ---
 name: compose
-description: Builds interfaces with Compose, the design system in @compose/ui. Covers finding the right primitive, imports, setup, tokens, flavours and checks. Use when adding or changing UI in an app that depends on @compose/ui, picking between primitives such as Dialog and Drawer, or replacing hand-written controls and hard-coded colours.
+description: Builds interfaces with Compose, the design system in @mthd/compose on npm and @compose/ui in its own repository. Covers finding the right primitive, imports, setup, tokens, flavours and checks. Use when adding or changing UI in an app that depends on either, picking between primitives such as Dialog and Drawer, or replacing hand-written controls and hard-coded colours.
 ---
 
 # Compose
 
-`@compose/ui` has React primitives on Base UI and Tailwind 4. For icons, use the `compose-symbols` skill.
+Compose has React primitives on Base UI and Tailwind 4. The package has two names:
+
+- `@mthd/compose` is the one on npm. Use it in every app outside the Compose repository.
+- `@compose/ui` is the same code inside that repository. The `@compose` packages are not on npm.
 
 ## Find a primitive
 
 1. Read <https://compose.method.computer/llms.txt>. It lists every primitive with one line on what it is for.
 2. Read the page of each one you might use, at `https://compose.method.computer/<name>.md`. It has working examples.
-3. For props and variants, read `packages/ui/src/components/<name>.tsx`. The pages don't list every prop.
+3. For props and variants, read `node_modules/@mthd/compose/dist/components/<name>.d.ts`, or
+   `packages/ui/src/components/<name>.tsx` in the repository. The pages don't list every prop.
 
-Without network access, the same examples are in `apps/docs/src/demos/<name>/`, and the list is
+In the repository, the same examples are in `apps/docs/src/demos/<name>/`, and the list is
 `apps/docs/src/content/primitives/`.
 
 Check the list before writing a control by hand. These are easy to mix up:
@@ -30,7 +34,26 @@ Check the list before writing a control by hand. These are easy to mix up:
 
 ## Set up an app
 
-The packages are not on npm. The app has to be in the same Bun workspace, with React 19 and Tailwind 4.
+The app needs React 19.2 and Tailwind 4.
+
+```bash
+npm install @mthd/compose
+```
+
+```css
+@import "tailwindcss";
+@import "@mthd/compose/styles.css";
+```
+
+```tsx
+import { Button } from "@mthd/compose";
+```
+
+There is no icon package. Use the app's own React icons, or `lucide-react` if it has none.
+
+### Inside the Compose repository
+
+Depend on the workspace packages, and point Tailwind at the source:
 
 ```json
 "dependencies": {
@@ -50,7 +73,9 @@ The `@source` path is relative to the stylesheet. If components render with no s
 
 ## Rules
 
-- Import from the primitive's own path, such as `@compose/ui/components/button`. There is no root import.
+- From npm, import from `@mthd/compose` or a primitive's own path, such as `@mthd/compose/button`. In the repository,
+  the path is `@compose/ui/components/button`, and there is no root import. Icons come from `@compose/symbols`, which has
+  its own skill, `compose-symbols`.
 - Use tokens for colour, radius, shadow and motion: `bg-card`, `text-muted-foreground`, `rounded-lg`,
   `shadow-popup`, `duration-(--duration-control)`. Don't write a hex value.
 - Pick a variant or size before overriding with `className`.
@@ -58,11 +83,11 @@ The `@source` path is relative to the stylesheet. If components render with no s
 - To render a primitive as another element, pass `render={<a href="/inbox" />}`. There is no `asChild`.
 - A flavour changes the look of a whole app. Set `data-flavour="pages"` or `"studio"` on `<html>`, or leave it
   out for the base. Dark mode is the `dark` class on the same element.
-- If a primitive is wrong, fix it in `packages/ui` and not with an override in the app.
+- In the repository, fix a primitive that is wrong in `packages/ui`, not with an override in the app.
 
 ## Check the result
 
 - Open it in a browser in light and dark, at 320px wide and on a desktop.
 - Reach and use every control with the keyboard alone.
 - Try a label long enough to wrap.
-- Run `bun run check` and `bun run check:types` from the root.
+- Run the app's own lint and type checks. In the repository, those are `bun run check` and `bun run check:types`.

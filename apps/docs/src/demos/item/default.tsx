@@ -1,4 +1,4 @@
-import { FileTextIcon, TrashCanIcon } from "@compose/symbols";
+import { FileTextIcon, TrashIcon } from "@compose/symbols";
 import { Button } from "@compose/ui/components/button";
 import {
   Item,
@@ -24,7 +24,7 @@ export default function ItemDemo() {
       </ItemContent>
       <ItemActions>
         <Button aria-label="Delete Quarterly report" size="icon-sm" variant="ghost-muted">
-          <TrashCanIcon />
+          <TrashIcon />
         </Button>
       </ItemActions>
     </Item>

@@ -9,7 +9,8 @@ const shadows = SHADOWS.map(({ name, utility }) => `- ${name}: \`${utility}\``).
 
 /** What each component in the MDX becomes. A component without a rule fails the build. */
 const RULES: [RegExp, string | ((...match: string[]) => string)][] = [
-  [/^import .+;\n/gm, ""],
+  // Only the page's own imports, not the ones in its code blocks.
+  [/^import .+ from "@\/.+";\n/gm, ""],
   [
     /<Demo source="([^"]+)"[^>]*>[\s\S]*?<\/Demo>/g,
     (_, source) => fence("tsx", demoSource(source!)),
@@ -59,7 +60,7 @@ export async function homeMarkdown(): Promise<string> {
     shades,
     `## ${install.title}`,
     install.lead,
-    fence("json", install.packages),
+    fence("bash", install.command),
     fence("css", install.styles),
     fence("tsx", install.component),
   ].join("\n\n");

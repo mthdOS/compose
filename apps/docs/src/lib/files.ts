@@ -57,10 +57,10 @@ export async function listing(site: URL): Promise<string> {
     `> ${HOME.title}. ${HOME.lead}`,
     HOME.install.lead,
     [
-      "- Import each primitive from its own path: `@compose/ui/components/<name>`. The name is the one in the address of its page. There is no import for the whole package.",
-      "- Icons come from `@compose/symbols`.",
+      "- Import a primitive from `@mthd/compose`, or from its own path, `@mthd/compose/<name>`. The name is the one in the address of its page. The path loads faster in development, because the bundler reads one file instead of all of them.",
+      "- Compose has no icon package. The examples use `lucide-react`, which you install yourself, and any React icon works.",
       "- Colour, spacing and motion come from tokens. Use `bg-card` or `text-muted-foreground`, never a hex value.",
-      "- The pages show examples, not every prop. For those, read `packages/ui/src/components/<name>.tsx`.",
+      "- The pages show examples, not every prop. For those, read `node_modules/@mthd/compose/dist/components/<name>.d.ts`.",
     ].join("\n"),
     ...[...groups].map((heading) => {
       const links = files

@@ -17,10 +17,10 @@ export const HOME = {
     lead: "The base has no hue. Each shade mixes a set share of the text colour into the page colour, in light and in dark.",
   },
   install: {
-    title: "Three lines of CSS, then import what you need",
-    lead: "Compose needs React 19 and Tailwind 4. The packages are private, so the app has to be in the same Bun workspace. Point @source at packages/ui/src from your stylesheet, or components have no styles.",
-    packages: `"dependencies": {\n  "@compose/fonts": "workspace:*",\n  "@compose/symbols": "workspace:*",\n  "@compose/ui": "workspace:*"\n}`,
-    styles: `@import "tailwindcss";\n@import "@compose/ui/globals.css";\n@source "../../../packages/ui/src";`,
-    component: `import { Button } from "@compose/ui/components/button";`,
+    title: "One package, and two lines of CSS",
+    lead: "@mthd/compose has the components, the styles and the typefaces. It needs React 19.2 and Tailwind 4. Import the styles after Tailwind.",
+    command: "npm install @mthd/compose",
+    styles: `@import "tailwindcss";\n@import "@mthd/compose/styles.css";`,
+    component: `import { Button } from "@mthd/compose";`,
   },
 };
