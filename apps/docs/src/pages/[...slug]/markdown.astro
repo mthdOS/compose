@@ -1,24 +1,11 @@
 ---
-import Shell from "@/components/shell.astro";
-import { homeMarkdown, pageMarkdown } from "@/lib/markdown";
-import { listEntries, slugOf } from "@/lib/pages";
+import Page, { getStaticPaths as listPaths } from "../[slug].astro";
+import Home from "../index.astro";
 
+/** Each page again at its Markdown address. The shell shows the Markdown there and hides the page. */
 export async function getStaticPaths() {
-  const pages = (await listEntries()).flatMap(({ pages }) => pages);
-  return [
-    { params: { slug: undefined }, props: { title: "Introduction", text: await homeMarkdown() } },
-    ...pages.map((page) => ({
-      params: { slug: slugOf(page) },
-      props: { title: page.data.title, text: pageMarkdown(page) },
-    })),
-  ];
+  return [{ params: { slug: undefined }, props: {} }, ...(await listPaths())];
 }
-
-const { title, text } = Astro.props;
 ---
 
-<Shell title={`${title} in Markdown`} description={`The ${title} page as plain Markdown.`}>
-  <h1 class="sr-only">{title} in Markdown</h1>
-  <pre
-    class="px-6 font-mono text-sm leading-[1.6] wrap-anywhere whitespace-pre-wrap text-muted-foreground lg:px-8">{text}</pre>
-</Shell>
+{Astro.params.slug ? <Page {...Astro.props} /> : <Home />}

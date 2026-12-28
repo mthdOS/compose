@@ -10,7 +10,10 @@ const shadows = SHADOWS.map(({ name, utility }) => `- ${name}: \`${utility}\``).
 /** What each component in the MDX becomes. A component without a rule fails the build. */
 const RULES: [RegExp, string | ((...match: string[]) => string)][] = [
   [/^import .+;\n/gm, ""],
-  [/<Demo source="([^"]+)">[\s\S]*?<\/Demo>/g, (_, source) => fence("tsx", demoSource(source!))],
+  [
+    /<Demo source="([^"]+)"[^>]*>[\s\S]*?<\/Demo>/g,
+    (_, source) => fence("tsx", demoSource(source!)),
+  ],
   [
     / *<Sample\s+name="([^"]+)"\s+code="([^"]*)"[^>]*>[\s\S]*?<\/Sample>/g,
     (_, name, code) => (code ? `- ${name}: \`${code}\`` : `- ${name}`),
@@ -56,6 +59,7 @@ export async function homeMarkdown(): Promise<string> {
     shades,
     `## ${install.title}`,
     install.lead,
+    fence("json", install.packages),
     fence("css", install.styles),
     fence("tsx", install.component),
   ].join("\n\n");

@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["fonttools>=4.60", "uharfbuzz>=0.50"]
 # ///
-"""Write public/favicon.svg, the C of "Compose", and src/lib/glyphs.json: the point-by-point outline of "Compose" in Compose Serif, for the drawing on the home page.
+"""Write src/lib/glyphs.json: the point-by-point outline of "Compose" in Compose Serif, for the drawing on the home page.
 
 Each contour lists its points at every weight in WEIGHTS. The points match from weight to weight, so the page can
 draw any weight in between by moving each point along a straight line. Rerun after the Serif changes:
@@ -13,7 +13,6 @@ import json
 from pathlib import Path
 
 import uharfbuzz as hb
-from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -82,19 +81,3 @@ target.write_text(
     + "\n"
 )
 print(f"{target.relative_to(root)}: {sum(map(len, kinds[0]))} points in {len(kinds[0])} contours")
-
-bold = instantiateVariableFont(TTFont(source), {"wght": 600, "opsz": OPTICAL_SIZE})
-pen = SVGPathPen(bold.getGlyphSet())
-bold.getGlyphSet()["C"].draw(pen)
-bounds = bold["glyf"]["C"]
-size = 960
-x = round((size - bounds.xMax - bounds.xMin) / 2)
-y = round((size + bounds.yMax + bounds.yMin) / 2)
-(root / "apps/docs/public/favicon.svg").write_text(
-    f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">
-  <style>rect {{ fill: oklch(16% 0 0) }} path {{ fill: oklch(97% 0 0) }} @media (prefers-color-scheme: dark) {{ rect {{ fill: oklch(97% 0 0) }} path {{ fill: oklch(16% 0 0) }} }}</style>
-  <rect width="{size}" height="{size}" />
-  <path transform="translate({x} {y}) scale(1 -1)" d="{pen.getCommands()}" />
-</svg>
-"""
-)

@@ -27,31 +27,3 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
     </nav>
   )
 }
-
-<script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-outline] a")];
-  const marks = links.map((link) => ({
-    link,
-    heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
-  }));
-
-  /** The last heading above the upper third of the screen, or the last one once the page can scroll no further. */
-  function update() {
-    const root = document.documentElement;
-    const atEnd = root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
-    const passed = marks.filter(
-      ({ heading }) => heading && heading.getBoundingClientRect().top < root.clientHeight / 3,
-    );
-    const current = atEnd ? marks.at(-1) : passed.at(-1);
-    for (const { link } of marks) {
-      if (link === current?.link) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    }
-  }
-
-  if (marks.length > 0) {
-    update();
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
-  }
-</script>

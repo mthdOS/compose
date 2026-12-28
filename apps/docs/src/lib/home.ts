@@ -17,9 +17,10 @@ export const HOME = {
     lead: "The base has no hue. Each shade mixes a set share of ink into the paper, and dark mode swaps the two.",
   },
   install: {
-    title: "Two lines of CSS, then import what you need",
-    lead: "Compose needs React and Tailwind 4. Your bundler compiles the TypeScript source.",
-    styles: `@import "tailwindcss";\n@import "@compose/ui/globals.css";`,
+    title: "Three lines of CSS, then import what you need",
+    lead: "Compose needs React 19 and Tailwind 4. The packages are private, so the app has to be in the same Bun workspace. Point @source at packages/ui/src from your stylesheet, or components have no styles.",
+    packages: `"dependencies": {\n  "@compose/fonts": "workspace:*",\n  "@compose/symbols": "workspace:*",\n  "@compose/ui": "workspace:*"\n}`,
+    styles: `@import "tailwindcss";\n@import "@compose/ui/globals.css";\n@source "../../../packages/ui/src";`,
     component: `import { Button } from "@compose/ui/components/button";`,
   },
 };

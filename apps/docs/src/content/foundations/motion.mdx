@@ -1,0 +1,47 @@
+---
+title: Motion
+description: Short changes without bounce. With reduced motion, they are instant.
+order: 5
+---
+
+## Durations
+
+Colour changes and closing a popup read `--duration-control`. Opening a menu, popover or dialog reads
+`--duration-overlay`.
+
+| Token                | Base  | Studio |
+| -------------------- | ----- | ------ |
+| `--duration-control` | 150ms | 100ms  |
+| `--duration-overlay` | 200ms | 140ms  |
+
+The Pages flavour keeps the base durations.
+
+## Curves
+
+| Token                 | Use                                                 |
+| --------------------- | --------------------------------------------------- |
+| `--ease-out-quint`    | Most changes. Starts fast and stops softly          |
+| `--ease-in-out-quart` | Moving from one place to another. Soft at both ends |
+| `--ease-standard`     | Crossfades. Starts fast, with a longer stop         |
+
+## Springs
+
+`springTransition` returns a transition for [Motion](https://motion.dev). Pass it `useReducedMotion()`, and the
+change is instant for people who prefer reduced motion.
+
+```tsx
+import { springTransition, useReducedMotion } from "@compose/ui/lib/motion";
+
+const transition = springTransition("quick", useReducedMotion());
+```
+
+| Kind         | Duration | Use                        |
+| ------------ | -------- | -------------------------- |
+| `quick`      | 0.24s    | A small change of value    |
+| `standard`   | 0.28s    | Controls, panels and lists |
+| `emphasized` | 0.3s     | Larger content             |
+
+## Reduced motion
+
+With `prefers-reduced-motion`, both duration tokens are zero. A CSS transition that uses them needs no media
+query of its own.

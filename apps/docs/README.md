@@ -5,13 +5,13 @@ HTML. Only the live examples, the search and the phone menu load React.
 
 Run these from the root:
 
-| Command                                | Does                                                                                          |
-| -------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `bun run docs`                         | Serve the site at `localhost:4321`                                                            |
-| `bun run docs:stageshow`               | Serve it and open `/stageshow`, the site in a browser window beside a phone                   |
-| `bun run --cwd apps/docs build`        | Build to `apps/docs/dist`                                                                     |
-| `bun run --cwd apps/docs preview`      | Serve that build                                                                              |
-| `bun run --cwd apps/docs build:glyphs` | Redraw the outlines on the home page and the favicon after Compose Serif changes (needs `uv`) |
+| Command                                | Does                                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `bun run docs`                         | Serve the site at `localhost:4321`                                            |
+| `bun run docs:stageshow`               | Serve it and open `/stageshow`, the site in a browser window beside a phone   |
+| `bun run --cwd apps/docs build`        | Build to `apps/docs/dist`                                                     |
+| `bun run --cwd apps/docs preview`      | Serve that build                                                              |
+| `bun run --cwd apps/docs build:glyphs` | Redraw the outlines on the home page after Compose Serif changes (needs `uv`) |
 
 In development, every page has Agentation's toolbar. Select an element, write a note, and copy the notes for
 an agent. A production build has neither Agentation nor `/stageshow`.
@@ -25,11 +25,20 @@ src/
   demos/<page>/     One live example per file, shown with its own source
   components/       The site's own parts
   icons/            Marks of tools and languages, from svgl.app
-  lib/              Page list, demo sources, Markdown and token lists
+  lib/              Page list, demo sources, Markdown, token lists and the router
   styles/           globals.css, and prose.css for rendered MDX
+public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black
 stageshow/          The development-only stage and Agentation
-scripts/            glyphs.py, which writes src/lib/glyphs.json and public/favicon.svg
+screenshot.png      The home page for the root README, 1440 by 900 at double density, from a production build
+scripts/            glyphs.py, which writes src/lib/glyphs.json
 ```
+
+## Moving between pages
+
+A link replaces only the reading column and the margin beside it. The navigation, the search and the footer
+stay mounted, so they keep their scroll and state. `src/lib/router.ts` does this on top of Astro's
+`ClientRouter`, and `src/lib/navigation.ts` keeps the sidebar, the outline and the Markdown link up to date.
+A script in `main` has to handle being removed, because its page can go without a reload.
 
 ## Names
 
@@ -57,6 +66,9 @@ scripts/            glyphs.py, which writes src/lib/glyphs.json and public/favic
      <Sizes client:visible />
    </Demo>
    ```
+
+   If the example grows in place, as an accordion does, add `room` with its largest height, such as
+   `room="15rem"`. Opening it then moves nothing around it.
 
 The page joins the navigation, the search and the footer. Its Markdown is at `/<name>/markdown`. If the
 page uses a new component other than `Demo`, add a rule for it in `src/lib/markdown.ts`. The build fails

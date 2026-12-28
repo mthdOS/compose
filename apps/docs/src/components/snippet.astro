@@ -7,7 +7,7 @@ import { Code } from "astro:components";
 /** A code block with a copy button. */
 interface Props {
   code: string;
-  lang?: "tsx" | "css";
+  lang?: "tsx" | "css" | "json";
 }
 
 const { code, lang = "tsx" } = Astro.props;

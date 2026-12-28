@@ -46,7 +46,7 @@ export async function listGroups(): Promise<Group[]> {
       title: "Start",
       links: [
         { title: "Introduction", href: "/" },
-        { title: "Install", href: "/#install" },
+        { title: "Installation", href: "/#install" },
       ],
     },
     ...entries.map(({ title, pages }) => ({

@@ -4,7 +4,11 @@ import { PHONE } from "./frames";
 
 // The stage holds two copies of the site. Notes belong on the one in the window.
 if (window.name !== PHONE && location.pathname !== "/stageshow") {
-  const root = document.createElement("div");
-  document.body.append(root);
-  createRoot(root).render(<Agentation />);
+  const element = document.createElement("div");
+  document.body.append(element);
+  const root = createRoot(element);
+  // Agentation reads the page's address only as it starts, so each page gets its own.
+  const show = () => root.render(<Agentation key={location.pathname} />);
+  show();
+  document.addEventListener("astro:after-swap", show);
 }

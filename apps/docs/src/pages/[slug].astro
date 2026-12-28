@@ -6,6 +6,7 @@ import Outline from "@/components/outline.astro";
 import Shell from "@/components/shell.astro";
 import Tab from "@/components/tab.astro";
 import Tile from "@/components/tile.astro";
+import { pageMarkdown } from "@/lib/markdown";
 import { listEntries, slugOf } from "@/lib/pages";
 
 export async function getStaticPaths() {
@@ -22,7 +23,7 @@ const { title, description } = page.data;
 const { Content, headings } = await render(page);
 ---
 
-<Shell title={title} description={description}>
+<Shell title={title} description={description} markdown={pageMarkdown(page)}>
   <article>
     <Tab>{group}</Tab>
     <div class="px-6 pt-8 lg:px-8">

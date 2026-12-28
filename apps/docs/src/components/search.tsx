@@ -9,6 +9,7 @@ import {
   CommandList,
   CommandSearch,
 } from "@compose/ui/components/command";
+import { navigate } from "astro:transitions/client";
 import { useEffect, useState } from "react";
 import type { Group } from "@/lib/pages";
 
@@ -48,7 +49,10 @@ export function Search({ groups }: { groups: Group[] }) {
                 {group.links.map((link) => (
                   <CommandItem
                     key={link.href}
-                    onSelect={() => location.assign(link.href)}
+                    onSelect={() => {
+                      setOpen(false);
+                      void navigate(link.href);
+                    }}
                     value={link.title}
                   >
                     {link.title}

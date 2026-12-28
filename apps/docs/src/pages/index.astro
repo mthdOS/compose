@@ -13,6 +13,7 @@ import Slider from "@/demos/slider/default";
 import Switch from "@/demos/switch/default";
 import Tabs from "@/demos/tabs/pill";
 import { HOME } from "@/lib/home";
+import { homeMarkdown } from "@/lib/markdown";
 import { listPages, slugOf } from "@/lib/pages";
 
 const pages = await listPages("primitives");
@@ -24,7 +25,10 @@ const link =
 const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
 ---
 
-<Shell description="Compose is the design system of Method Computer: React components and three typefaces.">
+<Shell
+  description="Compose is the design system of Method Computer: React components and three typefaces."
+  markdown={await homeMarkdown()}
+>
   <section class="px-6 lg:px-8">
     <h1 class="max-w-[24ch] font-serif text-[1.875rem] leading-[1.2] tracking-[-0.02em] text-balance">
       {title}
@@ -88,9 +92,10 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
     <p slot="note">Select a bar to copy its token.</p>
   </Section>
 
-  <Section id="install" tab="Install" title={install.title}>
+  <Section id="install" tab="Installation" title={install.title}>
     <p class={text}>{install.lead}</p>
     <div class="mt-8 flex flex-col gap-3">
+      <Snippet code={install.packages} lang="json" />
       <Snippet code={install.styles} lang="css" />
       <Snippet code={install.component} />
     </div>

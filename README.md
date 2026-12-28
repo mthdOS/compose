@@ -1,3 +1,5 @@
+![The Compose documentation site in the base theme: navigation on the left, and beside it the introduction and the word Compose drawn as editable outlines](apps/docs/screenshot.png)
+
 # compose
 
 The Compose design system.

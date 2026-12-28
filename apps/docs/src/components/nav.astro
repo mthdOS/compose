@@ -38,8 +38,15 @@ const { groups, path } = Astro.props;
                 <a
                   href={link.href}
                   aria-current={path === link.href ? "page" : undefined}
-                  class="relative block py-1 text-sm text-muted-foreground transition-colors duration-(--duration-control) before:absolute before:inset-y-1.5 before:-start-3 before:w-0.5 before:bg-foreground before:opacity-0 forced-colors:before:bg-[Highlight] hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:before:opacity-100"
+                  class="relative block py-1 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground aria-[current]:text-foreground"
                 >
+                  {path === link.href && (
+                    <span
+                      data-ticker
+                      aria-hidden="true"
+                      class="absolute inset-y-1.5 -start-3 w-0.5 bg-foreground transition-[translate] duration-(--duration-overlay) ease-standard forced-colors:bg-[Highlight]"
+                    />
+                  )}
                   {link.title}
                 </a>
               </li>
@@ -50,11 +57,11 @@ const { groups, path } = Astro.props;
     }
   </div>
   <div class="-ms-2 pt-4">
-    <View path={path} />
+    <View />
   </div>
 </nav>
 <script is:inline>
-  // Each page is a new document, so bring its own link back into view.
+  // A page can be opened from outside, so bring its own link into view before the first paint.
   {
     const list = document.querySelector("[data-nav-scroll]");
     const current = list?.querySelector("[aria-current=page]");

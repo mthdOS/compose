@@ -6,7 +6,7 @@ import {
 
 export default function PreviewCardDemo() {
   return (
-    <p className="text-sm">
+    <div className="text-sm">
       Written by{" "}
       <PreviewCard>
         <PreviewCardTrigger className="underline underline-offset-4" href="/brand">
@@ -16,6 +16,6 @@ export default function PreviewCardDemo() {
           <p className="text-meta text-muted-foreground">The makers of Compose.</p>
         </PreviewCardPopup>
       </PreviewCard>
-    </p>
+    </div>
   );
 }

@@ -17,6 +17,8 @@
   html {
     scroll-padding-block-start: calc(var(--bar-height) + 1rem);
     text-rendering: optimizeLegibility;
+    /* Pages of different lengths keep their columns in one place where scrollbars take up room. */
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -57,6 +59,31 @@
   .rails::after {
     display: none;
   }
+}
+
+/* The router works inside a view transition. Nothing takes part in it: the content fades below, and the rest of
+   the page stays live. */
+:root {
+  view-transition-name: none;
+}
+
+/* The content of a page, which lib/router.ts changes. It blurs out, then the next comes into focus. With reduced
+   motion both durations are 0. */
+[data-view] {
+  transition:
+    opacity var(--duration-overlay) var(--ease-standard),
+    filter var(--duration-overlay) var(--ease-standard);
+}
+
+[data-switching] [data-view] {
+  opacity: 0;
+  filter: blur(4px);
+  transition-duration: var(--duration-control);
+}
+
+/* A command list counts its items only once it runs, so until then it shows its empty message as well. */
+[cmdk-list]:has([cmdk-item]) [cmdk-empty] {
+  display: none;
 }
 
 /* Two icons in one place, one shown at a time. The state is a data attribute on the button. */

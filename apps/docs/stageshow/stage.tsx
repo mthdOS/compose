@@ -1,4 +1,4 @@
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Phone, Stage, Window } from "../../../packages/ui/stageshow/kit";
 import { PHONE } from "./frames";
 
@@ -25,9 +25,22 @@ function useDark(): boolean {
 export function Site() {
   const dark = useDark();
   const [path, setPath] = useState("/");
-  const follow = (event: SyntheticEvent<HTMLIFrameElement>) => {
-    setPath(event.currentTarget.contentWindow?.location.pathname ?? "/");
-  };
+  /** Keeps `path` on the page open in a frame. The site changes pages without loading a new document, so each document is listened to as well. */
+  const follow = useCallback((frame: HTMLIFrameElement) => {
+    let site: Document | null = null;
+    const update = () => setPath(site?.location.pathname ?? "/");
+    const load = () => {
+      site?.removeEventListener("astro:after-swap", update);
+      site = frame.contentDocument;
+      site?.addEventListener("astro:after-swap", update);
+      update();
+    };
+    frame.addEventListener("load", load);
+    return () => {
+      frame.removeEventListener("load", load);
+      site?.removeEventListener("astro:after-swap", update);
+    };
+  }, []);
 
   return (
     <div style={{ inlineSize: `min(100%, calc((100svh - 2rem) * ${WIDTH / HEIGHT}))` }}>
@@ -39,9 +52,10 @@ export function Site() {
               style={{ position: "absolute", inset: "0 380px 0 0" }}
               url={`${location.host}${path === "/" ? "" : path}`}
             >
+              {/* react-doctor-disable-next-line react-doctor/iframe-missing-sandbox -- this is the site itself, which needs its scripts and origin */}
               <iframe
                 className="block size-full border-0"
-                onLoad={follow}
+                ref={follow}
                 src="/"
                 title="The site in a browser"
               />
@@ -52,6 +66,7 @@ export function Site() {
               wallpaper="var(--background)"
               width={350}
             >
+              {/* react-doctor-disable-next-line react-doctor/iframe-missing-sandbox -- this is the site itself, which needs its scripts and origin */}
               <iframe
                 className="block size-full border-0"
                 name={PHONE}
