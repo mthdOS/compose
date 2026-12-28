@@ -12,6 +12,7 @@ import Share from "./share.astro";
 import { pageOf, viewOf } from "@/lib/address";
 import { HOME } from "@/lib/home";
 import { listGroups } from "@/lib/pages";
+import { version } from "../../../../packages/ui/package.json";
 
 interface Props {
   /** Left out on the home page, where the site name stands alone. */
@@ -117,7 +118,7 @@ const titles = {
         <div data-view="page" class="h-full" hidden={open}><slot name="margin" /></div>
       </div>
     </div>
-    <Footer groups={groups} />
+    <Footer groups={groups} version={version} />
     <Copy />
     <Search client:idle groups={groups} />
     <script>

@@ -5,10 +5,13 @@ import type { Group } from "@/lib/pages";
 
 interface Props {
   groups: Group[];
+  version: string;
 }
 
 /** Long groups show their first few pages. The home page lists the rest. */
 const LIMIT = 6;
+
+const { groups, version } = Astro.props;
 ---
 
 <footer class="bg-(--shade-5)">
@@ -19,7 +22,10 @@ const LIMIT = 6;
     <div
       class="order-last flex shrink-0 items-end justify-between gap-6 px-6 pb-12 text-muted-foreground lg:order-none lg:w-(--margin-width) lg:flex-col lg:items-stretch lg:px-7 lg:pt-13.5 lg:pb-13"
     >
-      <p class="text-sm">The design system<br />of Method Computer</p>
+      <div>
+        <p class="text-sm">The design system<br />of Method Computer</p>
+        <p class="mt-2 text-xs">Version {version}</p>
+      </div>
       <Method class="h-auto w-28 lg:w-full" />
     </div>
     <nav
@@ -27,7 +33,7 @@ const LIMIT = 6;
       class="grid flex-1 grid-cols-2 gap-y-10 py-12 sm:grid-cols-4 lg:max-w-(--column-width) xl:me-(--margin-width) lg:py-0"
     >
       {
-        Astro.props.groups.map((group) => (
+        groups.map((group) => (
           <section class="min-w-0 lg:border-s lg:py-12 lg:last:border-e">
             <Tab as="h2">{group.title}</Tab>
             <ul class="mt-5 ps-6 lg:ps-8">
