@@ -13,6 +13,13 @@
   --bar-height: 3.5rem;
 }
 
+/* The theme follows the system, so the page always has both. Compose names only the current one, and Safari on
+   iPhone then offers its own dark mode when the system turns dark. */
+:root,
+:root.dark {
+  color-scheme: light dark;
+}
+
 @layer base {
   html {
     scroll-padding-block-start: calc(var(--bar-height) + 1rem);
