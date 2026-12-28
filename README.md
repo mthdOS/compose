@@ -1,4 +1,7 @@
-![The Compose documentation site in the base theme: navigation on the left, and beside it the introduction and the word Compose drawn as editable outlines](apps/docs/screenshot.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/docs/screenshot-dark.png">
+  <img src="apps/docs/screenshot-light.png" width="1600" height="900" alt="Compose, the design system of Method Computer: a set of primitives and variable typefaces. Beside it, the home page of its documentation site.">
+</picture>
 
 # compose
 

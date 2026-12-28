@@ -31,7 +31,8 @@ public/             The favicons and the web manifest. favicon.svg changes colou
                     share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches
 redirect/           The Cloudflare Worker that sends design.method.computer to the site
 stageshow/          The development-only stage and Agentation
-screenshot.png      The home page for the root README, 1440 by 900 at double density, from a production build
+screenshot-*.png    The picture on the root README, in light and dark: 1600 by 900 at double density, with the home
+                    page from a production build
 scripts/            glyphs.py, which writes src/lib/glyphs.json
 ```
 
