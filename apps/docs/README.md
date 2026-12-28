@@ -25,7 +25,7 @@ src/
   demos/<page>/     One live example per file, shown with its own source
   components/       The site's own parts
   icons/            Marks of tools and languages, from svgl.app
-  lib/              Page list, demo sources, Markdown, token lists and the router
+  lib/              Page list, demo sources, Markdown, code highlighting, token lists and the router
   styles/           globals.css, and prose.css for rendered MDX
 public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black.
                     share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches,
