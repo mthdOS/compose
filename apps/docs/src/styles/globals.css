@@ -81,11 +81,6 @@
   transition-duration: var(--duration-control);
 }
 
-/* A command list counts its items only once it runs, so until then it shows its empty message as well. */
-[cmdk-list]:has([cmdk-item]) [cmdk-empty] {
-  display: none;
-}
-
 /* Two icons in one place, one shown at a time. The state is a data attribute on the button. */
 .swap {
   display: grid;

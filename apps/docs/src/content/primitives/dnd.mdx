@@ -36,7 +36,7 @@ From the keyboard, focus the handle or the corner:
 | Escape       | Puts the item back               |
 | Tab          | Drops the item and moves on      |
 
-## Drag from anywhere
+## Surface
 
 With `drag="surface"` a press anywhere on the item drags it, except on its own controls. On a touch screen,
 press and hold first, so a swipe still scrolls the page. Add a `DndHandle` as well when people need to move
@@ -75,7 +75,7 @@ keeps the cell where it is.
 
 `pack` closes the gaps upwards, towards the start of the row, or not at all.
 
-<Demo source="dnd/packing">
+<Demo source="dnd/packing" room="22.5rem">
   <Packing client:visible />
 </Demo>
 
@@ -88,7 +88,7 @@ and `overlap` covers them. With `overlap` nothing packs.
   <Collision client:visible />
 </Demo>
 
-## Columns that follow the width
+## Responsive
 
 `useDndColumns` gives the number of columns for the grid's width, and `fitLayout` reflows a layout into it.
 Keep one layout per number of columns, so a change on a phone leaves the wide layout alone.

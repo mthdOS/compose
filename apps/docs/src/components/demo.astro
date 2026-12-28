@@ -6,7 +6,7 @@ import { demoSource } from "@/lib/demos";
 /** A live example above its source. `source` is a path in `src/demos`, and the slot is that component. */
 interface Props {
   source: string;
-  /** The height of the box, for an example that grows in place. It fits the example at its largest, so nothing around it moves. */
+  /** The least height of the box, for an example that grows in place. It fits the example at its largest, so nothing around it moves. */
   room?: string;
 }
 
@@ -19,7 +19,7 @@ const { source, room } = Astro.props;
       "flex min-h-40 min-w-0 justify-center-safe overflow-x-auto px-4 py-10 text-foreground sm:px-6",
       room ? "items-start" : "items-center",
     ]}
-    style={room && { blockSize: room }}
+    style={room && { minBlockSize: room }}
   >
     <slot />
   </div>
