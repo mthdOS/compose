@@ -2,9 +2,9 @@ import { Card } from "@compose/ui/components/card";
 import { Item } from "@compose/ui/components/item";
 import { Menu, MenuCheckboxItem, MenuPopup, MenuTrigger } from "@compose/ui/components/menu";
 import { SwitchReact } from "@compose/ui/components/switch";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, server } from "vitest/browser";
 import { setTheme, settle, THEMES } from "./axe";
 
 const FLAVOURS = ["base", "pages", "studio"] as const;
@@ -93,10 +93,43 @@ describe.each(PAIRS)("in the $theme theme of $flavour", ({ theme, flavour }) => 
       const track = item.lastElementChild!;
       await settle();
       expect(thumbContrast(track), `${item.textContent}, at rest`).toBeGreaterThan(3);
-      await userEvent.hover(item);
+      // Not hover: a pointer that a test before left here would not move, and so would highlight nothing.
+      act(() => item.focus());
+      await waitFor(() => expect(item.hasAttribute("data-highlighted")).toBe(true));
       await settle();
-      expect(item.hasAttribute("data-highlighted")).toBe(true);
       expect(thumbContrast(track), `${item.textContent}, highlighted`).toBeGreaterThan(3);
     }
   });
+});
+
+// Only Chromium can turn forced colours on from a test.
+test.runIf(server.browser === "chromium")("forced colours keep every thumb visible", async () => {
+  const session = cdp() as { send(method: string, params: object): Promise<unknown> };
+  const force = (value: string) =>
+    session.send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+  await force("active");
+  try {
+    render(
+      <>
+        <SwitchReact aria-label="Off" />
+        <SwitchReact aria-label="On" defaultChecked />
+        <Menu defaultOpen>
+          <MenuTrigger>View</MenuTrigger>
+          <MenuPopup>
+            <MenuCheckboxItem variant="switch">Off, in a menu</MenuCheckboxItem>
+            <MenuCheckboxItem defaultChecked variant="switch">
+              On, in a menu
+            </MenuCheckboxItem>
+          </MenuPopup>
+        </Menu>
+      </>,
+    );
+    await screen.findByRole("menu");
+    await settle();
+    const tracks = document.querySelectorAll('[data-slot="switch"], [data-slot="menu-switch"]');
+    expect(tracks).toHaveLength(4);
+    for (const track of tracks) expect(thumbContrast(track)).toBeGreaterThan(3);
+  } finally {
+    await force("none");
+  }
 });
