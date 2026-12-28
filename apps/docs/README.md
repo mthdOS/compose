@@ -22,7 +22,7 @@ an agent. A production build has neither Agentation nor `/stageshow`.
 src/
   pages/            Routes: the home page, one page per MDX file, the Markdown of each, and llms.txt
   content/<group>/  One MDX file per page. The folder is its group in the navigation
-  demos/<page>/     One live example per file, shown with its own source
+  demos/<page>/     One live example per file, shown with its own source and the package names from npm
   components/       The site's own parts
   icons/            Marks of tools and languages, from svgl.app
   lib/              Page list, demo sources, Markdown, code highlighting, token lists and the router
@@ -85,7 +85,10 @@ A script in `main` has to handle being removed, because its page can go without 
   `demos/button/`, and its address is `/button`.
 - File names are one word where one word is clear, in kebab-case, with no prefixes. A folder adds the context.
 - In `components/`, an `.astro` file renders to static HTML and a `.tsx` file runs in the browser.
-- General icons come from `@compose/symbols`. The mark of a tool, language or framework comes from
+- Code a reader can copy imports from `@mthd/compose`, the package on npm. A demo imports `@compose/ui` as the rest of
+  the site does, and `src/lib/demos.ts` changes the names in the source it shows.
+- General icons come from `@compose/symbols`. It isn't on npm, so the source of a demo shows `lucide-react`. Use a name
+  that both have, such as `TrashIcon`. The mark of a tool, language or framework comes from
   [svgl](https://svgl.app) and lives in `icons/`, with its fill set to `currentColor` so it follows the theme.
 - Page file names are unique across groups, because the group is not part of the address.
 

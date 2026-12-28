@@ -1,4 +1,4 @@
-import { ArchiveIcon, MailIcon, TrashCanIcon } from "@compose/symbols";
+import { ArchiveIcon, MailIcon, TrashIcon } from "@compose/symbols";
 import { Button } from "@compose/ui/components/button";
 import {
   Toolbar,
@@ -15,7 +15,7 @@ export default function ToolbarDemo() {
           <ArchiveIcon />
         </ToolbarButton>
         <ToolbarButton render={<Button aria-label="Delete" size="icon" variant="ghost" />}>
-          <TrashCanIcon />
+          <TrashIcon />
         </ToolbarButton>
       </ToolbarGroup>
       <ToolbarSeparator />

@@ -1,4 +1,4 @@
-import { InboxIcon, SettingsGear1Icon, UserIcon } from "@compose/symbols";
+import { InboxIcon, SettingsIcon, UserIcon } from "@compose/symbols";
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +13,7 @@ import {
 const LINKS = [
   { title: "Inbox", icon: InboxIcon },
   { title: "People", icon: UserIcon },
-  { title: "Settings", icon: SettingsGear1Icon },
+  { title: "Settings", icon: SettingsIcon },
 ];
 
 export default function SidebarDemo() {
