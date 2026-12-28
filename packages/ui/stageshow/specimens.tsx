@@ -1,5 +1,5 @@
 /* oxlint-disable max-lines, react-doctor/no-multi-comp, react-doctor/no-giant-component, react-doctor/only-export-components */
-import { ChevronDownIcon, HeartIcon, StarIcon, TrashCanIcon } from "@compose/symbols";
+import { ChevronDownIcon, HeartIcon, StarIcon, TrashCanIcon } from "@compose/symbols/unicode";
 import {
   Accordion,
   AccordionItem,

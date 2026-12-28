@@ -1,3 +1,6 @@
+import { SearchIcon, TrashCanIcon } from "@compose/symbols/unicode";
+import { Button } from "@compose/ui/components/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@compose/ui/components/menu";
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -93,6 +96,29 @@ test("menu items follow the arrow keys and typed letters, and a submenu opens to
   await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
   await userEvent.keyboard("{ArrowLeft}");
   await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(1));
+});
+
+test("typed letters find a menu item by its word, not by the icon before it", async () => {
+  render(
+    <Menu>
+      <MenuTrigger render={<Button />}>Open menu</MenuTrigger>
+      <MenuPopup>
+        <MenuItem>
+          <SearchIcon />
+          Search
+        </MenuItem>
+        <MenuItem>
+          <TrashCanIcon />
+          Delete
+        </MenuItem>
+      </MenuPopup>
+    </Menu>,
+  );
+  screen.getByRole("button").focus();
+  await userEvent.keyboard("{Enter}");
+  await screen.findByRole("menu");
+  await userEvent.keyboard("d");
+  await waitFor(() => expect(document.activeElement?.textContent).toBe("Delete"));
 });
 
 test("a select picks an option from the keyboard", async () => {

@@ -53,3 +53,23 @@
   src: url("../fonts/ComposeSymbols/webfonts/ComposeSymbols-Variable.woff2") format("woff2");
   unicode-range: U+F5000-F6FFF;
 }
+
+/* The character of an icon from `@compose/symbols/unicode`, on the 24 grid of its `svg`: 1em is 20 units, and the font's
+   own ascent puts the baseline in place. */
+[data-compose-symbol] {
+  display: block;
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: 0;
+  text-align: start;
+  text-indent: 0;
+  text-rendering: geometricPrecision;
+  text-shadow: none;
+  text-transform: none;
+  white-space: pre;
+  forced-color-adjust: preserve-parent-color;
+}
+
+[data-compose-symbol]::before {
+  content: attr(data-compose-symbol);
+}

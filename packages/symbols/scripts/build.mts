@@ -267,10 +267,6 @@ export function createLucideIcon(
     path.join(srcDir, "create-glyph.ts"),
     `import * as React from 'react'
 
-/** The size of 1em on the 24 grid, and where the text's baseline sits on it: both follow from the font. */
-const EM = 20
-const BASELINE = 19.08
-
 export interface GlyphProps extends Omit<React.SVGProps<SVGSVGElement>, 'ref' | 'strokeWidth'> {
   /** Sets both width and height. Default: 24 */
   size?: string | number
@@ -284,7 +280,8 @@ export type GlyphIcon = React.ForwardRefExoticComponent<
 
 /**
  * An icon set as its character in the Compose Symbols font. The \`svg\` gives the character a box, so CSS that sizes
- * an icon sizes this one too.
+ * an icon sizes this one too. The font's stylesheet writes the character from the attribute, which keeps it out of the
+ * page's text: a menu finds "Delete" by the letter D, even with an icon before the word.
  */
 export function createGlyph(name: string, codepoint: number): GlyphIcon {
   const Icon = React.forwardRef<SVGSVGElement, GlyphProps>(
@@ -308,23 +305,15 @@ export function createGlyph(name: string, codepoint: number): GlyphIcon {
             fontFamily: '"Compose Symbols"',
             fontStyle: 'normal',
             fontWeight: weight,
-            letterSpacing: 0,
-            textAnchor: 'start',
             userSelect: 'none',
             WebkitUserSelect: 'none',
             ...style,
           },
         },
         React.createElement(
-          'text',
-          {
-            fill: 'currentColor',
-            fontSize: EM,
-            stroke: 'none',
-            textRendering: 'geometricPrecision',
-            y: BASELINE,
-          },
-          String.fromCodePoint(codepoint),
+          'foreignObject',
+          { height: 24, width: 24 },
+          React.createElement('span', { 'data-compose-symbol': String.fromCodePoint(codepoint) }),
         ),
       )
     },

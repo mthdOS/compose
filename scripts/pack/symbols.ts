@@ -34,17 +34,13 @@ cpSync(path.join(FONT, "variable", DESKTOP_FONT), path.join(out, "fonts", DESKTO
 cpSync(path.join(SYMBOLS, "LICENSE.md"), path.join(out, "LICENSE.md"));
 cpSync(path.join(import.meta.dirname, "symbols.md"), path.join(out, "README.md"));
 
-writeFileSync(
-  path.join(out, "styles.css"),
-  `@font-face {
-  font-family: "Compose Symbols";
-  font-style: normal;
-  font-weight: 100 950;
-  font-display: block;
-  src: url("./fonts/${WEBFONT}") format("woff2");
-}
-`,
-);
+// The stylesheet without the parts for Compose's text fonts, which this package doesn't have.
+const css = readFileSync(path.join(FONT, "../../css/symbols.css"), "utf8")
+  .replace(/^\/\*[^]*?\*\/\n/, "")
+  .replaceAll(/(?:\/\*[^*]*\*\/\n)?@font-face \{[^}]*"Compose (?:Sans|Serif|Mono)"[^}]*\}\n+/g, "")
+  .replaceAll("../fonts/ComposeSymbols/webfonts/", "./fonts/")
+  .replaceAll("@compose/symbols", "@mthd/symbols");
+writeFileSync(path.join(out, "styles.css"), css);
 
 const manifest = {
   name: "@mthd/symbols",
