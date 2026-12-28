@@ -8,7 +8,7 @@ import {
 
 const REGIONS = [
   { value: "fra", label: "Frankfurt" },
-  { value: "iad", label: "Virginia" },
+  { value: "iad", label: "Washington" },
   { value: "nrt", label: "Tokyo" },
 ];
 

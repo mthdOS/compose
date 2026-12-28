@@ -8,10 +8,10 @@ import {
 export default function CollapsibleDemo() {
   return (
     <Collapsible className="flex w-full max-w-80 flex-col items-start">
-      <CollapsibleTrigger render={<Button variant="raised" />}>Advanced options</CollapsibleTrigger>
+      <CollapsibleTrigger render={<Button variant="raised" />}>Build limits</CollapsibleTrigger>
       <CollapsiblePanel>
         <p className="pt-3 text-meta text-muted-foreground">
-          Builds stop after 20 minutes unless you raise the limit.
+          Builds stop after 20 minutes, and their logs are kept for 30 days.
         </p>
       </CollapsiblePanel>
     </Collapsible>

@@ -11,7 +11,7 @@ export default function FocusDemo() {
         <Input autoComplete="email" id="focus-email" placeholder="name@example.com" type="email" />
       </div>
       <Label>
-        <Switch /> Email me updates
+        <Switch /> Include product news
       </Label>
       <Button>Subscribe</Button>
     </div>

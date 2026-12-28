@@ -14,6 +14,7 @@ export default function FrameDemo() {
         <FrameDescription>This billing period</FrameDescription>
       </FrameHeader>
       <FramePanel className="text-sm">12,480 requests</FramePanel>
+      <FramePanel className="text-sm">1.8 GB stored</FramePanel>
     </Frame>
   );
 }

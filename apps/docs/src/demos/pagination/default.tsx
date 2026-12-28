@@ -23,6 +23,9 @@ export default function PaginationDemo() {
           </PaginationLink>
         </PaginationItem>
         <PaginationItem>
+          <PaginationLink href="?page=3">3</PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
           <PaginationNext href="?page=3" />
         </PaginationItem>
       </PaginationContent>
