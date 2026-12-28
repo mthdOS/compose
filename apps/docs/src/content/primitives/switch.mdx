@@ -8,11 +8,18 @@ import States from "@/demos/switch/states";
 
 ## Default
 
+Label it with what happens when it’s on. The `Label` around it names the switch and makes the words part of
+what people select.
+
 <Demo source="switch/default">
   <Default client:visible />
 </Demo>
 
+For a choice that waits for a form to be sent, use a [Checkbox](/checkbox).
+
 ## States
+
+`disabled` takes it out of the tab order. With `readOnly`, people can still reach it and hear its value.
 
 <Demo source="switch/states">
   <States client:visible />

@@ -8,11 +8,19 @@ import Directions from "@/demos/drawer/directions";
 
 ## Default
 
+Swipe it back, press Escape or select outside to close it. `showBar` draws the handle that hints at the swipe,
+and `showCloseButton` adds a button.
+
 <Demo source="drawer/default">
   <Default client:visible />
 </Demo>
 
+With a mouse, drag it by the header. The text in the panel stays free to select.
+
 ## Directions
+
+`position` sets the edge it comes from and the way it’s swiped back. `left` and `right` are full height, and
+stay on that side in right-to-left languages.
 
 <Demo source="drawer/directions">
   <Directions client:visible />

@@ -7,6 +7,11 @@ import Default from "@/demos/scrubber/default";
 
 ## Default
 
+Drag along the ticks, or use the arrow keys. Shift with an arrow key moves by a tenth of the sequence.
+
 <Demo source="scrubber/default">
   <Default client:visible />
 </Demo>
+
+It starts at the last item unless you set `defaultValue`. The label above it is only drawn, so give screen
+readers the same words with `getAriaValueText`, and leave room for it at the top.

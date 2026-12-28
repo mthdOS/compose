@@ -8,11 +8,16 @@ import Open from "@/demos/collapsible/open";
 
 ## Default
 
+The trigger has no style of its own, so render it as a [Button](/button). For several headings in a row, use
+an [Accordion](/accordion).
+
 <Demo source="collapsible/default" room="11rem">
   <Default client:visible />
 </Demo>
 
 ## Open
+
+`defaultOpen` starts it open. To control it yourself, pass `open` and `onOpenChange`.
 
 <Demo source="collapsible/open" room="11rem">
   <Open client:visible />

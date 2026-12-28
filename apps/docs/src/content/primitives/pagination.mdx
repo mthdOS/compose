@@ -7,6 +7,11 @@ import Default from "@/demos/pagination/default";
 
 ## Default
 
+Each page is a real link, so it can open in a new tab. `isActive` marks the current one.
+
 <Demo source="pagination/default">
   <Default client:visible />
 </Demo>
+
+You choose which numbers to show. Put a `PaginationEllipsis` where you skip some, and leave out
+`PaginationPrevious` on the first page and `PaginationNext` on the last.

@@ -13,8 +13,8 @@ export const HOME = {
     ],
   },
   colour: {
-    title: "Every grey is a percentage of ink",
-    lead: "The base has no hue. Each shade mixes a set share of ink into the paper, and dark mode swaps the two.",
+    title: "Every shade is a percentage of ink",
+    lead: "The base has no hue. Each shade mixes a set share of the text colour into the page colour, in light and in dark.",
   },
   install: {
     title: "Three lines of CSS, then import what you need",

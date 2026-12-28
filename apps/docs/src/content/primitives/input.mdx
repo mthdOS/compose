@@ -9,17 +9,26 @@ import States from "@/demos/input/states";
 
 ## Default
 
+An input has no label of its own. Use a `Label` with a matching `htmlFor`, or put both in a [Field](/field)
+when there is a hint or an error too.
+
 <Demo source="input/default">
   <Default client:visible />
 </Demo>
 
 ## Sizes
 
+`size` is `sm`, `default` or `lg`. Match it to the button beside it. Every size is taller on a small screen,
+where it’s used by touch.
+
 <Demo source="input/sizes">
   <Sizes client:visible />
 </Demo>
 
 ## States
+
+A read-only value can be selected and copied, but it looks like any other. Say in the label that it’s fixed.
+Set `aria-invalid` yourself only outside a `Field`.
 
 <Demo source="input/states">
   <States client:visible />

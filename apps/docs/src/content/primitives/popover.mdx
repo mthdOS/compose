@@ -8,11 +8,18 @@ import Positions from "@/demos/popover/positions";
 
 ## Default
 
+Focus moves into the panel and goes back to the button when it closes. The rest of the page still works while
+it’s open.
+
 <Demo source="popover/default">
   <Default client:visible />
 </Demo>
 
+To name a control, use a [Tooltip](/tooltip). For a task that needs an answer first, use a [Dialog](/dialog).
+
 ## Positions
+
+`side` is `bottom` unless you set it. A panel without room on that side opens on the opposite one.
 
 <Demo source="popover/positions">
   <Positions client:visible />

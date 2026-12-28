@@ -1,12 +1,21 @@
 ---
 title: Form
-description: Holds fields and handles their errors on submit.
+description: Checks its fields on submit and points to the first mistake.
 ---
 
 import Default from "@/demos/form/default";
 
 ## Default
 
+Send the form empty. The error shows, the field takes focus, and `onSubmit` doesn’t run. After that, the field
+is checked again on each change.
+
 <Demo source="form/default" room="16rem">
   <Default client:visible />
 </Demo>
+
+Give the button `type="submit"`, because a Compose button is a plain one by default. For errors that come from
+the server, pass `errors` with a message for each field’s `name`.
+
+`onFormSubmit` passes the values as an object and stops the page from reloading. Use it in place of `onSubmit`
+when you don’t need the event.

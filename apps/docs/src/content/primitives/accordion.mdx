@@ -8,11 +8,19 @@ import Multiple from "@/demos/accordion/multiple";
 
 ## Default
 
+One section is open at a time. Select the open heading to close it, so they can all be closed.
+
 <Demo source="accordion/default" room="15.25rem">
   <Default client:visible />
 </Demo>
 
+A closed panel is taken out of the page. Set `hiddenUntilFound`, and the browser’s own search can find the
+text and open the section.
+
 ## Multiple
+
+Sections open and close on their own. Use this when people compare them. For a single block of content, use
+[Collapsible](/collapsible).
 
 <Demo source="accordion/multiple" room="17.5rem">
   <Multiple client:visible />

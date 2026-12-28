@@ -9,17 +9,25 @@ import Sizes from "@/demos/avatar/sizes";
 
 ## Individual
 
+You write the initials in `AvatarFallback`. Put an `AvatarImage` before it, and the initials show while the
+picture loads or if it fails.
+
 <Demo source="avatar/individual">
   <Individual client:visible />
 </Demo>
 
 ## Group
 
+Overlap them with a negative margin, and give each a ring in the colour of the page. Name the whole group
+once, so a screen reader doesn’t read a row of initials.
+
 <Demo source="avatar/group">
   <Group client:visible />
 </Demo>
 
 ## Sizes
+
+An avatar is 32px. Set the size and the text size together with classes.
 
 <Demo source="avatar/sizes">
   <Sizes client:visible />

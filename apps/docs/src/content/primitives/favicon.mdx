@@ -1,12 +1,18 @@
 ---
 title: Favicon
-description: A site’s icon, with a stand-in when there is none.
+description: A site’s icon, with room for a stand-in.
 ---
 
 import Default from "@/demos/favicon/default";
 
 ## Default
 
+`title` is the name of the site, and screen readers hear “Compose favicon”. Set the size with `className`,
+because there is no default.
+
 <Demo source="favicon/default">
   <Default client:visible />
 </Demo>
+
+`fallback` shows while `src` is empty or `loading` is true. An address that fails to load does not bring it
+back, so set `src` to `null` from `imageProps.onError`.

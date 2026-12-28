@@ -7,6 +7,12 @@ import Default from "@/demos/number-field/default";
 
 ## Default
 
+Up and Down change it by one step, Shift with an arrow key by ten, and Alt by a tenth. Set these with `step`,
+`largeStep` and `smallStep`.
+
 <Demo source="number-field/default">
   <Default client:visible />
 </Demo>
+
+Home and End go to `min` and `max`. A number typed outside them moves back to the nearest limit when the field
+loses focus.

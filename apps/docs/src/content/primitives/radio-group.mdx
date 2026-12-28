@@ -1,6 +1,6 @@
 ---
 title: Radio group
-description: Picks exactly one of a few visible options.
+description: Picks one of a few visible options.
 ---
 
 import Default from "@/demos/radio-group/default";
@@ -8,11 +8,19 @@ import States from "@/demos/radio-group/states";
 
 ## Default
 
+Arrow keys move through the options and choose as they go. Nothing is chosen at first unless you set
+`defaultValue`.
+
 <Demo source="radio-group/default">
   <Default client:visible />
 </Demo>
 
+Name the group with `aria-label`, or put it in a [Fieldset](/fieldset). With more than about five options, a
+[Select](/select) takes less room.
+
 ## States
+
+Set `disabled` on one `Radio` or on the whole group.
 
 <Demo source="radio-group/states">
   <States client:visible />

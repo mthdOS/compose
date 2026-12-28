@@ -5,8 +5,8 @@ export const SHADES = [
   { ink: 17, token: "--shade-17", role: "Hover, focus" },
   { ink: 22, token: "--shade-22", role: "Rules" },
   { ink: 55, token: "--shade-55", role: "Marks" },
-  { ink: 70, token: "--shade-70", role: "Labels" },
-  { ink: 100, token: "--foreground", role: "Headings" },
+  { ink: 70, token: "--shade-70", role: "Faint text" },
+  { ink: 100, token: "--foreground", role: "Text" },
 ];
 
 export const SHADOWS = [

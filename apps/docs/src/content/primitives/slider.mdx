@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: Picks a value from a range by dragging.
+description: Picks a value from a range.
 ---
 
 import Default from "@/demos/slider/default";
@@ -8,11 +8,20 @@ import Disabled from "@/demos/slider/disabled";
 
 ## Default
 
+Press anywhere on it or drag. Arrow keys move by `step`, and Shift with an arrow key by ten.
+
 <Demo source="slider/default">
   <Default client:visible />
 </Demo>
 
+Keep the value yourself and pass it back, because there is no `defaultValue`. `onChange` runs all through a
+drag. `formatValue` adds a unit to what people see and to what screen readers say.
+
+For an exact number, use a [Number field](/number-field).
+
 ## Disabled
+
+Set `disabled`. The value stays readable.
 
 <Demo source="slider/disabled">
   <Disabled client:visible />

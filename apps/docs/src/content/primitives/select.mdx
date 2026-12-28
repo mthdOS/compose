@@ -1,6 +1,6 @@
 ---
 title: Select
-description: Picks one value from a list that opens on demand.
+description: Picks from a list that opens on demand.
 ---
 
 import Default from "@/demos/select/default";
@@ -9,17 +9,27 @@ import Grouped from "@/demos/select/grouped";
 
 ## Default
 
+Pass `items`, so the closed control shows “Frankfurt” and not its value, `fra`. Name it with `aria-label` or a
+`SelectLabel`.
+
 <Demo source="select/default">
   <Default client:visible />
 </Demo>
 
+Typing jumps to a match, even while the list is closed. Set `multiple` to pick several. When people need to
+search the list, use a [Combobox](/combobox).
+
 ## Sizes
+
+Set `size` on the `SelectTrigger`. It matches the sizes of an [Input](/input).
 
 <Demo source="select/sizes">
   <Sizes client:visible />
 </Demo>
 
 ## Grouped
+
+Put each set in a `SelectGroup` and start it with a `SelectGroupLabel`.
 
 <Demo source="select/grouped">
   <Grouped client:visible />

@@ -1,6 +1,6 @@
 ---
 title: Toggle group
-description: A row of toggles that share one value.
+description: A row of toggles for picking one or several options.
 ---
 
 import Single from "@/demos/toggle-group/single";
@@ -8,11 +8,17 @@ import Multiple from "@/demos/toggle-group/multiple";
 
 ## Single
 
+Press the chosen one again to clear it, so there may be no choice at all. When one must stay chosen, use a
+[Radio group](/radio-group).
+
 <Demo source="toggle-group/single">
   <Single client:visible />
 </Demo>
 
 ## Multiple
+
+The group is one stop for the Tab key, and arrow keys move inside it. The value is a list in both cases. Name
+the group, and each item that is only an icon, with `aria-label`.
 
 <Demo source="toggle-group/multiple">
   <Multiple client:visible />
