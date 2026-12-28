@@ -9,7 +9,7 @@ import {
 export default function ProgressDemo() {
   return (
     <Progress className="w-full max-w-72" value={64}>
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-4">
         <ProgressLabel>Importing contacts</ProgressLabel>
         <ProgressValue />
       </div>

@@ -39,7 +39,7 @@ export default function DndResizeDemo() {
       <Dnd aria-label="Panels" columns={6} defaultLayout={LAYOUT} pack="none" resize={resize}>
         {PANELS.map(({ id, label }) => (
           <DndItem
-            className="flex items-start gap-1 p-1.5 text-sm leading-7 sm:leading-6"
+            className="flex items-start gap-1 px-1.5 py-2.5 text-sm leading-7 sm:py-3 sm:leading-6"
             id={id}
             key={id}
             label={label}

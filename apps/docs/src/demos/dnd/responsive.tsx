@@ -29,7 +29,7 @@ export default function DndResponsiveDemo() {
     >
       {WIDE.map(({ id }) => (
         <DndItem
-          className="flex items-start gap-1 p-1.5 text-sm capitalize leading-7 sm:leading-6"
+          className="flex items-start gap-1 px-1.5 py-2.5 text-sm capitalize leading-7 sm:py-3 sm:leading-6"
           id={id}
           key={id}
           label={id}

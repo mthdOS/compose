@@ -1,6 +1,7 @@
 import { swapFunctions } from "astro:transitions/client";
 import { type View, pageOf, viewOf } from "./address";
 import { point, prepareLabels, track, untrack } from "./navigation";
+import { carry, measure } from "./place";
 
 /** What differs between pages: the reading column and the margin beside it. Everything else stays as it is. */
 const REGIONS = ["main", "[data-margin]"];
@@ -8,7 +9,7 @@ const root = document.documentElement;
 
 /** Where to scroll once a page and its Markdown have swapped. Unset, the router decides. */
 let place: number | undefined;
-/** How far down each view of this page was when it was last left. */
+/** Where the last change of view left the page and its Markdown. Changing back without scrolling returns there exactly. */
 let tops: Partial<Record<View, number>> = {};
 
 /** The newest click, and the one whose page is going in. They differ when a second click comes midway. */
@@ -39,6 +40,10 @@ function enter() {
   for (const part of document.querySelectorAll("[data-view]")) void getComputedStyle(part).opacity;
   delete root.dataset.switching;
 }
+
+/** The view on screen. */
+const shown = () =>
+  document.querySelector("main [data-view=markdown]:not([hidden])") ? "markdown" : "page";
 
 /** Shows a page or its Markdown. Both are already in the document. */
 function show(view: View) {
@@ -101,11 +106,19 @@ export function start(): void {
     swapping = event.signal;
     event.swap = () => {
       const focused = document.activeElement;
-      tops[viewOf(from.pathname)] = scrollY;
       if (samePage(from, to)) {
-        show(viewOf(to.pathname));
-        const link = sourceElement?.matches("[data-view-link]");
-        if (link && navigationType !== "traverse") place = tops[viewOf(to.pathname)] ?? 0;
+        // After fast clicks, the address this change started from may not be what is on screen.
+        const here = shown();
+        const there = viewOf(to.pathname);
+        const top = scrollY;
+        const stops = measure(here);
+        show(there);
+        if (sourceElement?.matches("[data-view-link]") && navigationType !== "traverse") {
+          // Firefox scrolls to parts of a pixel at the end of a page.
+          const still = Math.abs((tops[here] ?? -1) - top) < 1;
+          place = (still && tops[there]) || carry(top, stops, measure(there));
+          tops = { [here]: top, [there]: place };
+        }
       } else {
         tops = {};
         replace(newDocument);
@@ -132,6 +145,9 @@ export function start(): void {
   addEventListener("pageshow", ({ persisted }) => {
     if (persisted) enter();
   });
+
+  // Text wraps again at another width, so the same position shows something else.
+  addEventListener("resize", () => (tops = {}));
 
   prepareLabels();
   track();

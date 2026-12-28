@@ -1,11 +1,10 @@
-import type { TextMorph } from "torph";
 import { otherLabel, otherView, pageOf } from "./address";
 import { follow } from "./follow";
+import { change, prepare } from "./morph";
 
 const all = <T extends HTMLElement>(selector: string) => [
   ...document.querySelectorAll<T>(selector),
 ];
-const morphs = new Map<HTMLElement, TextMorph>();
 let stops: (() => void)[] = [];
 
 /** Moves the ticker into the link, then slides it there from where it was on screen, even halfway through a slide. */
@@ -41,7 +40,10 @@ export function point(to: URL | Location): void {
   const links = all<HTMLAnchorElement>("[data-nav-scroll] a").filter(
     ({ pathname }) => pageOf(pathname) === pageOf(to.pathname),
   );
-  mark(links.find(({ hash }) => hash === to.hash) ?? links.find(({ hash }) => hash === ""));
+  // Without a hash, only the scroll tells which part of the page is on screen, and track() follows that.
+  if (to.hash !== "" || !links.some(({ ariaCurrent }) => ariaCurrent)) {
+    mark(links.find(({ hash }) => hash === to.hash) ?? links.find(({ hash }) => hash === ""));
+  }
 
   for (const link of all<HTMLAnchorElement>("[data-view-link]")) {
     const label = otherLabel(to.pathname);
@@ -49,10 +51,7 @@ export function point(to: URL | Location): void {
     link.ariaLabel = label;
     link.toggleAttribute("data-open", label === "View page");
     const text = link.querySelector<HTMLElement>("[data-view-label]");
-    if (!text) continue;
-    const morph = morphs.get(text);
-    if (morph) morph.update(label);
-    else text.textContent = label;
+    if (text) change(text, label);
   }
 }
 
@@ -75,20 +74,11 @@ export function untrack(): void {
 
 /** Loads the animation of the Markdown link's label once a pointer or the keyboard first reaches the link. */
 export function prepareLabels(): void {
-  const load = async () => {
-    const [{ TextMorph }, { blur }] = await Promise.all([
-      import("torph"),
-      import("torph/plugins/blur"),
-    ]);
-    for (const text of all("[data-view-label]")) {
-      if (morphs.has(text)) continue;
-      const morph = new TextMorph({ element: text, plugins: [blur()] });
-      morph.update(text.textContent);
-      morphs.set(text, morph);
-    }
+  const load = () => {
+    for (const text of all("[data-view-label]")) void prepare(text);
   };
   for (const link of all("[data-view-link]")) {
-    link.addEventListener("pointerenter", () => void load(), { once: true });
-    link.addEventListener("focus", () => void load(), { once: true });
+    link.addEventListener("pointerenter", load, { once: true });
+    link.addEventListener("focus", load, { once: true });
   }
 }
