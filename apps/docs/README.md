@@ -27,7 +27,8 @@ src/
   icons/            Marks of tools and languages, from svgl.app
   lib/              Page list, demo sources, Markdown, token lists and the router
   styles/           globals.css, and prose.css for rendered MDX
-public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black
+public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black.
+                    share.png is the picture on links shared in other apps
 stageshow/          The development-only stage and Agentation
 screenshot.png      The home page for the root README, 1440 by 900 at double density, from a production build
 scripts/            glyphs.py, which writes src/lib/glyphs.json

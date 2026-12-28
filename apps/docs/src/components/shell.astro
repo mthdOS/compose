@@ -8,7 +8,9 @@ import Copy from "./copy.astro";
 import Footer from "./footer.astro";
 import Nav from "./nav.astro";
 import { Search } from "./search";
+import Share from "./share.astro";
 import { pageOf, viewOf } from "@/lib/address";
+import { HOME } from "@/lib/home";
 import { listGroups } from "@/lib/pages";
 
 interface Props {
@@ -23,6 +25,7 @@ const { title, description, markdown } = Astro.props;
 const groups = await listGroups();
 /** The page's own address, whether this is the page or its Markdown. */
 const path = pageOf(Astro.url.pathname);
+const address = new URL(path, Astro.site).href;
 const open = markdown !== undefined && viewOf(Astro.url.pathname) === "markdown";
 const titles = {
   page: title ? `${title} · Compose` : "Compose, the design system of Method Computer",
@@ -37,7 +40,8 @@ const titles = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{open ? titles.markdown : titles.page}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={path} />
+    <link rel="canonical" href={address} />
+    <Share title={title ?? HOME.title} description={description} address={address} />
     {/* The SVG follows light and dark tabs. The .ico is for browsers that can't show it. */}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

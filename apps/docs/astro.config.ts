@@ -5,6 +5,8 @@ import { defineConfig } from "astro/config";
 import { stageshow } from "./stageshow";
 
 export default defineConfig({
+  // The main address. The site is also at design.method.computer, and its pages name this one as the original.
+  site: "https://compose.method.computer",
   integrations: [react(), mdx(), stageshow()],
   markdown: { shikiConfig: { theme: "css-variables" } },
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
