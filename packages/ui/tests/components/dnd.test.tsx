@@ -75,6 +75,23 @@ describe("Dnd", () => {
     expect(item?.style.gridColumn).toBe("2 / span 1");
   });
 
+  test("a new number of columns puts an item held by the keyboard back in its own cell", () => {
+    const onLayoutChange = vi.fn();
+    const { rerender } = render(grid({ onLayoutChange }));
+    const handle = pickUp("Move A");
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    rerender(grid({ columns: 1, onLayoutChange }));
+    fireEvent.click(handle, { detail: 0 });
+    expect(onLayoutChange).not.toHaveBeenCalled();
+
+    fireEvent.click(handle, { detail: 0 });
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    fireEvent.click(handle, { detail: 0 });
+    const moved = onLayoutChange.mock.lastCall?.[0] as DndLayout;
+    expect(moved.map(({ id, x }) => `${id}:${x}`)).toEqual(["a:0", "b:0", "pin:0"]);
+  });
+
   test("holding Enter does not pick up and drop in turn", () => {
     render(grid());
     const handle = pickUp("Move A");

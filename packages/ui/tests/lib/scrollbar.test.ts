@@ -76,6 +76,21 @@ describe("trackScrolling", () => {
     expect(isShown()).toBe(false);
   });
 
+  test("holding another scrollbar does not keep it", () => {
+    const other = list.cloneNode() as HTMLElement;
+    Object.defineProperty(other, "clientWidth", { value: 100 });
+    document.body.append(other);
+    wheel();
+    scroll();
+    const press = new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" });
+    Object.defineProperty(press, "offsetX", { value: 104 });
+    fire(press, other);
+    vi.advanceTimersByTime(1000);
+    expect(other.hasAttribute("data-scrolling")).toBe(true);
+    expect(isShown()).toBe(false);
+    other.remove();
+  });
+
   test("leaves other elements alone", () => {
     wheel();
     scroll(document.body);

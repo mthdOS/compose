@@ -313,7 +313,8 @@ const scrub = useScrubberScroll(stripRef);
 ```
 
 While a programmatic glide runs, `useScrubberScroll` holds `value` at the destination so assistive
-technology hears one change instead of every item passed.
+technology hears one change instead of every item passed. An item too close to an end to reach the
+centre stays the value until the scroller moves again.
 
 ## Effect UI
 

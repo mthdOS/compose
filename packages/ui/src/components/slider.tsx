@@ -39,7 +39,7 @@ const SLIDER_OVERSCROLL_LIMIT = 6;
  * eases back on release. Off for reduced motion and the still-motion surfaces (`data-motion="still"`).
  */
 function useEdgeResistance(ref: React.RefObject<HTMLDivElement | null>): {
-  onPointerDown: () => void;
+  onPointerDown: (event: React.PointerEvent) => void;
 } {
   const dragging = useRef(false);
 
@@ -84,8 +84,9 @@ function useEdgeResistance(ref: React.RefObject<HTMLDivElement | null>): {
   }, [ref]);
 
   return {
-    onPointerDown: () => {
-      dragging.current = true;
+    onPointerDown: (event) => {
+      // Only the main button drags the handle.
+      dragging.current = event.button === 0;
     },
   };
 }
@@ -131,7 +132,7 @@ export function Slider({
       onValueChange={(next) => onChange(next as number)}
       {...props}
       onPointerDown={(event) => {
-        resistance.onPointerDown();
+        resistance.onPointerDown(event);
         props.onPointerDown?.(event);
       }}
     >

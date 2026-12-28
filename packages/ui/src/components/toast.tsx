@@ -99,39 +99,10 @@ function getAnchoredToastGroupKey(toast: ToastInput): string | null {
   return typeof groupKey === "string" && groupKey.length > 0 ? groupKey : null;
 }
 
-function getAnchoredToastCleanupDelay(toast: ToastInput): number | null {
-  return typeof toast.timeout === "number" && Number.isFinite(toast.timeout) && toast.timeout > 0
-    ? toast.timeout
-    : null;
-}
-
 function createAnchoredToastManager(): BaseToastManager {
   const manager = Toast.createToastManager();
   const add = manager.add.bind(manager);
-  const update = manager.update.bind(manager);
   const groupedToastIds = new Map<string, ToastId>();
-  const cleanupTimers = new Map<string, ReturnType<typeof setTimeout>>();
-
-  function scheduleGroupCleanup(groupKey: string, toastId: ToastId, toast: ToastInput): void {
-    const existingTimer = cleanupTimers.get(groupKey);
-    if (existingTimer) {
-      clearTimeout(existingTimer);
-    }
-
-    const delay = getAnchoredToastCleanupDelay(toast);
-    if (delay === null) {
-      cleanupTimers.delete(groupKey);
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      if (groupedToastIds.get(groupKey) === toastId) {
-        groupedToastIds.delete(groupKey);
-      }
-      cleanupTimers.delete(groupKey);
-    }, delay);
-    cleanupTimers.set(groupKey, timer);
-  }
 
   manager.add = ((toast: ToastInput) => {
     const nextToast = snapshotAnchoredToastInput(toast);
@@ -140,17 +111,11 @@ function createAnchoredToastManager(): BaseToastManager {
       return add(nextToast);
     }
 
-    const existingToastId = groupedToastIds.get(groupKey);
-    if (existingToastId) {
-      update(existingToastId, nextToast);
-      scheduleGroupCleanup(groupKey, existingToastId, nextToast);
-      return existingToastId as ReturnType<BaseToastManager["add"]>;
-    }
-
-    const toastId = add(nextToast) as ToastId;
+    // A group keeps one id. Base UI updates the toast with that id while it is open, and shows a new one once it
+    // has closed, so the group never has to know when that happens.
+    const toastId = add({ ...nextToast, id: groupedToastIds.get(groupKey) ?? nextToast.id });
     groupedToastIds.set(groupKey, toastId);
-    scheduleGroupCleanup(groupKey, toastId, nextToast);
-    return toastId as ReturnType<BaseToastManager["add"]>;
+    return toastId;
   }) as BaseToastManager["add"];
   return manager;
 }

@@ -195,6 +195,37 @@ describe("useScrubberScroll", () => {
     scroller.remove();
   });
 
+  test.each([
+    ["a glide", undefined],
+    ["a drag", { reason: "drag" }],
+  ])("keeps an end item that cannot reach the centre, after %s", (_, details) => {
+    const { scroller, ref } = createScroller(100, 5);
+    Object.defineProperty(scroller, "scrollWidth", { value: 500 });
+    const { result } = renderHook(() => useScrubberScroll(ref));
+    flush();
+
+    act(() =>
+      result.current.onValueChange(
+        4,
+        details as Parameters<typeof result.current.onValueChange>[1],
+      ),
+    );
+    scroller.scrollLeft = 200;
+    scroller.dispatchEvent(new Event("scroll"));
+    flush();
+    scroller.dispatchEvent(new Event("scrollend"));
+    flush();
+    expect(result.current.value).toBe(4);
+
+    // Scrolling by hand lets go of it.
+    scroller.dispatchEvent(new Event("wheel"));
+    scroller.scrollLeft = 100;
+    scroller.dispatchEvent(new Event("scroll"));
+    flush();
+    expect(result.current.value).toBe(2);
+    scroller.remove();
+  });
+
   test("jumps without smoothing while dragging", () => {
     const { scroller, ref } = createScroller(100, 10);
     const { result } = renderHook(() => useScrubberScroll(ref));
