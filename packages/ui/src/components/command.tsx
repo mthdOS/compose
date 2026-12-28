@@ -2,7 +2,7 @@
 "use client";
 
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { SearchIcon } from "@compose/symbols";
+import { SearchIcon } from "@compose/symbols/unicode";
 import { Command as CommandPrimitive } from "cmdk";
 import type * as React from "react";
 import { useHydrated } from "../hooks/use-hydrated";

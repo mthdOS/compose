@@ -2,7 +2,7 @@
 "use client";
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { ChevronsUpDownIcon, XIcon } from "@compose/symbols";
+import { ChevronsUpDownIcon, XIcon } from "@compose/symbols/unicode";
 import { use } from "react";
 import * as React from "react";
 import { cn } from "../lib/utils";
@@ -90,7 +90,7 @@ export function ComboboxInput({
       {startAddon && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-var(--stroke-width))] opacity-(--opacity-icon) has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-var(--stroke-width))] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]"
+          className="pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-var(--stroke-width))] opacity-(--opacity-icon) has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-var(--stroke-width))] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]"
           data-slot="combobox-start-addon"
         >
           {startAddon}
@@ -113,7 +113,7 @@ export function ComboboxInput({
         <ComboboxTrigger
           aria-label="Show options"
           className={cn(
-            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity after:absolute after:-inset-1.5 pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity after:absolute after:-inset-1.5 pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]",
             sizeValue === "sm" ? "end-px" : "end-0.5",
           )}
           {...triggerProps}
@@ -127,7 +127,7 @@ export function ComboboxInput({
         <ComboboxClear
           aria-label="Clear"
           className={cn(
-            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity after:absolute after:-inset-1.5 pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity after:absolute after:-inset-1.5 pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]",
             sizeValue === "sm" ? "end-px" : "end-0.5",
           )}
           {...clearProps}

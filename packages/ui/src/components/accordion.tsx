@@ -1,7 +1,7 @@
 "use client";
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import { PlusMediumIcon } from "@compose/symbols";
+import { PlusIcon } from "@compose/symbols/unicode";
 import type React from "react";
 import { cn } from "../lib/utils";
 
@@ -38,8 +38,8 @@ export function AccordionTrigger({
         {...props}
       >
         {children}
-        <PlusMediumIcon
-          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-(--opacity-icon) [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
+        <PlusIcon
+          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-(--opacity-icon) [font-weight:var(--icon-weight)] transition-transform duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
           data-slot="accordion-indicator"
         />
       </AccordionPrimitive.Trigger>

@@ -2,7 +2,7 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ChevronRightIcon, EllipsisIcon } from "@compose/symbols";
+import { ChevronRightIcon, EllipsisIcon } from "@compose/symbols/unicode";
 import type * as React from "react";
 import { cn } from "../lib/utils";
 

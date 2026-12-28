@@ -4,12 +4,12 @@
 
 import { Toast, type ToastObject } from "@base-ui/react/toast";
 import {
-  CheckCircle2FilledIcon,
+  CircleCheckFilledIcon,
   CircleInfoFilledIcon,
   CircleXFilledIcon,
-  ExclamationTriangleFilledIcon,
+  TriangleAlertFilledIcon,
   LoadingCircleIcon,
-} from "@compose/symbols";
+} from "@compose/symbols/unicode";
 import React, { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -154,8 +154,8 @@ const TOAST_ICONS = {
   error: CircleXFilledIcon,
   info: CircleInfoFilledIcon,
   loading: LoadingCircleIcon,
-  success: CheckCircle2FilledIcon,
-  warning: ExclamationTriangleFilledIcon,
+  success: CircleCheckFilledIcon,
+  warning: TriangleAlertFilledIcon,
 } as const;
 
 function ToastProgressIcon({

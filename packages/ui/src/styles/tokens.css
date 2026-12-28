@@ -104,9 +104,11 @@
 
   --modal-scrim: color-mix(in oklab, var(--ink) 32%, transparent);
 
-  /* One stroke weight for icons beside text (2.5 of 24 reads as 1.7px at 16px): matches medium and
-     semibold UI text, so a plus beside "Import" is as heavy as the word. */
+  /* One thickness for icons beside text (2.5 of 24 reads as 1.7px at 16px): matches medium and
+     semibold UI text, so a plus beside "Import" is as heavy as the word. The stroke is for icons drawn
+     as paths, such as Lucide's, and the weight gives a character of Compose Symbols the same lines. */
   --icon-stroke: 2.5;
+  --icon-weight: 610;
   --font-sans: "Compose Sans", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --font-serif: "Compose Serif", "Iowan Old Style", Charter, Georgia, serif;

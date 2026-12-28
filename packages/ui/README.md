@@ -127,7 +127,7 @@ title, and an end slot. There is no description, and the managers are typed to r
 - `toastManager.promise` shows a loading toast and settles it in place. If another message took over the
   surface, or the toast was dismissed, the late result says nothing.
 - Status icons are 18px and filled: `CheckCircle2FilledIcon` success, `CircleXFilledIcon` error,
-  `CircleInfoFilledIcon` info and `ExclamationTriangleFilledIcon` warning, the only triangle, so a warning never
+  `CircleInfoFilledIcon` info and `TriangleAlertFilledIcon` warning, the only triangle, so a warning never
   reads as an error in another colour. Loading is a spinning `LoadingCircleIcon`. A toast with no type is plain
   text. A toast with `data.progress` draws a progress ring in place of the spinner.
 - The end slot holds a count (`data.progress` renders `4/10`) or the

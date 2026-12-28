@@ -36,7 +36,7 @@ const SENTENCES: { family: string; words: (string | { icon: SymbolName })[] }[] 
       " Find a page, ",
       { icon: "bookmark" },
       " keep it, ",
-      { icon: "share-os" },
+      { icon: "share" },
       " share it",
     ],
   },
@@ -56,7 +56,7 @@ const SENTENCES: { family: string; words: (string | { icon: SymbolName })[] }[] 
     words: [
       { icon: "branch" },
       " main ",
-      { icon: "check-circle-2" },
+      { icon: "circle-check" },
       " 214 passed ",
       { icon: "circle-x" },
       " 0 failed",

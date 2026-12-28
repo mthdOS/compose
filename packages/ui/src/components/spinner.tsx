@@ -1,4 +1,4 @@
-import { LoaderCircleIcon } from "@compose/symbols";
+import { LoaderCircleIcon } from "@compose/symbols/unicode";
 import type React from "react";
 import { cn } from "../lib/utils";
 

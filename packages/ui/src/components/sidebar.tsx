@@ -10,7 +10,7 @@ import { cn } from "../lib/utils";
 import { AnimatePresence, LazyMotion, domMax, m, useReducedMotion } from "motion/react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { PanelLeftIcon } from "@compose/symbols";
+import { PanelLeftIcon } from "@compose/symbols/unicode";
 import { Button } from "./button";
 import { Drawer, DrawerDescription, DrawerHeader, DrawerPopup, DrawerTitle } from "./drawer";
 import { Input } from "./input";

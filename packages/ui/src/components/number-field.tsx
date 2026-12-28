@@ -2,7 +2,7 @@
 "use client";
 
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
-import { MinusIcon, PlusIcon } from "@compose/symbols";
+import { MinusIcon, PlusIcon } from "@compose/symbols/unicode";
 import { use } from "react";
 import * as React from "react";
 import { cn } from "../lib/utils";
@@ -64,7 +64,7 @@ export function NumberFieldDecrement({
   return (
     <NumberFieldPrimitive.Decrement
       className={cn(
-        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-s-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors duration-(--duration-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]",
+        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-s-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors duration-(--duration-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]",
         className,
       )}
       data-slot="number-field-decrement"
@@ -82,7 +82,7 @@ export function NumberFieldIncrement({
   return (
     <NumberFieldPrimitive.Increment
       className={cn(
-        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-e-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors duration-(--duration-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]",
+        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-e-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors duration-(--duration-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]",
         className,
       )}
       data-slot="number-field-increment"

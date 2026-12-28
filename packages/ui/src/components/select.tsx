@@ -5,7 +5,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "@compose/symbols";
+import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "@compose/symbols/unicode";
 import type * as React from "react";
 import { cn } from "../lib/utils";
 import { menuItemOption } from "./menu";
@@ -15,7 +15,7 @@ import { controlVariants } from "./input";
 export const Select: typeof SelectPrimitive.Root = SelectPrimitive.Root;
 
 export const selectTriggerVariants = cva(
-  `${controlVariants({ state: "self" })} min-h-(--control-md) min-w-36 select-none items-center justify-between gap-2 px-[calc(--spacing(3)-var(--stroke-width))] text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) sm:min-h-(--control-sm) [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]`,
+  `${controlVariants({ state: "self" })} min-h-(--control-md) min-w-36 select-none items-center justify-between gap-2 px-[calc(--spacing(3)-var(--stroke-width))] text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) sm:min-h-(--control-sm) [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]`,
   {
     defaultVariants: {
       size: "default",

@@ -1,7 +1,7 @@
 /* oxlint-disable react-doctor/only-export-components, react-doctor/no-multi-comp */
 "use client";
 
-import { GripVerticalIcon } from "@compose/symbols";
+import { GripVerticalIcon } from "@compose/symbols/unicode";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import {

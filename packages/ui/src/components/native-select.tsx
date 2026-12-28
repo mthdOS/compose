@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { ChevronDownIcon } from "@compose/symbols";
+import { ChevronDownIcon } from "@compose/symbols/unicode";
 import { cn } from "../lib/utils";
 
 type NativeSelectProps = Omit<ComponentProps<"select">, "multiple" | "size"> & {
@@ -19,7 +19,7 @@ export function NativeSelect({ className, size = "default", ...props }: NativeSe
       />
       <ChevronDownIcon
         aria-hidden="true"
-        className="pointer-events-none absolute end-2 top-1/2 size-4.5 -translate-y-1/2 sm:size-4 text-muted-foreground forced-colors:hidden [&_path]:[stroke-width:var(--icon-stroke)]"
+        className="pointer-events-none absolute end-2 top-1/2 size-4.5 -translate-y-1/2 sm:size-4 text-muted-foreground forced-colors:hidden [font-weight:var(--icon-weight)]"
       />
     </span>
   );

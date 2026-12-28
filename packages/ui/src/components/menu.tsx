@@ -2,7 +2,7 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { ChevronRightIcon } from "@compose/symbols";
+import { ChevronRightIcon } from "@compose/symbols/unicode";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "../lib/utils";
@@ -167,7 +167,7 @@ export function MenuItem({
     <MenuPrimitive.Item
       className={cn(
         menuItemRow,
-        "flex px-2 py-1 text-foreground in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium data-inset:ps-8 data-[variant=destructive]:text-destructive-foreground in-data-[menu-size=default]:sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&>svg]:-mx-0.5 [&>svg]:[stroke-width:var(--icon-stroke)]",
+        "flex px-2 py-1 text-foreground in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium data-inset:ps-8 data-[variant=destructive]:text-destructive-foreground in-data-[menu-size=default]:sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&>svg]:-mx-0.5 [&>svg]:[stroke-width:var(--icon-stroke)] [&>svg]:[font-weight:var(--icon-weight)]",
         className,
       )}
       data-inset={inset}
@@ -369,7 +369,7 @@ export function MenuSubTrigger({
     <MenuPrimitive.SubmenuTrigger
       className={cn(
         menuItemRow,
-        "flex px-2 py-1 text-foreground data-popup-open:bg-accent data-inset:ps-8 data-popup-open:text-accent-foreground in-data-[menu-size=default]:sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]",
+        "flex px-2 py-1 text-foreground data-popup-open:bg-accent data-inset:ps-8 data-popup-open:text-accent-foreground in-data-[menu-size=default]:sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)] [&_svg]:[font-weight:var(--icon-weight)]",
         className,
       )}
       data-inset={inset}

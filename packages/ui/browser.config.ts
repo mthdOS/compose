@@ -14,7 +14,7 @@ export default defineConfig({
     force: true,
     entries: ["tests/browser/**/*.{ts,tsx}"],
     include: [
-      "@compose/symbols",
+      "@compose/symbols/unicode",
       "react",
       "react-dom",
       "react-dom/client",
