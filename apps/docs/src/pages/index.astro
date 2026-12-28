@@ -1,0 +1,98 @@
+---
+import { buttonVariants } from "@compose/ui/components/button";
+import { Drawing } from "@/components/drawing";
+import Sample from "@/components/sample.astro";
+import Section from "@/components/section.astro";
+import Shades from "@/components/shades.astro";
+import Shell from "@/components/shell.astro";
+import Snippet from "@/components/snippet.astro";
+import Menu from "@/demos/menu/default";
+import NumberField from "@/demos/number-field/default";
+import Select from "@/demos/select/default";
+import Slider from "@/demos/slider/default";
+import Switch from "@/demos/switch/default";
+import Tabs from "@/demos/tabs/pill";
+import { HOME } from "@/lib/home";
+import { listPages, slugOf } from "@/lib/pages";
+
+const pages = await listPages("primitives");
+const { title, lead, primitives, typography, colour, install } = HOME;
+const text = "mt-3 max-w-[34rem] text-ui leading-[1.6] text-pretty text-muted-foreground";
+const cell = "relative flex min-h-52 min-w-0 items-center justify-center border-b px-6 pt-8 pb-14";
+const link =
+  "text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground";
+const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
+---
+
+<Shell description="Compose is the design system of Method Computer: React components and three typefaces.">
+  <section class="px-6 lg:px-8">
+    <h1 class="max-w-[24ch] font-serif text-[1.875rem] leading-[1.2] tracking-[-0.02em] text-balance">
+      {title}
+    </h1>
+    <p class="mt-4 max-w-[34rem] text-ui leading-[1.6] text-pretty text-muted-foreground">
+      {lead}
+    </p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#install" class={buttonVariants({ size: "lg" })}>Install Compose</a>
+      <a href="#primitives" class={buttonVariants({ size: "lg", variant: "secondary" })}>Browse primitives</a>
+    </div>
+  </section>
+
+  <div class="mt-14 overflow-x-clip px-6 lg:overflow-x-visible lg:px-8">
+    <Drawing client:load />
+  </div>
+
+  <Section id="primitives" tab="Primitives" title={primitives.title}>
+    <p class={text}>There are {pages.length} primitives. These six are live, so try them.</p>
+    <ul class="mt-8 grid border-t sm:grid-cols-2 [&>li:nth-child(odd)]:sm:border-e">
+      <li class={cell}><Menu client:visible /><a class={name} href="/menu">Menu</a></li>
+      <li class={cell}><Tabs client:visible /><a class={name} href="/tabs">Tabs</a></li>
+      <li class={cell}><Select client:visible /><a class={name} href="/select">Select</a></li>
+      <li class={cell}><Switch client:visible /><a class={name} href="/switch">Switch</a></li>
+      <li class={cell}><Slider client:visible /><a class={name} href="/slider">Slider</a></li>
+      <li class={cell}><NumberField client:visible /><a class={name} href="/number-field">Number field</a></li>
+    </ul>
+    <h3 class="mt-10 text-sm font-medium">All primitives</h3>
+    <ul class="mt-3 columns-2 gap-6 sm:columns-4">
+      {
+        pages.map((page) => (
+          <li class="break-inside-avoid">
+            <a class={`inline-block py-1 ${link}`} href={`/${slugOf(page)}`}>{page.data.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="typography" tab="Typography" title={typography.title}>
+    <p class={text}>{typography.lead}</p>
+    <div class="mt-8 border-t">
+      {
+        typography.faces.map(({ name, utility }) => (
+          <Sample name={name} code={utility} class={`${utility} text-2xl leading-snug`}>
+            The quick brown fox jumps over the lazy dog
+          </Sample>
+        ))
+      }
+    </div>
+    <dl slot="note" class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+      <dt>Weight</dt><dd class="text-foreground">100–950</dd>
+      <dt>Optical size</dt><dd class="text-foreground">14–32</dd>
+      <dt>Mono weight</dt><dd class="text-foreground">400</dd>
+    </dl>
+  </Section>
+
+  <Section id="colour" tab="Colour" title={colour.title}>
+    <p class={text}>{colour.lead}</p>
+    <Shades />
+    <p slot="note">Select a bar to copy its token.</p>
+  </Section>
+
+  <Section id="install" tab="Install" title={install.title}>
+    <p class={text}>{install.lead}</p>
+    <div class="mt-8 flex flex-col gap-3">
+      <Snippet code={install.styles} lang="css" />
+      <Snippet code={install.component} />
+    </div>
+  </Section>
+</Shell>

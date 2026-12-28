@@ -1,0 +1,29 @@
+---
+import ChevronIcon from "@compose/symbols/icons/chevron-right";
+import Snippet from "./snippet.astro";
+import { demoSource } from "@/lib/demos";
+
+/** A live example above its source. `source` is a path in `src/demos`, and the slot is that component. */
+interface Props {
+  source: string;
+}
+---
+
+<div class="border">
+  <div class="flex min-h-40 min-w-0 items-center justify-center-safe overflow-x-auto px-4 py-10 text-foreground sm:px-6">
+    <slot />
+  </div>
+  <details class="group/code border-t">
+    <summary
+      class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground focus-visible:-outline-offset-2! [&::-webkit-details-marker]:hidden"
+    >
+      <ChevronIcon
+        aria-hidden="true"
+        className="size-4 [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-control) group-open/code:rotate-90"
+      />
+      <span class="group-open/code:hidden">Show code</span>
+      <span class="hidden group-open/code:inline">Hide code</span>
+    </summary>
+    <Snippet code={demoSource(Astro.props.source)} />
+  </details>
+</div>

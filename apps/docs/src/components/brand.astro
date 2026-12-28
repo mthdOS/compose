@@ -1,0 +1,20 @@
+---
+import Logo from "./logo.astro";
+
+/** The wordmark, or only the mark, on light and on dark whatever the page's theme. */
+interface Props {
+  mark?: boolean;
+}
+
+const { mark = false } = Astro.props;
+---
+
+<div class="border">
+  {
+    ["light", "dark"].map((theme) => (
+      <div class:list={[theme, "grid min-h-56 place-items-center bg-background text-foreground"]}>
+        <Logo mark={mark} size="lg" />
+      </div>
+    ))
+  }
+</div>

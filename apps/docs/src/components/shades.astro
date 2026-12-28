@@ -1,0 +1,64 @@
+---
+import { SHADES } from "@/lib/tokens";
+
+/** Each bar is as tall as its share of ink. Selecting one copies its token. */
+---
+
+<ol class="shades relative mt-14 grid list-none grid-cols-7 ps-0! pb-8 sm:pb-0" aria-label="Shades of ink">
+  {
+    SHADES.map(({ ink, role, token }) => (
+      <li class="mt-0! min-w-0">
+        <button
+          type="button"
+          data-copy={`var(${token})`}
+          class="group/copy flex h-full w-full cursor-pointer flex-col text-start text-xs text-muted-foreground"
+        >
+          <span class="sr-only">Copy</span>
+          <span class="flex h-48 w-full items-end pe-px">
+            <span class="block w-full sm:relative" style={`block-size:${ink}%`}>
+              <span
+                class="bar block size-full outline outline-transparent"
+                style={`background:var(${token})`}
+              />
+              <span class="tip pointer-events-none absolute start-0 bottom-0 whitespace-nowrap font-mono text-foreground sm:bottom-full sm:mb-1.5">
+                <span class="group-data-copied/copy:hidden">{token}</span>
+                <span class="hidden group-data-copied/copy:inline">Copied</span>
+              </span>
+            </span>
+          </span>
+          <span class="mt-3 text-foreground tabular-nums">{ink}%</span>
+          <span class="mt-0.5 hidden pe-2 leading-normal sm:block">{role}</span>
+        </button>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .bar,
+  .tip {
+    transition: opacity var(--duration-control) var(--ease-standard);
+  }
+
+  .tip {
+    opacity: 0;
+  }
+
+  :is(button:focus-visible, [data-copied]) .tip {
+    opacity: 1;
+  }
+
+  .shades:has(button:focus-visible) button:not(:hover, :focus-visible) .bar {
+    opacity: 0.3;
+  }
+
+  @media (hover: hover) {
+    button:hover .tip {
+      opacity: 1;
+    }
+
+    .shades:has(button:hover) button:not(:hover, :focus-visible) .bar {
+      opacity: 0.3;
+    }
+  }
+</style>

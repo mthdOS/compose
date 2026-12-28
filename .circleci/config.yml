@@ -33,18 +33,21 @@ jobs:
             pick() { if [ "$global" = true ] || [ "$(flag _ "$1")" = true ]; then echo true; else echo false; fi; }
 
             # Files vp check formats and lints.
-            LINT='^(packages/(ui|symbols|tsconfig)/|packages/fonts/(proof|css)/|packages/fonts/(package\.json|README\.md)|\.changeset/|README\.md)'
+            LINT='^(apps/|packages/(ui|symbols|tsconfig)/|packages/fonts/(proof|css)/|packages/fonts/(package\.json|README\.md)|\.changeset/|README\.md)'
             # What the icon validation reads.
             VALIDATE='^packages/symbols/'
             # What the symbols build, type checks and UI tests read, including the committed font files the UI imports.
             CODE='^(packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
+            # What the docs site reads: its own files, and everything the packages give it.
+            DOCS='^(apps/docs/|packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
             # What the font build reads. Its output is committed, so a change that only touches the output skips it.
             FONTS='^packages/fonts/(scripts|sources|package\.json)'
 
             params="$(jq -n \
               --argjson lint "$(pick "$LINT")" --argjson validate "$(pick "$VALIDATE")" \
               --argjson code "$(pick "$CODE")" --argjson fonts "$(pick "$FONTS")" \
-              '{"run-lint": $lint, "run-validate": $validate, "run-code": $code, "run-fonts": $fonts}')"
+              --argjson docs "$(pick "$DOCS")" \
+              '{"run-lint": $lint, "run-validate": $validate, "run-code": $code, "run-fonts": $fonts, "run-docs": $docs}')"
             echo "$params"
             body="$(jq -n --arg id "$CIRCLE_CONTINUATION_KEY" --argjson p "$params" \
               --rawfile c .circleci/continue.yml '{"continuation-key": $id, "configuration": $c, "parameters": $p}')"

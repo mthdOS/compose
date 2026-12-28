@@ -1,0 +1,41 @@
+---
+import { render } from "astro:content";
+import Demo from "@/components/demo.astro";
+import Heading from "@/components/heading.astro";
+import Outline from "@/components/outline.astro";
+import Shell from "@/components/shell.astro";
+import Tab from "@/components/tab.astro";
+import Tile from "@/components/tile.astro";
+import { listEntries, slugOf } from "@/lib/pages";
+
+export async function getStaticPaths() {
+  const entries = await listEntries();
+  const pages = entries.flatMap(({ title, pages }) => pages.map((page) => ({ group: title, page })));
+  return pages.map(({ group, page }, index) => ({
+    params: { slug: slugOf(page) },
+    props: { group, page, previous: pages[index - 1]?.page, next: pages[index + 1]?.page },
+  }));
+}
+
+const { group, page, previous, next } = Astro.props;
+const { title, description } = page.data;
+const { Content, headings } = await render(page);
+---
+
+<Shell title={title} description={description}>
+  <article>
+    <Tab>{group}</Tab>
+    <div class="px-6 pt-8 lg:px-8">
+      <h1 class="font-serif text-[1.875rem] leading-[1.2] tracking-[-0.02em] text-balance">{title}</h1>
+      <p class="mt-3 max-w-[38rem] text-ui leading-[1.6] text-pretty text-muted-foreground">{description}</p>
+      <div class="prose">
+        <Content components={{ Demo, h2: Heading }} />
+      </div>
+      <nav aria-label="Pages" class="mt-20 flex flex-col gap-3 sm:flex-row">
+        {previous && <Tile href={`/${slugOf(previous)}`} rel="prev">{previous.data.title}</Tile>}
+        {next && <Tile href={`/${slugOf(next)}`} rel="next">{next.data.title}</Tile>}
+      </nav>
+    </div>
+  </article>
+  <Outline slot="margin" headings={headings} />
+</Shell>

@@ -1,0 +1,71 @@
+---
+title: Colour
+description: The base is grey. Select a colour to copy its token.
+order: 2
+---
+
+import Shades from "@/components/shades.astro";
+import Swatches from "@/components/swatches.astro";
+
+## Shades
+
+<Shades />
+
+## Surfaces
+
+<Swatches
+  colours={{
+    Page: "--background",
+    Card: "--card",
+    Popover: "--popover",
+    Sidebar: "--sidebar",
+    Scrim: "--modal-scrim",
+  }}
+/>
+
+## Controls
+
+<Swatches
+  colours={{
+    Primary: "--primary",
+    Field: "--field",
+    "Field hover": "--field-hover",
+    "Field focus": "--field-focus",
+    Raised: "--surface-raised",
+    "Raised hover": "--surface-raised-hover",
+  }}
+/>
+
+## Text
+
+<Swatches
+  colours={{
+    Default: "--foreground",
+    Muted: "--muted-foreground",
+    Placeholder: "--field-placeholder",
+    "On primary": "--primary-foreground",
+  }}
+/>
+
+## Status
+
+These differ by lightness, so pair each one with an icon or a label.
+
+<Swatches
+  colours={{
+    Info: "--info",
+    Success: "--success",
+    Warning: "--warning",
+    Destructive: "--destructive",
+  }}
+/>
+
+## Borders
+
+<Swatches
+  colours={{
+    Border: "--border",
+    Rule: "--rule",
+    Ring: "--ring",
+  }}
+/>

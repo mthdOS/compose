@@ -6,6 +6,7 @@ const generated = [
   "**/LICENSE*",
   "**/OFL.txt",
   "**/AGENTS.md",
+  "apps/docs/src/lib/glyphs.json",
   "packages/fonts/sources/**",
   "packages/symbols/icons-data/**",
   "packages/symbols/icons-svg/**",

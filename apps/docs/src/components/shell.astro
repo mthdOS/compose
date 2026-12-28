@@ -1,0 +1,71 @@
+---
+import "@/styles/globals.css";
+import Bar from "./bar.astro";
+import Copy from "./copy.astro";
+import Footer from "./footer.astro";
+import Nav from "./nav.astro";
+import { Search } from "./search";
+import { listGroups } from "@/lib/pages";
+
+interface Props {
+  /** Left out on the home page, where the site name stands alone. */
+  title?: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const groups = await listGroups();
+/** The page's own address, whether this is the page or its Markdown. */
+const path = Astro.url.pathname.replace(/\/(markdown\/?)?$/, "") || "/";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title ? `${title} · Compose` : "Compose, the design system of Method Computer"}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // The theme follows the system. This runs before first paint, so a dark page never flashes light.
+      {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const paint = () => document.documentElement.classList.toggle("dark", system.matches);
+        paint();
+        system.addEventListener("change", paint);
+      }
+    </script>
+  </head>
+  <body>
+    <a
+      href="#content"
+      class="fixed start-4 top-4 z-(--layer-overlay) -translate-y-24 bg-primary px-4 py-2 text-meta text-primary-foreground focus:translate-y-0"
+    >
+      Skip to content
+    </a>
+    <Bar groups={groups} path={path} />
+    <div class="mx-auto flex w-full max-w-[calc(var(--margin-width)*2+var(--column-width))] justify-center">
+      <div class="hidden w-(--margin-width) shrink-0 lg:block">
+        <Nav groups={groups} path={path} />
+      </div>
+      <main
+        id="content"
+        tabindex="-1"
+        class="rails relative isolate min-w-0 flex-1 pt-8 pb-20 outline-none lg:max-w-(--column-width) lg:pt-24 lg:pb-28"
+      >
+        <slot />
+      </main>
+      <div class="hidden w-(--margin-width) shrink-0 xl:block">
+        <slot name="margin" />
+      </div>
+    </div>
+    <Footer groups={groups} />
+    <Copy />
+    <Search client:idle groups={groups} />
+    <script>
+      import { trackPointerFocus } from "@compose/ui/lib/focus";
+      trackPointerFocus();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+---
+import SearchIcon from "@compose/symbols/icons/magnifying-glass";
+import { Kbd } from "@compose/ui/components/kbd";
+import Logo from "./logo.astro";
+import View from "./view.astro";
+import type { Group } from "@/lib/pages";
+
+interface Props {
+  groups: Group[];
+  path: string;
+}
+
+const { groups, path } = Astro.props;
+---
+
+<nav aria-label="Main" class="sticky top-0 flex h-(--screen) flex-col ps-7 pe-6 pt-24 pb-8">
+  <a href="/" class="w-fit"><Logo /></a>
+  <button
+    type="button"
+    data-search
+    class="-mx-2 mt-6 flex h-8 cursor-pointer items-center gap-2 bg-field px-2 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground"
+  >
+    <SearchIcon aria-hidden="true" className="size-4 [stroke-width:var(--icon-stroke)]" />
+    Search
+    <Kbd className="ms-auto bg-transparent">⌘K</Kbd>
+  </button>
+  <div
+    data-nav-scroll
+    class="-ms-3 mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain ps-3 pb-6 [scrollbar-width:none] scroll-mask-y-edge-6"
+  >
+    {
+      groups.map((group) => (
+        <section class="not-first:mt-6">
+          <h2 class="mb-1 text-xs text-muted-foreground">{group.title}</h2>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={path === link.href ? "page" : undefined}
+                  class="relative block py-1 text-sm text-muted-foreground transition-colors duration-(--duration-control) before:absolute before:inset-y-1.5 before:-start-3 before:w-0.5 before:bg-foreground before:opacity-0 forced-colors:before:bg-[Highlight] hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:before:opacity-100"
+                >
+                  {link.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <div class="-ms-2 pt-4">
+    <View path={path} />
+  </div>
+</nav>
+<script is:inline>
+  // Each page is a new document, so bring its own link back into view.
+  {
+    const list = document.querySelector("[data-nav-scroll]");
+    const current = list?.querySelector("[aria-current=page]");
+    if (current) {
+      const offset = current.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (offset > list.clientHeight - 60) list.scrollTop = offset - list.clientHeight / 2;
+    }
+  }
+</script>

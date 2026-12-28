@@ -1,0 +1,29 @@
+---
+title: Radius
+description: The base is square. A flavour sets its own corners through the same tokens.
+order: 3
+---
+
+## Scale
+
+Each class reads the token with the same ending, so `rounded-md` reads `--corner-md`.
+
+| Class         | Base | Studio | Pages |
+| ------------- | ---- | ------ | ----- |
+| `rounded-xs`  | 0    | 2px    | 4px   |
+| `rounded-sm`  | 0    | 4px    | 4px   |
+| `rounded-md`  | 0    | 4px    | 8px   |
+| `rounded-lg`  | 0    | 6px    | 8px   |
+| `rounded-xl`  | 0    | 8px    | 12px  |
+| `rounded-2xl` | 0    | 10px   | 16px  |
+| `rounded-3xl` | 0    | 12px   | 24px  |
+| `rounded-4xl` | 0    | 16px   | 32px  |
+
+## Roles
+
+Buttons, toolbars and pill tabs read `--corner-pill`. Avatars, radios, switches and meters read `--corner-full`.
+
+| Token           | Base | Studio | Pages |
+| --------------- | ---- | ------ | ----- |
+| `--corner-pill` | 0    | 8px    | Full  |
+| `--corner-full` | 0    | Full   | Full  |

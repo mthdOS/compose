@@ -1,0 +1,20 @@
+---
+/** The mark, with the name beside it unless `mark` is set. */
+interface Props {
+  mark?: boolean;
+  size?: "sm" | "lg";
+}
+
+const { mark = false, size = "sm" } = Astro.props;
+---
+
+<span class:list={["inline-flex items-center gap-[0.4em]", size === "sm" ? "text-xl" : "text-5xl"]}>
+  <span
+    role={mark ? "img" : undefined}
+    aria-label={mark ? "Compose" : undefined}
+    aria-hidden={mark ? undefined : "true"}
+    class="grid size-[1em] place-items-center bg-foreground font-serif leading-none text-background"
+    ><span class="text-[0.7em] leading-none font-semibold [text-box:trim-both_cap_alphabetic]">C</span></span
+  >
+  {!mark && <span class="font-serif leading-none tracking-[-0.02em]">Compose</span>}
+</span>

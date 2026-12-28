@@ -1,0 +1,30 @@
+---
+import { buttonVariants } from "@compose/ui/components/button";
+import MarkdownIcon from "@/icons/markdown.svg";
+
+/** Switches between a page and its Markdown. `path` is the page's own address, without `/markdown`. */
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const open = Astro.url.pathname.replace(/\/$/, "").endsWith("/markdown");
+const label = open ? "View page" : "View Markdown";
+---
+
+{path !== "/404" && <a
+  href={open ? path : `${path === "/" ? "" : path}/markdown`}
+  aria-label={label}
+  class:list={[
+    buttonVariants({ variant: "ghost-muted", size: "icon-lg" }),
+    "group/view",
+    open && "bg-(--shade-10)",
+  ]}
+>
+  <MarkdownIcon aria-hidden="true" class="h-auto w-6!" />
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute start-full ms-2 hidden text-xs font-normal whitespace-nowrap text-muted-foreground opacity-0 transition-opacity duration-(--duration-control) group-hover/view:opacity-100 group-focus-visible/view:opacity-100 lg:block"
+    >{label}</span
+  >
+</a>}
