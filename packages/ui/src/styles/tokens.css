@@ -243,21 +243,24 @@
 }
 
 /* Still motion set: instant cuts, no spring overshoot. Applies to reduced motion and to e-ink-like
-   reading surfaces (`data-motion="still"`), where redraws cost more than they are worth. */
+   reading surfaces (`data-motion="still"`), where redraws cost more than they are worth. Important, because
+   every flavour sets the durations again on its own element. */
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-control: 0ms;
-    --duration-overlay: 0ms;
-    --duration-drawer-settle: 0ms;
-    --duration-layer-exit: 0ms;
+  :root,
+  [data-flavour] {
+    --duration-control: 0ms !important;
+    --duration-overlay: 0ms !important;
+    --duration-drawer-settle: 0ms !important;
+    --duration-layer-exit: 0ms !important;
   }
 }
 
-[data-motion="still"] {
-  --duration-control: 0ms;
-  --duration-overlay: 0ms;
-  --duration-drawer-settle: 0ms;
-  --duration-layer-exit: 0ms;
+[data-motion="still"],
+[data-motion="still"] [data-flavour] {
+  --duration-control: 0ms !important;
+  --duration-overlay: 0ms !important;
+  --duration-drawer-settle: 0ms !important;
+  --duration-layer-exit: 0ms !important;
 }
 
 /* The shade ladder: six steps of the foreground over the page, so every role names a step, not a
