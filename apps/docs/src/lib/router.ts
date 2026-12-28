@@ -74,8 +74,30 @@ function replace(next: Document) {
   }
 }
 
+/**
+ * Makes Astro's router change the page without a view transition. The content has its own fade, and while a view
+ * transition starts and ends, a click on a link can land on `<html>` and be lost.
+ */
+function skipViewTransitions() {
+  document.startViewTransition = (options) => {
+    const update = typeof options === "function" ? options : options?.update;
+    const done = Promise.resolve().then(async () => {
+      await update?.();
+    });
+    return {
+      finished: done,
+      ready: done,
+      skipTransition: () => {},
+      types: new Set(),
+      updateCallbackDone: done,
+    };
+  };
+}
+
 /** Makes a link change only the content of the page. Astro's router loads the page and keeps the history. */
 export function start(): void {
+  if ("startViewTransition" in document) skipViewTransitions();
+
   /** Set while the browser shows its own animation for a swipe back, which a second one would repeat. */
   let swiped = false;
   addEventListener("popstate", (event) => (swiped = event.hasUAVisualTransition), {
