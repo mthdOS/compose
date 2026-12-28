@@ -9,9 +9,13 @@ import Swatches from "@/components/swatches.astro";
 
 ## Shades
 
+Each shade mixes a share of the text colour into the page colour, so the steps hold in light and in dark.
+
 <Shades />
 
 ## Surfaces
+
+A card sits on the page, one shade away from it. A popover floats above, and its shadow sets it apart.
 
 <Swatches
   colours={{
@@ -24,6 +28,9 @@ import Swatches from "@/components/swatches.astro";
 />
 
 ## Controls
+
+`--primary` fills the main action. Fields and raised buttons rest on the same grey and get stronger
+when hovered.
 
 <Swatches
   colours={{
@@ -38,6 +45,8 @@ import Swatches from "@/components/swatches.astro";
 
 ## Text
 
+Muted text keeps a contrast of 4.5:1 or more on the page, a card and a field. Don’t make it fainter.
+
 <Swatches
   colours={{
     Default: "--foreground",
@@ -49,7 +58,8 @@ import Swatches from "@/components/swatches.astro";
 
 ## Status
 
-These differ by lightness, so pair each one with an icon or a label.
+In the base theme these differ only by lightness, so pair each one with an icon or a label. A flavour gives them
+a hue.
 
 <Swatches
   colours={{
@@ -61,6 +71,8 @@ These differ by lightness, so pair each one with an icon or a label.
 />
 
 ## Borders
+
+The border outlines a surface, the rule divides what is inside it, and the ring marks the focus.
 
 <Swatches
   colours={{

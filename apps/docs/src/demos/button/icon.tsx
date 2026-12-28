@@ -5,10 +5,10 @@ export default function ButtonWithIcon() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button>
-        <PlusIcon /> Leading icon
+        <PlusIcon /> Add invoice
       </Button>
       <Button variant="secondary">
-        Trailing icon <ArrowRightIcon />
+        Next step <ArrowRightIcon />
       </Button>
     </div>
   );

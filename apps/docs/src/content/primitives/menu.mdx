@@ -11,11 +11,16 @@ import Submenu from "@/demos/menu/submenu";
 
 ## Default
 
+Choosing an item closes the menu, and focus goes back to the button. Arrow keys move through the items, and
+typing a letter jumps to the next one that starts with it.
+
 <Demo source="menu/default">
   <Default client:visible />
 </Demo>
 
 ## Shortcuts
+
+`MenuShortcut` only shows the keys. The app has to listen for them.
 
 <Demo source="menu/shortcuts">
   <Shortcuts client:visible />
@@ -23,17 +28,24 @@ import Submenu from "@/demos/menu/submenu";
 
 ## Checkbox items
 
+The menu stays open, so people can change several at once. `variant="switch"` draws a switch in place of the
+tick.
+
 <Demo source="menu/checkbox">
   <Checkbox client:visible />
 </Demo>
 
 ## Radio group
 
+The menu stays open here too. Add `closeOnClick` to an item to close the menu when it’s chosen.
+
 <Demo source="menu/radio-group">
   <RadioGroup client:visible />
 </Demo>
 
 ## Submenu
+
+It opens on hover, or with the right arrow key. The left arrow key goes back.
 
 <Demo source="menu/submenu">
   <Submenu client:visible />

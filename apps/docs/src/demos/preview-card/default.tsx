@@ -13,7 +13,9 @@ export default function PreviewCardDemo() {
           Method Computer
         </PreviewCardTrigger>
         <PreviewCardPopup>
-          <p className="text-meta text-muted-foreground">The makers of Compose.</p>
+          <p className="text-meta text-muted-foreground">
+            The maker of Compose and its three typefaces.
+          </p>
         </PreviewCardPopup>
       </PreviewCard>
     </div>

@@ -1,12 +1,17 @@
 ---
 title: Checkbox group
-description: Several checkboxes that share one value.
+description: Several checkboxes whose ticked values make one list.
 ---
 
 import Default from "@/demos/checkbox-group/default";
 
 ## Default
 
+`onValueChange` gets the whole list on every change. Any number can be ticked, including none. For exactly
+one, use a [Radio group](/radio-group).
+
 <Demo source="checkbox-group/default">
   <Default client:visible />
 </Demo>
+
+For a box that ticks the rest, pass every value as `allValues` and add a `Checkbox` with `parent`.

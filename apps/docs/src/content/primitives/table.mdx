@@ -8,11 +8,19 @@ import Footer from "@/demos/table/footer";
 
 ## Default
 
+Line numbers up on the right with `text-end tabular-nums`. Cells don’t wrap, and a table wider than the page
+scrolls on its own.
+
 <Demo source="table/default">
   <Default client:visible />
 </Demo>
 
+Sorting and selection are yours to add. Mark a selected row with `data-state="selected"`. A `TableCaption`
+names the table and sits below it.
+
 ## Footer
+
+`TableFooter` is for totals.
 
 <Demo source="table/footer">
   <Footer client:visible />

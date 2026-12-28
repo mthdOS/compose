@@ -1,6 +1,6 @@
 ---
 title: Text
-description: The two sizes the interface is set in, and one for long reading.
+description: Two sizes for the interface, and one for long reading.
 order: 3
 ---
 
@@ -8,9 +8,11 @@ import Sample from "@/components/sample.astro";
 
 ## Sizes
 
+Each class sets the size and the line height together. Controls such as buttons and fields set their own.
+
 <div>
   <Sample name="Interface, 17px on 22px" code="text-ui" class="text-ui">
-    Large body text
+    Interface body text
   </Sample>
   <Sample name="Secondary, 15px on 20px" code="text-meta" class="text-meta">
     Secondary body text
@@ -22,6 +24,8 @@ import Sample from "@/components/sample.astro";
 </div>
 
 ## Weights
+
+Use medium for labels and semibold for a word that has to stand out.
 
 <div>
   <Sample name="Regular" code="font-normal" class="text-ui font-normal">
@@ -36,6 +40,8 @@ import Sample from "@/components/sample.astro";
 </div>
 
 ## Colours
+
+Muted is for what people can skip: hints, dates and descriptions.
 
 <div>
   <Sample name="Default" code="text-foreground" class="text-ui">

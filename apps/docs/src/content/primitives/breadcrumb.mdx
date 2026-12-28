@@ -9,17 +9,24 @@ import Separator from "@/demos/breadcrumb/separator";
 
 ## Default
 
+The last step is a `BreadcrumbPage`. It isn’t a link, and screen readers hear it as the current page.
+
 <Demo source="breadcrumb/default">
   <Default client:visible />
 </Demo>
 
 ## Ellipsis
 
+You choose which steps to leave out. `BreadcrumbEllipsis` is only an icon, so put it in a menu button when
+people need to reach them.
+
 <Demo source="breadcrumb/ellipsis">
   <Ellipsis client:visible />
 </Demo>
 
 ## Separator
+
+Put any character or icon inside `BreadcrumbSeparator` to replace the chevron. Screen readers skip it.
 
 <Demo source="breadcrumb/separator">
   <Separator client:visible />

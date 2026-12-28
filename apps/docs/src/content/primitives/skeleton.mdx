@@ -9,17 +9,24 @@ import Row from "@/demos/skeleton/row";
 
 ## Shapes
 
+Give it the size of what it stands for with classes, so nothing moves when the content arrives.
+
 <Demo source="skeleton/shapes">
   <Shapes client:visible />
 </Demo>
 
 ## Text block
 
+Make the last line shorter, as the end of a paragraph is.
+
 <Demo source="skeleton/text">
   <Text client:visible />
 </Demo>
 
 ## List row
+
+Screen readers don’t hear a skeleton. Set `aria-busy="true"` on the box around it, and take it off when the
+content is in.
 
 <Demo source="skeleton/row">
   <Row client:visible />

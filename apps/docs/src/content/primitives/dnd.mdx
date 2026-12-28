@@ -1,6 +1,6 @@
 ---
 title: Dnd
-description: A grid of items that people drag into place and resize.
+description: A grid of items that people move and resize.
 ---
 
 import Default from "@/demos/dnd/default";
@@ -15,8 +15,8 @@ import Responsive from "@/demos/dnd/responsive";
 ## Default
 
 Each item has a cell in the layout with the same `id`: `x` and `w` count columns, `y` and `h` count rows.
-Drag the handle to move an item, or the corner to resize it. `onLayoutChange` gets the whole layout when an
-item is dropped.
+Drag the handle to move an item, or the corner to resize it. `onLayoutChange` gets the whole layout
+after each drop that changes it.
 
 <Demo source="dnd/default">
   <Default client:visible />
@@ -48,7 +48,7 @@ items by clicking.
 
 ## Resize
 
-`resize` sets which edges pull. Set it on a `DndItem` to change one item.
+`resize` sets which edges pull: the `corner`, the `edges`, `all` or `none`. Set it on a `DndItem` to change one item.
 
 <Demo source="dnd/resize">
   <Resize client:visible />
@@ -56,8 +56,8 @@ items by clicking.
 
 ## Limits
 
-A cell can have `minW`, `maxW`, `minH` and `maxH`. `ratio` holds a number of columns per row, and `fixed`
-keeps the cell where it is.
+A cell can have `minW`, `maxW`, `minH` and `maxH`. `ratio` holds a number of columns per row, so an item with a
+ratio of 1 is as many columns wide as it is rows tall. `fixed` keeps the cell where it is, at its size.
 
 <Demo source="dnd/limits">
   <Limits client:visible />
@@ -65,7 +65,7 @@ keeps the cell where it is.
 
 ## Sizes
 
-`size` sets the row height and the gap. Both grow with the reader's text size.
+`size` sets the row height and the gap. Both grow with the reader’s text size.
 
 <Demo source="dnd/sizes">
   <Sizes client:visible />
@@ -81,7 +81,7 @@ keeps the cell where it is.
 
 ## Collision
 
-`collision` decides what happens to the items in the way: `push` moves them down, `block` refuses the place,
+`collision` decides what happens to the items in the way: `push` moves them out of the way, `block` refuses the place,
 and `overlap` covers them. With `overlap` nothing packs.
 
 <Demo source="dnd/collision">
@@ -90,7 +90,7 @@ and `overlap` covers them. With `overlap` nothing packs.
 
 ## Responsive
 
-`useDndColumns` gives the number of columns for the grid's width, and `fitLayout` reflows a layout into it.
+`useDndColumns` gives the number of columns for the grid’s width, and `fitLayout` reflows a layout into it.
 Keep one layout per number of columns, so a change on a phone leaves the wide layout alone.
 
 <Demo source="dnd/responsive">

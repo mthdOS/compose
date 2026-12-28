@@ -26,7 +26,7 @@ export default function DialogDemo() {
         </DialogPanel>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-          <DialogClose render={<Button />}>Save name</DialogClose>
+          <DialogClose render={<Button />}>Rename project</DialogClose>
         </DialogFooter>
       </DialogPopup>
     </Dialog>

@@ -3,7 +3,7 @@ import { toastManager } from "@compose/ui/components/toast";
 
 const STATES = [
   { label: "Plain", toast: { title: "Link copied" } },
-  { label: "Info", toast: { title: "Waiting for approval", type: "info" } },
+  { label: "Info", toast: { title: "Comments are off", type: "info" } },
   { label: "Success", toast: { title: "Changes saved", type: "success" } },
   { label: "Warning", toast: { title: "Session ends soon", type: "warning" } },
   { label: "Error", toast: { title: "Unable to save changes", type: "error" } },

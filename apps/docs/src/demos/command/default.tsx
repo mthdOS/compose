@@ -10,7 +10,7 @@ import {
 export default function CommandDemo() {
   return (
     <Command className="w-full max-w-96" label="Go to a page" size="compact">
-      <CommandSearch placeholder="Invoices" />
+      <CommandSearch placeholder="Search pages" />
       <CommandList>
         <CommandEmpty>No page matches.</CommandEmpty>
         <CommandGroup heading="Go to">

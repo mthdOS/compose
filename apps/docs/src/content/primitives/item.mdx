@@ -7,6 +7,12 @@ import Default from "@/demos/item/default";
 
 ## Default
 
+Select anywhere on the row to open the report. `ItemTarget` stretches over the whole row, and the buttons in
+`ItemActions` stay on top of it.
+
 <Demo source="item/default">
   <Default client:visible />
 </Demo>
+
+Render `ItemTarget` as a button or a link, because it’s a plain `div` until you do. `size="sm"` suits a side
+panel, and `reveal` on `ItemActions` dims the actions until the row is hovered or focused.

@@ -9,17 +9,23 @@ import States from "@/demos/textarea/states";
 
 ## Default
 
+It grows with the text, and there is no limit. `className` styles the frame around the text, not the `textarea`.
+
 <Demo source="textarea/default" room="13rem">
   <Default client:visible />
 </Demo>
 
 ## Sizes
 
+`size` sets the smallest height and the space inside.
+
 <Demo source="textarea/sizes" room="23rem">
   <Sizes client:visible />
 </Demo>
 
 ## States
+
+`aria-invalid` changes the colour, so say what is wrong beside it. A [Field](/field) does both.
 
 <Demo source="textarea/states" room="17rem">
   <States client:visible />

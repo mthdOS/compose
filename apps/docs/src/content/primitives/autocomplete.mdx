@@ -7,6 +7,12 @@ import Default from "@/demos/autocomplete/default";
 
 ## Default
 
+Suggestions appear as you type, and any text can stay. When the value has to come from the list, use
+[Combobox](/combobox).
+
 <Demo source="autocomplete/default">
   <Default client:visible />
 </Demo>
+
+Nothing is highlighted until you press an arrow key, so Enter keeps your own words. Set `autoHighlight` to
+pick the first match with Enter.

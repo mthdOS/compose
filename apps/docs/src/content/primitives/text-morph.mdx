@@ -7,6 +7,12 @@ import Default from "@/demos/text-morph/default";
 
 ## Default
 
+Letters that stay slide to their new place, the rest fade, and numbers roll. With reduced motion, the text
+changes at once.
+
 <Demo source="text-morph/default">
   <Default client:visible />
 </Demo>
+
+Give it plain text on one line. For text that wraps, pass `plugins={WHOLE_WORD_MORPH}`. Leave it out of long
+lists and of values that change during a drag.

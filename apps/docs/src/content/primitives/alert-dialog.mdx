@@ -7,6 +7,14 @@ import Default from "@/demos/alert-dialog/default";
 
 ## Default
 
+Name the action on the button and say what is lost. Focus starts on the first button, so put the safe choice
+first.
+
 <Demo source="alert-dialog/default">
   <Default client:visible />
 </Demo>
+
+Escape cancels, but selecting outside does nothing. There is no close button in the corner, so always include
+an `AlertDialogClose` that cancels.
+
+If people can undo the action, skip the question and offer an undo in a [Toast](/toast).
