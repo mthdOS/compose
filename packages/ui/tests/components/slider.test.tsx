@@ -49,6 +49,21 @@ describe("Slider", () => {
     expect(container.querySelector("[data-slot=slider-value]")).toBeNull();
   });
 
+  test("the handle stretches past the end for the main button only", () => {
+    const { container } = render(<Controlled initial={40} />);
+    const root = container.querySelector<HTMLElement>("[data-slot=slider]")!;
+    const stretch = (button: number) => {
+      fireEvent.pointerDown(root, { button });
+      fireEvent.pointerMove(window, { clientX: 80 });
+      const value = root.style.getPropertyValue("--slider-overscroll");
+      fireEvent.pointerUp(window);
+      return value;
+    };
+    expect(stretch(2)).toBe("");
+    expect(stretch(0)).not.toBe("");
+    expect(root.style.getPropertyValue("--slider-overscroll")).toBe("");
+  });
+
   test("disabled marks the root", () => {
     const { container } = render(<Slider disabled onChange={() => {}} value={30} />);
     expect(container.querySelector("[data-slot=slider]")?.hasAttribute("data-disabled")).toBe(true);

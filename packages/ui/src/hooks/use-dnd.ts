@@ -249,6 +249,16 @@ export function useDnd({ layout, rules, onChange, onNews }: UseDndOptions) {
     latest.current = { base, onChange, onNews, rules };
   });
 
+  // The place aimed at belongs to the old number of columns and may not exist in the new one, so the item starts
+  // again from its own cell. A pointer aims it again straight after; the arrow keys carry on from there.
+  useLayoutEffect(() => {
+    const held = session.current;
+    const cell = held && latest.current.base.find((item) => item.id === held.id);
+    if (!held || !cell) return;
+    held.target = cell;
+    setActive((state) => state && { ...state, target: cell });
+  }, [columns]);
+
   /** Where the held item lands right now. */
   const landing = useCallback((held: Session): DndCell => {
     const { base: cells, rules: current } = latest.current;

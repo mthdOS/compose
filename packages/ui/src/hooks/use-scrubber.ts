@@ -56,6 +56,11 @@ function nearestIndex({ starts, ends }: ItemEdges, middle: number): number {
   return nearest;
 }
 
+/** The scroll position that centres an item. The scroller stops short of it for an item near either end. */
+function centreOf(scroller: HTMLElement, { starts, ends }: ItemEdges, index: number): number {
+  return ((starts[index] ?? 0) + (ends[index] ?? 0) - scroller.clientWidth) / 2;
+}
+
 interface ScrollPosition {
   count: number;
   value: number;
@@ -72,6 +77,7 @@ const samePosition = (a: ScrollPosition, b: ScrollPosition): boolean =>
  * Pairs a `Scrubber` with a native horizontal scroller whose scrollbar is hidden
  * (`scrollbar-width: none`). Reads are rAF-coalesced; while a programmatic glide runs, `value`
  * holds the destination so assistive technology hears one change instead of every item passed.
+ * An item too close to an end to reach the centre stays the value until the scroller moves again.
  */
 export function useScrubberScroll(
   scrollerRef: RefObject<HTMLElement | null>,
@@ -97,7 +103,9 @@ export function useScrubberScroll(
       const left = scroller.scrollLeft;
       const right = left + scroller.clientWidth;
       const nearest = nearestIndex(edges, (left + right) / 2);
-      if (target.current === nearest) target.current = null;
+      if (target.current === nearest || (target.current ?? 0) >= edges.starts.length) {
+        target.current = null;
+      }
       const next: ScrollPosition = {
         count: edges.starts.length,
         value: target.current ?? nearest,
@@ -116,7 +124,12 @@ export function useScrubberScroll(
       target.current = null;
     };
     const settle = () => {
-      release();
+      if (target.current !== null) {
+        const end = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+        const rest = clamp(centreOf(scroller, items.current, target.current), 0, end);
+        // Browsers round where a scroll stops.
+        if (Math.abs(scroller.scrollLeft - rest) > 1) release();
+      }
       schedule();
     };
 
@@ -144,18 +157,17 @@ export function useScrubberScroll(
   const onValueChange = useCallback(
     (next: number, eventDetails?: SliderPrimitive.Root.ChangeEventDetails) => {
       const scroller = scrollerRef.current;
-      const { starts, ends } = items.current;
-      if (!scroller || starts.length === 0) return;
-      const index = clamp(Math.round(next), 0, starts.length - 1);
-      const center = ((starts[index] ?? 0) + (ends[index] ?? 0)) / 2;
+      const count = items.current.starts.length;
+      if (!scroller || count === 0) return;
+      const index = clamp(Math.round(next), 0, count - 1);
       const instant =
         eventDetails?.reason === "drag" ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.current = instant ? null : index;
+      target.current = index;
       setPosition((previous) => ({ ...previous, value: index }));
       scroller.scrollTo({
         behavior: instant ? "instant" : "smooth",
-        left: center - scroller.clientWidth / 2,
+        left: centreOf(scroller, items.current, index),
       });
     },
     [scrollerRef],

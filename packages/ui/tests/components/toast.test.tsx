@@ -428,6 +428,78 @@ describe("AnchoredToastProvider", () => {
     });
   });
 
+  describe("a group", () => {
+    const provider = () => {
+      render(
+        <AnchoredToastProvider>
+          <button type="button">Save</button>
+        </AnchoredToastProvider>,
+      );
+      const anchor = screen.getByRole("button", { name: "Save" });
+      return (title: string, timeout?: number) => {
+        let id = "";
+        act(() => {
+          id = anchoredToastManager.add({
+            title,
+            ...(timeout === undefined ? {} : { timeout }),
+            data: { groupKey: "group" },
+            positionerProps: { anchor },
+          });
+        });
+        return id;
+      };
+    };
+    /** The title of every toast on screen. A changing title is drawn twice, so it is read from its hidden copy. */
+    const titles = () =>
+      [...document.querySelectorAll('[data-slot="toast-title"]')].map(
+        (title) => (title.querySelector("[torph-sr]") ?? title).textContent,
+      );
+    const expectTitles = (...expected: string[]) =>
+      waitFor(() => expect(titles()).toEqual(expected));
+
+    test("shows the next toast after the last one is closed early", async () => {
+      const add = provider();
+      const id = add("First", 60_000);
+      await expectTitles("First");
+      act(() => anchoredToastManager.close(id));
+      add("Second", 60_000);
+      await expectTitles("Second");
+    });
+
+    test("shows the next toast after one without a timeout closes by itself", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const add = provider();
+        add("First");
+        await expectTitles("First");
+        // Base UI's default timeout.
+        await act(() => vi.advanceTimersByTimeAsync(6000));
+        expect(titles()).toEqual([]);
+        add("Second");
+        await expectTitles("Second");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test("keeps one toast while the pointer holds it open past its timeout", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const add = provider();
+        add("First", 1000);
+        await expectTitles("First");
+        fireEvent.mouseEnter(toastNode('[data-slot="toast-viewport-anchored"]'));
+        fireEvent.mouseMove(toastNode('[data-slot="toast-viewport-anchored"]'));
+        await act(() => vi.advanceTimersByTimeAsync(3000));
+        expect(titles()).toEqual(["First"]);
+        add("Second", 1000);
+        await expectTitles("Second");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   test("renders an anchored toast with the app's nested toast providers", async () => {
     render(
       <ToastProvider>

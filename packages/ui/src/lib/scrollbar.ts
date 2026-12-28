@@ -23,7 +23,7 @@ export function trackScrolling(root: HTMLElement = document.documentElement): ()
   const timers = new Map<Element, ReturnType<typeof setTimeout>>();
   let input = Number.NEGATIVE_INFINITY;
   let hovered: HTMLElement | undefined;
-  let pressed = false;
+  let pressed: HTMLElement | undefined;
 
   const hide = (element: Element) => {
     clearTimeout(timers.get(element));
@@ -35,7 +35,10 @@ export function trackScrolling(root: HTMLElement = document.documentElement): ()
     element.setAttribute(SCROLLING, "");
     timers.set(
       element,
-      setTimeout(() => (element === hovered || pressed ? show(element) : hide(element)), HOLD),
+      setTimeout(
+        () => (element === hovered || element === pressed ? show(element) : hide(element)),
+        HOLD,
+      ),
     );
   };
 
@@ -45,22 +48,21 @@ export function trackScrolling(root: HTMLElement = document.documentElement): ()
   };
   const onScroll = ({ target }: Event) => {
     if (!(target instanceof Element) || !target.matches(FADING)) return;
-    const byPerson = pressed || performance.now() - input < RECENT;
+    const byPerson = target === pressed || performance.now() - input < RECENT;
     // Momentum goes on after the last touch, so a scroll that is already showing keeps showing.
     if (byPerson || timers.has(target)) show(target);
   };
   const onPointerMove = (event: PointerEvent) => {
     // A browser may not report the release of its own scrollbar.
-    if (event.buttons === 0) pressed = false;
+    if (event.buttons === 0) pressed = undefined;
     hovered = event.pointerType === "touch" ? undefined : scrollbarUnder(event);
     if (hovered) show(hovered);
   };
   const onPointerDown = (event: PointerEvent) => {
-    const element = scrollbarUnder(event);
-    pressed = element !== undefined;
-    if (element) show(element);
+    pressed = scrollbarUnder(event);
+    if (pressed) show(pressed);
   };
-  const onPointerUp = () => (pressed = false);
+  const onPointerUp = () => (pressed = undefined);
   const onPointerLeave = () => (hovered = undefined);
 
   const listening = new AbortController();
