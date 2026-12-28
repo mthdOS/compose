@@ -48,7 +48,7 @@ Tailwind apps import `@compose/ui/globals.css` for the Tailwind theme bridge and
 | `--bar-blur-dim`                            | (`BarBlur` only)                 | Backdrop brightness behind blurred bars; dark mode only                        |
 | `--elevation-toast`                         | `shadow-(--elevation-toast)`     | The lift under a toast                                                         |
 | `--field`, `--field-hover`, `--field-focus` | `bg-field`, `bg-field-focus`     | Text-entry fill and its hovered and focused steps; no outline (`--field-edge`) |
-| `--field-placeholder`                       | `text-field-placeholder`         | Placeholder text on a field                                                    |
+| `--field-placeholder`                       | `text-field-placeholder`         | Placeholder and other secondary text on a field                                |
 | `--screen`                                  | `h-(--screen)`                   | Full screen height, right behind Safari's toolbar too                          |
 | `--muted-solid`                             | `bg-muted-solid`                 | Opaque muted chrome that floats over content                                   |
 | `--muted-subtle`                            | `text-muted-subtle`              | Decorative icons, disabled days (muted at 72%); too faint for text             |

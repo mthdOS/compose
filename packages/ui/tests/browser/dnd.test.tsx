@@ -67,8 +67,14 @@ const centre = (element: Element) => {
 const frame = () => act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
 const wait = (ms: number) => act(() => new Promise<void>((done) => setTimeout(done, ms)));
 
+/**
+ * Not 1, the real mouse: WebKit sends its own moves for that one while a page scrolls, with no button down,
+ * which ends a drag.
+ */
+const FIRST_POINTER = 101;
+
 /** A pointer whose every event the test sends, so a gesture can stop halfway. */
-function pointer(type: "mouse" | "touch" = "mouse", pointerId = 1) {
+function pointer(type: "mouse" | "touch" = "mouse", pointerId = FIRST_POINTER) {
   const at = { x: 0, y: 0 };
   const send = async (name: string, target: EventTarget, init: PointerEventInit = {}) => {
     act(() => {
@@ -79,7 +85,7 @@ function pointer(type: "mouse" | "touch" = "mouse", pointerId = 1) {
           cancelable: true,
           clientX: at.x,
           clientY: at.y,
-          isPrimary: pointerId === 1,
+          isPrimary: pointerId === FIRST_POINTER,
           pointerId,
           pointerType: type,
           ...init,
@@ -142,11 +148,17 @@ describe("pointer", () => {
       await mouse.down(move("A"));
       await mouse.by(COLUMN * 2 - 80, 40);
       await mouse.up();
-      await wait(50);
+      // Stopped partway, so that only the pointer moves the item from here.
+      const [glide] = item("a").getAnimations();
+      if (!glide) throw new Error("The item is not settling");
+      glide.pause();
+      glide.currentTime = 50;
       const from = item("a").getBoundingClientRect();
       await mouse.down(move("A"));
       await mouse.by(10, 0);
-      expect(Math.abs(item("a").getBoundingClientRect().left - from.left)).toBeLessThan(30);
+      const now = item("a").getBoundingClientRect();
+      expect(now.left - from.left).toBeCloseTo(10, 0);
+      expect(now.top - from.top).toBeCloseTo(0, 0);
       await mouse.cancel();
     } finally {
       document.documentElement.style.removeProperty("--duration-overlay");
@@ -204,7 +216,7 @@ describe("pointer", () => {
     const mouse = pointer();
     await mouse.down(move("A"));
     await mouse.by(COLUMN, 0);
-    const other = pointer("touch", 2);
+    const other = pointer("touch", FIRST_POINTER + 1);
     await other.down(move("C"));
     await other.by(200, 200);
     await other.up();
@@ -584,8 +596,14 @@ test("scrolls a scroller when the pointer nears its edge, and stops at the end o
   const mouse = pointer();
   await mouse.down(move("0"));
   await mouse.by(0, 265);
-  await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(height - 330), { timeout: 4000 });
-  await wait(300);
+  // Every frame scrolls until there is nowhere left to go.
+  let before: number;
+  do {
+    before = scroller.scrollTop;
+    await frame();
+    await frame();
+  } while (scroller.scrollTop !== before);
+  expect(before).toBeGreaterThan(height - 330);
   expect(scroller.scrollHeight).toBeLessThan(height + 30);
   await mouse.up();
   expect(places()).toContain("0:0,11,3,1");

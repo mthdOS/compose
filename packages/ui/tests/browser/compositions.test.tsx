@@ -133,6 +133,15 @@ describe.each(THEMES)("%s theme", (theme) => {
     const { container } = render(RESTING[name]);
     await expectAccessible(container);
   });
+
+  test("the text in an input group meets WCAG AA on a hovered and a focused field", async () => {
+    setTheme(theme);
+    const { container } = render(RESTING["Input group"]);
+    await userEvent.hover(screen.getByText("https://"));
+    await expectAccessible(container);
+    await userEvent.click(screen.getByLabelText("Website"));
+    await expectAccessible(container);
+  });
 });
 
 describe("command palette", () => {
