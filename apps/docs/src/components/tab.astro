@@ -1,5 +1,8 @@
 ---
-/** The label that hangs off the reading column's left hairline and names the section beside it. */
+/**
+ * The label that hangs off the reading column's left hairline and names the section beside it. As a `p` it sits small
+ * above a larger title. As an `h2` it is the title itself, so it is no smaller than the text under it, and heavier.
+ */
 interface Props {
   as?: "p" | "h2";
 }
@@ -8,7 +11,10 @@ const { as: Tag = "p" } = Astro.props;
 ---
 
 <Tag
-  class="w-fit border-s-2 border-(--shade-55) bg-(--shade-5) py-1.5 ps-5.5 pe-3 text-xs text-muted-foreground lg:ps-7.5"
+  class:list={[
+    "w-fit border-s-2 border-(--shade-55) bg-(--shade-5) py-1.5 ps-5.5 pe-3 lg:ps-7.5",
+    Tag === "h2" ? "text-sm font-medium" : "text-xs text-muted-foreground",
+  ]}
 >
   <slot />
 </Tag>
