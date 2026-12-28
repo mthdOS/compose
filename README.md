@@ -15,6 +15,9 @@
 documentation is at [compose.method.computer](https://compose.method.computer), with a list for agents at
 [/llms.txt](https://compose.method.computer/llms.txt).
 
+On npm, the UI and the typefaces are one package, [`@mthd/compose`](https://www.npmjs.com/package/@mthd/compose). The
+icon library is not published. See [RELEASING.md](RELEASING.md).
+
 ## Setup
 
 Needs Node 24 and the Bun version in `.bun-version`. Rebuilding fonts also needs [uv](https://docs.astral.sh/uv/).
@@ -38,6 +41,7 @@ bun run ci
 | `bun run validate`              | Icon SVGs and metadata                                     |
 | `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                |
 | `bun run changeset`             | Record a user-facing change                                |
+| `bun run pack`                  | Write the npm package to `dist/`                           |
 
 The toolchain is [Vite+](https://viteplus.dev): `vp run` for tasks, Oxfmt and Oxlint for checks,
 tsdown (Rolldown) for the icon build, Vitest for tests. Repo-wide settings are in `vite.config.ts`.

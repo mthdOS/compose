@@ -19,7 +19,8 @@
     "test": "bun run build:symbols && vp run --filter './packages/*' test",
     "validate": "bun run --cwd packages/symbols validate",
     "ci": "bun run check && bun run validate && bun run build && bun run check:types && bun run test",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "pack": "bun run build:symbols && bun scripts/pack/pack.ts"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

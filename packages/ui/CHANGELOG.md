@@ -1,0 +1,32 @@
+# @compose/ui
+
+## 0.3.0
+
+### Minor Changes
+
+- 751d24e: A switch's thumb now shows on its track in every theme and flavour. It is grey while the switch is off and `--primary-foreground` while it is on. The `--thumb` token is gone: set `--muted-foreground` or `--primary-foreground` instead, or style `[data-slot="switch-thumb"]`. In high contrast mode, the switch in a menu item now shows its state too.
+
+### Patch Changes
+
+- b3ccd01: `size` on `TabsList` now changes pill tabs, which were always the default size. A `ToggleGroup` with `orientation="vertical"` is now a column in the default variant, as it was in `outline`.
+- 2678ba7: Reduced motion and `data-motion="still"` now make every flavour instant. Before, `studio` kept its own durations, and so did any flavour set on an element inside the page.
+
+## 0.2.0
+
+### Minor Changes
+
+- 0815856: Add a scrollbar that fades when nobody is scrolling, for elements that don't use ScrollArea. Put `data-scrollbar="fade"` on the element and call `trackScrolling()` from `@compose/ui/lib/scrollbar` once when the app starts.
+
+### Patch Changes
+
+- 74f395b: The paper grain adds no layer to the page while `--grain` is 0. In Safari on iPhone, a sticky header at the top of the page now carries its colour behind the clock, where the page used to show through.
+- 9556395: Line controls up with the text beside them, and make room for text that wraps.
+  
+  - A checkbox, radio or switch lines up with the first line of its label.
+  - The close button of a Dialog or Drawer is level with the title, and a long title stops before it.
+  - Titles of Dialog, Drawer, Alert dialog, Popover and Card have room between their lines.
+  - A long title in an Item stops before the actions. The values of Meter and Progress stay on one line. A Sidebar group label and a Toast grow with their text.
+  - Card, Frame panels and Dnd cards use `--card`, which is now one step closer to the page than a secondary button or a field, so those show on them.
+  - Table follows `--card`, so the rows of its `card` variant and the footer of the default one change with it. In light, both stand out more from the page.
+  - The fade at the edges of a scroll mask follows the scroll in production builds.
+- 9e661a9: Stop exporting helpers that only their own file used: `CursorGrowIcon`, `selectTriggerIconClassName`, `skeletonShimmerClassName`, `TRANSITION_EASE_OUT`, `SCRUBBER_MIN_PITCH`, `bottomOf` and `useBridged`. Components look and behave as before.
