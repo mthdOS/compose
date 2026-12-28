@@ -57,6 +57,8 @@ const titles = {
           const icon = document.createElement("link");
           icon.rel = "icon";
           icon.type = "image/png";
+          // Without a size, the Search browser shows the home screen icon, which has a pale background.
+          icon.sizes = "32x32";
           icon.href = system.matches ? "/favicon-dark.png" : "/favicon-light.png";
           document.head.append(icon);
         };
