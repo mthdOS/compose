@@ -1,5 +1,9 @@
 ---
-/** Makes every `data-copy` button on the page copy its value. A `data-copy-label` inside it says so, then goes back to its own words. */
+/**
+ * Makes every `data-copy` button on the page copy its value. A `data-copy-label` inside it says so, then goes
+ * back to its own words after two seconds, or as soon as something else is copied: the clipboard holds one value,
+ * so only one button says "Copied".
+ */
 ---
 
 <p role="status" class="sr-only" data-copy-status></p>
@@ -8,7 +12,8 @@
   import { change, prepare } from "@/lib/morph";
 
   const status = document.querySelector("[data-copy-status]");
-  const timers = new WeakMap<Element, number>();
+  let copied: HTMLElement | undefined;
+  let timer: number | undefined;
 
   const labelOf = (button: Element) => button.querySelector<HTMLElement>("[data-copy-label]");
   const buttonOf = ({ target }: Event) =>
@@ -22,34 +27,46 @@
     });
   }
 
+  const release = () => {
+    clearTimeout(timer);
+    if (!copied) return;
+    delete copied.dataset.copied;
+    const label = labelOf(copied);
+    if (label) {
+      change(label, label.dataset.copyLabel ?? "");
+      label.style.minBlockSize = "";
+    }
+    copied = undefined;
+  };
+
   document.addEventListener("click", async (event) => {
     const button = buttonOf(event);
     if (!button) return;
     try {
       await navigator.clipboard.writeText(button.dataset.copy ?? "");
     } catch {
+      release();
       if (status) status.textContent = "Unable to copy. Select the text and copy it instead.";
       return;
     }
     const label = labelOf(button);
-    if (label && button.dataset.copied === undefined) {
-      // A long name can take two lines and "Copied" takes one, so the label keeps its height.
-      label.style.minBlockSize = `${label.offsetHeight}px`;
-      change(label, "Copied");
+    if (copied === button) {
+      clearTimeout(timer);
+    } else {
+      release();
+      copied = button;
+      button.dataset.copied = "";
+      if (label) {
+        // A long name can take two lines and "Copied" takes one, so the label keeps its height.
+        label.style.minBlockSize = `${label.offsetHeight}px`;
+        change(label, "Copied");
+      }
     }
-    button.dataset.copied = "";
-    if (status) status.textContent = "Copied";
-    clearTimeout(timers.get(button));
-    timers.set(
-      button,
-      window.setTimeout(() => {
-        delete button.dataset.copied;
-        if (label) {
-          change(label, label.dataset.copyLabel ?? "");
-          label.style.minBlockSize = "";
-        }
-        if (status) status.textContent = "";
-      }, 2000),
-    );
+    // Names the token, so that copying a second one is announced too.
+    if (status) status.textContent = `Copied ${label?.dataset.copyLabel ?? "code"}`;
+    timer = window.setTimeout(() => {
+      release();
+      if (status) status.textContent = "";
+    }, 2000);
   });
 </script>
