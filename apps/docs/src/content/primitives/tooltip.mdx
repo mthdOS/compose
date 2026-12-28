@@ -1,12 +1,18 @@
 ---
 title: Tooltip
-description: Names a control on hover or focus.
+description: A short hint on hover or focus.
 ---
 
 import Positions from "@/demos/tooltip/positions";
 
 ## Positions
 
+It opens after 0.6 seconds, and at once on keyboard focus. Inside one `TooltipProvider`, the next one opens
+without the wait.
+
 <Demo source="tooltip/positions">
   <Positions client:visible />
 </Demo>
+
+It never opens by touch, and it doesn’t name the control. Give an icon button its own `aria-label`, and keep
+anything people need on the page.

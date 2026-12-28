@@ -4,7 +4,7 @@ export default function KbdSingle() {
   return (
     <div className="flex items-center gap-3">
       <Kbd>⌘</Kbd>
-      <Kbd>K</Kbd>
+      <Kbd>Shift</Kbd>
       <Kbd>Esc</Kbd>
       <Kbd>Enter</Kbd>
     </div>

@@ -7,6 +7,14 @@ import Default from "@/demos/sidebar/default";
 
 ## Default
 
+Wrap the app in a `SidebarProvider`. This one stays put, because `collapsible` is `none`.
+
 <Demo source="sidebar/default">
   <Default client:visible />
 </Demo>
+
+By default the sidebar slides away, and `icon` leaves a narrow strip. ⌘B or Ctrl+B opens and closes it, and
+the browser remembers which. Below 800px it opens as a drawer.
+
+Put the links in a `nav`, render each button as a link, and add `aria-current="page"` to the current one.
+`isActive` only changes how it looks.

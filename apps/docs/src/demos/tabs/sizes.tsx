@@ -11,7 +11,7 @@ export default function TabsSizes() {
     <div className="flex flex-col items-start gap-4">
       {SIZES.map(({ size, label }) => (
         <Tabs defaultValue="files" key={size}>
-          <TabsList aria-label={label} size={size}>
+          <TabsList aria-label={label} size={size} variant="segmented">
             <TabsTab value="files">Files</TabsTab>
             <TabsTab value="history">History</TabsTab>
           </TabsList>

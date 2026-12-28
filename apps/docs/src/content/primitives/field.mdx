@@ -7,6 +7,14 @@ import Default from "@/demos/field/default";
 
 ## Default
 
+Press Enter with a space in the address, and the error takes over. `Field` links all three parts to the
+control, so a screen reader reads them with it.
+
 <Demo source="field/default">
   <Default client:visible />
 </Demo>
+
+Each `FieldError` answers to one kind of mistake through `match`. Leave `match` out to show the browser’s own
+message, or the one that `validate` returns.
+
+A field checks its value on submit. Set `validationMode` to `onBlur` or `onChange` to check it sooner.

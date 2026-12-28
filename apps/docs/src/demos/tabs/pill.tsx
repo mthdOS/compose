@@ -3,7 +3,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@compose/ui/components/tabs"
 export default function TabsDemo() {
   return (
     <Tabs className="w-full max-w-80" defaultValue="activity">
-      <TabsList>
+      <TabsList aria-label="Project">
         <TabsTab value="activity">Activity</TabsTab>
         <TabsTab value="files">Files</TabsTab>
       </TabsList>

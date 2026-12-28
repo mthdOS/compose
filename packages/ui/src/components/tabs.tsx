@@ -13,6 +13,12 @@ const segmentedControlItemSizeClassNames: Record<SegmentedControlSize, string> =
   sm: "h-[calc(var(--control-sm)-2*--spacing(0.5))] px-[calc(--spacing(2)-var(--stroke-width))] sm:h-[calc(var(--control-xs)-2*--spacing(0.5))]",
 };
 
+const pillTabSizeClassNames: Record<SegmentedControlSize, string> = {
+  default: "h-(--control-md) px-4 sm:h-(--control-sm)",
+  lg: "h-(--control-lg) px-5 sm:h-(--control-md)",
+  sm: "h-(--control-sm) px-3 sm:h-(--control-xs)",
+};
+
 const segmentedControlItemLayoutClassName =
   "gap-1.5 [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]";
 
@@ -103,7 +109,10 @@ export function TabsTab({
       className={cn(
         "relative flex cursor-pointer items-center justify-center whitespace-nowrap font-medium outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
         variant === "pill"
-          ? "z-[1] h-(--control-md) select-none sm:h-(--control-sm) rounded-[max(0px,calc(var(--corner-pill)-0.25rem-var(--stroke-width)))] px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled)"
+          ? cn(
+              "z-[1] select-none rounded-[max(0px,calc(var(--corner-pill)-0.25rem-var(--stroke-width)))] text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled)",
+              pillTabSizeClassNames[resolvedSize],
+            )
           : cn(
               "shrink-0 grow rounded-md border border-transparent text-base hover:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-active:text-foreground sm:text-sm",
               segmentedControlItemLayoutClassName,

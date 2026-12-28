@@ -11,7 +11,7 @@ export default function RadioGroupDemo() {
         <Radio value="link" /> Anyone with the link
       </Label>
       <Label>
-        <Radio value="public" /> Everyone
+        <Radio value="public" /> Everyone on the web
       </Label>
     </RadioGroup>
   );

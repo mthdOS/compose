@@ -14,6 +14,10 @@ export default function FieldsetDemo() {
         <FieldLabel>City</FieldLabel>
         <Input autoComplete="address-level2" />
       </Field>
+      <Field name="postcode">
+        <FieldLabel>Postcode</FieldLabel>
+        <Input autoComplete="postal-code" />
+      </Field>
     </Fieldset>
   );
 }

@@ -10,11 +10,18 @@ import Sizes from "@/demos/tabs/sizes";
 
 ## Pill
 
+Arrow keys move between the tabs, and Enter or Space opens one. Set `activateOnFocus` on the `TabsList` to
+open them as you move.
+
 <Demo source="tabs/pill" room="12rem">
   <Pill client:visible />
 </Demo>
 
+Name the list with `aria-label` when there is no heading beside it.
+
 ## Segmented
+
+It suits a small set of views in a toolbar. When nothing opens below, use a [Toggle group](/toggle-group).
 
 <Demo source="tabs/segmented">
   <Segmented client:visible />
@@ -22,11 +29,15 @@ import Sizes from "@/demos/tabs/sizes";
 
 ## Underline
 
+It suits the sections of a page, because it adds the least around the names.
+
 <Demo source="tabs/underline">
   <Underline client:visible />
 </Demo>
 
 ## Sizes
+
+Set `size` on the `TabsList`. It works the same for all three variants.
 
 <Demo source="tabs/sizes">
   <Sizes client:visible />

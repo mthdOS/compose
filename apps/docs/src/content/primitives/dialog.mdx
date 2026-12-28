@@ -8,11 +8,23 @@ import Bare from "@/demos/dialog/bare";
 
 ## Default
 
+Focus starts in the name field, stays in the dialog, and goes back to the button at the end. Escape, the close
+button and selecting outside all close it.
+
 <Demo source="dialog/default">
   <Default client:visible />
 </Demo>
 
+`DialogPanel` is the part that scrolls, so the title and the buttons stay in view. On a small screen the
+dialog sits at the bottom edge.
+
+`DialogClose` closes at once. To wait for a save, control `open` yourself. To ask before something is lost,
+use an [Alert dialog](/alert-dialog).
+
 ## Bare footer
+
+`variant="bare"` takes away the band behind the buttons. It suits a dialog with nothing between the title and
+the footer.
 
 <Demo source="dialog/bare">
   <Bare client:visible />

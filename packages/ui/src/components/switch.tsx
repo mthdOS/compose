@@ -21,7 +21,7 @@ function SwitchReact({ className, ...props }: SwitchProps): React.ReactElement {
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block h-full w-[calc(var(--thumb-size)+var(--thumb-grow,0px))] pointer-fine:in-[[role=switch]:hover,[data-slot=label]:hover,[data-slot=field-label]:hover]:not-data-disabled:[--thumb-grow:2px] in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:not-data-disabled:[--thumb-grow:4px]! rounded-[min(var(--thumb-size),var(--corner-full))] bg-(--thumb) [transition:margin_.15s,width_.15s] motion-reduce:transition-none data-checked:ms-[calc(var(--thumb-size)-4px-var(--thumb-grow,0px))]",
+          "pointer-events-none block h-full w-[calc(var(--thumb-size)+var(--thumb-grow,0px))] pointer-fine:in-[[role=switch]:hover,[data-slot=label]:hover,[data-slot=field-label]:hover]:not-data-disabled:[--thumb-grow:2px] in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:not-data-disabled:[--thumb-grow:4px]! rounded-[min(var(--thumb-size),var(--corner-full))] bg-muted-foreground data-checked:bg-primary-foreground [transition:margin_.15s,width_.15s,background-color_var(--duration-overlay)] motion-reduce:transition-none data-checked:ms-[calc(var(--thumb-size)-4px-var(--thumb-grow,0px))]",
         )}
         data-slot="switch-thumb"
       />

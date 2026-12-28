@@ -1,6 +1,6 @@
 ---
 title: Motion
-description: Short changes without bounce. With reduced motion, they are instant.
+description: Short and direct. With reduced motion, most changes are instant.
 order: 5
 ---
 
@@ -23,10 +23,11 @@ The Pages flavour keeps the base durations.
 | `--ease-out-quint`    | Most changes. Starts fast and stops softly          |
 | `--ease-in-out-quart` | Moving from one place to another. Soft at both ends |
 | `--ease-standard`     | Crossfades. Starts fast, with a longer stop         |
+| `--ease-drawer`       | Drawers. Slides like a sheet on a phone             |
 
 ## Springs
 
-`springTransition` returns a transition for [Motion](https://motion.dev). Pass it `useReducedMotion()`, and the
+`springTransition` returns a transition without bounce for [Motion](https://motion.dev). Pass it `useReducedMotion()`, and the
 change is instant for people who prefer reduced motion.
 
 ```tsx
@@ -43,5 +44,5 @@ const transition = springTransition("quick", useReducedMotion());
 
 ## Reduced motion
 
-With `prefers-reduced-motion`, both duration tokens are zero. A CSS transition that uses them needs no media
-query of its own.
+With `prefers-reduced-motion`, both duration tokens are zero in every flavour. A CSS transition that uses them needs no media
+query of its own. Spinners and skeletons keep moving, because they show that work is going on.

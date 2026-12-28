@@ -7,6 +7,11 @@ import Default from "@/demos/card/default";
 
 ## Default
 
+Use only the parts you need, and the padding between them adjusts. `CardAction` puts a button at the end of
+the header, and `CardFrame` holds several cards in one outline.
+
 <Demo source="card/default">
   <Default client:visible />
 </Demo>
+
+`CardTitle` is a plain `div`. Pass `render={<h3 />}` when the card needs a real heading.

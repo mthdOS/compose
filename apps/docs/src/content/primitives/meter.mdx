@@ -7,6 +7,11 @@ import Default from "@/demos/meter/default";
 
 ## Default
 
+`value` runs from 0 to 100 unless you set `min` and `max`. Screen readers hear a percentage, and
+`getAriaValueText` can say “40 of 100 GB” instead.
+
 <Demo source="meter/default">
   <Default client:visible />
 </Demo>
+
+For work that is still running, use [Progress](/progress).

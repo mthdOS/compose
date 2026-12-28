@@ -1,6 +1,6 @@
 ---
 title: Button
-description: Runs an action.
+description: Runs an action. To go to another page, render it as a link.
 ---
 
 import Variants from "@/demos/button/variants";
@@ -12,11 +12,17 @@ import States from "@/demos/button/states";
 
 ## Variants
 
+Use one `default` button for the main action in a view, and quieter ones around it. Keep `destructive` for
+actions that lose something.
+
 <Demo source="button/variants">
   <Variants client:visible />
 </Demo>
 
 ## Sizes
+
+`size` runs from `xs` to `xl`, and each step is 4px taller on a small screen. For a button as wide as a form,
+`shape="rounded"` swaps the full ends for a small radius.
 
 <Demo source="button/sizes">
   <Sizes client:visible />
@@ -24,11 +30,15 @@ import States from "@/demos/button/states";
 
 ## Icon
 
+Put the icon before or after the text. The button sets its size and the gap.
+
 <Demo source="button/icon">
   <Icon client:visible />
 </Demo>
 
 ## Icon only
+
+Name the action with `aria-label`: “Delete invoice”, not “Trash”.
 
 <Demo source="button/icon-only">
   <IconOnly client:visible />
@@ -36,11 +46,17 @@ import States from "@/demos/button/states";
 
 ## Group
 
+`attached` joins the buttons into one control, and `split` leaves a thin gap. Name the group with
+`aria-label`. To choose between options, use a [Toggle group](/toggle-group).
+
 <Demo source="button/group">
   <Group client:visible />
 </Demo>
 
 ## States
+
+While `loading`, a spinner takes the place of the text and the width stays the same. The button keeps focus
+and ignores presses, so nothing is sent twice.
 
 <Demo source="button/states">
   <States client:visible />

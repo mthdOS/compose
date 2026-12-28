@@ -13,7 +13,7 @@ export default function AutocompleteDemo() {
   return (
     <div className="w-full max-w-64">
       <Autocomplete items={TAGS}>
-        <AutocompleteInput aria-label="Tag" placeholder="layout" />
+        <AutocompleteInput aria-label="Tag" placeholder="Add a tag" />
         <AutocompletePopup>
           <AutocompleteEmpty>No saved tag matches. Your text is kept.</AutocompleteEmpty>
           <AutocompleteList>

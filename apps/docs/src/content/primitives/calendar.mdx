@@ -1,12 +1,18 @@
 ---
 title: Calendar
-description: A month grid for picking a day.
+description: A month grid for picking a day, several days or a range.
 ---
 
 import Default from "@/demos/calendar/default";
 
 ## Default
 
+Arrow keys move by day and week, Page Up and Page Down by month. Set `mode` to `multiple` or `range` to pick
+more than one day.
+
 <Demo source="calendar/default">
   <Default client:visible />
 </Demo>
+
+Select the chosen day again to clear it, and `onSelect` gets `undefined`. Add `required` to stop that. For a
+date field, put the calendar in a [Popover](/popover).
