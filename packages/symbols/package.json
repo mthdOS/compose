@@ -43,12 +43,12 @@
   "scripts": {
     "build": "node scripts/build.mts && vp pack",
     "check:types": "tsc --noEmit && tsc -p tsconfig.scripts.json",
-    "validate": "node scripts/validate-icons.mts && node scripts/validate-icons-data.mts",
-    "audit": "node scripts/audit-icons.mts",
-    "audit:update": "node scripts/audit-icons.mts --update",
-    "enrich": "node scripts/enrich-icons-data.mts",
-    "generate:lucide-mapping": "node scripts/generate-lucide-mapping.mts",
-    "verify:lucide-mapping": "node scripts/verify-lucide-mapping.mts"
+    "validate": "node scripts/icons/validate.mts && node scripts/data/validate.mts",
+    "audit": "node scripts/icons/audit.mts",
+    "audit:update": "node scripts/icons/audit.mts --update",
+    "enrich": "node scripts/data/enrich.mts",
+    "generate:lucide-mapping": "node scripts/lucide/generate.mts",
+    "verify:lucide-mapping": "node scripts/lucide/verify.mts"
   },
   "devDependencies": {
     "@svgr/core": "^8.1.0",
@@ -60,7 +60,6 @@
     "lucide-static": "^1.61.0",
     "react": "19.2.3",
     "sharp": "^0.35.5",
-    "svgo": "^4.1.0",
     "typescript": "7.1.1-rc",
     "vite-plus": "1.9.0"
   },

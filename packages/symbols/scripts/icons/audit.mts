@@ -1,7 +1,7 @@
 /**
  * The house-spec audit: what the set looks like, measured.
  *
- * Nothing in this repo had ever read a path. `validate-icons.mjs` checks slugs,
+ * Nothing in this repo had ever read a path. `validate.mts` checks slugs,
  * filled siblings and a `viewBox` substring; the two properties that actually
  * decide whether a set looks like one hand drew it — where the ink sits and
  * whether a recurring element is drawn the same way twice — went unmeasured, so
@@ -27,12 +27,12 @@
  * neutral.
  *
  * Usage:
- *   node scripts/audit-icons.mts              compare against the baseline
- *   node scripts/audit-icons.mts --update     rewrite the baseline
- *   node scripts/audit-icons.mts --json       machine-readable summary
+ *   node scripts/icons/audit.mts              compare against the baseline
+ *   node scripts/icons/audit.mts --update     rewrite the baseline
+ *   node scripts/icons/audit.mts --json       machine-readable summary
  *
  * FORGE overrides the binary, for running against a local icon-forge checkout:
- *   FORGE="npx tsx ../../../icon-forge/src/cli.ts" node scripts/audit-icons.mts
+ *   FORGE="npx tsx ../../../icon-forge/src/cli.ts" node scripts/icons/audit.mts
  */
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -69,7 +69,7 @@ interface Delta {
   was: number;
 }
 
-const ROOT = path.join(import.meta.dirname, "..");
+const ROOT = path.join(import.meta.dirname, "../..");
 const SVG_DIR = path.join(ROOT, "icons-svg");
 const BASELINE = path.join(ROOT, "audit-baseline.json");
 // Without this the cohort-align count is measured against families guessed from

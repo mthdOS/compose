@@ -3,16 +3,16 @@
 // the new keywords with any existing curated tags, and never overwrites a
 // hand-tagged icon. Reviewable as a normal git diff.
 //
-// Input: a JSON file (default scripts/.enrichment.json) — an array of
+// Input: a JSON file (default scripts/data/.enrichment.json) — an array of
 //   { "slug": "trash", "keywords": ["delete", "remove", "bin"] }
 //
-// Usage: node scripts/enrich-icons-data.mts [path-to-enrichment.json] [--force]
+// Usage: node scripts/data/enrich.mts [path-to-enrichment.json] [--force]
 
 import fs from "node:fs";
 import path from "node:path";
 
 const __dirname = import.meta.dirname;
-const ROOT = path.join(__dirname, "..");
+const ROOT = path.join(__dirname, "../..");
 const DATA_DIR = path.join(ROOT, "icons-data");
 
 const JSON_ARRAY_BLOCK_RE = /( *)("[\w-]+": )\[\n\s*([\s\S]*?)\n\s*\]/g;

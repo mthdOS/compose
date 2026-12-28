@@ -163,7 +163,7 @@ import {
 import { cn } from "@compose/ui/lib/utils";
 import { Fragment, useId, useState, type ReactNode } from "react";
 
-export type SpecimenGroup =
+type SpecimenGroup =
   | "Actions and inputs"
   | "Rich input"
   | "Display"
@@ -694,7 +694,7 @@ export const SPECIMENS: Specimen[] = [
   {
     group: "Actions and inputs",
     title: "Input",
-    body: <Input aria-label="Input" placeholder="Input" />,
+    body: <Input aria-label="Name" placeholder="Input" />,
   },
   {
     group: "Actions and inputs",

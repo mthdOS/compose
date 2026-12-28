@@ -10,7 +10,7 @@
 ## Naming Rules
 
 - Full-library exports use PascalCase with the `Icon` suffix, for example `SearchIcon`, `AirplaneIcon`, or `ChevronDownIcon`.
-- Lucide-compatible aliases come from `packages/symbols/scripts/lucide-mapping.ts` and omit the suffix, for example `Search` or `ChevronDown`.
+- Lucide-compatible aliases come from `packages/symbols/scripts/lucide/mapping.ts` and omit the suffix, for example `Search` or `ChevronDown`.
 - `DynamicIcon` names come from the keys in `dynamicIconImports`, so both mapped aliases and full `*Icon` names can appear there.
 - Individual icon file paths are kebab-case, for example `@compose/symbols/icons/airplane`.
 

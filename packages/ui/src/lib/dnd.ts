@@ -56,7 +56,7 @@ const clamp = (value: number, min: number, max: number): number =>
 const whole = (value: number | undefined, fallback: number): number =>
   value === undefined || Number.isNaN(value) ? fallback : Math.round(value);
 
-export const bottomOf = (layout: DndLayout): number =>
+const bottomOf = (layout: DndLayout): number =>
   layout.reduce((bottom, cell) => Math.max(bottom, cell.y + cell.h), 0);
 
 const sharesColumn = (a: DndCell, b: DndCell): boolean => a.x < b.x + b.w && b.x < a.x + a.w;
@@ -147,8 +147,9 @@ export function settleLayout(
   ids?: readonly string[] | null,
 ): DndCell[] {
   const cells = new Map<string, DndCell>();
+  const wanted = ids && new Set(ids);
   for (const cell of layout) {
-    if (cells.has(cell.id) || (ids && !ids.includes(cell.id))) continue;
+    if (cells.has(cell.id) || (wanted && !wanted.has(cell.id))) continue;
     cells.set(cell.id, clean(cell, rules.columns));
   }
   for (const id of ids ?? []) {

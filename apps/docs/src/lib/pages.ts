@@ -9,7 +9,7 @@ const GROUPS = {
   primitives: "Primitives",
 } as const;
 
-export interface Link {
+interface Link {
   title: string;
   href: string;
 }
