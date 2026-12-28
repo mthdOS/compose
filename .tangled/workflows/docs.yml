@@ -1,0 +1,45 @@
+# Builds the docs for every push to main and every pull request into it. The build also finds dead links and missing
+# pages. On main it then publishes to compose.method.computer, which needs the repository secret CLOUDFLARE_API_TOKEN.
+when:
+  - event: [push, pull_request, manual]
+    branch: main
+    paths:
+      - apps/docs/public/**
+      - apps/docs/scripts/**
+      - apps/docs/src/**
+      - apps/docs/stageshow/**
+      - apps/docs/*.ts
+      - apps/docs/*.json
+      - apps/docs/wrangler.jsonc
+      - packages/ui/src/**
+      - packages/ui/stageshow/**
+      - packages/ui/package.json
+      - packages/symbols/**
+      - packages/tsconfig/**
+      - packages/fonts/css/**
+      - packages/fonts/fonts/**
+      - packages/fonts/package.json
+      - package.json
+      - bun.lock
+      - .tangled/setup.sh
+      - .tangled/publish.sh
+      - .tangled/workflows/docs.yml
+engine: microvm
+image: nixos
+dependencies: [nodejs_24, "unstable#bun"]
+environment:
+  ASTRO_TELEMETRY_DISABLED: "1"
+cache:
+  - key: bun
+    hash: [bun.lock]
+    fallback: true
+    paths: [node_modules/.bun-cache]
+  - key: icons
+    paths: [packages/symbols/src, packages/symbols/dist, packages/symbols/.cache-manifest.json]
+steps:
+  - name: Install packages and build the icons
+    command: .tangled/setup.sh --icons
+  - name: Build the docs
+    command: bun run --cwd apps/docs build
+  - name: Publish
+    command: .tangled/publish.sh apps/docs/wrangler.jsonc

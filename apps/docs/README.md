@@ -38,8 +38,11 @@ scripts/            glyphs.py, which writes src/lib/glyphs.json
 
 ## Deploy
 
-The site is at [compose.method.computer](https://compose.method.computer), on Cloudflare. A push doesn't update
-it. Sign in with `bunx wrangler@4.177.0 login`, then run these from the root:
+The site is at [compose.method.computer](https://compose.method.computer), on Cloudflare. A push to `main` that
+changes what the site is built from publishes it, with `.tangled/workflows/docs.yml`. That needs a Cloudflare API
+token as the secret `CLOUDFLARE_API_TOKEN` in the repository's Settings > Pipelines on Tangled.
+
+To publish by hand, sign in with `bunx wrangler@4.177.0 login`, then run these from the root:
 
 ```sh
 bun run build:symbols
@@ -47,8 +50,8 @@ bun run --cwd apps/docs build
 cd apps/docs && bunx wrangler@4.177.0 deploy
 ```
 
-`wrangler.jsonc` has the settings. design.method.computer redirects to the same path on the site. Deploy the
-redirect only when it changes, from `apps/docs`:
+`wrangler.jsonc` has the settings. design.method.computer redirects to the same path on the site. A push that
+changes `redirect/` publishes that too. By hand, from `apps/docs`:
 
 ```sh
 bunx wrangler@4.177.0 deploy -c redirect/wrangler.jsonc

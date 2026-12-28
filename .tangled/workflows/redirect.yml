@@ -1,0 +1,12 @@
+# Publishes the redirect from design.method.computer when it changes. Needs the repository secret CLOUDFLARE_API_TOKEN.
+when:
+  - event: [push, manual]
+    branch: main
+    paths:
+      - apps/docs/redirect/**
+engine: microvm
+image: nixos
+dependencies: [nodejs_24, "unstable#bun"]
+steps:
+  - name: Publish
+    command: .tangled/publish.sh apps/docs/redirect/wrangler.jsonc

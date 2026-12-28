@@ -26,7 +26,7 @@ in `package.json`, so a file that is not exported is private.
 
 ## Browser tests
 
-`bun run --cwd packages/ui test:browser` runs `tests/browser/` in Chromium, Firefox and WebKit. CircleCI runs
+`bun run --cwd packages/ui test:browser` runs `tests/browser/` in Chromium, Firefox and WebKit. CI runs
 each engine as its own job; `bun run ci` leaves them out. Install the engines once with `bunx playwright install` from this folder. Pass
 `--project chromium` for one engine, or a file name for one suite.
 

@@ -1,0 +1,101 @@
+# Runs the tests in packages/ui/tests/browser, with one machine for each browser. The browsers come from Playwright's own
+# image for the version in packages/ui/package.json, so upgrading that package upgrades them too.
+workflows:
+  test-chromium:
+    when:
+      - event: [push, pull_request, manual]
+        branch: main
+        paths:
+          - packages/ui/**
+          - packages/symbols/**
+          - packages/tsconfig/**
+          - packages/fonts/css/**
+          - packages/fonts/fonts/**
+          - packages/fonts/package.json
+          - package.json
+          - bun.lock
+          - vite.config.ts
+          - .tangled/**
+    engine: microvm
+    image: nixos
+    dependencies: [nodejs_24, "unstable#bun"]
+    virtualisation:
+      docker: true
+    cache:
+      - key: bun
+        hash: [bun.lock]
+        fallback: true
+        paths: [node_modules/.bun-cache]
+      - key: icons
+        paths: [packages/symbols/src, packages/symbols/dist, packages/symbols/.cache-manifest.json]
+    steps:
+      - name: Install packages and build the icons, and fetch the browser
+        command: .tangled/browser.sh setup
+      - name: Run the browser tests in chromium
+        command: .tangled/browser.sh test chromium
+
+  test-firefox:
+    when:
+      - event: [push, pull_request, manual]
+        branch: main
+        paths:
+          - packages/ui/**
+          - packages/symbols/**
+          - packages/tsconfig/**
+          - packages/fonts/css/**
+          - packages/fonts/fonts/**
+          - packages/fonts/package.json
+          - package.json
+          - bun.lock
+          - vite.config.ts
+          - .tangled/**
+    engine: microvm
+    image: nixos
+    dependencies: [nodejs_24, "unstable#bun"]
+    virtualisation:
+      docker: true
+    cache:
+      - key: bun
+        hash: [bun.lock]
+        fallback: true
+        paths: [node_modules/.bun-cache]
+      - key: icons
+        paths: [packages/symbols/src, packages/symbols/dist, packages/symbols/.cache-manifest.json]
+    steps:
+      - name: Install packages and build the icons, and fetch the browser
+        command: .tangled/browser.sh setup
+      - name: Run the browser tests in firefox
+        command: .tangled/browser.sh test firefox
+
+  test-webkit:
+    when:
+      - event: [push, pull_request, manual]
+        branch: main
+        paths:
+          - packages/ui/**
+          - packages/symbols/**
+          - packages/tsconfig/**
+          - packages/fonts/css/**
+          - packages/fonts/fonts/**
+          - packages/fonts/package.json
+          - package.json
+          - bun.lock
+          - vite.config.ts
+          - .tangled/**
+    engine: microvm
+    image: nixos
+    dependencies: [nodejs_24, "unstable#bun"]
+    virtualisation:
+      docker: true
+    cache:
+      - key: bun
+        hash: [bun.lock]
+        fallback: true
+        paths: [node_modules/.bun-cache]
+      - key: icons
+        paths: [packages/symbols/src, packages/symbols/dist, packages/symbols/.cache-manifest.json]
+    steps:
+      - name: Install packages and build the icons, and fetch the browser
+        command: .tangled/browser.sh setup
+      - name: Run the browser tests in webkit
+        command: .tangled/browser.sh test webkit
