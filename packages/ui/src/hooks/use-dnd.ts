@@ -535,7 +535,6 @@ export function useDnd({ layout, rules, onChange, onNews }: UseDndOptions) {
       if (!held || held.mode === "keys") return;
 
       const { signal } = held.pointer;
-      const options = { capture: true, signal };
       const stop = (other: Event) => other.stopPropagation();
       window.addEventListener(
         "pointermove",
@@ -546,16 +545,16 @@ export function useDnd({ layout, rules, onChange, onNews }: UseDndOptions) {
         },
         { signal },
       );
-      window.addEventListener("scroll", schedule, { ...options, passive: true });
+      window.addEventListener("scroll", schedule, { capture: true, passive: true, signal });
       // The next click only puts the item down: it neither moves focus nor presses what it lands on.
-      window.addEventListener("pointerdown", stop, options);
+      window.addEventListener("pointerdown", stop, { capture: true, signal });
       window.addEventListener(
         "mousedown",
         (down) => {
           down.preventDefault();
           down.stopPropagation();
         },
-        options,
+        { capture: true, signal },
       );
       window.addEventListener(
         "click",
@@ -575,7 +574,7 @@ export function useDnd({ layout, rules, onChange, onNews }: UseDndOptions) {
           }
           finish(true);
         },
-        options,
+        { capture: true, signal },
       );
     },
     [finish, lift, paint, schedule],

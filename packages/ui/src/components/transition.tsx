@@ -31,7 +31,7 @@ export type TransitionOffset =
       backward: DirectionalOffset;
     };
 
-export const TRANSITION_EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const TRANSITION_EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export const DEFAULT_TRANSITION = {
   type: "tween" as const,

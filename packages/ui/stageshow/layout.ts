@@ -7,12 +7,12 @@
  * scrolling grid with the same centred hero.
  */
 
-export interface Span {
+interface Span {
   w: number;
   h: number;
 }
 
-export interface Placement extends Span {
+interface Placement extends Span {
   col: number;
   row: number;
 }
@@ -32,7 +32,7 @@ export interface Need {
 }
 
 /** A primitive's smallest box, and the larger boxes it may grow into when there is room. */
-export interface TileSpec {
+interface TileSpec {
   base: Span;
   ladder: readonly Span[];
 }

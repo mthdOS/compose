@@ -10,7 +10,7 @@
 export type ScrubberRange = readonly [start: number, end: number];
 
 /** Ticks never sit closer than this; denser item counts share a tick. */
-export const SCRUBBER_MIN_PITCH = 6;
+const SCRUBBER_MIN_PITCH = 6;
 /** Ticks never spread wider than this, so short lists stay compact and centred. */
 export const SCRUBBER_MAX_PITCH = 9;
 /** Narrowest control, so a one- or two-item scrubber keeps a 44px pointer target. */

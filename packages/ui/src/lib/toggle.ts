@@ -97,11 +97,12 @@ function useSlotNodes(
   useLayoutEffect(() => {
     const element = ref.current;
     if (element === null || names.length === 0) return;
+    const wanted = new Set(names);
     const scan = () => {
       const next = new Map<string, Element>();
       for (const node of element.querySelectorAll(`[${SLOT_ATTRIBUTE}]`)) {
         const name = node.getAttribute(SLOT_ATTRIBUTE);
-        if (name === null || !names.includes(name) || next.has(name)) continue;
+        if (name === null || !wanted.has(name) || next.has(name)) continue;
         if (node.closest(element.localName) === element) next.set(name, node);
       }
       setNodes((previous) =>
@@ -127,10 +128,7 @@ function useSlotNodes(
  * Also routed to Base UI: a function `className` (needs Base UI's state), and any `on*` callback that
  * declares a second parameter (Base UI's event details, which the element cannot produce).
  */
-export function useBridged(
-  props: Record<string, unknown>,
-  forwarded: ReadonlySet<string>,
-): boolean {
+function useBridged(props: Record<string, unknown>, forwarded: ReadonlySet<string>): boolean {
   const hydrated = useSyncExternalStore(
     noopSubscribe,
     () => true,
@@ -178,21 +176,24 @@ function BridgeHost<Props extends object>({
   const current = spec === undefined ? undefined : (bag[spec.prop] ?? local);
   const ref = useRef<HTMLElement>(null);
   const latest = useRef({ options, props });
-  latest.current = { options, props };
+  useLayoutEffect(() => {
+    latest.current = { options, props };
+  });
 
   useEffect(() => {
     const element = ref.current;
     if (element === null) return;
-    const listeners: Array<[string, EventListener]> = [];
-    const listen = (name: string, listener: EventListener) => {
-      element.addEventListener(name, listener);
-      listeners.push([name, listener]);
-    };
+    const listening = new AbortController();
+    const { signal } = listening;
     for (const name of Object.keys(options.events ?? {})) {
-      listen(name, (event) => {
-        const { options: o, props: p } = latest.current;
-        o.events?.[name]?.((event as CustomEvent).detail as never, p);
-      });
+      element.addEventListener(
+        name,
+        (event) => {
+          const { options: o, props: p } = latest.current;
+          o.events?.[name]?.((event as CustomEvent).detail as never, p);
+        },
+        { signal },
+      );
     }
     const document = element.ownerDocument;
     const onReset = (event: Event) => {
@@ -206,28 +207,33 @@ function BridgeHost<Props extends object>({
         setLocal((p as Record<string, unknown>)[o.value.defaultProp] ?? o.value.initial);
       }
     };
-    listen("keydown", (event) => {
-      const key = event as KeyboardEvent;
-      if (latest.current.options.submitOnEnter !== true || key.key !== "Enter") return;
-      const form = key.target instanceof HTMLButtonElement ? key.target.form : null;
-      defaultSubmitter(form)?.click();
-    });
+    element.addEventListener(
+      "keydown",
+      (event) => {
+        const key = event as KeyboardEvent;
+        if (latest.current.options.submitOnEnter !== true || key.key !== "Enter") return;
+        const form = key.target instanceof HTMLButtonElement ? key.target.form : null;
+        defaultSubmitter(form)?.click();
+      },
+      { signal },
+    );
     if (spec !== undefined) {
-      listen(spec.event, (event) => {
-        const { options: o, props: p } = latest.current;
-        const v = o.value;
-        if (v === undefined) return;
-        const next = v.read((event as CustomEvent).detail as never);
-        if ((p as Record<string, unknown>)[v.prop] === undefined) setLocal(next);
-        const handler = (p as Record<string, unknown>)[v.onChange];
-        if (typeof handler === "function") handler(next);
-      });
+      element.addEventListener(
+        spec.event,
+        (event) => {
+          const { options: o, props: p } = latest.current;
+          const v = o.value;
+          if (v === undefined) return;
+          const next = v.read((event as CustomEvent).detail as never);
+          if ((p as Record<string, unknown>)[v.prop] === undefined) setLocal(next);
+          const handler = (p as Record<string, unknown>)[v.onChange];
+          if (typeof handler === "function") handler(next);
+        },
+        { signal },
+      );
     }
-    document.addEventListener("reset", onReset);
-    return () => {
-      for (const [name, listener] of listeners) element.removeEventListener(name, listener);
-      document.removeEventListener("reset", onReset);
-    };
+    document.addEventListener("reset", onReset, { signal });
+    return () => listening.abort();
     // Listeners read the latest options and props from the ref.
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);

@@ -30,7 +30,7 @@ export const selectTriggerVariants = cva(
   },
 );
 
-export const selectTriggerIconClassName = "-me-1 size-4.5 opacity-(--opacity-icon) sm:size-4";
+const selectTriggerIconClassName = "-me-1 size-4.5 opacity-(--opacity-icon) sm:size-4";
 
 export interface SelectButtonProps extends useRender.ComponentProps<"button"> {
   size?: VariantProps<typeof selectTriggerVariants>["size"];
