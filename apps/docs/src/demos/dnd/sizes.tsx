@@ -13,14 +13,14 @@ export default function DndSizesDemo() {
       {SIZES.map((size) => (
         <Dnd aria-label={size} columns={2} defaultLayout={LAYOUT} key={size} size={size}>
           <DndItem
-            className="flex items-start gap-1 p-1.5 text-sm leading-7 sm:leading-6"
+            className="flex items-start gap-1 px-1.5 py-2.5 text-sm leading-7 sm:py-3 sm:leading-6"
             id="one"
             label={`${size}, first`}
           >
             <DndHandle />
             {size}
           </DndItem>
-          <DndItem className="p-1.5" id="two" label={`${size}, second`}>
+          <DndItem className="px-1.5 py-2.5 sm:py-3" id="two" label={`${size}, second`}>
             <DndHandle />
           </DndItem>
         </Dnd>

@@ -1,5 +1,5 @@
 ---
-import CheckIcon from "@compose/symbols/icons/check";
+import Checkmark1Icon from "@compose/symbols/icons/checkmark-1";
 import CopyIcon from "@compose/symbols/icons/copy-simple";
 import { buttonVariants } from "@compose/ui/components/button";
 import { Code } from "astro:components";
@@ -17,14 +17,17 @@ const { code, lang = "tsx" } = Astro.props;
   class="relative bg-(--shade-5) font-mono text-[0.8125rem] leading-[1.6] [&_code]:font-mono [&_pre]:max-h-120 [&_pre]:overscroll-x-contain [&_pre]:py-4 [&_pre]:ps-4 [&_pre]:pe-14"
 >
   <Code code={code} lang={lang} theme="css-variables" />
-  <div class="absolute inset-y-0 end-0 bg-(--shade-5) px-2 pt-2">
-    <button
-      type="button"
-      data-copy={code}
-      aria-label="Copy code"
-      class={buttonVariants({ variant: "ghost-muted", size: "icon-sm" })}
-    >
-      <span class="swap"><CopyIcon /><CheckIcon /></span>
-    </button>
+  <div class="absolute inset-y-0 end-0 bg-(--shade-5) px-2">
+    {/* As tall as one line of code and its padding, so the button lines up with the first line however many there are. */}
+    <div class="flex h-[calc(1lh+2rem)] items-center">
+      <button
+        type="button"
+        data-copy={code}
+        aria-label="Copy code"
+        class={buttonVariants({ variant: "ghost-muted", size: "icon-sm" })}
+      >
+        <span class="swap"><CopyIcon /><Checkmark1Icon /></span>
+      </button>
+    </div>
   </div>
 </figure>

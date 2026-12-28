@@ -1,0 +1,76 @@
+import { HOME } from "./home";
+import { homeMarkdown, pageMarkdown } from "./markdown";
+import { listEntries, slugOf } from "./pages";
+
+/** A page as a Markdown file at `/<name>.md`, for coding agents. */
+export interface File {
+  name: string;
+  title: string;
+  description: string;
+  /** The heading it is listed under. */
+  group: string;
+  text: string;
+}
+
+const START = "Start";
+
+/** The address of a page's Markdown file. */
+const addressOf = (name: string, site: URL): string => new URL(`/${name}.md`, site).href;
+
+/** Points links to other pages at their Markdown files, in full, so they work wherever the text is read. */
+const withFullLinks = (text: string, site: URL): string =>
+  text.replace(
+    /\]\(\/([a-z0-9-]*)(#[^)]*)?\)/g,
+    (_, name: string, hash = "") => `](${addressOf(name || "index", site)}${hash})`,
+  );
+
+/** Every page as a file, in reading order. */
+export async function listFiles(site: URL): Promise<File[]> {
+  const entries = await listEntries();
+  const files = [
+    {
+      name: "index",
+      title: "Introduction",
+      description: "What Compose has, and how to install it.",
+      group: START,
+      text: await homeMarkdown(),
+    },
+    ...entries.flatMap(({ title: group, pages }) =>
+      pages.map((page) => ({
+        name: slugOf(page),
+        title: page.data.title,
+        description: page.data.description,
+        group,
+        text: pageMarkdown(page),
+      })),
+    ),
+  ];
+  return files.map((file) => ({ ...file, text: withFullLinks(file.text, site) }));
+}
+
+/** The list of every file, in the format of llmstxt.org. */
+export async function listing(site: URL): Promise<string> {
+  const files = await listFiles(site);
+  const groups = new Set(files.map(({ group }) => group));
+  return [
+    `# Compose`,
+    `> ${HOME.title}. ${HOME.lead}`,
+    HOME.install.lead,
+    [
+      "- Import each primitive from its own path: `@compose/ui/components/<name>`. The name is the one in the address of its page. There is no import for the whole package.",
+      "- Icons come from `@compose/symbols`.",
+      "- Colour, spacing and motion come from tokens. Use `bg-card` or `text-muted-foreground`, never a hex value.",
+      "- The pages show examples, not every prop. For those, read `packages/ui/src/components/<name>.tsx`.",
+    ].join("\n"),
+    ...[...groups].map((heading) => {
+      const links = files
+        .filter(({ group }) => group === heading)
+        .map(
+          ({ name, title, description }) =>
+            `- [${title}](${addressOf(name, site)}): ${description}`,
+        );
+      return `## ${heading}\n\n${links.join("\n")}`;
+    }),
+    `## Optional\n\n- [Every page in one file](${new URL("/llms-full.txt", site).href}): For a tool that can't follow links.`,
+  ].join("\n\n");
+}

@@ -70,7 +70,7 @@ export function ItemTarget({
 }: useRender.ComponentProps<"div">): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "flex min-w-0 flex-1 cursor-pointer items-center gap-(--item-gap) rounded-[calc(var(--item-radius)-var(--item-padding))] text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background",
+      "flex min-w-0 max-w-full flex-1 cursor-pointer items-center gap-(--item-gap) rounded-[calc(var(--item-radius)-var(--item-padding))] text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background",
       className,
     ),
     "data-slot": "item-target",

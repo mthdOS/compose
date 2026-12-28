@@ -1,12 +1,14 @@
-import { pageOf } from "./address";
+import { pageOf, viewOf } from "./address";
+import { sectionsOf } from "./place";
 
-/** The part of this page that a link leads to: the element its hash names, or `main` without a hash. A link to another page has none. */
+/** The part of this page that a link leads to: the element its hash names, or `main` without a hash. A link to another page has none. In the Markdown, it is the same section there. */
 export function targetOf(href: string): Element | null {
   const { hash, pathname } = new URL(href, location.href);
   if (pageOf(pathname) !== pageOf(location.pathname)) return null;
-  return hash === ""
-    ? document.querySelector("main")
-    : document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (hash === "") return document.querySelector("main");
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!target || viewOf(location.pathname) === "page") return target;
+  return sectionsOf("markdown")[sectionsOf("page").indexOf(target)] ?? target;
 }
 
 /** The last visible target above the reading line. The line is a third of the way down the screen, and drops to the bottom over the last screenful, so that short parts at the end of the page each get their turn. */

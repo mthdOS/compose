@@ -17,7 +17,7 @@ export default function DndLimitsDemo() {
     <Dnd aria-label="Limits" columns={4} defaultLayout={LAYOUT}>
       {ITEMS.map(({ id, label }) => (
         <DndItem
-          className="flex items-start gap-1 p-1.5 text-sm leading-7 sm:leading-6"
+          className="flex items-start gap-1 px-1.5 py-2.5 not-has-data-[slot=dnd-handle]:ps-3 text-sm leading-7 sm:py-3 sm:leading-6"
           id={id}
           key={id}
           label={label}

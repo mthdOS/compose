@@ -13,16 +13,18 @@ import { SHADES } from "@/lib/tokens";
           data-copy={`var(${token})`}
           class="group/copy flex h-full w-full cursor-pointer flex-col text-start text-xs text-muted-foreground"
         >
-          <span class="sr-only">Copy</span>
+          <span class="sr-only">Copy {token}</span>
           <span class="flex h-48 w-full items-end pe-px">
             <span class="block w-full sm:relative" style={`block-size:${ink}%`}>
               <span
                 class="bar block size-full outline outline-transparent"
                 style={`background:var(${token})`}
               />
-              <span class="tip pointer-events-none absolute start-0 bottom-0 whitespace-nowrap font-mono text-foreground sm:bottom-full sm:mb-1.5">
-                <span class="group-data-copied/copy:hidden">{token}</span>
-                <span class="hidden group-data-copied/copy:inline">Copied</span>
+              <span
+                aria-hidden="true"
+                class="tip pointer-events-none absolute start-0 bottom-0 whitespace-nowrap font-mono text-foreground sm:bottom-full sm:mb-1.5"
+              >
+                <span data-copy-label={token} class="inline-block align-top">{token}</span>
               </span>
             </span>
           </span>

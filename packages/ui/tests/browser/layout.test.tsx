@@ -5,6 +5,16 @@ import {
   CommandItem,
   CommandList,
 } from "@compose/ui/components/command";
+import { Button } from "@compose/ui/components/button";
+import { Card } from "@compose/ui/components/card";
+import { Checkbox } from "@compose/ui/components/checkbox";
+import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "@compose/ui/components/dialog";
+import { Drawer, DrawerHeader, DrawerPopup, DrawerTitle } from "@compose/ui/components/drawer";
+import { Item, ItemActions, ItemContent, ItemTarget, ItemTitle } from "@compose/ui/components/item";
+import { Label } from "@compose/ui/components/label";
+import { Radio, RadioGroup } from "@compose/ui/components/radio-group";
+import { SidebarGroupLabel } from "@compose/ui/components/sidebar";
+import { Switch } from "@compose/ui/components/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@compose/ui/components/tabs";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
@@ -77,4 +87,115 @@ test("a server-rendered command list does not say it is empty before it can coun
   await waitFor(() => expect(container.textContent).toContain("No page matches."));
   act(() => root?.unmount());
   container.remove();
+});
+
+const LONG = "Email me a receipt for every order, including the ones other people place for me";
+
+/** Each line of text in `element`, from the top. */
+function linesOf(element: Element): DOMRect[] {
+  const range = document.createRange();
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const lines: DOMRect[] = [];
+  while (walker.nextNode()) {
+    range.selectNodeContents(walker.currentNode);
+    for (const rect of range.getClientRects()) {
+      const isNew = lines.every((line) => Math.abs(line.top - rect.top) > 4);
+      if (rect.width > 1 && isNew) lines.push(rect);
+    }
+  }
+  return lines.sort((a, b) => a.top - b.top);
+}
+
+const middle = ({ top, bottom }: DOMRect) => (top + bottom) / 2;
+
+test.each([
+  ["checkbox", <Checkbox key="checkbox" />],
+  [
+    "radio",
+    <RadioGroup key="radio">
+      <Radio value="one" />
+    </RadioGroup>,
+  ],
+  ["switch", <Switch key="switch" />],
+])("a %s lines up with the first line of its label", (role, control) => {
+  render(
+    <Label className="w-60" data-testid="label">
+      {control} {LONG}
+    </Label>,
+  );
+  const lines = linesOf(screen.getByTestId("label"));
+  expect(lines.length).toBeGreaterThan(1);
+  const box = screen.getByRole(role).getBoundingClientRect();
+  expect(Math.abs(middle(box) - middle(lines[0]))).toBeLessThanOrEqual(1);
+});
+
+test.each([
+  [
+    "dialog",
+    <Dialog key="dialog" open>
+      <DialogPopup>
+        <DialogHeader>
+          <DialogTitle>{LONG}</DialogTitle>
+        </DialogHeader>
+      </DialogPopup>
+    </Dialog>,
+  ],
+  [
+    "drawer",
+    <Drawer key="drawer" open position="right">
+      <DrawerPopup showCloseButton>
+        <DrawerHeader>
+          <DrawerTitle>{LONG}</DrawerTitle>
+        </DrawerHeader>
+      </DrawerPopup>
+    </Drawer>,
+  ],
+])("a long %s title stays level with the close button and clear of it", async (_, popup) => {
+  render(popup);
+  const lines = linesOf(await screen.findByRole("heading"));
+  const close = screen.getByRole("button", { name: "Close" }).getBoundingClientRect();
+  expect(lines.length).toBeGreaterThan(1);
+  expect(Math.abs(middle(close) - middle(lines[0]))).toBeLessThanOrEqual(2);
+  for (const line of lines) expect(line.right).toBeLessThanOrEqual(close.left);
+});
+
+test("a long item title stops before the actions", () => {
+  render(
+    <Item className="w-80">
+      <ItemContent>
+        <ItemTarget render={<button type="button" />}>
+          <ItemTitle>{LONG}</ItemTitle>
+        </ItemTarget>
+      </ItemContent>
+      <ItemActions data-testid="actions">
+        <button type="button">Delete</button>
+      </ItemActions>
+    </Item>,
+  );
+  const title = screen.getByText(LONG).getBoundingClientRect();
+  expect(title.right).toBeLessThanOrEqual(
+    screen.getByTestId("actions").getBoundingClientRect().left,
+  );
+});
+
+test("a sidebar group label grows to fit its lines", () => {
+  render(
+    <SidebarGroupLabel className="w-40" data-testid="group">
+      {LONG}
+    </SidebarGroupLabel>,
+  );
+  const group = screen.getByTestId("group");
+  const lines = linesOf(group);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.at(-1)?.bottom).toBeLessThanOrEqual(group.getBoundingClientRect().bottom);
+});
+
+test("a secondary button and a card have different fills", () => {
+  render(
+    <Card data-testid="card">
+      <Button variant="secondary">Add seats</Button>
+    </Card>,
+  );
+  const fillOf = (element: Element) => getComputedStyle(element).backgroundColor;
+  expect(fillOf(screen.getByRole("button"))).not.toBe(fillOf(screen.getByTestId("card")));
 });

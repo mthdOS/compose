@@ -110,7 +110,7 @@ export const dndItemVariants = cva(
     defaultVariants: { variant: "card" },
     variants: {
       variant: {
-        card: "border border-transparent bg-raised text-card-foreground shadow-card not-dark:bg-clip-padding",
+        card: "border border-transparent bg-card text-card-foreground shadow-card not-dark:bg-clip-padding",
         outline: "border border-(--rule) bg-background text-foreground",
         /** No surface of its own, for content that brings one. */
         ghost: "",
