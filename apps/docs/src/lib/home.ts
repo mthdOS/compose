@@ -1,7 +1,7 @@
 /** The words of the home page, shared by the page and its Markdown. */
 export const HOME = {
   title: "The design system of Method Computer",
-  lead: "Compose is a set of React components and three typefaces. The base theme is plain. Change the tokens to make it yours.",
+  lead: "Compose is a set of primitives and variable typefaces. Use the base theme or make it yours.",
   primitives: { title: "Built for keyboard, touch and screen readers" },
   typography: {
     title: "Compose Sans, Serif and Mono",
