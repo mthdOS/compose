@@ -105,8 +105,8 @@ body {
   }
 }
 
-/* Paper grain: fixed noise over the page, opacity from --grain (0 hides it). Sits above content
-   but ignores pointer events, and is skipped for people who ask for reduced transparency. */
+/* Paper grain: fixed noise over the page, opacity from --grain. Sits above content but ignores pointer
+   events, and is skipped for people who ask for reduced transparency. */
 body::after {
   content: "";
   position: fixed;
@@ -118,6 +118,15 @@ body::after {
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  body::after {
+    display: none;
+  }
+}
+
+/* Safari on iPhone colours the strip behind the clock from whatever is fixed or sticky at the top edge, even if
+   it is transparent. Grain that is off has to be gone, or a sticky header leaves the page showing through there.
+   While it is on, that strip stays uncoloured. */
+@container style(--grain: 0) {
   body::after {
     display: none;
   }
