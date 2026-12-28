@@ -44,14 +44,14 @@ shasum -a 256 <file>.tgz
 Tag the commit the package was made from, once the download works and the commit is in `main`. Tags are signed, and the message is the release notes:
 
 ```bash
-git tag -s compose-v<version> <commit>
-git tag -v compose-v<version>
-git push origin compose-v<version>
+git tag -s v<version> <commit>
+git tag -v v<version>
+git push origin v<version>
 ```
 
 Write the notes for someone who uses the package:
 
-- The first line is only the tag's name, such as `compose-v0.2.0`.
+- The first line is only the tag's name, such as `v0.2.0`.
 - One sentence says what changed for them. If there is no reason to update, say so.
 - A few bullets follow, each with a short lead and a number where there is one. Leave out work they can't see.
 - If they have to change something, say what under `Upgrading`, with the old and new code.
