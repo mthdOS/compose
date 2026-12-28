@@ -1,5 +1,16 @@
 {
   "icon": "scan-code",
-  "category": "Interface General",
-  "tags": ["barcode", "qr", "scanner", "read", "camera", "checkout"]
+  "category": "Devices",
+  "tags": [
+    "barcode",
+    "qr",
+    "scanner",
+    "read",
+    "camera",
+    "checkout",
+    "autofocus",
+    "sharpen",
+    "lens",
+    "automatic"
+  ]
 }

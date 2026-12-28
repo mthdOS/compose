@@ -1,5 +1,16 @@
 {
   "icon": "signal-tower",
-  "category": "Devices & Signals",
-  "tags": ["live", "podcast"]
+  "category": "Operate",
+  "tags": [
+    "live",
+    "podcast",
+    "orbit",
+    "space",
+    "gps",
+    "signal",
+    "communication",
+    "antenna",
+    "radar",
+    "feed"
+  ]
 }

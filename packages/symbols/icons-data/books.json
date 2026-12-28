@@ -1,5 +1,11 @@
 {
   "icon": "books",
-  "category": "Things",
-  "tags": ["library", "reading", "education", "study", "knowledge"]
+  "category": "Know",
+  "tags": [
+    "library",
+    "reading",
+    "education",
+    "study",
+    "knowledge"
+  ]
 }

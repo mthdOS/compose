@@ -1,5 +1,15 @@
 {
   "icon": "chevron-down",
-  "category": "Arrows",
-  "tags": ["caret", "expand", "dropdown", "open", "collapse", "disclosure"]
+  "category": "Navigate",
+  "tags": [
+    "caret",
+    "expand",
+    "dropdown",
+    "open",
+    "collapse",
+    "disclosure",
+    "scroll",
+    "chev down",
+    "down"
+  ]
 }

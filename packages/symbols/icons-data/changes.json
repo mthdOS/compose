@@ -1,5 +1,8 @@
 {
   "icon": "changes",
-  "category": "Code",
-  "tags": ["plus-minus", "compare"]
+  "category": "Build",
+  "tags": [
+    "plus-minus",
+    "compare"
+  ]
 }

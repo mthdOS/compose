@@ -1,5 +1,14 @@
 {
   "icon": "ai-tokens",
-  "category": "AI & Magic",
-  "tags": ["credits", "usage", "quota", "cost", "billing"]
+  "category": "Think",
+  "tags": [
+    "credits",
+    "usage",
+    "quota",
+    "cost",
+    "billing",
+    "limit",
+    "spend",
+    "consume"
+  ]
 }

@@ -1,5 +1,9 @@
 {
   "icon": "shortcut",
-  "category": "Keyboard",
-  "tags": ["hotkey", "powerkey", "skill"]
+  "category": "Input",
+  "tags": [
+    "hotkey",
+    "powerkey",
+    "skill"
+  ]
 }

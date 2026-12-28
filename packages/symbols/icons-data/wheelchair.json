@@ -1,5 +1,9 @@
 {
   "icon": "wheelchair",
   "category": "People",
-  "tags": ["bathroom accessible", "toilet", "wc"]
+  "tags": [
+    "bathroom accessible",
+    "toilet",
+    "wc"
+  ]
 }

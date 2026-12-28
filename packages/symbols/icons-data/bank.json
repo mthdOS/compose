@@ -1,5 +1,21 @@
 {
   "icon": "bank",
-  "category": "Building",
-  "tags": ["finance", "money", "institution", "savings", "deposit"]
+  "category": "Trade",
+  "tags": [
+    "finance",
+    "money",
+    "institution",
+    "savings",
+    "deposit",
+    "library",
+    "gov",
+    "bank",
+    "building",
+    "justice",
+    "law",
+    "legal",
+    "tribunal",
+    "judge",
+    "government"
+  ]
 }

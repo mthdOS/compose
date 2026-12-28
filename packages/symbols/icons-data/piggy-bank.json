@@ -1,5 +1,13 @@
 {
   "icon": "piggy-bank",
-  "category": "Things",
-  "tags": ["save-money", "savings", "budget", "finance", "deposit"]
+  "category": "Trade",
+  "tags": [
+    "save-money",
+    "savings",
+    "budget",
+    "finance",
+    "deposit",
+    "money",
+    "cashback"
+  ]
 }

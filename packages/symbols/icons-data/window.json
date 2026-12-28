@@ -1,5 +1,16 @@
 {
   "icon": "window",
-  "category": "Interface General",
-  "tags": ["timeline", "feed", "posts"]
+  "category": "Build",
+  "tags": [
+    "timeline",
+    "feed",
+    "posts",
+    "browser",
+    "app",
+    "desktop",
+    "grid",
+    "window",
+    "page",
+    "screen"
+  ]
 }

@@ -1,5 +1,17 @@
 {
   "icon": "trash-can",
-  "category": "Interface General",
-  "tags": ["delete", "remove", "garbage", "waste"]
+  "category": "Act",
+  "tags": [
+    "delete",
+    "remove",
+    "garbage",
+    "waste",
+    "bin",
+    "discard",
+    "rubbish",
+    "shred",
+    "document",
+    "trash",
+    "can"
+  ]
 }

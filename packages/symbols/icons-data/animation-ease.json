@@ -1,5 +1,11 @@
 {
   "icon": "animation-ease",
-  "category": "Code",
-  "tags": ["motion", "timing", "transition", "easing", "smooth"]
+  "category": "Design",
+  "tags": [
+    "motion",
+    "timing",
+    "transition",
+    "easing",
+    "smooth"
+  ]
 }

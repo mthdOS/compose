@@ -1,5 +1,12 @@
 {
   "icon": "battery-low",
-  "category": "Devices & Signals",
-  "tags": ["power", "weak", "nearly-empty", "warning", "charge-soon", "drained"]
+  "category": "Devices",
+  "tags": [
+    "power",
+    "weak",
+    "nearly-empty",
+    "warning",
+    "charge-soon",
+    "drained"
+  ]
 }

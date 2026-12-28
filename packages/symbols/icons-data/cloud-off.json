@@ -1,5 +1,14 @@
 {
   "icon": "cloud-off",
-  "category": "Clouds",
-  "tags": ["offline", "disconnected", "no-sync", "unavailable", "disabled"]
+  "category": "Operate",
+  "tags": [
+    "offline",
+    "disconnected",
+    "no-sync",
+    "unavailable",
+    "disabled",
+    "no-network",
+    "unlinked",
+    "sync-error"
+  ]
 }

@@ -1,5 +1,17 @@
 {
   "icon": "clock-alert",
-  "category": "Time & Date",
-  "tags": ["timer", "reminder", "deadline", "warning", "overdue", "urgent"]
+  "category": "Status",
+  "tags": [
+    "timer",
+    "reminder",
+    "deadline",
+    "warning",
+    "overdue",
+    "urgent",
+    "notification",
+    "alert",
+    "ring",
+    "wake",
+    "clock"
+  ]
 }

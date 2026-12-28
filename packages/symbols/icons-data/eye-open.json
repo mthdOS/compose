@@ -1,5 +1,11 @@
 {
   "icon": "eye-open",
-  "category": "Accessibility",
-  "tags": ["show", "see", "reveal", "look", "visible"]
+  "category": "Act",
+  "tags": [
+    "show",
+    "see",
+    "reveal",
+    "look",
+    "visible"
+  ]
 }

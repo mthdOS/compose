@@ -11,7 +11,7 @@ const __dirname = import.meta.dirname;
 const ROOT = path.join(__dirname, "..");
 
 const svgDir = path.join(ROOT, "icons-svg");
-const _dataDir = path.join(ROOT, "icons-data");
+const codepointsFile = path.join(ROOT, "icons-data/_codepoints.json");
 const srcDir = path.join(ROOT, "src");
 const manifestPath = path.join(ROOT, ".cache-manifest.json");
 const mappingFile = path.join(__dirname, "lucide/mapping.ts");
@@ -308,6 +308,43 @@ const DynamicIcon = forwardRef<SVGSVGElement, DynamicIconProps>(
 DynamicIcon.displayName = 'DynamicIcon'
 export { DynamicIcon }
 export default DynamicIcon
+`,
+  );
+}
+
+/** `codepoints.ts`: the character each icon has in the Compose Symbols font. */
+function generateCodepoints(): void {
+  const data: unknown = JSON.parse(fs.readFileSync(codepointsFile, "utf-8"));
+  if (!isRecord(data) || !isRecord(data.icons)) {
+    throw new Error(`${codepointsFile}: "icons" must be an object.`);
+  }
+  const { icons } = data;
+  const filledOffset = Number.parseInt(String(data.filledOffset), 16);
+  const lines = fs
+    .readdirSync(svgDir)
+    .filter((file) => file.endsWith(".svg"))
+    .map((file) => path.basename(file, ".svg"))
+    .toSorted()
+    .map((name) => {
+      const filled = name.endsWith("-filled");
+      const line = icons[filled ? name.slice(0, -"-filled".length) : name];
+      if (typeof line !== "string") {
+        throw new Error(`${name} has no codepoint. Run \`bun run codepoints\`.`);
+      }
+      const codepoint = Number.parseInt(line, 16) + (filled ? filledOffset : 0);
+      return `  '${name}': 0x${codepoint.toString(16)},`;
+    });
+  fs.writeFileSync(
+    path.join(srcDir, "codepoints.ts"),
+    `/**
+ * The Unicode codepoint of every icon in the Compose Symbols font.
+ * \`String.fromCodePoint(codepoints['checkmark-1'])\` is the character to set.
+ */
+export const codepoints = {
+${lines.join("\n")}
+} as const
+
+export type SymbolName = keyof typeof codepoints
 `,
   );
 }
@@ -630,6 +667,7 @@ async function main(): Promise<void> {
   }
 
   generateSupportFiles();
+  generateCodepoints();
   await generateIcons();
   await generateLucideAliases();
   generateDynamicImports();

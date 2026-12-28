@@ -1,5 +1,9 @@
 {
   "icon": "bookmark",
-  "category": "Interface General",
-  "tags": ["banner", "flag", "tag"]
+  "category": "Act",
+  "tags": [
+    "banner",
+    "flag",
+    "tag"
+  ]
 }

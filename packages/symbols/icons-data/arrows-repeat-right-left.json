@@ -1,5 +1,15 @@
 {
   "icon": "arrows-repeat-right-left",
-  "category": "Arrows",
-  "tags": ["repost", "swap", "exchange", "share", "shuffle", "cycle"]
+  "category": "Act",
+  "tags": [
+    "repost",
+    "swap",
+    "exchange",
+    "share",
+    "shuffle",
+    "cycle",
+    "retweet",
+    "loop",
+    "sync"
+  ]
 }

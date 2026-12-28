@@ -1,5 +1,14 @@
 {
   "icon": "dashboard-fast",
-  "category": "Things",
-  "tags": ["speedometer", "gauge", "performance", "speed", "meter", "high"]
+  "category": "Ship",
+  "tags": [
+    "speedometer",
+    "gauge",
+    "performance",
+    "speed",
+    "meter",
+    "high",
+    "limit",
+    "level"
+  ]
 }

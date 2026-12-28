@@ -1,1 +1,8 @@
-{ "icon": "layers-behind", "category": "Layout", "tags": ["slides", "pages"] }
+{
+  "icon": "layers-behind",
+  "category": "Arrange",
+  "tags": [
+    "slides",
+    "pages"
+  ]
+}

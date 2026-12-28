@@ -1,5 +1,13 @@
 {
   "icon": "circle-info",
-  "category": "Interface General",
-  "tags": ["info circle", "tooltip", "information"]
+  "category": "Status",
+  "tags": [
+    "info circle",
+    "tooltip",
+    "information",
+    "help",
+    "about",
+    "detail",
+    "hint"
+  ]
 }

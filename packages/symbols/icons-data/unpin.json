@@ -1,5 +1,12 @@
 {
   "icon": "unpin",
-  "category": "Interface General",
-  "tags": ["unfasten", "release", "detach", "unfix", "unstick", "remove"]
+  "category": "Act",
+  "tags": [
+    "unfasten",
+    "release",
+    "detach",
+    "unfix",
+    "unstick",
+    "remove"
+  ]
 }

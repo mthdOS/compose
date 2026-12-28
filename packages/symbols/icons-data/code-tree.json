@@ -1,5 +1,11 @@
 {
   "icon": "code-tree",
-  "category": "Code",
-  "tags": ["file-tree", "hierarchy", "directory", "structure", "nesting"]
+  "category": "Build",
+  "tags": [
+    "file-tree",
+    "hierarchy",
+    "directory",
+    "structure",
+    "nesting"
+  ]
 }

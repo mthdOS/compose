@@ -1,5 +1,9 @@
 {
   "icon": "arrow-split-right",
-  "category": "Arrows",
-  "tags": ["rules", "direction", "split"]
+  "category": "Arrange",
+  "tags": [
+    "rules",
+    "direction",
+    "split"
+  ]
 }

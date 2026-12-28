@@ -1,5 +1,12 @@
 {
   "icon": "console",
-  "category": "Code",
-  "tags": ["terminal", "shell", "command-line", "prompt", "cli", "bash"]
+  "category": "Build",
+  "tags": [
+    "terminal",
+    "shell",
+    "command-line",
+    "prompt",
+    "cli",
+    "bash"
+  ]
 }

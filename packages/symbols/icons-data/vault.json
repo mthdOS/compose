@@ -1,5 +1,17 @@
 {
   "icon": "vault",
-  "category": "Security",
-  "tags": ["safe", "secure", "storage", "lockbox", "bank", "protect"]
+  "category": "Protect",
+  "tags": [
+    "safe",
+    "secure",
+    "storage",
+    "lockbox",
+    "bank",
+    "protect",
+    "save",
+    "vault",
+    "deposit",
+    "strongbox",
+    "money"
+  ]
 }

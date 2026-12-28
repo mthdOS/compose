@@ -1,5 +1,11 @@
 {
   "icon": "subscript",
-  "category": "Typography",
-  "tags": ["lower", "format", "chemical", "notation", "below"]
+  "category": "Write",
+  "tags": [
+    "lower",
+    "format",
+    "chemical",
+    "notation",
+    "below"
+  ]
 }

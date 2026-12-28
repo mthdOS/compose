@@ -1,5 +1,11 @@
 {
   "icon": "remove-textstyle",
-  "category": "Typography",
-  "tags": ["clear-formatting", "plain", "reset", "strip", "typography"]
+  "category": "Write",
+  "tags": [
+    "clear-formatting",
+    "plain",
+    "reset",
+    "strip",
+    "typography"
+  ]
 }

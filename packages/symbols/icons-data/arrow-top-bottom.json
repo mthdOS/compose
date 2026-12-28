@@ -1,5 +1,9 @@
 {
   "icon": "arrow-top-bottom",
-  "category": "Arrows",
-  "tags": ["sort 1", "switch vertical"]
+  "category": "Arrange",
+  "tags": [
+    "sort 1",
+    "switch vertical",
+    "sort 2"
+  ]
 }

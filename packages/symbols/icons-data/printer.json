@@ -1,5 +1,11 @@
 {
   "icon": "printer",
-  "category": "Devices & Signals",
-  "tags": ["print", "document", "output", "paper", "hardcopy"]
+  "category": "Act",
+  "tags": [
+    "print",
+    "document",
+    "output",
+    "paper",
+    "hardcopy"
+  ]
 }

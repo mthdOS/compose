@@ -1,5 +1,8 @@
 {
   "icon": "smartwatch-1",
-  "category": "Devices & Signals",
-  "tags": ["clock", "time"]
+  "category": "Devices",
+  "tags": [
+    "clock",
+    "time"
+  ]
 }

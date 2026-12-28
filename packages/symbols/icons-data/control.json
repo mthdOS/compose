@@ -1,5 +1,12 @@
 {
   "icon": "control",
-  "category": "Keyboard",
-  "tags": ["ctrl", "shortcut", "modifier", "hotkey", "key"]
+  "category": "Input",
+  "tags": [
+    "ctrl",
+    "shortcut",
+    "modifier",
+    "hotkey",
+    "key",
+    "command"
+  ]
 }

@@ -1,5 +1,9 @@
 {
   "icon": "dot-grid-3x3",
-  "category": "Interface General",
-  "tags": ["menu", "drag", "grab"]
+  "category": "Navigate",
+  "tags": [
+    "menu",
+    "drag",
+    "grab"
+  ]
 }

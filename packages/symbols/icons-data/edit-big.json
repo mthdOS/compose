@@ -1,5 +1,14 @@
 {
   "icon": "edit-big",
-  "category": "Edit",
-  "tags": ["box", "pencil", "pen", "write", "draw"]
+  "category": "Act",
+  "tags": [
+    "box",
+    "pencil",
+    "pen",
+    "write",
+    "draw",
+    "modify",
+    "compose",
+    "change"
+  ]
 }

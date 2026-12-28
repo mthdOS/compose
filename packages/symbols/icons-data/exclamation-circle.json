@@ -1,5 +1,13 @@
 {
   "icon": "exclamation-circle",
-  "category": "Interface General",
-  "tags": ["info", "warning"]
+  "category": "Status",
+  "tags": [
+    "info",
+    "warning",
+    "alert",
+    "error",
+    "attention",
+    "important",
+    "caution"
+  ]
 }

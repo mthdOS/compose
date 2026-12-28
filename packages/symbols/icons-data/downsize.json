@@ -1,5 +1,8 @@
 {
   "icon": "downsize",
-  "category": "Photography & Video",
-  "tags": ["exit-full-screen", "scale-down"]
+  "category": "Arrange",
+  "tags": [
+    "exit-full-screen",
+    "scale-down"
+  ]
 }

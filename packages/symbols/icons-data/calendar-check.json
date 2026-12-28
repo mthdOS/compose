@@ -1,5 +1,16 @@
 {
   "icon": "calendar-check",
-  "category": "Time & Date",
-  "tags": ["date-check", "confirmed", "done", "scheduled", "approved", "event"]
+  "category": "Time",
+  "tags": [
+    "date-check",
+    "confirmed",
+    "done",
+    "scheduled",
+    "approved",
+    "event",
+    "date",
+    "schedule",
+    "planner",
+    "agenda"
+  ]
 }

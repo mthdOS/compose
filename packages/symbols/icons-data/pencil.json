@@ -1,1 +1,14 @@
-{ "icon": "pencil", "category": "Edit", "tags": ["edit", "write"] }
+{
+  "icon": "pencil",
+  "category": "Act",
+  "tags": [
+    "edit",
+    "write",
+    "prompt",
+    "draw",
+    "compose",
+    "annotate",
+    "pencil",
+    "underline"
+  ]
+}

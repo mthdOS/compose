@@ -1,5 +1,8 @@
 {
   "icon": "bookmark-check",
-  "category": "Interface General",
-  "tags": ["add", "check"]
+  "category": "Act",
+  "tags": [
+    "add",
+    "check"
+  ]
 }

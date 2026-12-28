@@ -1,5 +1,8 @@
 {
   "icon": "sofa",
-  "category": "Furniture & Household",
-  "tags": ["couch", "chill"]
+  "category": "Categories",
+  "tags": [
+    "couch",
+    "chill"
+  ]
 }

@@ -1,5 +1,9 @@
 {
   "icon": "plan",
-  "category": "Things",
-  "tags": ["process", "connect", "path"]
+  "category": "Operate",
+  "tags": [
+    "process",
+    "connect",
+    "path"
+  ]
 }

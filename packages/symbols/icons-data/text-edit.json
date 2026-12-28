@@ -1,1 +1,8 @@
-{ "icon": "text-edit", "category": "Edit", "tags": ["prompts", "comment"] }
+{
+  "icon": "text-edit",
+  "category": "Act",
+  "tags": [
+    "prompts",
+    "comment"
+  ]
+}

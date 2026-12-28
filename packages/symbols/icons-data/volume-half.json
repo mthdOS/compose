@@ -1,5 +1,13 @@
 {
   "icon": "volume-half",
-  "category": "Sound & Music",
-  "tags": ["speaker", "loud", "sound"]
+  "category": "Media",
+  "tags": [
+    "speaker",
+    "loud",
+    "sound",
+    "audio",
+    "lower",
+    "quieter",
+    "decrease"
+  ]
 }

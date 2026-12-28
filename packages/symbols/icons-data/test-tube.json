@@ -1,5 +1,14 @@
 {
   "icon": "test-tube",
-  "category": "Things",
-  "tags": ["lab", "experiment", "science", "chemistry", "beaker", "research"]
+  "category": "Prove",
+  "tags": [
+    "lab",
+    "experiment",
+    "science",
+    "chemistry",
+    "beaker",
+    "research",
+    "test",
+    "filter"
+  ]
 }

@@ -1,5 +1,13 @@
 {
   "icon": "eye-slash",
-  "category": "Accessibility",
-  "tags": ["hide", "eye off", "see", "look", "not visible"]
+  "category": "Act",
+  "tags": [
+    "hide",
+    "eye off",
+    "see",
+    "look",
+    "not visible",
+    "accessibility eye",
+    "a11y"
+  ]
 }

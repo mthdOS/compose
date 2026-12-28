@@ -1,5 +1,9 @@
 {
   "icon": "arrow-box-left",
-  "category": "Interface General",
-  "tags": ["logout", "leave", "door"]
+  "category": "Navigate",
+  "tags": [
+    "logout",
+    "leave",
+    "door"
+  ]
 }

@@ -1,5 +1,16 @@
 {
   "icon": "circle-dashed",
-  "category": "Interface General",
-  "tags": ["outline", "pending", "incomplete", "draft", "placeholder"]
+  "category": "Status",
+  "tags": [
+    "outline",
+    "pending",
+    "incomplete",
+    "draft",
+    "placeholder",
+    "empty",
+    "unselected",
+    "optional",
+    "slot",
+    "drop-target"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "brackets-1",
-  "category": "Code",
-  "tags": ["syntax", "array", "curly", "developer", "parentheses"]
+  "category": "Build",
+  "tags": [
+    "syntax",
+    "array",
+    "curly",
+    "developer",
+    "parentheses"
+  ]
 }

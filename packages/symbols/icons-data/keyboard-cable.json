@@ -1,5 +1,13 @@
 {
   "icon": "keyboard-cable",
-  "category": "Devices & Signals",
-  "tags": ["typing", "input", "wired", "peripheral", "keys"]
+  "category": "Input",
+  "tags": [
+    "typing",
+    "input",
+    "wired",
+    "peripheral",
+    "keys",
+    "midi",
+    "piano"
+  ]
 }

@@ -1,5 +1,12 @@
 {
   "icon": "rss-feed",
-  "category": "Social Media & Brands",
-  "tags": ["subscribe", "syndication", "news", "atom", "reader", "updates"]
+  "category": "Know",
+  "tags": [
+    "subscribe",
+    "syndication",
+    "news",
+    "atom",
+    "reader",
+    "updates"
+  ]
 }

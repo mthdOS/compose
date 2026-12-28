@@ -1,1 +1,10 @@
-{ "icon": "layout-dashboard", "category": "Layout", "tags": ["grid", "window"] }
+{
+  "icon": "layout-dashboard",
+  "category": "Arrange",
+  "tags": [
+    "grid",
+    "window",
+    "layout",
+    "flex"
+  ]
+}

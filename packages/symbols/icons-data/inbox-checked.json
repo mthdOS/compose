@@ -1,5 +1,12 @@
 {
   "icon": "inbox-checked",
-  "category": "Interface General",
-  "tags": ["saved", "mail", "done", "received", "complete", "read"]
+  "category": "Know",
+  "tags": [
+    "saved",
+    "mail",
+    "done",
+    "received",
+    "complete",
+    "read"
+  ]
 }

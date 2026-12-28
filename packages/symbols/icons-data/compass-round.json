@@ -1,5 +1,15 @@
 {
   "icon": "compass-round",
-  "category": "Interface General",
-  "tags": ["browser", "safari", "web", "internet", "navigation"]
+  "category": "Navigate",
+  "tags": [
+    "browser",
+    "safari",
+    "web",
+    "internet",
+    "navigation",
+    "cursor",
+    "direction",
+    "heading",
+    "arrow"
+  ]
 }

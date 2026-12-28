@@ -1,5 +1,11 @@
 {
   "icon": "arrow-up-right",
-  "category": "Arrows",
-  "tags": ["diagonal", "northeast", "external", "launch", "grow"]
+  "category": "Navigate",
+  "tags": [
+    "diagonal",
+    "northeast",
+    "external",
+    "launch",
+    "grow"
+  ]
 }

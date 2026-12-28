@@ -1,5 +1,22 @@
 {
   "icon": "settings-slider-hor",
-  "category": "Filter & Settings",
-  "tags": ["adjust", "controls", "equalizer", "tune", "fader", "options"]
+  "category": "Find",
+  "tags": [
+    "adjust",
+    "controls",
+    "equalizer",
+    "tune",
+    "fader",
+    "options",
+    "settings",
+    "advanced-find",
+    "preferences",
+    "filter",
+    "configure",
+    "mixer",
+    "dial",
+    "control",
+    "volume",
+    "config"
+  ]
 }

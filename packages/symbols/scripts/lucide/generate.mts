@@ -1,18 +1,16 @@
 /**
- * Generate packages/symbols/scripts/lucide/mapping.ts covering every
- * Lucide canonical icon name (+ historical aliases) with a Blode counterpart.
+ * Generate mapping.ts: which Lucide names this package also answers to.
  *
- * Matching priority:
- * 1. Existing curated mappings in mapping.seed.ts
- * 2. Exact kebab slug match
- * 3. Curated high-traffic synonyms in this file
- * 4. Same words in a different order (`circle-arrow-left` = `arrow-left-circle`)
- * 5. Fuse fuzzy match against Blode slugs/tags
+ * A Lucide name is matched, in this order, by
+ * 1. the CURATED table in this file,
+ * 2. an identical slug,
+ * 3. the same words in another order (`circle-arrow-left` = `arrow-left-circle`).
+ * A historical Lucide alias follows its canonical name. A Lucide name with no
+ * counterpart gets no row, so importing it fails at build time instead of
+ * drawing a different icon.
  *
- * Only 1–4 are exported from the package. Fuse accepts any best match, so a
- * fuzzy hit means "closest of 2000 icons", not "the same icon" — those are
- * written with `hasMatch: false` so `build.mts` skips them. Promote one by
- * adding it to CURATED once a human has eyeballed the pair.
+ * Run verify.mts --apply afterwards: it renders both icons of every pair and
+ * turns off the ones that do not look alike.
  *
  * The Lucide catalog comes from the `lucide-static` devDependency, so this is
  * reproducible on a clean checkout and the version is pinned in package.json.
@@ -20,9 +18,6 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-
-import Fuse from "fuse.js";
 
 const __dirname = import.meta.dirname;
 const packageRoot = path.join(__dirname, "../..");
@@ -32,54 +27,16 @@ const dataDir = path.join(packageRoot, "icons-data");
 
 const require = createRequire(import.meta.url);
 
-/** A Blode icon as Fuse sees it. */
-interface BlodeDoc {
-  category: string;
-  name: string;
-  slug: string;
-  tags: string[];
-  title: string;
-}
-
 /** A row of the generated mapping file. */
 interface Mapping {
   blodeName: string;
   category: string;
-  hasMatch: boolean;
   lucideName: string;
   match: string;
 }
 
-/** The fields this script needs from a previously generated (or seed) mapping.
- *  The seed file predates `match` and `visualScore`, so neither is assumed. */
-interface SeedEntry {
-  blodeName: string;
-  hasMatch: boolean;
-  lucideName: string;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isSeedEntry(value: unknown): value is SeedEntry {
-  return (
-    isRecord(value) &&
-    typeof value.blodeName === "string" &&
-    typeof value.lucideName === "string" &&
-    typeof value.hasMatch === "boolean"
-  );
-}
-
-/** Match kinds a human (or an exact slug) stands behind. Everything else is a guess. */
-const TRUSTED_MATCHES = new Set(["existing", "exact", "curated", "reordered"]);
-
-/**
- * A historical alias is exactly as trustworthy as the canonical name it
- * redirects to, so its match kind is recorded as `alias:<canonical kind>`.
- */
-function isTrustedMatch(match: string): boolean {
-  return TRUSTED_MATCHES.has(match.replace(/^alias:/, ""));
 }
 
 function kebabToPascal(kebab: string): string {
@@ -89,479 +46,462 @@ function kebabToPascal(kebab: string): string {
     .join("");
 }
 
-function pascalToKebab(name: string): string {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase();
+function sortedWords(slug: string): string {
+  return slug.split("-").toSorted().join("-");
 }
 
-function slugToComponent(slug: string): string {
-  return `${kebabToPascal(slug)}Icon`;
-}
-
-function inferCategory(slug: string, metaCategory: string): string {
-  if (metaCategory) {
-    return metaCategory;
-  }
-  if (/arrow|chevron|corner/.test(slug)) {
-    return "Navigation";
-  }
-  if (/user|people|person/.test(slug)) {
-    return "User";
-  }
-  if (/file|folder|page|document/.test(slug)) {
-    return "Files";
-  }
-  if (/chart|trend/.test(slug)) {
-    return "Charts";
-  }
-  if (/lock|key|shield|login|unlock/.test(slug)) {
-    return "Auth";
-  }
-  if (/code|git|terminal|bug|console/.test(slug)) {
-    return "Developer";
-  }
-  if (/play|pause|music|video|camera|mic|volume/.test(slug)) {
-    return "Media";
-  }
-  return "Misc";
-}
-
-/** High-traffic Lucide names → Blode kebab slugs (validated at runtime). */
+/** Lucide names whose icon goes by another slug here. Every slug must exist. */
 const CURATED: Record<string, string> = {
-  Search: "magnifying-glass",
-  Home: "home",
-  House: "home",
-  Settings: "settings-gear-1",
-  Settings2: "settings-slider-three",
-  Cog: "settings-gear-1",
-  Menu: "burger",
-  MoreHorizontal: "dot-grid-1x3-horizontal",
-  MoreVertical: "dot-grid-1x3-vertical",
-  Ellipsis: "dot-grid-1x3-horizontal",
-  EllipsisVertical: "dot-grid-1x3-vertical",
-  Loader: "loader",
-  Loader2: "loading-circle",
-  LoaderCircle: "loading-circle",
+  // Decide and status
   Check: "checkmark-1",
-  X: "cross-medium",
+  CheckCheck: "double-checkmark-1",
+  X: "cross-large",
   Plus: "plus-medium",
   Minus: "minus-medium",
-  Trash: "trash-can",
-  Trash2: "trash-can-2",
-  Pencil: "pencil",
-  Pen: "pencil",
-  PenLine: "pencil-line",
-  SquarePen: "edit-big",
-  PenSquare: "edit-big",
-  Edit: "edit-big",
-  Edit2: "edit-small-1",
-  Edit3: "edit-small-2",
-  File: "blank-page-portrait",
-  FileText: "page-text",
-  User: "user",
-  Users: "people",
-  User2: "user",
-  UserRound: "user",
-  Users2: "people-2",
-  CircleUser: "circle-person",
-  Mail: "email-1",
-  MailOpen: "email-2",
-  Inbox: "inbox-empty",
-  Bell: "bell",
-  Calendar: "calendar-1",
-  Clock: "clock",
-  Eye: "eye-open",
-  EyeOff: "eye-slash",
-  Lock: "lock",
-  Unlock: "unlocked",
-  Key: "key",
-  Link: "chain-link-1",
-  Link2: "chain-link-2",
-  ExternalLink: "square-arrow-top-right",
-  Download: "file-download",
-  Upload: "cloud-upload",
-  Share: "share",
-  Share2: "share-android",
-  Copy: "copy-simple",
-  Clipboard: "clipboard",
-  ClipboardCheck: "clipboard-2",
-  Filter: "filter-1",
-  FilterX: "filter-1",
-  List: "list-bullets",
-  ListOrdered: "numbered-list",
-  ListChecks: "checklist",
-  ListTodo: "checklist",
-  LayoutGrid: "layout-grid-1",
-  LayoutList: "list-bullets",
-  LayoutDashboard: "window-app",
-  Grid: "layout-grid-1",
-  Grid2x2: "layout-grid-1",
-  Grid3x3: "dot-grid-3x3",
-  PanelLeft: "sidebar",
-  PanelRight: "sidebar-simple-right-wide",
-  Sidebar: "sidebar",
-  SidebarClose: "sidebar",
-  SidebarOpen: "sidebar",
-  Sun: "sun",
-  Moon: "moon",
-  Smartphone: "phone",
-  Tablet: "tablet",
-  Wifi: "wifi-full",
-  WifiOff: "wifi-no-signal",
-  WifiLow: "wifi-weak",
-  WifiHigh: "wifi-full",
-  WifiZero: "wifi-no-signal",
-  Bluetooth: "bluetooth",
-  Battery: "battery-empty",
-  BatteryCharging: "battery-loading",
-  BatteryFull: "battery-full",
-  BatteryLow: "battery-low",
-  BatteryMedium: "battery-medium",
-  Volume: "volume-half",
-  Volume1: "volume-minimum",
-  Volume2: "volume-half",
-  VolumeX: "volume-off",
-  Mic: "microphone",
-  MicOff: "microphone-off",
-  Camera: "camera-1",
-  CameraOff: "camera-off",
-  Video: "video",
-  VideoOff: "video-off",
-  Play: "play",
-  Pause: "pause",
-  Star: "star",
+  CircleCheck: "check-circle-2",
+  CircleCheckBig: "check-circle-2",
+  CircleX: "circle-x",
+  OctagonX: "circle-x",
+  Ban: "circle-ban-sign",
+  CirclePlus: "circle-plus",
+  CircleMinus: "circle-minus",
+  SquareCheck: "square-check",
+  SquareCheckBig: "square-check",
+  SquareMinus: "square-minus",
+  SquarePlus: "square-plus",
+  Square: "square-placeholder",
+  SquareDashed: "square-placeholder-dashed",
   Heart: "heart",
-  Bookmark: "bookmark",
-  Tag: "tag",
-  Map: "map",
-  MapPin: "map-pin",
-  Globe: "globe",
-  Globe2: "globe-2",
-  Earth: "earth",
-  Wallet: "wallet-1",
-  DollarSign: "dollar",
-  Euro: "euro",
-  JapaneseYen: "yen",
-  PoundSterling: "pound",
-  Percent: "percent",
-  Calculator: "calculator",
-  ChartBar: "chart-1",
-  ChartLine: "chart-2",
-  ChartPie: "chart-3",
-  PieChart: "chart-3",
-  AreaChart: "chart-2",
-  BarChart: "chart-1",
-  BarChart2: "chart-1",
-  BarChart3: "chart-1",
-  LineChart: "chart-2",
-  TrendingUp: "trending-1",
-  TrendingDown: "trending-down-simple",
-  Zap: "zap",
-  Flame: "fire-1",
-  Sparkle: "sparkle",
-  Lightbulb: "lightbulb",
-  Rocket: "rocket",
-  Plane: "airplane",
-  Car: "car",
-  Bus: "bus",
-  Bike: "bike",
-  Ship: "ship",
-  Truck: "truck",
-  Gift: "gift-1",
-  Package: "package",
-  Box: "box-2",
-  Boxes: "blocks",
-  Archive: "archive",
-  Folder: "folder-1",
-  FolderOpen: "folder-open",
-  Folders: "folder-2",
-  Server: "server",
-  Cloud: "cloud",
-  CloudOff: "cloud-off",
-  CloudDownload: "cloud-download",
-  CloudUpload: "cloud-upload",
-  Code: "code",
-  Code2: "code-medium",
-  CodeXml: "code",
-  Terminal: "console",
-  Braces: "code-brackets",
-  Bug: "bug",
-  Github: "github",
-  Twitter: "x-twitter",
-  Facebook: "facebook",
-  Instagram: "instagram",
-  Linkedin: "linkedin",
-  Youtube: "youtube",
-  Twitch: "twitch",
-  Slack: "slack",
-  Figma: "figma",
-  Chrome: "chrome",
-  Apple: "apple",
-  MessageCircle: "chat-bubble-7",
-  MessageSquare: "chat-bubble-7",
-  MessagesSquare: "chat-bubbles",
-  Send: "send",
-  Annoyed: "emoji-neutral",
-  Laugh: "emoji-smile",
+  Star: "star",
+  StarHalf: "star-half",
   ThumbsUp: "thumbs-up",
   ThumbsDown: "thumbs-down",
-  Handshake: "handshake",
-  Info: "info",
-  CircleHelp: "circle-questionmark",
-  HelpCircle: "circle-questionmark",
-  CircleAlert: "bubble-alert",
-  AlertCircle: "bubble-alert",
-  TriangleAlert: "warning-sign",
-  AlertTriangle: "warning-sign",
-  CircleCheck: "check-circle-2",
-  CheckCircle: "check-circle-2",
-  CheckCircle2: "check-circle-2",
-  CircleX: "circle-x",
-  XCircle: "circle-x",
-  Ban: "circle-ban-sign",
-  Shield: "shield",
-  ShieldCheck: "shield-check",
-  ShieldAlert: "shield",
-  ShieldOff: "shield",
-  LogIn: "login",
-  LogOut: "arrow-box-right",
-  RefreshCw: "arrow-rotate-clockwise",
-  RefreshCcw: "arrow-rotate-counter-clockwise",
-  RotateCw: "arrow-rotate-clockwise",
-  RotateCcw: "arrow-rotate-counter-clockwise",
-  Undo: "arrow-undo-up",
-  Undo2: "arrow-undo-up",
-  Redo: "arrow-redo-up",
-  Redo2: "arrow-redo-up",
-  History: "clock",
-  Save: "floppy-disk-1",
-  Printer: "printer",
-  QrCode: "qr-code",
-  AtSign: "at",
-  Pin: "pin",
-  PinOff: "pin",
-  Crop: "crop",
+  SmilePlus: "emoji-add-reaction",
+  Smile: "emoji-smile",
+  Meh: "emoji-neutral",
+  Frown: "emoji-sad",
+  Info: "circle-info",
+  CircleQuestionMark: "circle-questionmark",
+  CircleAlert: "exclamation-circle",
+  TriangleAlert: "exclamation-triangle",
+  LoaderCircle: "loading-circle",
+  Loader: "loading-circle",
+  Circle: "form-circle",
+  CircleDashed: "circle-dashed",
+  Bell: "bell-2",
+  BellRing: "bell-2-active",
+  BellOff: "bell-2-off",
+  Flag: "flag-1",
+  Siren: "siren",
+  Construction: "wip",
+  TrafficCone: "traffic-cone",
+  BadgeCheck: "subscription-tick-2",
+  Hourglass: "hourglass",
+  Timer: "stopwatch",
+  ClockAlert: "clock-alert",
+  // Navigate
+  ChevronsUpDown: "chevron-grabber-vertical",
+  ChevronsDownUp: "chevron-grabber-vertical-toward",
+  ChevronsUp: "chevron-double-up",
+  ChevronsRight: "chevron-double-right",
+  ChevronsDown: "chevron-double-down",
+  ChevronsLeft: "chevron-double-left",
+  CircleArrowUp: "arrow-up-circle",
+  CircleArrowRight: "arrow-right-circle",
+  CircleArrowDown: "arrow-down-circle",
+  CircleArrowLeft: "arrow-left-circle",
+  ArrowUpToLine: "arrow-wall-up",
+  ArrowRightToLine: "arrow-wall-right",
+  ArrowDownToLine: "arrow-wall-down",
+  ArrowLeftToLine: "arrow-wall-left",
+  CornerDownLeft: "arrow-corner-down-left",
+  CornerDownRight: "arrow-corner-down-right",
+  ExternalLink: "square-arrow-top-right-2",
+  SquareArrowOutUpRight: "square-arrow-top-right-2",
+  Menu: "bars-three",
+  Equal: "bars-two",
+  Ellipsis: "dot-grid-1x3-horizontal",
+  EllipsisVertical: "dot-grid-1x3-vertical",
+  Grip: "dot-grid-3x3",
+  House: "home-roof-door",
+  Compass: "compass-round",
+  Signpost: "direction-1",
+  LogOut: "arrow-box-left",
+  LogIn: "arrow-box-right",
+  DoorClosed: "door",
+  // Arrange
+  GripVertical: "dot-grid-2x3-vertical",
+  Move: "arrow-up-down-left-right",
+  Hand: "hand-5-finger",
+  ArrowUpDown: "arrow-top-bottom",
+  ArrowLeftRight: "arrow-left-right",
+  ArrowRightLeft: "arrow-left-right",
+  MoveHorizontal: "arrow-expand-hor",
+  MoveVertical: "arrow-expand-ver",
+  Maximize2: "expand-45",
+  Minimize2: "minimize-45",
+  Maximize: "full-screen",
+  Minimize: "downsize",
+  UnfoldVertical: "arrows-show",
+  FoldVertical: "arrows-hide",
+  Split: "arrow-split-up",
+  PanelLeft: "sidebar-simple-left-wide",
+  PanelRight: "sidebar-simple-right-wide",
+  PanelBottom: "layout-bottom",
+  Columns2: "column-wide-half",
+  Columns3: "columns-3-wide",
+  LayoutGrid: "layout-grid-3",
+  Grid2x2: "table",
+  LayoutDashboard: "layout-dashboard",
+  Table2: "table",
+  Kanban: "kanban-view",
+  Layers: "layers-three",
+  AlignStartVertical: "vertical-alignment-left",
+  AlignCenterVertical: "vertical-alignment-center",
+  AlignEndVertical: "vertical-alignment-right",
+  AlignStartHorizontal: "horizontal-alignment-top",
+  AlignCenterHorizontal: "horizontal-alignment-center",
+  AlignEndHorizontal: "horizontal-alignment-bottom",
+  // Find
+  Search: "magnifying-glass",
   ZoomIn: "zoom-in",
   ZoomOut: "zoom-out",
-  GripVertical: "dot-grid-1x3-vertical",
-  GripHorizontal: "dot-grid-1x3-horizontal",
-  MousePointer: "cursor",
-  MousePointer2: "cursor-2",
-  MousePointerClick: "cursor-click",
-  TextCursorInput: "cursor-1",
-  TextCursor: "cursor-1",
-  Grab: "hand-5-finger",
-  Bold: "bold",
-  Italic: "italic",
-  Underline: "underline",
-  Strikethrough: "strike-through",
-  Radio: "radio",
-  Cast: "airplay",
-  ScreenShare: "share-screen",
-  Wind: "wind",
-  Sunrise: "sunrise",
-  Sunset: "sunset",
-  Snowflake: "snow-flakes",
-  SortAsc: "filter-asc",
-  SortDesc: "filter-desc",
-  SeparatorHorizontal: "minus-medium",
-  SeparatorVertical: "minus-medium",
-  AlarmClock: "bell-alarm",
-  AlarmCheck: "bell-check",
-  AlarmClockCheck: "bell-check",
-  AlarmClockOff: "bell-off",
-  AlarmMinus: "bell",
-  AlarmPlus: "bell",
-  AlarmClockMinus: "bell",
-  AlarmClockPlus: "bell",
-  Album: "albums",
-  Wrench: "toolbox",
-  Hammer: "hammer",
+  FileSearch: "page-text-search",
+  Funnel: "filter-1",
+  ListFilter: "filter-2",
+  ArrowUpNarrowWide: "filter-asc",
+  ArrowDownWideNarrow: "filter-desc",
+  ArrowDownAZ: "filter-ascending",
+  ArrowDownZA: "filter-descending",
+  Settings: "settings-gear-2",
+  Cog: "settings-gear-2",
+  Settings2: "settings-slider-hor",
+  SlidersHorizontal: "settings-slider-hor",
+  ToggleRight: "settings-toggle-1",
+  Target: "target",
+  // Act
+  Copy: "square-behind-square-1",
   Scissors: "scissors-1",
-  Ruler: "ruler",
-  SearchCode: "search-intelligence",
-  SearchX: "magnifying-glass-2",
-  Circle: "circle",
-  Square: "form-square",
-  Triangle: "triangle-exclamation",
-  Hexagon: "form-hexagon",
-  Octagon: "form-octagon",
-  Asterisk: "asterisk",
-  Slash: "slash-forward",
-  Signal: "signal",
-  Antenna: "signal-tower",
-  Satellite: "satellite",
-  SatelliteDish: "satellite-1",
-  Clapperboard: "clapperboard",
-  Film: "clapboard",
-  Tv: "television",
-  Tv2: "television",
-  TvMinimal: "television",
-  Speaker: "speaker",
-  NotebookPen: "notebook",
+  Clipboard: "clipboard",
+  ClipboardList: "square-checklist",
+  Pencil: "pencil",
+  PencilLine: "pencil",
+  SquarePen: "edit-big",
+  Signature: "signature",
+  Trash: "trash-can",
+  Trash2: "trash-can",
+  Eraser: "eraser",
+  Archive: "archive-1",
+  ArchiveRestore: "unarchive",
+  Undo2: "arrow-undo-up",
+  Redo2: "arrow-redo-up",
+  RotateCw: "arrow-rotate-clockwise",
+  RotateCcw: "arrow-rotate-counter-clockwise",
+  RefreshCw: "arrow-rotate-right-left",
+  RefreshCcw: "arrow-rotate-right-left",
+  Repeat: "arrows-repeat-right-left",
+  Repeat2: "arrows-repeat-right-left",
+  Share: "share-os",
+  Share2: "share",
+  Forward: "arrow-share-right",
+  Reply: "arrow-share-left",
+  Send: "paper-plane-top-right",
+  Download: "arrow-inbox",
+  Upload: "arrow-out-of-box",
+  Import: "import",
+  Save: "floppy-disk-1",
+  Link: "chain-link-1",
+  Link2: "chain-link-1",
+  Unlink: "broken-chain-link-1",
+  Paperclip: "paperclip-1",
+  Pin: "pin",
+  PinOff: "unpin",
+  Bookmark: "bookmark",
+  BookmarkMinus: "bookmark-delete",
+  BookmarkX: "bookmark-delete",
+  Eye: "eye-open",
+  EyeOff: "eye-slash",
+  Printer: "printer",
+  Wrench: "maintenance",
+  Brush: "brush",
+  Paintbrush: "brush",
+  // Input
+  Command: "cmd",
+  Option: "opt",
+  ArrowBigUp: "shift",
+  Delete: "backward",
+  Space: "spacebar",
+  Keyboard: "keyboard-cable",
+  MousePointer: "cursor-1",
+  MousePointer2: "cursor-1",
+  MousePointerClick: "cursor-click",
+  Mouse: "mouse-classic",
+  AtSign: "at",
+  Hash: "hashtag",
+  SquareSlash: "run-shortcut",
+  TextCursor: "text-indicator",
+  TextCursorInput: "input-form",
+  RectangleEllipsis: "password",
+  // Write
+  Strikethrough: "strike-through",
+  Baseline: "text-color",
+  LineHeight: "line-height",
+  Highlighter: "highlight",
+  RemoveFormatting: "remove-textstyle",
+  Heading1: "h1",
+  Heading2: "h2",
+  Heading3: "h3",
+  Pilcrow: "paragraph",
+  Type: "text-1",
+  ALargeSmall: "text-size",
   CaseSensitive: "title-case",
-  ClipboardCopy: "clipboard",
-  ClipboardPaste: "clipboard",
-  ClipboardList: "clipboard",
-  ClipboardX: "clipboard",
-  PanelTop: "window",
-  PanelBottom: "window",
-  LockKeyhole: "lock",
-  CloudFog: "cloud",
-  CloudDrizzle: "rainy",
-  CloudHail: "rainy",
-  CloudMoon: "moon",
-  ThermometerSun: "thermostat",
-  ThermometerSnowflake: "thermostat",
-  ShoppingCart: "basket-1",
-  ShoppingBag: "shopping-bag-1",
-  Image: "images-1",
-  Images: "images-3",
-  Smile: "emoji-smile",
-  Frown: "emoji-sad",
-  Meh: "emoji-neutral",
-  Angry: "emoji-angry",
-  Hand: "hand-5-finger",
-  Pointer: "pointer",
-  Accessibility: "wheelchair",
-  Languages: "translate",
-  Captions: "closed-captioning",
-  CaptionsOff: "closed-captioning",
-  Subtitles: "closed-captioning",
-  Podcast: "podcast-1",
-  Rss: "rss-feed",
-  Headphones: "headphones",
-  Headset: "headphones",
-  Music: "note-1",
-  Music2: "note-1",
-  Music3: "note-2",
-  Music4: "note-2",
-  Disc: "cd",
-  Disc2: "cd",
-  Disc3: "cd",
-  DiscAlbum: "cd",
-  AudioWaveform: "audio",
-  AudioLines: "audio-bars",
-  Droplet: "drop",
-  Droplets: "drop",
-  Umbrella: "umbrella-security",
-  Thermometer: "thermostat",
-  CloudRain: "rainy",
-  CloudSnow: "cloud-snow",
-  CloudLightning: "lightning",
-  Cloudy: "cloud",
-  CloudSun: "cloudy-sun",
-  Rainbow: "rainbow",
-  Crosshair: "target",
-  Focus: "focus",
-  Contrast: "contrast",
-  Infinity: "infinity",
-  FunctionSquare: "sound-fx",
-  Wand: "star-wand",
-  Wand2: "star-wand",
-  Bot: "robot",
-  Book: "book",
-  BookOpen: "book-simple",
-  BookMarked: "bookmark",
-  Library: "books",
-  Newspaper: "newspaper",
-  Quote: "quote",
-  AlignLeft: "alignment-left",
-  AlignCenter: "alignment-center",
-  AlignRight: "alignment-right",
-  AlignJustify: "alignment-justify",
   TextAlignStart: "alignment-left",
   TextAlignCenter: "alignment-center",
   TextAlignEnd: "alignment-right",
   TextAlignJustify: "alignment-justify",
-  Indent: "text-indent-left",
-  IndentIncrease: "text-indent-left",
-  IndentDecrease: "text-indent-right",
-  Outdent: "text-indent-right",
-  WrapText: "bubble-text",
-  RemoveFormatting: "strike-through",
-  SpellCheck: "title-case",
-  Heading: "title-case",
-  Heading1: "h1",
-  Heading2: "title-case",
-  Heading3: "title-case",
-  FormInput: "input-form",
-  TextSelect: "input-form",
-  Maximize: "expand",
-  Maximize2: "expand",
-  Minimize: "minimize",
-  Minimize2: "minimize",
-  Fullscreen: "arrows-all-sides",
-  Scaling: "arrows-zoom",
-  Expand: "expand",
-  Shrink: "minimize",
-  Move: "arrows-all-sides-2",
-  Paperclip: "paperclip-1",
-  Hash: "hashtag",
-  Power: "green-power",
-  PowerOff: "green-power",
-  Forward: "fast-forward",
-  Reply: "arrow-undo-up",
-  Activity: "live-activity",
-  Train: "train-front-view",
+  List: "bullet-list",
+  ListOrdered: "numbered-list",
+  ListChecks: "checklist",
+  ListTodo: "checklist",
+  ListPlus: "list-add",
+  ListIndentIncrease: "text-indent-left",
+  ListIndentDecrease: "text-indent-right",
+  Quote: "open-quote-2",
+  SpellCheck: "auto-correct",
+  Languages: "translate",
+  TextSelect: "text-select",
+  SeparatorHorizontal: "divider",
+  // Know
+  File: "file-bend",
+  FileInput: "file-arrow-left-in",
+  FileOutput: "file-arrow-right-out",
+  FileChartColumn: "file-chart",
+  FileArchive: "file-zip",
+  FileDown: "file-download",
+  ScrollText: "script",
+  LibraryBig: "books",
+  StickyNote: "note-1",
+  FolderPlus: "folder-add-right",
+  FolderX: "folder-delete",
+  FolderPen: "folder-edit",
+  FolderSymlink: "folder-link",
+  FolderLock: "folder-restricted",
+  FolderInput: "move-folder",
+  FolderUp: "folder-upload",
+  FolderDown: "folder-download",
+  Folder: "folder-1",
+  Inbox: "inbox-empty",
+  Rss: "rss-feed",
+  History: "history",
+  // Think and build
+  Bot: "robot",
+  Network: "organisation",
+  Sparkles: "sparkles-soft",
+  WandSparkles: "magic-wand-2",
+  Lightbulb: "light-bulb-simple",
+  Gavel: "judge-gavel",
+  AudioLines: "voice-1",
+  Code: "code-large",
+  CodeXml: "code-large",
+  SquareCode: "code",
+  Braces: "brackets-2",
+  Brackets: "brackets-1",
+  Terminal: "console-simple",
+  SquareTerminal: "console",
+  GitBranch: "branch",
+  GitCommitHorizontal: "commits",
+  GitCommitVertical: "commits",
+  GitPullRequest: "pull-request",
+  GitPullRequestClosed: "request-closed",
+  GitPullRequestDraft: "draft",
+  GitMerge: "merged",
+  GitMergeConflict: "merge-conflict",
+  GitFork: "fork-code",
+  Diff: "changes",
+  ListTree: "code-tree",
+  Component: "components",
+  Variable: "variables",
+  Box: "threed-box-top",
+  Webhook: "webhooks",
+  Plug: "plugin-1",
+  PackagePlus: "package-add",
+  PackageMinus: "package-remove",
+  PackageX: "package-block",
+  AppWindow: "window",
+  // Prove, ship, operate and protect
+  FlaskConical: "lab",
+  Scale: "law",
+  Receipt: "receipt-bill",
+  ReceiptText: "receipt-bill",
+  CalendarClock: "calendar-clock-4",
+  CalendarSync: "calendar-repeat",
+  Gauge: "dashboard-middle",
+  HardHat: "construction-helmet",
+  Database: "server-1",
+  Server: "server",
+  HardDrive: "storage",
+  Microchip: "chip-simple",
+  Cpu: "processor",
+  Activity: "trending-1",
+  RadioTower: "signal-tower",
+  HeartPulse: "heart-beat",
+  ChartColumn: "chart-7",
+  ChartLine: "line-chart-1",
+  ChartPie: "pie-chart-1",
+  ChartScatter: "point-chart",
+  ChartColumnStacked: "stacked-bar-chart-2",
+  TrendingUp: "trending-3",
+  TrendingDown: "trending-6",
+  LockOpen: "unlocked",
+  Key: "key-2",
+  KeyRound: "key-2",
+  FingerprintPattern: "finger-print-1",
+  ScanFace: "face-id",
+  ShieldX: "shield-crossed",
+  ShieldAlert: "shield-access",
+  HatGlasses: "incognito",
+  // Time, talk and people
+  Calendar: "calendar-1",
+  CalendarPlus: "calendar-add",
+  CalendarMinus: "calendar-remove",
+  MessageCircle: "bubble-3",
+  MessagesSquare: "chat-bubbles",
+  MessageSquare: "bubble-wide",
+  MessageSquareText: "bubble-text",
+  MessageSquarePlus: "bubble-plus",
+  MessageSquareCheck: "bubble-check",
+  MessageSquareX: "bubble-crossed",
+  MessageSquareWarning: "bubble-alert",
+  MessageSquareQuote: "bubble-quotes",
+  MessageSquareMore: "bubble-dots",
+  MessageCircleQuestionMark: "bubble-question",
+  Mail: "email-3",
+  MailPlus: "email-2-plus",
+  MailCheck: "email-2-check",
+  MailMinus: "email-2-remove",
+  PhoneOff: "call-cancel",
+  PhoneIncoming: "call-incoming",
+  PhoneOutgoing: "call-outgoing",
+  Headset: "support",
+  User: "people",
+  UserRound: "people",
+  CircleUser: "people-circle",
+  CircleUserRound: "people-circle",
+  IdCard: "people-id-card",
+  Contact: "contacts",
+  UserPlus: "people-add",
+  UserCheck: "people-added",
+  UserMinus: "people-remove",
+  UserPen: "people-edit",
+  UserCog: "people-gear",
+  Users: "group-1",
+  UsersRound: "team",
+  PersonStanding: "circle-person",
+  Accessibility: "wheelchair",
+  Captions: "closed-captioning",
+  // Media, design and devices
+  Image: "images-1",
+  ImagePlus: "add-image",
+  Camera: "camera-1",
+  CameraOff: "camera-off-1",
+  PictureInPicture2: "picture-in-picture",
+  Monitor: "studio-display",
+  ScreenShare: "share-screen",
+  Cast: "chromecast",
+  CirclePlay: "play-circle",
+  CircleStop: "stop-circle",
+  SkipForward: "skip",
+  SkipBack: "back",
+  Podcast: "podcast-1",
+  ListMusic: "playlist",
+  Music: "audio",
+  Mic: "microphone",
+  MicOff: "microphone-off",
+  Volume2: "volume-full",
+  Volume1: "volume-half",
+  Volume: "volume-minimum",
+  VolumeX: "volume-off",
+  Palette: "color-palette",
+  SwatchBook: "color-swatch",
+  Pipette: "eyedropper",
+  Ruler: "ruler",
+  Contrast: "circle-half-fill",
+  Spline: "bezier-curve",
+  PaintBucket: "paint-bucket-drop",
+  RectangleHorizontal: "form-rectangle",
+  Shapes: "forms-circle-square",
+  Smartphone: "phone-dynamic-island",
   Laptop: "macbook",
-  Monitor: "imac",
-  Flag: "flag-1",
-  Tags: "tag",
-  Compass: "compass-round",
-  Building: "buildings",
+  MonitorSmartphone: "devices-2",
+  Watch: "smartwatch-1",
+  Tv: "television",
+  Gamepad2: "gamecontroller",
+  Battery: "battery-empty",
+  BatteryCharging: "battery-loading",
+  Wifi: "wifi-full",
+  WifiLow: "wifi-weak",
+  WifiOff: "wifi-no-signal",
+  Nfc: "nfc-1",
+  // Trade, place, weather and categories
+  CreditCard: "credit-card-1",
+  Wallet: "wallet-1",
+  CircleDollarSign: "coin-dollar",
+  CirclePoundSterling: "coin-pounds",
+  Banknote: "banknote-1",
+  Coins: "coins",
+  Landmark: "bank",
+  ShoppingCart: "basket-1",
+  ShoppingBag: "shopping-bag-1",
+  Gift: "gift-1",
   Building2: "buildings",
   Store: "store-1",
-  Timer: "stopwatch",
-  CreditCard: "credit-card-1",
-  Gauge: "gauge",
-  PaintBucket: "paint-bucket",
-  Pipette: "eyedropper",
-  Aperture: "camera-1",
-  Palette: "color-palette",
-  Paintbrush: "paint-brush",
-  Ad: "megaphone",
-  AirVent: "airplay",
+  Plane: "airplane",
+  PlaneTakeoff: "airplane-up",
+  PlaneLanding: "airplane-down",
+  Car: "car-front-view",
+  CarFront: "car-front-view",
+  CarTaxiFront: "car-taxi",
+  TrainFront: "train-front-view",
+  Luggage: "suitcase",
+  Sailboat: "boat",
+  CloudSun: "cloudy-sun",
+  CloudRain: "rainy",
+  Zap: "thunder",
+  Snowflake: "snow-flakes",
+  Droplet: "drop",
+  Thermometer: "thermostat",
+  Umbrella: "umbrella-security",
+  Briefcase: "suitcase-work",
+  GraduationCap: "graduate-cap",
+  PartyPopper: "celebrate",
+  Gem: "diamond",
+  Flame: "fire-1",
+  Sprout: "growth",
+  TreeDeciduous: "tree",
+  PawPrint: "pets",
+  Cross: "medical-cross",
+  Pill: "medicine-tablet",
+  Syringe: "injection",
+  Utensils: "fork-knife",
+  Coffee: "cup-hot",
+  Apple: "apples",
+  Martini: "cocktail",
+  Cake: "birthday-cake",
+  Shirt: "fashion",
+  Flashlight: "torch",
+  VenetianMask: "mask",
+  LampDesk: "desk-lamp",
+  Footprints: "footsteps",
 };
-
-async function loadExistingMappings(sourcePath: string): Promise<Map<string, SeedEntry>> {
-  if (!fs.existsSync(sourcePath)) {
-    return new Map();
-  }
-  // Read as a module (node strips the types) rather than scraping the source,
-  // so reformatting the mapping cannot silently yield zero seeds.
-  const loaded: unknown = await import(pathToFileURL(sourcePath).href);
-  const raw = isRecord(loaded) ? loaded.mappings : undefined;
-  if (!Array.isArray(raw)) {
-    throw new TypeError(`${path.basename(sourcePath)} does not export a \`mappings\` array.`);
-  }
-  return new Map(
-    (raw as unknown[])
-      .filter(isSeedEntry)
-      .filter((entry) => entry.hasMatch)
-      .map((entry) => [entry.lucideName, entry] as const),
-  );
-}
 
 function loadLucideCatalog(): {
   aliasToCanonical: Record<string, string>;
-  canonicalPascal: string[];
-  tags: Record<string, string[]>;
+  slugs: string[];
 } {
-  const rawTags: unknown = require("lucide-static/tags.json");
-  if (!isRecord(rawTags)) {
+  const tags: unknown = require("lucide-static/tags.json");
+  if (!isRecord(tags)) {
     throw new Error("lucide-static/tags.json is not an object.");
   }
-  const tags: Record<string, string[]> = {};
-  for (const [slug, value] of Object.entries(rawTags)) {
-    tags[slug] = Array.isArray(value)
-      ? value.filter((tag): tag is string => typeof tag === "string")
-      : [];
-  }
-  const canonicalPascal = Object.keys(tags).map(kebabToPascal);
-
   // lucide-static's declaration file ends in one `export { ... }` listing every
   // public name. Historical aliases appear there as `Canonical as Alias`, which
   // is the only machine-readable alias map Lucide publishes.
@@ -582,261 +522,98 @@ function loadLucideCatalog(): {
     }
   }
 
-  const pkg: unknown = require("lucide-static/package.json");
-  const version = isRecord(pkg) && typeof pkg.version === "string" ? pkg.version : "unknown";
-  console.log(
-    `Lucide catalog: ${canonicalPascal.length} canonical names, ${Object.keys(aliasToCanonical).length} historical aliases (lucide-static ${version})`,
+  return { aliasToCanonical, slugs: Object.keys(tags) };
+}
+
+/** Line icon slug → its category. Filled icons share their line icon's record. */
+function loadIcons(): Map<string, string> {
+  return new Map(
+    fs
+      .readdirSync(svgDir)
+      .filter((file) => file.endsWith(".svg") && !file.endsWith("-filled.svg"))
+      .toSorted()
+      .map((file) => {
+        const slug = path.basename(file, ".svg");
+        const meta: unknown = JSON.parse(
+          fs.readFileSync(path.join(dataDir, `${slug}.json`), "utf-8"),
+        );
+        if (!isRecord(meta) || typeof meta.category !== "string") {
+          throw new Error(`icons-data/${slug}.json has no category.`);
+        }
+        return [slug, meta.category] as const;
+      }),
   );
-
-  return { aliasToCanonical, canonicalPascal, tags };
 }
 
-function loadBlodeDocs(): {
-  bySlug: Map<string, BlodeDoc>;
-  docs: BlodeDoc[];
-  slugSet: Set<string>;
-} {
-  const svgNames = fs
-    .readdirSync(svgDir)
-    .filter((f) => f.endsWith(".svg"))
-    .map((f) => f.slice(0, -4));
-  const baseSlugs = svgNames.filter((n) => !n.endsWith("-filled")).toSorted();
-  const bySlug = new Map<string, BlodeDoc>();
-
-  const docs = baseSlugs.map((slug) => {
-    let tags: string[] = [];
-    let category = "";
-    const fp = path.join(dataDir, `${slug}.json`);
-    if (fs.existsSync(fp)) {
-      const meta: unknown = JSON.parse(fs.readFileSync(fp, "utf-8"));
-      if (isRecord(meta)) {
-        tags = Array.isArray(meta.tags)
-          ? meta.tags.filter((tag): tag is string => typeof tag === "string")
-          : [];
-        category = typeof meta.category === "string" ? meta.category : "";
-      }
-    }
-    const doc: BlodeDoc = {
-      category,
-      name: slugToComponent(slug),
-      slug,
-      tags,
-      title: slug.replaceAll("-", " "),
-    };
-    bySlug.set(slug, doc);
-    return doc;
-  });
-
-  return { bySlug, docs, slugSet: new Set(baseSlugs) };
-}
-
-function resolveSlug(candidate: string | undefined, slugSet: Set<string>): string | null {
-  if (!candidate) {
-    return null;
-  }
-  if (slugSet.has(candidate)) {
-    return candidate;
-  }
-  return null;
-}
-
-async function main(): Promise<void> {
-  // Seed from the original curated file when present; otherwise from current.
-  const seedPath = path.join(__dirname, "mapping.seed.ts");
-  const existing = await loadExistingMappings(fs.existsSync(seedPath) ? seedPath : mappingOut);
-  const { aliasToCanonical, canonicalPascal, tags } = loadLucideCatalog();
-  const { bySlug, docs, slugSet } = loadBlodeDocs();
-  // Reversed so that, of two icons with one component name, the first is kept.
-  const byComponent = new Map(docs.toReversed().map((doc) => [doc.name, doc]));
-
-  const fuse = new Fuse(docs, {
-    includeScore: true,
-    ignoreLocation: true,
-    keys: [
-      { name: "slug", weight: 0.45 },
-      { name: "title", weight: 0.3 },
-      { name: "tags", weight: 0.2 },
-      { name: "category", weight: 0.05 },
-    ],
-    // Accept any best match for full Lucide coverage; curated/exact win first.
-    threshold: 1,
-  });
-
+function main(): void {
+  const { aliasToCanonical, slugs: lucideSlugs } = loadLucideCatalog();
+  const icons = loadIcons();
   const out = new Map<string, Mapping>();
 
-  const setMapping = (lucideName: string, slug: string, match: string, force = false): void => {
-    if (out.has(lucideName) && !force) {
-      return;
-    }
-    const doc = bySlug.get(slug);
-    if (!doc) {
+  const add = (lucideName: string, slug: string, match: string): void => {
+    const category = icons.get(slug);
+    if (category === undefined || out.has(lucideName)) {
       return;
     }
     out.set(lucideName, {
-      blodeName: doc.name,
-      category: inferCategory(slug, doc.category),
-      hasMatch: isTrustedMatch(match),
+      blodeName: `${kebabToPascal(slug)}Icon`,
+      category,
       lucideName,
       match,
     });
   };
 
-  // 1) Keep existing curated mappings when slug still exists
-  for (const [lucideName, entry] of existing) {
-    const slug = pascalToKebab(entry.blodeName.replace(/Icon$/, ""));
-    // blodeName is ComponentIcon — resolve via component map
-    const byName = byComponent.get(entry.blodeName);
-    if (byName) {
-      setMapping(lucideName, byName.slug, "existing", true);
-    } else if (slugSet.has(slug)) {
-      setMapping(lucideName, slug, "existing", true);
-    }
-  }
-
-  // 2) Exact slug matches for every canonical Lucide icon
-  for (const lucideName of canonicalPascal) {
-    if (out.has(lucideName)) {
-      continue;
-    }
-    const kebab = pascalToKebab(lucideName);
-    if (slugSet.has(kebab)) {
-      setMapping(lucideName, kebab, "exact");
-    }
-  }
-
-  // 3) Curated synonyms
+  const lucideNames = new Set(lucideSlugs.map(kebabToPascal));
   for (const [lucideName, slug] of Object.entries(CURATED)) {
-    const resolved = resolveSlug(slug, slugSet);
-    if (!resolved) {
-      console.warn(`  skip curated ${lucideName} → missing slug ${slug}`);
-      continue;
+    if (!icons.has(slug)) {
+      throw new Error(`CURATED sends ${lucideName} to "${slug}", which is not an icon.`);
     }
-    if (!out.has(lucideName)) {
-      setMapping(lucideName, resolved, "curated");
+    if (!(lucideNames.has(lucideName) || lucideName in aliasToCanonical)) {
+      throw new Error(`CURATED maps "${lucideName}", which is not a Lucide name.`);
     }
+    add(lucideName, slug, "curated");
   }
 
-  // 4) Same words, different order. Blode writes `arrow-left-circle` where
-  // Lucide writes `circle-arrow-left`; an identical multiset of words is a
-  // strong signal, so these are exported like an exact hit. Without this the
-  // whole circle-arrow/square-arrow family falls through to a fuzzy guess.
-  const bySortedWords = new Map<string, string>();
-  for (const doc of docs) {
-    const key = doc.slug.split("-").toSorted().join("-");
-    if (!bySortedWords.has(key)) {
-      bySortedWords.set(key, doc.slug);
-    }
-  }
-  let reorderedCount = 0;
-  for (const lucideName of canonicalPascal) {
-    if (out.has(lucideName)) {
-      continue;
-    }
-    const key = pascalToKebab(lucideName).split("-").toSorted().join("-");
-    const slug = bySortedWords.get(key);
-    if (slug) {
-      setMapping(lucideName, slug, "reordered");
-      reorderedCount++;
-    }
-  }
-  console.log(`  ${reorderedCount} matched on reordered words`);
-
-  // 5) Fuzzy fallback for remaining canonical icons — always take best match
-  let fuzzyCount = 0;
-  for (const lucideName of canonicalPascal) {
-    if (out.has(lucideName)) {
-      continue;
-    }
-    const kebab = pascalToKebab(lucideName);
-    const lucideTags = tags[kebab] ?? [];
-    const query = [kebab.replaceAll("-", " "), ...lucideTags].join(" ");
-    const hits = fuse.search(query, { limit: 1 });
-    const slug = hits[0]?.item?.slug ?? "circle";
-    setMapping(lucideName, slug, hits[0] ? "fuzzy" : "fallback");
-    fuzzyCount++;
+  for (const slug of lucideSlugs) {
+    add(kebabToPascal(slug), slug, "exact");
   }
 
-  // 5) Historical Lucide aliases → same Blode target as canonical
-  let aliasCount = 0;
+  const byWords = new Map([...icons.keys()].map((slug) => [sortedWords(slug), slug]));
+  for (const slug of lucideSlugs) {
+    add(kebabToPascal(slug), byWords.get(sortedWords(slug)) ?? "", "reordered");
+  }
+
   for (const [alias, canonical] of Object.entries(aliasToCanonical)) {
-    if (out.has(alias)) {
-      continue;
+    const target = out.get(canonical);
+    if (target && !out.has(alias)) {
+      out.set(alias, { ...target, lucideName: alias, match: `alias:${target.match}` });
     }
-    const canonicalEntry = out.get(canonical);
-    if (!canonicalEntry) {
-      continue;
-    }
-    const slug = pascalToKebab(canonicalEntry.blodeName.replace(/Icon$/, ""));
-    const doc = bySlug.get(slug) || byComponent.get(canonicalEntry.blodeName);
-    if (!doc) {
-      continue;
-    }
-    setMapping(alias, doc.slug, `alias:${canonicalEntry.match}`);
-    aliasCount++;
-  }
-
-  // Also ensure X is mapped (single-letter edge case)
-  if (!out.has("X") && slugSet.has("cross-medium")) {
-    setMapping("X", "cross-medium", "curated", true);
   }
 
   const entries = [...out.values()].toSorted((a, b) => a.lucideName.localeCompare(b.lucideName));
-
-  const counts = entries.reduce<Record<string, number>>((acc, e) => {
-    acc[e.match] = (acc[e.match] || 0) + 1;
-    return acc;
-  }, {});
-
-  const exported = entries.filter((entry) => entry.hasMatch);
-
-  const lines = [
-    "export interface IconMapping {",
-    "  blodeName: string;",
-    "  category: string;",
-    "  /** Whether the pair is trustworthy enough to export. Fuzzy guesses are false. */",
-    "  hasMatch: boolean;",
-    "  isChanged?: boolean;",
-    "  lucideName: string;",
-    "  /** How the pair was found: exact | curated | existing | fuzzy | alias:<kind>. */",
-    "  match: string;",
-    "}",
-    "",
-    "// Generated by scripts/lucide/generate.mts — do not edit by hand.",
-    `// ${exported.length} of ${entries.length} Lucide names export (the rest are`,
-    "// fuzzy guesses kept for triage; promote one via CURATED in the generator).",
-    `// match breakdown: ${JSON.stringify(counts)}`,
-    "export const mappings: IconMapping[] = [",
-  ];
-
   const body = entries
     .map(
       (entry) => `  {
     blodeName: "${entry.blodeName}",
-    category: "${entry.category.replaceAll('"', '\\"')}",
-    hasMatch: ${entry.hasMatch},
+    category: "${entry.category}",
+    hasMatch: true,
     lucideName: "${entry.lucideName}",
     match: "${entry.match}",
   },`,
     )
     .join("\n");
 
-  const output = `${lines.join("\n")}
+  fs.writeFileSync(
+    mappingOut,
+    `// Generated by scripts/lucide/generate.mts. Run scripts/lucide/verify.mts --apply next.
+export const mappings = [
 ${body}
 ];
-
-export const categories = [...new Set(mappings.map((m) => m.category))];
-`;
-
-  fs.writeFileSync(mappingOut, output);
-  console.log(
-    `Wrote ${entries.length} mappings (${JSON.stringify(counts)}; fuzzy=${fuzzyCount}; aliases=${aliasCount})`,
+`,
   );
   console.log(
-    `  ${exported.length} export (hasMatch: true); ${entries.length - exported.length} held back as unverified guesses`,
+    `Wrote ${entries.length} of ${lucideSlugs.length} Lucide names and ${Object.keys(aliasToCanonical).length} historical aliases`,
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main();

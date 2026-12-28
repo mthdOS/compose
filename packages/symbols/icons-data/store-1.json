@@ -1,5 +1,15 @@
 {
   "icon": "store-1",
-  "category": "Building",
-  "tags": ["shop", "retail", "market", "boutique", "commerce"]
+  "category": "Place",
+  "tags": [
+    "shop",
+    "retail",
+    "market",
+    "boutique",
+    "commerce",
+    "business",
+    "store",
+    "shops",
+    "mall"
+  ]
 }

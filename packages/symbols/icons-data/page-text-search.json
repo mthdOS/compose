@@ -1,5 +1,17 @@
 {
   "icon": "page-text-search",
-  "category": "Folders & Files",
-  "tags": ["document", "find", "lookup", "query", "scan"]
+  "category": "Find",
+  "tags": [
+    "document",
+    "find",
+    "lookup",
+    "query",
+    "scan",
+    "inspect",
+    "locate",
+    "list-search",
+    "find-list",
+    "filter-list",
+    "browse"
+  ]
 }

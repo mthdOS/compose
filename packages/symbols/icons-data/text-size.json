@@ -1,5 +1,11 @@
 {
   "icon": "text-size",
-  "category": "Typography",
-  "tags": ["font-size", "scale", "resize", "typography", "point"]
+  "category": "Write",
+  "tags": [
+    "font-size",
+    "scale",
+    "resize",
+    "typography",
+    "point"
+  ]
 }

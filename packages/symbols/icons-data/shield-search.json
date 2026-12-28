@@ -1,5 +1,14 @@
 {
   "icon": "shield-search",
-  "category": "Security",
-  "tags": ["safety", "privacy", "security", "scan"]
+  "category": "Protect",
+  "tags": [
+    "safety",
+    "privacy",
+    "security",
+    "scan",
+    "parental-control",
+    "kids",
+    "filter",
+    "protect"
+  ]
 }

@@ -1,5 +1,9 @@
 {
   "icon": "integrations",
-  "category": "Edit",
-  "tags": ["frames", "keyframes", "interactions"]
+  "category": "Build",
+  "tags": [
+    "frames",
+    "keyframes",
+    "interactions"
+  ]
 }

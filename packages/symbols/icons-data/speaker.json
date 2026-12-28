@@ -1,5 +1,12 @@
 {
   "icon": "speaker",
-  "category": "Devices & Signals",
-  "tags": ["music", "sound"]
+  "category": "Devices",
+  "tags": [
+    "music",
+    "sound",
+    "antenna",
+    "signal",
+    "broadcast",
+    "speaker"
+  ]
 }

@@ -1,1 +1,22 @@
-{ "icon": "people", "category": "People", "tags": ["user", "person", "avatar"] }
+{
+  "icon": "people",
+  "category": "People",
+  "tags": [
+    "user",
+    "person",
+    "avatar",
+    "users",
+    "group",
+    "team",
+    "community",
+    "members",
+    "people",
+    "member",
+    "profile",
+    "account",
+    "individual",
+    "thanos-effect",
+    "remove-user",
+    "remove-account"
+  ]
+}

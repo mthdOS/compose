@@ -1,5 +1,13 @@
 {
   "icon": "bezier-curve",
-  "category": "Edit",
-  "tags": ["bezier", "vector", "svg"]
+  "category": "Design",
+  "tags": [
+    "bezier",
+    "vector",
+    "svg",
+    "nodes",
+    "animation",
+    "motion",
+    "spring"
+  ]
 }

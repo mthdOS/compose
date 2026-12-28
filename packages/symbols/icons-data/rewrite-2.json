@@ -1,5 +1,16 @@
 {
   "icon": "rewrite-2",
-  "category": "Edit",
-  "tags": ["write-again", "text-edit"]
+  "category": "Think",
+  "tags": [
+    "write-again",
+    "text-edit",
+    "re-edit",
+    "redo",
+    "resummarize",
+    "change-voice",
+    "modulate",
+    "toggle",
+    "speaker",
+    "audio"
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "icon": "folder-link",
-  "category": "Folders & Files",
-  "tags": ["link", "attachment"]
+  "category": "Know",
+  "tags": [
+    "link",
+    "attachment"
+  ]
 }

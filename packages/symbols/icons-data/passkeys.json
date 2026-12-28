@@ -1,5 +1,8 @@
 {
   "icon": "passkeys",
-  "category": "Security",
-  "tags": ["passkey", "passwordless"]
+  "category": "Protect",
+  "tags": [
+    "passkey",
+    "passwordless"
+  ]
 }

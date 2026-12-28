@@ -1,5 +1,8 @@
 {
   "icon": "list-add",
-  "category": "Interface General",
-  "tags": ["list-plus", "new-list"]
+  "category": "Write",
+  "tags": [
+    "list-plus",
+    "new-list"
+  ]
 }

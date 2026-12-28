@@ -1,5 +1,12 @@
 {
   "icon": "limit",
-  "category": "Things",
-  "tags": ["cap", "restrict", "threshold", "maximum", "boundary", "quota"]
+  "category": "Ship",
+  "tags": [
+    "cap",
+    "restrict",
+    "threshold",
+    "maximum",
+    "boundary",
+    "quota"
+  ]
 }

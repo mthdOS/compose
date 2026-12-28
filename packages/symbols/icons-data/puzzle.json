@@ -1,5 +1,11 @@
 {
   "icon": "puzzle",
-  "category": "Things",
-  "tags": ["plugin", "extension", "piece", "integration", "solve"]
+  "category": "Build",
+  "tags": [
+    "plugin",
+    "extension",
+    "piece",
+    "integration",
+    "solve"
+  ]
 }

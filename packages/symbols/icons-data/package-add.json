@@ -1,5 +1,12 @@
 {
   "icon": "package-add",
-  "category": "Shopping & Payment",
-  "tags": ["delivery", "parcel", "box", "shipping", "new", "create"]
+  "category": "Build",
+  "tags": [
+    "delivery",
+    "parcel",
+    "box",
+    "shipping",
+    "new",
+    "create"
+  ]
 }

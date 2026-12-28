@@ -1,5 +1,13 @@
 {
   "icon": "page-lock",
-  "category": "Folders & Files",
-  "tags": ["document", "secure", "private", "protect", "restricted"]
+  "category": "Know",
+  "tags": [
+    "document",
+    "secure",
+    "private",
+    "protect",
+    "restricted",
+    "protected",
+    "encrypted"
+  ]
 }

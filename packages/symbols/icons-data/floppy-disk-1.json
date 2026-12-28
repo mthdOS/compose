@@ -1,5 +1,10 @@
 {
   "icon": "floppy-disk-1",
-  "category": "Folders & Files",
-  "tags": ["save", "store", "diskette", "backup"]
+  "category": "Act",
+  "tags": [
+    "save",
+    "store",
+    "diskette",
+    "backup"
+  ]
 }

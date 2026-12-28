@@ -1,5 +1,12 @@
 {
   "icon": "cloud-upload",
-  "category": "Clouds",
-  "tags": ["push", "send", "backup", "export", "share"]
+  "category": "Operate",
+  "tags": [
+    "push",
+    "send",
+    "backup",
+    "export",
+    "share",
+    "sync"
+  ]
 }

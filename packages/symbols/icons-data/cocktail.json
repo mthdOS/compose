@@ -1,5 +1,12 @@
 {
   "icon": "cocktail",
-  "category": "Food",
-  "tags": ["drink", "beverage", "bar", "alcohol", "martini", "party"]
+  "category": "Categories",
+  "tags": [
+    "drink",
+    "beverage",
+    "bar",
+    "alcohol",
+    "martini",
+    "party"
+  ]
 }

@@ -1,5 +1,14 @@
 {
   "icon": "checklist",
-  "category": "Interface General",
-  "tags": ["list", "todo", "tasks", "done", "tick", "agenda"]
+  "category": "Write",
+  "tags": [
+    "list",
+    "todo",
+    "tasks",
+    "done",
+    "tick",
+    "agenda",
+    "ai text",
+    "text generation"
+  ]
 }

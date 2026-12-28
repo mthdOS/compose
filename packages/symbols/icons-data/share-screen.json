@@ -1,6 +1,6 @@
 {
   "icon": "share-screen",
-  "category": "Photography & Video",
+  "category": "Media",
   "tags": [
     "screen-sharing",
     "present",
@@ -8,6 +8,14 @@
     "broadcast",
     "meeting",
     "monitor",
-    "display"
+    "display",
+    "live",
+    "stream",
+    "instructor",
+    "lecture",
+    "classroom",
+    "education",
+    "presenter",
+    "tutor"
   ]
 }

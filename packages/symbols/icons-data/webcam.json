@@ -1,5 +1,8 @@
 {
   "icon": "webcam",
-  "category": "Devices & Signals",
-  "tags": ["camera", "view"]
+  "category": "Devices",
+  "tags": [
+    "camera",
+    "view"
+  ]
 }

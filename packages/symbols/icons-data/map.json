@@ -1,6 +1,6 @@
 {
   "icon": "map",
-  "category": "Location",
+  "category": "Place",
   "tags": [
     "paper",
     "navigation",
@@ -8,6 +8,7 @@
     "directions",
     "atlas",
     "route",
-    "explore"
+    "explore",
+    "plan"
   ]
 }

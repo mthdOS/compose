@@ -1,5 +1,14 @@
 {
   "icon": "chevron-triangle-up-medium",
-  "category": "Arrows",
-  "tags": ["dropdown", "caret"]
+  "category": "Navigate",
+  "tags": [
+    "dropdown",
+    "caret",
+    "collapse",
+    "menu",
+    "select",
+    "picker",
+    "up",
+    "ascend"
+  ]
 }

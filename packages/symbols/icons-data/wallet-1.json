@@ -1,5 +1,18 @@
 {
   "icon": "wallet-1",
-  "category": "Shopping & Payment",
-  "tags": ["money", "cash", "payment", "finance", "purse", "funds"]
+  "category": "Trade",
+  "tags": [
+    "money",
+    "cash",
+    "payment",
+    "finance",
+    "purse",
+    "funds",
+    "blockchain",
+    "ethereum",
+    "tokens",
+    "defi",
+    "cold-storage",
+    "web3"
+  ]
 }

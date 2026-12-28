@@ -1,1 +1,15 @@
-{ "icon": "plugin-1", "category": "Things", "tags": ["power", "adapter"] }
+{
+  "icon": "plugin-1",
+  "category": "Build",
+  "tags": [
+    "power",
+    "adapter",
+    "extension",
+    "addon",
+    "integration",
+    "module",
+    "connect",
+    "widget",
+    "build"
+  ]
+}

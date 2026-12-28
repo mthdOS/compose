@@ -1,5 +1,20 @@
 {
   "icon": "threed-box-top",
-  "category": "Augmented Reality",
-  "tags": ["shaders", "model", "cube", "ar"]
+  "category": "Build",
+  "tags": [
+    "shaders",
+    "model",
+    "cube",
+    "ar",
+    "augmented",
+    "3d",
+    "block",
+    "box",
+    "spatial",
+    "globe",
+    "ball",
+    "render",
+    "orb",
+    "dimension"
+  ]
 }

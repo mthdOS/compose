@@ -1,5 +1,11 @@
 {
   "icon": "remove-from-basket",
-  "category": "Shopping & Payment",
-  "tags": ["cart", "delete-item", "shopping", "minus", "checkout"]
+  "category": "Trade",
+  "tags": [
+    "cart",
+    "delete-item",
+    "shopping",
+    "minus",
+    "checkout"
+  ]
 }

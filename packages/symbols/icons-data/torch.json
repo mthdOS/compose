@@ -1,5 +1,11 @@
 {
   "icon": "torch",
-  "category": "Things",
-  "tags": ["flashlight", "light", "lamp", "beam", "search"]
+  "category": "Categories",
+  "tags": [
+    "flashlight",
+    "light",
+    "lamp",
+    "beam",
+    "search"
+  ]
 }

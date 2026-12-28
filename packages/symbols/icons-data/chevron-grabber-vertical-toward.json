@@ -1,5 +1,12 @@
 {
   "icon": "chevron-grabber-vertical-toward",
-  "category": "Arrows",
-  "tags": ["collapse", "shrink", "inward", "resize", "drag", "handle"]
+  "category": "Navigate",
+  "tags": [
+    "collapse",
+    "shrink",
+    "inward",
+    "resize",
+    "drag",
+    "handle"
+  ]
 }

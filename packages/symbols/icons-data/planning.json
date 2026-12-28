@@ -1,5 +1,8 @@
 {
   "icon": "planning",
-  "category": "Interface General",
-  "tags": ["list", "checklist"]
+  "category": "Know",
+  "tags": [
+    "list",
+    "checklist"
+  ]
 }

@@ -1,1 +1,9 @@
-{ "icon": "broom", "category": "Things", "tags": ["brush", "clear", "clean"] }
+{
+  "icon": "broom",
+  "category": "Act",
+  "tags": [
+    "brush",
+    "clear",
+    "clean"
+  ]
+}

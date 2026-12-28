@@ -1,5 +1,14 @@
 {
   "icon": "chip-simple",
-  "category": "Devices & Signals",
-  "tags": ["processor", "cpu", "microchip", "hardware", "circuit", "silicon"]
+  "category": "Operate",
+  "tags": [
+    "processor",
+    "cpu",
+    "microchip",
+    "hardware",
+    "circuit",
+    "silicon",
+    "esim",
+    "semiconductor"
+  ]
 }

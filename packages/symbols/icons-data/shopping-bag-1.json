@@ -1,5 +1,13 @@
 {
   "icon": "shopping-bag-1",
-  "category": "Shopping & Payment",
-  "tags": ["purchase", "retail", "store", "ecommerce", "buy"]
+  "category": "Trade",
+  "tags": [
+    "purchase",
+    "retail",
+    "store",
+    "ecommerce",
+    "buy",
+    "luggage",
+    "buggage"
+  ]
 }

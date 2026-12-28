@@ -1,5 +1,12 @@
 {
   "icon": "circle-plus",
-  "category": "Interface General",
-  "tags": ["add", "new", "create", "insert", "expand", "increase"]
+  "category": "Decide",
+  "tags": [
+    "add",
+    "new",
+    "create",
+    "insert",
+    "expand",
+    "increase"
+  ]
 }

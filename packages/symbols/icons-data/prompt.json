@@ -1,5 +1,14 @@
 {
   "icon": "prompt",
-  "category": "AI & Magic",
-  "tags": ["scan-text", "ai", "command", "input", "query"]
+  "category": "Think",
+  "tags": [
+    "scan-text",
+    "ai",
+    "command",
+    "input",
+    "query",
+    "auto-prompt",
+    "autocomplete",
+    "hint"
+  ]
 }

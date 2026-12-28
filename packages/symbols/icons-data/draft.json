@@ -1,5 +1,12 @@
 {
   "icon": "draft",
-  "category": "Code",
-  "tags": ["document", "unfinished", "compose", "write", "pencil", "note"]
+  "category": "Build",
+  "tags": [
+    "document",
+    "unfinished",
+    "compose",
+    "write",
+    "pencil",
+    "note"
+  ]
 }

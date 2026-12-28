@@ -1,5 +1,15 @@
 {
   "icon": "people-circle",
   "category": "People",
-  "tags": ["user-circle", "avatar", "profile"]
+  "tags": [
+    "user-circle",
+    "avatar",
+    "profile",
+    "user-square",
+    "face",
+    "user",
+    "mood",
+    "smiley",
+    "account"
+  ]
 }

@@ -1,0 +1,2292 @@
+{
+  "description": "Why each icon is in the set. Every line icon answers exactly one need, and every need names who has it: Pages, Compose UI and its docs, Sapling, Parade's docs, a software factory (agents, runs, builds, releases) or general software. An icon that answers no need does not belong here.",
+  "products": {
+    "pages": "Pages",
+    "compose": "Compose UI and docs",
+    "sapling": "Sapling",
+    "parade": "Parade's docs",
+    "factory": "Software factory",
+    "general": "General software"
+  },
+  "needs": [
+    {
+      "category": "Decide",
+      "need": "Confirm, done, copied",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "checkmark-1"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Seen, delivered, all confirmed",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "double-checkmark-1"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Close or dismiss",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "cross-large"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Add",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "plus-medium"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Remove one, decrease",
+      "products": [
+        "pages",
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "minus-medium"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Succeeded, failed, blocked",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "check-circle-2",
+        "circle-x",
+        "circle-ban-sign"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Add or remove inside a round control",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "circle-plus",
+        "circle-minus"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Checkbox and tree states",
+      "products": [
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "square-check",
+        "square-minus",
+        "square-plus",
+        "square-placeholder"
+      ]
+    },
+    {
+      "category": "Decide",
+      "need": "Rate, react, vote",
+      "products": [
+        "pages",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "heart",
+        "star",
+        "star-half",
+        "thumbs-up",
+        "thumbs-down",
+        "emoji-add-reaction",
+        "emoji-smile",
+        "emoji-neutral",
+        "emoji-sad"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Information, help, warning, error",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "circle-info",
+        "circle-questionmark",
+        "exclamation-circle",
+        "exclamation-triangle"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Work in progress on screen",
+      "products": [
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "loading-circle"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Work item states: not started, planned, part done",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "circle-dashed",
+        "progress-25",
+        "progress-50",
+        "progress-75",
+        "form-circle"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Notifications",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "bell-2",
+        "bell-2-active",
+        "bell-2-off",
+        "bell-2-snooze"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Flag, incident, blocked area, under construction",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "flag-1",
+        "siren",
+        "wip",
+        "traffic-cone"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Verified, endorsed",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "subscription-tick-2",
+        "subscription-star"
+      ]
+    },
+    {
+      "category": "Status",
+      "need": "Waiting, timed out",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "hourglass",
+        "stopwatch",
+        "clock-alert"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Point the way",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "arrow-up",
+        "arrow-right",
+        "arrow-down",
+        "arrow-left"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Leave, trend, corner to corner",
+      "products": [
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "arrow-up-right",
+        "arrow-up-left",
+        "arrow-down-right",
+        "arrow-down-left"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Open, step, disclose",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "chevron-up",
+        "chevron-right",
+        "chevron-down",
+        "chevron-left"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Choose from a list, collapse a list",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "chevron-grabber-vertical",
+        "chevron-grabber-vertical-toward"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Caret for menus and trees",
+      "products": [
+        "pages",
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "chevron-triangle-up-medium",
+        "chevron-triangle-right-medium",
+        "chevron-triangle-down-medium",
+        "chevron-triangle-left-medium"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Round control: send, download, next, back",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "arrow-up-circle",
+        "arrow-right-circle",
+        "arrow-down-circle",
+        "arrow-left-circle"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Go to first or last",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "arrow-wall-up",
+        "arrow-wall-right",
+        "arrow-wall-down",
+        "arrow-wall-left"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Return, nested reply, turn",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "arrow-corner-down-left",
+        "arrow-corner-down-right"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Open elsewhere, open here",
+      "products": [
+        "pages",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "square-arrow-top-right-2",
+        "square-arrow-in-top-left"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Menu, more",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "bars-three",
+        "bars-two",
+        "dot-grid-1x3-horizontal",
+        "dot-grid-1x3-vertical",
+        "dot-grid-3x3"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Home, explore, places",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "home-roof-door",
+        "compass-round",
+        "direction-1",
+        "apps"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Sign in, sign out",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "arrow-box-right",
+        "arrow-box-left",
+        "door"
+      ]
+    },
+    {
+      "category": "Navigate",
+      "need": "Collapse a panel, skip a page",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "chevron-double-up",
+        "chevron-double-right",
+        "chevron-double-down",
+        "chevron-double-left"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Drag, move, reorder",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "dot-grid-2x3-vertical",
+        "arrow-up-down-left-right",
+        "reorder",
+        "hand-5-finger"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Swap, order",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "arrow-top-bottom",
+        "arrow-left-right"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Resize",
+      "products": [
+        "pages",
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "arrow-expand-hor",
+        "arrow-expand-ver",
+        "expand-45",
+        "minimize-45",
+        "textarea-drag"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Fill the screen, leave it",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "full-screen",
+        "downsize"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Fold a region open or shut",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "arrows-show",
+        "arrows-hide",
+        "squeeze"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Fan out, hand off, route",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "arrow-split-right",
+        "arrow-split-up",
+        "redirect-arrow"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Sidebars and panels",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "sidebar-simple-left-wide",
+        "sidebar-simple-right-wide",
+        "sidebar-hidden-left-wide",
+        "sidebar-hidden-right-wide",
+        "layout-align-bottom",
+        "layout-bottom"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Column and grid views",
+      "products": [
+        "compose",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "column-wide",
+        "columns-3-wide",
+        "column-wide-half",
+        "layout-grid-3",
+        "layout-dashboard"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Table edits",
+      "products": [
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "table",
+        "column-wide-add",
+        "column-wide-remove",
+        "column-wide-half-add",
+        "column-wide-half-remove"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Board, stack, slides",
+      "products": [
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "kanban-view",
+        "layers-three",
+        "layers-behind",
+        "slides-wide"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Group, ungroup, select an area",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "boolean-group-union",
+        "square-placeholder-dashed"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Align things to each other",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "horizontal-alignment-top",
+        "horizontal-alignment-center",
+        "horizontal-alignment-bottom",
+        "vertical-alignment-left",
+        "vertical-alignment-center",
+        "vertical-alignment-right"
+      ]
+    },
+    {
+      "category": "Arrange",
+      "need": "Compare two versions side by side",
+      "products": [
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "split"
+      ]
+    },
+    {
+      "category": "Find",
+      "need": "Search, zoom",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "magnifying-glass",
+        "zoom-in",
+        "zoom-out"
+      ]
+    },
+    {
+      "category": "Find",
+      "need": "Search inside something, with filters, in depth",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "page-text-search",
+        "search-intelligence",
+        "deep-search"
+      ]
+    },
+    {
+      "category": "Find",
+      "need": "Filter, sort",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "filter-1",
+        "filter-2",
+        "filter-asc",
+        "filter-desc",
+        "filter-ascending",
+        "filter-descending"
+      ]
+    },
+    {
+      "category": "Find",
+      "need": "Settings",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "settings-gear-2",
+        "settings-slider-hor",
+        "settings-toggle-1"
+      ]
+    },
+    {
+      "category": "Find",
+      "need": "Focus on a point, aim",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "target"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Copy, cut, paste",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "square-behind-square-1",
+        "scissors-1",
+        "clipboard"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Edit, write new, rename, sign",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "pencil",
+        "edit-big",
+        "text-edit",
+        "signature"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Delete, restore, delete for good, erase",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "trash-can",
+        "untrash",
+        "trash-permanently",
+        "eraser"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Archive, bring back",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "archive-1",
+        "unarchive"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Undo, redo",
+      "products": [
+        "pages",
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "arrow-undo-up",
+        "arrow-redo-up"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Reload, roll back, retry, repeat",
+      "products": [
+        "pages",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "arrow-rotate-clockwise",
+        "arrow-rotate-counter-clockwise",
+        "arrow-rotate-right-left",
+        "arrows-repeat-right-left"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Share, forward, reply, send",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "share-os",
+        "share",
+        "arrow-share-right",
+        "arrow-share-left",
+        "paper-plane-top-right"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Download, upload, import, save",
+      "products": [
+        "pages",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "arrow-inbox",
+        "arrow-out-of-box",
+        "import",
+        "floppy-disk-1"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Link, unlink, attach",
+      "products": [
+        "pages",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "chain-link-1",
+        "broken-chain-link-1",
+        "paperclip-1"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Keep to hand: pin, bookmark",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "pin",
+        "unpin",
+        "bookmark",
+        "bookmark-check",
+        "bookmark-plus",
+        "bookmark-delete"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Show, hide",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "eye-open",
+        "eye-slash",
+        "eye-closed"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Print, shred",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "printer"
+      ]
+    },
+    {
+      "category": "Act",
+      "need": "Clean up, fix, build",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "broom",
+        "maintenance",
+        "hammer",
+        "toolbox",
+        "brush"
+      ]
+    },
+    {
+      "category": "Input",
+      "need": "Keys named in shortcuts",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "cmd",
+        "opt",
+        "control",
+        "shift",
+        "enter",
+        "backward",
+        "spacebar",
+        "esc"
+      ]
+    },
+    {
+      "category": "Input",
+      "need": "Keyboard, shown and put away",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "keyboard-cable",
+        "keyboard-down",
+        "keyboard-up"
+      ]
+    },
+    {
+      "category": "Input",
+      "need": "Pointers and gestures",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "cursor-1",
+        "cursor-click",
+        "pointer",
+        "touch",
+        "mouse-classic"
+      ]
+    },
+    {
+      "category": "Input",
+      "need": "Mention, tag, slash command, shortcut",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "at",
+        "hashtag",
+        "run-shortcut",
+        "shortcut"
+      ]
+    },
+    {
+      "category": "Input",
+      "need": "Form parts: required field, text field, toggle, password",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "asterisk",
+        "input-form",
+        "text-indicator",
+        "password"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Emphasis",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "bold",
+        "italic",
+        "underline",
+        "strike-through",
+        "text-color",
+        "highlight",
+        "remove-textstyle"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Headings and body",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "h1",
+        "h2",
+        "h3",
+        "paragraph",
+        "text-1",
+        "text-size",
+        "title-case"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Align text",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "alignment-left",
+        "alignment-center",
+        "alignment-right",
+        "alignment-justify"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Lists",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "bullet-list",
+        "numbered-list",
+        "checklist",
+        "list-add"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Indent, spacing, breaks",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "text-indent-left",
+        "text-indent-right",
+        "line-height",
+        "linebreak",
+        "divider"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Blocks: quote, formula, definition",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "open-quote-2",
+        "math-scientific",
+        "subscript",
+        "superscript"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Proofread, translate, choose a typeface",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "auto-correct",
+        "translate",
+        "font-style",
+        "text-select"
+      ]
+    },
+    {
+      "category": "Write",
+      "need": "Number maths",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "infinity"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Documents to read",
+      "products": [
+        "pages",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "page-text",
+        "blank-page-portrait",
+        "book",
+        "books",
+        "book-open",
+        "newspaper",
+        "script"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Page edits",
+      "products": [
+        "pages",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "page-add",
+        "page-check",
+        "page-cross",
+        "page-edit",
+        "page-link",
+        "page-lock"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Files",
+      "products": [
+        "pages",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "file-bend",
+        "file-text",
+        "files",
+        "file-arrow-left-in",
+        "file-arrow-right-out",
+        "file-lock",
+        "file-chart",
+        "file-zip",
+        "file-pdf",
+        "file-download",
+        "file-cloud"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Folders",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "folder-1",
+        "folder-open",
+        "folders",
+        "folder-add-right",
+        "folder-delete",
+        "folder-edit",
+        "folder-link",
+        "folder-shared",
+        "folder-restricted",
+        "move-folder",
+        "folder-upload",
+        "folder-download"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Notes, lists to keep",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "note-1",
+        "notebook",
+        "library",
+        "note-text",
+        "reading-list"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Inbox, news feeds, catch up",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "inbox-empty",
+        "inbox-checked",
+        "rss-feed",
+        "morning-brief",
+        "history",
+        "summary"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "Tasks",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "square-checklist",
+        "planning"
+      ]
+    },
+    {
+      "category": "Know",
+      "need": "The kind of value a column holds",
+      "products": [
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "numbers-123",
+        "letter-a-square"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "A model at work: agent, team of agents, swarm",
+      "products": [
+        "pages",
+        "factory"
+      ],
+      "icons": [
+        "robot",
+        "agent",
+        "agents",
+        "agent-network",
+        "organisation"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "Generated by a model",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "sparkle",
+        "sparkles-soft",
+        "magic-wand-2",
+        "image-sparkle",
+        "file-sparkle",
+        "bubble-sparkle",
+        "pencil-sparkle"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "Reason, remember, have an idea",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "brain",
+        "thinking-bubble",
+        "light-bulb-simple",
+        "concise"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "Prompt, context, instructions, persona",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "prompt"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "Tokens and their cost",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "ai-tokens"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "An agent using a computer, a browser, a terminal",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "computer-use",
+        "window-cursor",
+        "agentic-coding"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "A person in the loop: hand over, ask, approve",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "raising-hand-5-finger",
+        "judge-gavel"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "Speak and listen",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "voice-1",
+        "speech-to-text",
+        "text-to-speech"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "Turn one medium into another",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "prompt-text-to-image",
+        "prompt-text-to-video",
+        "rewrite-2"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Code, inline and block",
+      "products": [
+        "compose",
+        "sapling",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "code",
+        "code-large",
+        "brackets-2",
+        "code-lines",
+        "brackets-1"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Terminal",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "console",
+        "console-simple"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Version control",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "branch",
+        "commits",
+        "pull-request",
+        "merged",
+        "request-closed",
+        "draft",
+        "merge-conflict",
+        "fork-code",
+        "changes",
+        "difference-modified",
+        "difference-ignored"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Structure: tree, component, block, module",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "code-tree",
+        "components",
+        "blocks",
+        "variables",
+        "threed-box-top"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Join systems: API, webhook, plug-in, integration",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "api-connection",
+        "webhooks",
+        "integrations",
+        "plugin-1",
+        "puzzle",
+        "hook",
+        "connectors-2"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Dependencies and artefacts",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "package",
+        "package-add",
+        "package-check",
+        "package-remove",
+        "package-security",
+        "package-in",
+        "package-out",
+        "package-search",
+        "package-block"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "Isolated place to run",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "sandbox",
+        "projects"
+      ]
+    },
+    {
+      "category": "Build",
+      "need": "The web and its windows",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "globe",
+        "website",
+        "window",
+        "window-square-plus",
+        "window-square-delete",
+        "browser-tabs",
+        "window-square-locked",
+        "window-square-security"
+      ]
+    },
+    {
+      "category": "Prove",
+      "need": "Test, experiment, benchmark",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "test-tube",
+        "lab",
+        "stethoscope"
+      ]
+    },
+    {
+      "category": "Prove",
+      "need": "Bugs and debugging",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "bug",
+        "code-analyze"
+      ]
+    },
+    {
+      "category": "Prove",
+      "need": "Policy, licence, evidence",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "law",
+        "receipt-bill",
+        "receipt-check",
+        "receipt-storno"
+      ]
+    },
+    {
+      "category": "Ship",
+      "need": "Release, launch, roll out",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "rocket",
+        "ship"
+      ]
+    },
+    {
+      "category": "Ship",
+      "need": "Schedule a run, repeat it, delay it",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "calendar-clock-4",
+        "calendar-repeat",
+        "send-later",
+        "ongoing",
+        "timeslot"
+      ]
+    },
+    {
+      "category": "Ship",
+      "need": "Queue, throughput, limits",
+      "products": [
+        "parade",
+        "factory"
+      ],
+      "icons": [
+        "limit",
+        "dashboard-fast",
+        "dashboard-low",
+        "dashboard-middle"
+      ]
+    },
+    {
+      "category": "Ship",
+      "need": "Where it is made and moved",
+      "products": [
+        "factory"
+      ],
+      "icons": [
+        "power-plant",
+        "construction-helmet",
+        "package-delivery",
+        "truck"
+      ]
+    },
+    {
+      "category": "Operate",
+      "need": "Servers, data, storage, compute",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "server",
+        "server-1",
+        "storage",
+        "chip-simple",
+        "processor"
+      ]
+    },
+    {
+      "category": "Operate",
+      "need": "Cloud",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "cloud",
+        "cloud-api",
+        "cloud-check",
+        "cloud-download",
+        "cloud-upload",
+        "cloud-sync",
+        "cloud-off"
+      ]
+    },
+    {
+      "category": "Operate",
+      "need": "Trace, monitor, health",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "trending-1",
+        "radar",
+        "signal-tower",
+        "live-full",
+        "heart-beat",
+        "analytics"
+      ]
+    },
+    {
+      "category": "Operate",
+      "need": "Charts",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "chart-7",
+        "line-chart-1",
+        "line-chart-2",
+        "pie-chart-1",
+        "point-chart",
+        "stacked-bar-chart-2",
+        "sankey-chart",
+        "chart-waterfall",
+        "trending-5",
+        "combo-chart-axis",
+        "line-chart-3"
+      ]
+    },
+    {
+      "category": "Operate",
+      "need": "Up, down, against a goal",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "trending-3",
+        "trending-6",
+        "leaderboard",
+        "initiatives",
+        "plan"
+      ]
+    },
+    {
+      "category": "Protect",
+      "need": "Lock, keys, identity",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "lock",
+        "unlocked",
+        "key-2",
+        "passkeys",
+        "finger-print-1",
+        "face-id"
+      ]
+    },
+    {
+      "category": "Protect",
+      "need": "Guard, permit, deny",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "shield",
+        "shield-check",
+        "shield-crossed",
+        "shield-access",
+        "shield-break",
+        "shield-code",
+        "shield-search",
+        "shield-user"
+      ]
+    },
+    {
+      "category": "Protect",
+      "need": "Secrets",
+      "products": [
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "vault",
+        "incognito",
+        "firewall",
+        "secret-phrase"
+      ]
+    },
+    {
+      "category": "Time",
+      "need": "Dates",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "calendar-1",
+        "calendar-days",
+        "calendar-add",
+        "calendar-remove",
+        "calendar-check",
+        "calendar-edit",
+        "calendar-today"
+      ]
+    },
+    {
+      "category": "Time",
+      "need": "Clocks",
+      "products": [
+        "pages",
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "clock",
+        "clock-snooze",
+        "sleep"
+      ]
+    },
+    {
+      "category": "Talk",
+      "need": "Chat",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "bubble-3",
+        "chat-bubbles"
+      ]
+    },
+    {
+      "category": "Talk",
+      "need": "Comment in place",
+      "products": [
+        "pages",
+        "parade",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "bubble-wide",
+        "bubble-text",
+        "bubble-plus",
+        "bubble-check",
+        "bubble-crossed",
+        "bubble-question",
+        "bubble-alert",
+        "bubble-quotes",
+        "bubble-dots",
+        "bubble-wide-notification"
+      ]
+    },
+    {
+      "category": "Talk",
+      "need": "Mail",
+      "products": [
+        "pages",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "email-3",
+        "email-2-plus",
+        "email-2-unread",
+        "email-2-check",
+        "email-2-incoming",
+        "invite",
+        "email-2-block",
+        "email-2-remove",
+        "mailbox"
+      ]
+    },
+    {
+      "category": "Talk",
+      "need": "Calls",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "phone",
+        "call-cancel",
+        "call-incoming",
+        "call-outgoing"
+      ]
+    },
+    {
+      "category": "Talk",
+      "need": "Announce, support",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "megaphone",
+        "support"
+      ]
+    },
+    {
+      "category": "People",
+      "need": "One person",
+      "products": [
+        "pages",
+        "compose",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "people",
+        "people-circle",
+        "people-id-card",
+        "contacts"
+      ]
+    },
+    {
+      "category": "People",
+      "need": "Change who is in",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "people-add",
+        "people-added",
+        "people-remove",
+        "people-edit",
+        "people-gear",
+        "people-like"
+      ]
+    },
+    {
+      "category": "People",
+      "need": "Several people",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "group-1",
+        "team",
+        "handshake"
+      ]
+    },
+    {
+      "category": "People",
+      "need": "Accessible to everyone",
+      "products": [
+        "compose",
+        "general"
+      ],
+      "icons": [
+        "circle-person",
+        "wheelchair",
+        "reduce-motion",
+        "closed-captioning",
+        "image-alt-text",
+        "voiceover",
+        "ear"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Pictures",
+      "products": [
+        "pages",
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "images-1",
+        "add-image",
+        "multi-media",
+        "crop"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Camera and video",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "camera-1",
+        "camera-off-1",
+        "video",
+        "video-off",
+        "video-clip",
+        "clapperboard",
+        "picture-in-picture"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Capture and share a screen",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "screen-capture",
+        "share-screen",
+        "stop-share-screen",
+        "airplay",
+        "chromecast"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Play",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "play",
+        "pause",
+        "stop",
+        "play-circle",
+        "stop-circle",
+        "skip",
+        "back",
+        "fast-forward",
+        "rewind",
+        "record",
+        "shuffle",
+        "replay"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Skip a set time",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "rewind-15s",
+        "fast-forward-15s",
+        "rewind-30s",
+        "fast-forward-30s"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Listen",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "headphones",
+        "podcast-1",
+        "playlist",
+        "audio",
+        "microphone",
+        "microphone-off"
+      ]
+    },
+    {
+      "category": "Media",
+      "need": "Loudness",
+      "products": [
+        "pages",
+        "general"
+      ],
+      "icons": [
+        "volume-full",
+        "volume-half",
+        "volume-minimum",
+        "volume-off"
+      ]
+    },
+    {
+      "category": "Design",
+      "need": "Colour, theme",
+      "products": [
+        "compose",
+        "sapling"
+      ],
+      "icons": [
+        "color-palette",
+        "color-swatch",
+        "eyedropper",
+        "circle-half-fill",
+        "sun",
+        "moon"
+      ]
+    },
+    {
+      "category": "Design",
+      "need": "Shape, depth, texture",
+      "products": [
+        "compose",
+        "sapling"
+      ],
+      "icons": [
+        "corner-radius",
+        "shadows",
+        "ruler"
+      ]
+    },
+    {
+      "category": "Design",
+      "need": "Motion",
+      "products": [
+        "compose",
+        "sapling"
+      ],
+      "icons": [
+        "animation",
+        "animation-ease",
+        "animation-ease-in",
+        "animation-ease-out",
+        "animation-linear",
+        "animation-elastic",
+        "bezier-curve"
+      ]
+    },
+    {
+      "category": "Design",
+      "need": "Draw",
+      "products": [
+        "compose",
+        "sapling"
+      ],
+      "icons": [
+        "write-2",
+        "paint-bucket-drop",
+        "draw"
+      ]
+    },
+    {
+      "category": "Design",
+      "need": "Basic shapes",
+      "products": [
+        "compose",
+        "sapling",
+        "general"
+      ],
+      "icons": [
+        "form-rectangle",
+        "forms-circle-square"
+      ]
+    },
+    {
+      "category": "Devices",
+      "need": "Screens to preview on",
+      "products": [
+        "compose",
+        "sapling",
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "phone-dynamic-island",
+        "tablet",
+        "macbook",
+        "studio-display",
+        "devices-2",
+        "smartwatch-1",
+        "television"
+      ]
+    },
+    {
+      "category": "Devices",
+      "need": "Attached things",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "speaker",
+        "gamecontroller",
+        "calculator",
+        "usb-c",
+        "webcam"
+      ]
+    },
+    {
+      "category": "Devices",
+      "need": "Power and signal",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "battery-full",
+        "battery-medium",
+        "battery-low",
+        "battery-loading",
+        "wifi-full",
+        "wifi-weak",
+        "wifi-no-signal",
+        "bluetooth",
+        "battery-empty",
+        "nfc-1"
+      ]
+    },
+    {
+      "category": "Devices",
+      "need": "Scan",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "qr-code",
+        "scan-code"
+      ]
+    },
+    {
+      "category": "Trade",
+      "need": "Pay",
+      "products": [
+        "factory",
+        "general"
+      ],
+      "icons": [
+        "credit-card-1",
+        "credit-card-add",
+        "wallet-1",
+        "coin-dollar",
+        "coins",
+        "banknote-1",
+        "piggy-bank",
+        "bank",
+        "coin-stack",
+        "moneybag",
+        "coin-euro",
+        "coin-pounds",
+        "coin-yen"
+      ]
+    },
+    {
+      "category": "Trade",
+      "need": "Shop",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "basket-1",
+        "add-to-basket",
+        "remove-from-basket",
+        "shopping-bag-1",
+        "tag",
+        "gift-1",
+        "ticket"
+      ]
+    },
+    {
+      "category": "Place",
+      "need": "On a map",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "map",
+        "map-pin",
+        "location",
+        "pin-location"
+      ]
+    },
+    {
+      "category": "Place",
+      "need": "Buildings",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "buildings",
+        "store-1",
+        "school"
+      ]
+    },
+    {
+      "category": "Place",
+      "need": "Travel",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "airplane",
+        "car-front-view",
+        "bus",
+        "train-front-view",
+        "bike",
+        "suitcase",
+        "boat",
+        "car-taxi",
+        "airplane-up",
+        "airplane-down",
+        "passport"
+      ]
+    },
+    {
+      "category": "Weather",
+      "need": "Sky now",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "cloudy-sun",
+        "rainy",
+        "cloud-snow",
+        "thunder",
+        "wind",
+        "snow-flakes",
+        "drop",
+        "thermostat",
+        "sunrise",
+        "sunset",
+        "umbrella-security",
+        "moon-star"
+      ]
+    },
+    {
+      "category": "Categories",
+      "need": "Labels people give their own things: work, study, health, sport, food, home",
+      "products": [
+        "general"
+      ],
+      "icons": [
+        "suitcase-work",
+        "backpack",
+        "graduate-cap",
+        "medal",
+        "trophy",
+        "crown",
+        "celebrate",
+        "diamond",
+        "fire-1",
+        "growth",
+        "tree",
+        "pets",
+        "dumbbell",
+        "medical-cross",
+        "medicine-tablet",
+        "injection",
+        "fork-knife",
+        "cup-hot",
+        "apples",
+        "cocktail",
+        "birthday-cake",
+        "bed",
+        "sofa",
+        "fashion",
+        "parasol",
+        "atom",
+        "telescope",
+        "dices",
+        "torch",
+        "mask",
+        "desk-lamp",
+        "washing-machine",
+        "footsteps"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 {
   "icon": "arrow-share-left",
-  "category": "Arrows",
-  "tags": ["back", "last", "reply"]
+  "category": "Act",
+  "tags": [
+    "back",
+    "last",
+    "reply"
+  ]
 }

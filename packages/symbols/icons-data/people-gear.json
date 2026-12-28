@@ -1,5 +1,12 @@
 {
   "icon": "people-gear",
   "category": "People",
-  "tags": ["user-settings", "preferences", "person"]
+  "tags": [
+    "user-settings",
+    "preferences",
+    "person",
+    "people",
+    "member",
+    "cog"
+  ]
 }

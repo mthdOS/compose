@@ -1,5 +1,11 @@
 {
   "icon": "airplane",
-  "category": "Things",
-  "tags": ["flight", "travel", "plane", "trip", "aviation"]
+  "category": "Place",
+  "tags": [
+    "flight",
+    "travel",
+    "plane",
+    "trip",
+    "aviation"
+  ]
 }

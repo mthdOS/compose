@@ -1,5 +1,11 @@
 {
   "icon": "email-2-block",
-  "category": "Communication",
-  "tags": ["envelope", "mail", "spam", "blocked", "forbidden"]
+  "category": "Talk",
+  "tags": [
+    "envelope",
+    "mail",
+    "spam",
+    "blocked",
+    "forbidden"
+  ]
 }

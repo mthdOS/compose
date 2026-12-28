@@ -1,5 +1,15 @@
 {
   "icon": "commits",
-  "category": "Code",
-  "tags": ["git", "version", "history", "changes", "revision", "push"]
+  "category": "Build",
+  "tags": [
+    "git",
+    "version",
+    "history",
+    "changes",
+    "revision",
+    "push",
+    "version-control",
+    "save",
+    "changeset"
+  ]
 }

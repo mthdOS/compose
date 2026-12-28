@@ -1,12 +1,15 @@
 {
   "icon": "emoji-neutral",
-  "category": "Emoji",
+  "category": "Decide",
   "tags": [
     "meh",
     "indifferent",
     "blank",
     "straight-face",
     "mood",
-    "expressionless"
+    "expressionless",
+    "speechless",
+    "quiet",
+    "face"
   ]
 }

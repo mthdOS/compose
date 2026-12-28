@@ -1,5 +1,12 @@
 {
   "icon": "star-half",
-  "category": "Interface General",
-  "tags": ["rating", "review", "partial", "favourite", "score", "half-filled"]
+  "category": "Decide",
+  "tags": [
+    "rating",
+    "review",
+    "partial",
+    "favourite",
+    "score",
+    "half-filled"
+  ]
 }

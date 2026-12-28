@@ -1,6 +1,6 @@
 {
   "icon": "math-scientific",
-  "category": "Interface General",
+  "category": "Write",
   "tags": [
     "function",
     "calculator",
@@ -8,6 +8,15 @@
     "advanced",
     "engineering",
     "equation",
-    "compute"
+    "compute",
+    "calculation",
+    "scratchpad",
+    "worksheet",
+    "solve",
+    "sound-effects",
+    "audio-effects",
+    "sfx",
+    "noise",
+    "sample"
   ]
 }

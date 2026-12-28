@@ -1,5 +1,17 @@
 {
   "icon": "folder-restricted",
-  "category": "Folders & Files",
-  "tags": ["locked", "private", "blocked", "no-access", "forbidden"]
+  "category": "Know",
+  "tags": [
+    "locked",
+    "private",
+    "blocked",
+    "no-access",
+    "forbidden",
+    "folder-security",
+    "protected",
+    "secure",
+    "safe",
+    "guard",
+    "privacy"
+  ]
 }

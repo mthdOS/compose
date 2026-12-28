@@ -1,5 +1,19 @@
 {
   "icon": "square-placeholder-dashed",
-  "category": "Interface General",
-  "tags": ["empty", "outline", "frame", "container", "blank"]
+  "category": "Arrange",
+  "tags": [
+    "empty",
+    "outline",
+    "frame",
+    "container",
+    "blank",
+    "circle-to-search",
+    "encircle",
+    "mark",
+    "circle-to-search-dashed",
+    "generate",
+    "template",
+    "dummy",
+    "skeleton"
+  ]
 }

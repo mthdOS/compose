@@ -1,1 +1,14 @@
-{ "icon": "dices", "category": "Gaming", "tags": ["random", "roll"] }
+{
+  "icon": "dices",
+  "category": "Categories",
+  "tags": [
+    "random",
+    "roll",
+    "chance",
+    "gamble",
+    "luck",
+    "board-game",
+    "one",
+    "five"
+  ]
+}

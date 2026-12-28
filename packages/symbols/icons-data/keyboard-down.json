@@ -1,5 +1,11 @@
 {
   "icon": "keyboard-down",
-  "category": "Devices & Signals",
-  "tags": ["typing", "hide", "collapse", "input", "keys"]
+  "category": "Input",
+  "tags": [
+    "typing",
+    "hide",
+    "collapse",
+    "input",
+    "keys"
+  ]
 }

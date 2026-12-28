@@ -1,5 +1,11 @@
 {
   "icon": "chevron-double-left",
-  "category": "Arrows",
-  "tags": ["previous", "rewind", "back", "first", "caret"]
+  "category": "Navigate",
+  "tags": [
+    "previous",
+    "rewind",
+    "back",
+    "first",
+    "caret"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "arrow-down-left",
-  "category": "Arrows",
-  "tags": ["diagonal", "southwest", "direction", "point", "move"]
+  "category": "Navigate",
+  "tags": [
+    "diagonal",
+    "southwest",
+    "direction",
+    "point",
+    "move"
+  ]
 }

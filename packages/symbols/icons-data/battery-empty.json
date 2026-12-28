@@ -1,5 +1,17 @@
 {
   "icon": "battery-empty",
-  "category": "Devices & Signals",
-  "tags": ["power", "drained", "dead", "charge", "low-power", "flat"]
+  "category": "Devices",
+  "tags": [
+    "power",
+    "drained",
+    "dead",
+    "charge",
+    "low-power",
+    "flat",
+    "fault",
+    "warning",
+    "fail",
+    "charge-issue",
+    "broken"
+  ]
 }

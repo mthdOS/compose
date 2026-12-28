@@ -1,5 +1,11 @@
 {
   "icon": "vertical-alignment-center",
-  "category": "Typography",
-  "tags": ["text", "middle", "align", "position", "layout"]
+  "category": "Arrange",
+  "tags": [
+    "text",
+    "middle",
+    "align",
+    "position",
+    "layout"
+  ]
 }

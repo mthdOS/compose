@@ -1,5 +1,11 @@
 {
   "icon": "sunrise",
   "category": "Weather",
-  "tags": ["dawn", "morning", "sunup", "horizon", "daybreak"]
+  "tags": [
+    "dawn",
+    "morning",
+    "sunup",
+    "horizon",
+    "daybreak"
+  ]
 }

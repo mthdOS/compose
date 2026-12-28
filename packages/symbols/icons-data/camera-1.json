@@ -1,5 +1,18 @@
 {
   "icon": "camera-1",
-  "category": "Photography & Video",
-  "tags": ["picture", "image", "cam"]
+  "category": "Media",
+  "tags": [
+    "picture",
+    "image",
+    "cam",
+    "photo",
+    "capture",
+    "shoot",
+    "lens",
+    "snapshot",
+    "action cam",
+    "GoPro",
+    "automatic",
+    "smart"
+  ]
 }

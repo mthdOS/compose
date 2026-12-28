@@ -1,5 +1,12 @@
 {
   "icon": "call-incoming",
-  "category": "Communication",
-  "tags": ["phone", "received", "inbound", "ringing", "answer", "dial"]
+  "category": "Talk",
+  "tags": [
+    "phone",
+    "received",
+    "inbound",
+    "ringing",
+    "answer",
+    "dial"
+  ]
 }

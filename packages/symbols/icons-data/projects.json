@@ -1,5 +1,9 @@
 {
   "icon": "projects",
-  "category": "Layout",
-  "tags": ["stack", "templates", "timeline"]
+  "category": "Build",
+  "tags": [
+    "stack",
+    "templates",
+    "timeline"
+  ]
 }

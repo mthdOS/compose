@@ -1,5 +1,9 @@
 {
   "icon": "bubble-wide-notification",
-  "category": "Communication",
-  "tags": ["badge", "message", "chat"]
+  "category": "Talk",
+  "tags": [
+    "badge",
+    "message",
+    "chat"
+  ]
 }

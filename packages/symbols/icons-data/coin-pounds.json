@@ -1,5 +1,16 @@
 {
   "icon": "coin-pounds",
-  "category": "Shopping & Payment",
-  "tags": ["currency", "money"]
+  "category": "Trade",
+  "tags": [
+    "currency",
+    "money",
+    "coin",
+    "GBP",
+    "gbp",
+    "sterling",
+    "britain",
+    "cash",
+    "price",
+    "finance"
+  ]
 }

@@ -1,5 +1,13 @@
 {
   "icon": "emoji-add-reaction",
-  "category": "Things",
-  "tags": ["reaction", "smiley", "react", "feedback", "like", "respond", "mood"]
+  "category": "Decide",
+  "tags": [
+    "reaction",
+    "smiley",
+    "react",
+    "feedback",
+    "like",
+    "respond",
+    "mood"
+  ]
 }

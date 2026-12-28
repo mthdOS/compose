@@ -1,5 +1,14 @@
 {
   "icon": "studio-display",
-  "category": "Devices & Signals",
-  "tags": ["thunderbolt", "monitor", "screen", "external", "apple"]
+  "category": "Devices",
+  "tags": [
+    "thunderbolt",
+    "monitor",
+    "screen",
+    "external",
+    "apple",
+    "computer",
+    "desktop",
+    "mac"
+  ]
 }

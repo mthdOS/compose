@@ -1,1 +1,8 @@
-{ "icon": "door", "category": "Building", "tags": ["login", "logout"] }
+{
+  "icon": "door",
+  "category": "Navigate",
+  "tags": [
+    "login",
+    "logout"
+  ]
+}

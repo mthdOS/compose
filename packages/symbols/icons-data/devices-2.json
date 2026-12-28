@@ -1,12 +1,16 @@
 {
   "icon": "devices-2",
-  "category": "Devices & Signals",
+  "category": "Devices",
   "tags": [
     "laptop-phone",
     "responsive",
     "multi-device",
     "gadgets",
     "screens",
-    "sync"
+    "sync",
+    "macbook",
+    "iphone",
+    "phone",
+    "connected"
   ]
 }

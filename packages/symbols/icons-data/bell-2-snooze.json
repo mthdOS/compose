@@ -1,5 +1,9 @@
 {
   "icon": "bell-2-snooze",
-  "category": "Interface General",
-  "tags": ["notification", "activity", "alert"]
+  "category": "Status",
+  "tags": [
+    "notification",
+    "activity",
+    "alert"
+  ]
 }

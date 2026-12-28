@@ -1,5 +1,11 @@
 {
   "icon": "incognito",
-  "category": "Security",
-  "tags": ["detective", "privacy", "anonymous", "anonym", "hidden"]
+  "category": "Protect",
+  "tags": [
+    "detective",
+    "privacy",
+    "anonymous",
+    "anonym",
+    "hidden"
+  ]
 }

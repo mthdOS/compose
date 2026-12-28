@@ -1,5 +1,11 @@
 {
   "icon": "apples",
-  "category": "Food",
-  "tags": ["fruit", "food", "produce", "healthy", "snack"]
+  "category": "Categories",
+  "tags": [
+    "fruit",
+    "food",
+    "produce",
+    "healthy",
+    "snack"
+  ]
 }

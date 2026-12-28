@@ -1,5 +1,13 @@
 {
   "icon": "wind",
   "category": "Weather",
-  "tags": ["windy", "breeze", "air", "gust", "gale", "storm", "weather"]
+  "tags": [
+    "windy",
+    "breeze",
+    "air",
+    "gust",
+    "gale",
+    "storm",
+    "weather"
+  ]
 }

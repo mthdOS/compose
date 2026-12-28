@@ -1,5 +1,12 @@
 {
   "icon": "numbers-123",
-  "category": "Typography",
-  "tags": ["digits", "counting", "numerals", "sequence", "figures"]
+  "category": "Know",
+  "tags": [
+    "digits",
+    "counting",
+    "numerals",
+    "sequence",
+    "figures",
+    "binary"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "italic",
-  "category": "Typography",
-  "tags": ["slant", "emphasis", "style", "oblique", "format"]
+  "category": "Write",
+  "tags": [
+    "slant",
+    "emphasis",
+    "style",
+    "oblique",
+    "format"
+  ]
 }

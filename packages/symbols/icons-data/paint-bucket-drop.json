@@ -1,5 +1,12 @@
 {
   "icon": "paint-bucket-drop",
-  "category": "Edit",
-  "tags": ["fill", "color", "pour", "flood"]
+  "category": "Design",
+  "tags": [
+    "fill",
+    "color",
+    "pour",
+    "flood",
+    "design",
+    "appearance"
+  ]
 }

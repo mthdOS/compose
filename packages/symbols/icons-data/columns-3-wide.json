@@ -1,5 +1,15 @@
 {
   "icon": "columns-3-wide",
-  "category": "Layout",
-  "tags": ["layout", "third"]
+  "category": "Arrange",
+  "tags": [
+    "layout",
+    "third",
+    "grid",
+    "column",
+    "split",
+    "divide",
+    "columns",
+    "section",
+    "panel"
+  ]
 }

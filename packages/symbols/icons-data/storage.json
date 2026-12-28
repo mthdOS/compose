@@ -1,1 +1,21 @@
-{ "icon": "storage", "category": "Devices & Signals", "tags": ["hdd", "ssd"] }
+{
+  "icon": "storage",
+  "category": "Operate",
+  "tags": [
+    "hdd",
+    "ssd",
+    "apple",
+    "desktop",
+    "computer",
+    "cpu",
+    "workstation",
+    "pc",
+    "memory-stick",
+    "storage",
+    "memory",
+    "flash",
+    "camera",
+    "microsd",
+    "save"
+  ]
+}

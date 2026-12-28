@@ -1,5 +1,11 @@
 {
   "icon": "bell-2-active",
-  "category": "Interface General",
-  "tags": ["notification", "alert", "ringing", "activity", "unread"]
+  "category": "Status",
+  "tags": [
+    "notification",
+    "alert",
+    "ringing",
+    "activity",
+    "unread"
+  ]
 }

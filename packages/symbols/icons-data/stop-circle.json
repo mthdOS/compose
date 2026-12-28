@@ -1,5 +1,11 @@
 {
   "icon": "stop-circle",
-  "category": "Sound & Music",
-  "tags": ["halt", "end", "pause", "cease", "button"]
+  "category": "Media",
+  "tags": [
+    "halt",
+    "end",
+    "pause",
+    "cease",
+    "button"
+  ]
 }

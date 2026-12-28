@@ -1,5 +1,11 @@
 {
   "icon": "spacebar",
-  "category": "Keyboard",
-  "tags": ["key", "gap", "keystroke", "blank", "hotkey"]
+  "category": "Input",
+  "tags": [
+    "key",
+    "gap",
+    "keystroke",
+    "blank",
+    "hotkey"
+  ]
 }

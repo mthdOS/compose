@@ -1,5 +1,15 @@
 {
   "icon": "file-arrow-left-in",
-  "category": "Folders & Files",
-  "tags": ["document-arrow-left-in", "incoming"]
+  "category": "Know",
+  "tags": [
+    "document-arrow-left-in",
+    "incoming",
+    "move",
+    "import",
+    "transfer",
+    "back",
+    "document",
+    "receive",
+    "document-arrow-right-in"
+  ]
 }

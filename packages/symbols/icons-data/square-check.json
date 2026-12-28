@@ -1,5 +1,10 @@
 {
   "icon": "square-check",
-  "category": "Interface General",
-  "tags": ["checkbox", "check", "checkmark", "confirm"]
+  "category": "Decide",
+  "tags": [
+    "checkbox",
+    "check",
+    "checkmark",
+    "confirm"
+  ]
 }

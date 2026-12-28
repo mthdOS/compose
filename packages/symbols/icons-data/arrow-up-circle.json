@@ -1,5 +1,18 @@
 {
   "icon": "arrow-up-circle",
-  "category": "Arrows",
-  "tags": ["arrow-top", "ascend", "increase", "scroll", "rise", "north"]
+  "category": "Navigate",
+  "tags": [
+    "arrow-top",
+    "ascend",
+    "increase",
+    "scroll",
+    "rise",
+    "north",
+    "top",
+    "upload",
+    "navigate",
+    "boxed",
+    "direction",
+    "move"
+  ]
 }

@@ -1,5 +1,17 @@
 {
   "icon": "playlist",
-  "category": "Sound & Music",
-  "tags": ["queue", "tracks", "songs", "music-list", "album"]
+  "category": "Media",
+  "tags": [
+    "queue",
+    "tracks",
+    "songs",
+    "music-list",
+    "album",
+    "disc",
+    "vinyl",
+    "dvd",
+    "dj",
+    "spin",
+    "music"
+  ]
 }

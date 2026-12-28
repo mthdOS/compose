@@ -1,5 +1,8 @@
 {
   "icon": "import",
-  "category": "Interface General",
-  "tags": ["download", "save"]
+  "category": "Act",
+  "tags": [
+    "download",
+    "save"
+  ]
 }

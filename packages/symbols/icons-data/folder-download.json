@@ -1,5 +1,11 @@
 {
   "icon": "folder-download",
-  "category": "Folders & Files",
-  "tags": ["save", "export", "directory", "fetch", "get"]
+  "category": "Know",
+  "tags": [
+    "save",
+    "export",
+    "directory",
+    "fetch",
+    "get"
+  ]
 }

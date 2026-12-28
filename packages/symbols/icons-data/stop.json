@@ -1,5 +1,15 @@
 {
   "icon": "stop",
-  "category": "Sound & Music",
-  "tags": ["halt", "end", "cease", "square", "quit"]
+  "category": "Media",
+  "tags": [
+    "halt",
+    "end",
+    "cease",
+    "square",
+    "quit",
+    "crop",
+    "proportion",
+    "frame",
+    "format"
+  ]
 }

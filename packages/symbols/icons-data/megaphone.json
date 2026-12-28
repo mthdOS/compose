@@ -1,5 +1,10 @@
 {
   "icon": "megaphone",
-  "category": "Sound & Music",
-  "tags": ["loud", "speak", "promote", "feedback"]
+  "category": "Talk",
+  "tags": [
+    "loud",
+    "speak",
+    "promote",
+    "feedback"
+  ]
 }

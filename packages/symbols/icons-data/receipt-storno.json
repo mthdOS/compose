@@ -1,5 +1,8 @@
 {
   "icon": "receipt-storno",
-  "category": "Shopping & Payment",
-  "tags": ["close", "remove"]
+  "category": "Prove",
+  "tags": [
+    "close",
+    "remove"
+  ]
 }

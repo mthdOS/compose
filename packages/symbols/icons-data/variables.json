@@ -1,5 +1,12 @@
 {
   "icon": "variables",
-  "category": "Edit",
-  "tags": ["figma", "tokens", "design", "parameters", "values", "settings"]
+  "category": "Build",
+  "tags": [
+    "figma",
+    "tokens",
+    "design",
+    "parameters",
+    "values",
+    "settings"
+  ]
 }

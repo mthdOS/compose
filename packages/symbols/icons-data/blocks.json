@@ -1,5 +1,10 @@
 {
   "icon": "blocks",
-  "category": "Things",
-  "tags": ["integration", "apps"]
+  "category": "Build",
+  "tags": [
+    "integration",
+    "apps",
+    "skills",
+    "stack"
+  ]
 }

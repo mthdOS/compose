@@ -1,5 +1,11 @@
 {
   "icon": "passport",
-  "category": "Security",
-  "tags": ["visa", "travel", "identity", "border", "document"]
+  "category": "Place",
+  "tags": [
+    "visa",
+    "travel",
+    "identity",
+    "border",
+    "document"
+  ]
 }

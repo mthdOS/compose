@@ -1,1 +1,12 @@
-{ "icon": "layout-bottom", "category": "Layout", "tags": ["grid", "window"] }
+{
+  "icon": "layout-bottom",
+  "category": "Arrange",
+  "tags": [
+    "grid",
+    "window",
+    "split",
+    "panel",
+    "tile",
+    "region"
+  ]
+}

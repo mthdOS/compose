@@ -1,1 +1,8 @@
-{ "icon": "at", "category": "Keyboard", "tags": ["handle", "@"] }
+{
+  "icon": "at",
+  "category": "Input",
+  "tags": [
+    "handle",
+    "@"
+  ]
+}

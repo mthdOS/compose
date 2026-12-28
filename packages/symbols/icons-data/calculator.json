@@ -1,5 +1,11 @@
 {
   "icon": "calculator",
-  "category": "Devices & Signals",
-  "tags": ["math", "compute", "numbers", "arithmetic", "accounting"]
+  "category": "Devices",
+  "tags": [
+    "math",
+    "compute",
+    "numbers",
+    "arithmetic",
+    "accounting"
+  ]
 }

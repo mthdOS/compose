@@ -1,5 +1,12 @@
 {
   "icon": "asterisk",
-  "category": "Security",
-  "tags": ["placeholder", "star", "required", "footnote", "wildcard", "mask"]
+  "category": "Input",
+  "tags": [
+    "placeholder",
+    "star",
+    "required",
+    "footnote",
+    "wildcard",
+    "mask"
+  ]
 }

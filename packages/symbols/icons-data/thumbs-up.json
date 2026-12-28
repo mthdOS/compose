@@ -1,5 +1,14 @@
 {
   "icon": "thumbs-up",
-  "category": "Hands",
-  "tags": ["thumb", "hand", "yes", "pro"]
+  "category": "Decide",
+  "tags": [
+    "thumb",
+    "hand",
+    "yes",
+    "pro",
+    "like",
+    "upvote",
+    "approve",
+    "good"
+  ]
 }

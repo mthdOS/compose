@@ -1,5 +1,14 @@
 {
   "icon": "file-cloud",
-  "category": "Folders & Files",
-  "tags": ["document", "storage", "backup", "sync", "online", "upload"]
+  "category": "Know",
+  "tags": [
+    "document",
+    "storage",
+    "backup",
+    "sync",
+    "online",
+    "upload",
+    "file",
+    "directory"
+  ]
 }

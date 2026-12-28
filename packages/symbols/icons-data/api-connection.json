@@ -1,5 +1,15 @@
 {
   "icon": "api-connection",
-  "category": "Code",
-  "tags": ["endpoint", "integration", "link", "request", "service"]
+  "category": "Build",
+  "tags": [
+    "endpoint",
+    "integration",
+    "link",
+    "request",
+    "service",
+    "combine",
+    "merge",
+    "data",
+    "collect"
+  ]
 }

@@ -1,5 +1,15 @@
 {
   "icon": "gift-1",
-  "category": "Shopping & Payment",
-  "tags": ["present", "reward", "surprise", "bonus", "wrapped"]
+  "category": "Trade",
+  "tags": [
+    "present",
+    "reward",
+    "surprise",
+    "bonus",
+    "wrapped",
+    "package",
+    "voucher",
+    "redeem",
+    "coupon"
+  ]
 }

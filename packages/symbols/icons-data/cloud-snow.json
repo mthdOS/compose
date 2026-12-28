@@ -1,5 +1,12 @@
 {
   "icon": "cloud-snow",
   "category": "Weather",
-  "tags": ["snowy", "winter", "forecast", "cold", "blizzard", "weather"]
+  "tags": [
+    "snowy",
+    "winter",
+    "forecast",
+    "cold",
+    "blizzard",
+    "weather"
+  ]
 }

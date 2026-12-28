@@ -1,5 +1,11 @@
 {
   "icon": "enter",
-  "category": "Keyboard",
-  "tags": ["return", "key", "submit", "newline", "keyboard"]
+  "category": "Input",
+  "tags": [
+    "return",
+    "key",
+    "submit",
+    "newline",
+    "keyboard"
+  ]
 }

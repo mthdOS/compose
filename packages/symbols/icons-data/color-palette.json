@@ -1,5 +1,13 @@
 {
   "icon": "color-palette",
-  "category": "Edit",
-  "tags": ["colours", "swatch", "paint", "theme", "hue", "design"]
+  "category": "Design",
+  "tags": [
+    "colours",
+    "swatch",
+    "paint",
+    "theme",
+    "hue",
+    "design",
+    "coloring"
+  ]
 }

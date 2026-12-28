@@ -1,5 +1,13 @@
 {
   "icon": "alignment-left",
-  "category": "Typography",
-  "tags": ["text", "paragraph", "format", "ragged", "start"]
+  "category": "Write",
+  "tags": [
+    "text",
+    "paragraph",
+    "format",
+    "ragged",
+    "start",
+    "indent",
+    "margin"
+  ]
 }

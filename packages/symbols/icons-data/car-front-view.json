@@ -1,5 +1,15 @@
 {
   "icon": "car-front-view",
-  "category": "Things",
-  "tags": ["vehicle", "auto", "headlights", "driving", "facing"]
+  "category": "Place",
+  "tags": [
+    "vehicle",
+    "auto",
+    "headlights",
+    "driving",
+    "facing",
+    "automobile",
+    "drive",
+    "transport",
+    "sedan"
+  ]
 }

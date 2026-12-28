@@ -1,5 +1,11 @@
 {
   "icon": "underline",
-  "category": "Typography",
-  "tags": ["text", "format", "style", "emphasis", "decoration"]
+  "category": "Write",
+  "tags": [
+    "text",
+    "format",
+    "style",
+    "emphasis",
+    "decoration"
+  ]
 }

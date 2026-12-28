@@ -1,5 +1,20 @@
 {
   "icon": "folder-open",
-  "category": "Folders & Files",
-  "tags": ["expand", "browse", "directory", "access", "view"]
+  "category": "Know",
+  "tags": [
+    "expand",
+    "browse",
+    "directory",
+    "access",
+    "view",
+    "folder",
+    "file",
+    "document",
+    "case",
+    "record",
+    "portfolio",
+    "files",
+    "report",
+    "archive"
+  ]
 }

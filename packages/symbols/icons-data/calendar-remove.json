@@ -1,0 +1,12 @@
+{
+  "icon": "calendar-remove",
+  "category": "Time",
+  "tags": [
+    "date-remove",
+    "delete-event",
+    "cancel",
+    "unschedule",
+    "minus",
+    "clear"
+  ]
+}

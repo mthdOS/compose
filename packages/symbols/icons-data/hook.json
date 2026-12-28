@@ -1,5 +1,12 @@
 {
   "icon": "hook",
-  "category": "Code",
-  "tags": ["phishing", "bait", "catch", "scam", "fishing", "trap"]
+  "category": "Build",
+  "tags": [
+    "phishing",
+    "bait",
+    "catch",
+    "scam",
+    "fishing",
+    "trap"
+  ]
 }

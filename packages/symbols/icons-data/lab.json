@@ -1,5 +1,16 @@
 {
   "icon": "lab",
-  "category": "Things",
-  "tags": ["science", "experiment", "flask", "research", "chemistry"]
+  "category": "Prove",
+  "tags": [
+    "science",
+    "experiment",
+    "flask",
+    "research",
+    "chemistry",
+    "beta",
+    "apple",
+    "app-testing",
+    "preview",
+    "brand"
+  ]
 }

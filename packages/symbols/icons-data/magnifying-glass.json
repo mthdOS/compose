@@ -1,5 +1,15 @@
 {
   "icon": "magnifying-glass",
-  "category": "Interface General",
-  "tags": ["search", "find", "zoom", "look", "explore", "inspect", "discover"]
+  "category": "Find",
+  "tags": [
+    "search",
+    "find",
+    "zoom",
+    "look",
+    "explore",
+    "inspect",
+    "discover",
+    "quick-menu",
+    "command-k"
+  ]
 }

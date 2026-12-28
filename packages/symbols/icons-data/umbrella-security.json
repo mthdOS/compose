@@ -1,5 +1,12 @@
 {
   "icon": "umbrella-security",
-  "category": "Security",
-  "tags": ["protection", "shield", "cover", "insurance", "safety", "shelter"]
+  "category": "Weather",
+  "tags": [
+    "protection",
+    "shield",
+    "cover",
+    "insurance",
+    "safety",
+    "shelter"
+  ]
 }

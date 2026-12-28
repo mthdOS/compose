@@ -1,5 +1,15 @@
 {
   "icon": "code",
-  "category": "Code",
-  "tags": ["programming", "developer", "script", "syntax", "markup"]
+  "category": "Build",
+  "tags": [
+    "programming",
+    "developer",
+    "script",
+    "syntax",
+    "markup",
+    "add",
+    "snippet",
+    "embed",
+    "paste"
+  ]
 }

@@ -1,1 +1,12 @@
-{ "icon": "bubble-3", "category": "Communication", "tags": ["message", "chat"] }
+{
+  "icon": "bubble-3",
+  "category": "Talk",
+  "tags": [
+    "message",
+    "chat",
+    "speech",
+    "comment",
+    "conversation",
+    "talk"
+  ]
+}

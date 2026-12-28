@@ -1,1 +1,14 @@
-{ "icon": "unlocked", "category": "Security", "tags": ["unlock", "private"] }
+{
+  "icon": "unlocked",
+  "category": "Protect",
+  "tags": [
+    "unlock",
+    "private",
+    "unban",
+    "allow",
+    "permit",
+    "unrestrict",
+    "enable",
+    "access"
+  ]
+}

@@ -1,5 +1,8 @@
 {
   "icon": "send-later",
-  "category": "Time & Date",
-  "tags": ["timeslot", "clock"]
+  "category": "Ship",
+  "tags": [
+    "timeslot",
+    "clock"
+  ]
 }

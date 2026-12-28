@@ -1,5 +1,13 @@
 {
   "icon": "bullet-list",
-  "category": "Typography",
-  "tags": ["points", "unordered", "items", "outline", "ul"]
+  "category": "Write",
+  "tags": [
+    "points",
+    "unordered",
+    "items",
+    "outline",
+    "ul",
+    "menu",
+    "agenda"
+  ]
 }

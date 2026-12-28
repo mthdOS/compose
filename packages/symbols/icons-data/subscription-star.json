@@ -1,5 +1,12 @@
 {
   "icon": "subscription-star",
-  "category": "Things",
-  "tags": ["verify", "premium", "membership", "verified", "badge", "plan"]
+  "category": "Status",
+  "tags": [
+    "verify",
+    "premium",
+    "membership",
+    "verified",
+    "badge",
+    "plan"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "play-circle",
-  "category": "Sound & Music",
-  "tags": ["start", "watch", "video", "resume", "begin"]
+  "category": "Media",
+  "tags": [
+    "start",
+    "watch",
+    "video",
+    "resume",
+    "begin"
+  ]
 }

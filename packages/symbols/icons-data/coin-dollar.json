@@ -1,5 +1,20 @@
 {
   "icon": "coin-dollar",
-  "category": "Shopping & Payment",
-  "tags": ["currency", "money"]
+  "category": "Trade",
+  "tags": [
+    "currency",
+    "money",
+    "coin",
+    "USD",
+    "usd",
+    "cash",
+    "price",
+    "payment",
+    "finance",
+    "cost",
+    "token",
+    "credit",
+    "credits",
+    "reward"
+  ]
 }

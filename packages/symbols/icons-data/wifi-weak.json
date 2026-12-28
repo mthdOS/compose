@@ -1,5 +1,9 @@
 {
   "icon": "wifi-weak",
-  "category": "Devices & Signals",
-  "tags": ["spot", "signal", "hot spot"]
+  "category": "Devices",
+  "tags": [
+    "spot",
+    "signal",
+    "hot spot"
+  ]
 }

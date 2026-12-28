@@ -1,5 +1,17 @@
 {
   "icon": "target",
-  "category": "Interface General",
-  "tags": ["focus", "do-not-disdurb"]
+  "category": "Find",
+  "tags": [
+    "focus",
+    "do-not-disdurb",
+    "zoom",
+    "crosshair",
+    "motion",
+    "orientation",
+    "balance",
+    "accelerometer",
+    "tilt",
+    "goal",
+    "aim"
+  ]
 }

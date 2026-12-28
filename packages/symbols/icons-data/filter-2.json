@@ -1,5 +1,15 @@
 {
   "icon": "filter-2",
-  "category": "Filter & Settings",
-  "tags": ["sort", "funnel", "refine", "narrow", "options"]
+  "category": "Find",
+  "tags": [
+    "sort",
+    "funnel",
+    "refine",
+    "narrow",
+    "options",
+    "schedule",
+    "history",
+    "range",
+    "date"
+  ]
 }

@@ -1,1 +1,9 @@
-{ "icon": "arrow-undo-up", "category": "Arrows", "tags": ["back", "top"] }
+{
+  "icon": "arrow-undo-up",
+  "category": "Act",
+  "tags": [
+    "back",
+    "top",
+    "bottom"
+  ]
+}

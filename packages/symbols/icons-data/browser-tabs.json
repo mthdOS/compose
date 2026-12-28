@@ -1,5 +1,11 @@
 {
   "icon": "browser-tabs",
-  "category": "Interface General",
-  "tags": ["tab-groups", "window", "web", "internet", "navigation"]
+  "category": "Build",
+  "tags": [
+    "tab-groups",
+    "window",
+    "web",
+    "internet",
+    "navigation"
+  ]
 }

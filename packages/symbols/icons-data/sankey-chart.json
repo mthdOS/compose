@@ -1,5 +1,11 @@
 {
   "icon": "sankey-chart",
-  "category": "Statistics & Charts",
-  "tags": ["flow", "diagram", "data", "graph", "distribution"]
+  "category": "Operate",
+  "tags": [
+    "flow",
+    "diagram",
+    "data",
+    "graph",
+    "distribution"
+  ]
 }

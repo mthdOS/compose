@@ -1,5 +1,22 @@
 {
   "icon": "check-circle-2",
-  "category": "Interface General",
-  "tags": ["done", "confirm", "save", "success"]
+  "category": "Decide",
+  "tags": [
+    "done",
+    "confirm",
+    "save",
+    "success",
+    "check radio",
+    "circle",
+    "checkbox",
+    "check",
+    "checkmark",
+    "ideas",
+    "open",
+    "status",
+    "task",
+    "progress",
+    "pending",
+    "loading"
+  ]
 }

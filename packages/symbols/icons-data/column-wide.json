@@ -1,5 +1,11 @@
 {
   "icon": "column-wide",
-  "category": "Layout",
-  "tags": ["colums", "layout", "grid", "section", "panel"]
+  "category": "Arrange",
+  "tags": [
+    "colums",
+    "layout",
+    "grid",
+    "section",
+    "panel"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "window-square-delete",
-  "category": "Interface General",
-  "tags": ["browser", "close", "remove", "app", "tab"]
+  "category": "Build",
+  "tags": [
+    "browser",
+    "close",
+    "remove",
+    "app",
+    "tab"
+  ]
 }

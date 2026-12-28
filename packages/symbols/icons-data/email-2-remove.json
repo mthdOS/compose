@@ -1,5 +1,11 @@
 {
   "icon": "email-2-remove",
-  "category": "Communication",
-  "tags": ["envelope", "mail", "delete", "cancel", "unsubscribe"]
+  "category": "Talk",
+  "tags": [
+    "envelope",
+    "mail",
+    "delete",
+    "cancel",
+    "unsubscribe"
+  ]
 }

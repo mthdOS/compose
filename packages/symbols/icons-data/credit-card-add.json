@@ -1,5 +1,8 @@
 {
   "icon": "credit-card-add",
-  "category": "Shopping & Payment",
-  "tags": ["card", "payment"]
+  "category": "Trade",
+  "tags": [
+    "card",
+    "payment"
+  ]
 }

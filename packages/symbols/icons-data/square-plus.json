@@ -1,5 +1,11 @@
 {
   "icon": "square-plus",
-  "category": "Interface General",
-  "tags": ["add", "new", "create", "insert", "include"]
+  "category": "Decide",
+  "tags": [
+    "add",
+    "new",
+    "create",
+    "insert",
+    "include"
+  ]
 }

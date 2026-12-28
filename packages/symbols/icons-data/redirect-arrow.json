@@ -1,5 +1,17 @@
 {
   "icon": "redirect-arrow",
-  "category": "Arrows",
-  "tags": ["forward", "reroute", "link", "bounce", "navigate", "go-to"]
+  "category": "Arrange",
+  "tags": [
+    "forward",
+    "reroute",
+    "link",
+    "bounce",
+    "navigate",
+    "go-to",
+    "curved",
+    "bend",
+    "turn",
+    "direction",
+    "redo"
+  ]
 }

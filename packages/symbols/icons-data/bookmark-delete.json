@@ -1,5 +1,17 @@
 {
   "icon": "bookmark-delete",
-  "category": "Interface General",
-  "tags": ["remove", "banner", "flag", "tag", "x"]
+  "category": "Act",
+  "tags": [
+    "remove",
+    "banner",
+    "flag",
+    "tag",
+    "x",
+    "off",
+    "unsave",
+    "delete",
+    "save-off",
+    "unmark",
+    "favorite"
+  ]
 }

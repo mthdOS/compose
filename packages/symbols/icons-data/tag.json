@@ -1,5 +1,12 @@
 {
   "icon": "tag",
-  "category": "Things",
-  "tags": ["sale", "label", "price", "discount", "sticker", "category"]
+  "category": "Trade",
+  "tags": [
+    "sale",
+    "label",
+    "price",
+    "discount",
+    "sticker",
+    "category"
+  ]
 }

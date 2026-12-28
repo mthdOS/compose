@@ -1,5 +1,20 @@
 {
   "icon": "video",
-  "category": "Photography & Video",
-  "tags": ["camera", "movie", "play"]
+  "category": "Media",
+  "tags": [
+    "camera",
+    "movie",
+    "play",
+    "media",
+    "call",
+    "conference",
+    "communication",
+    "chat",
+    "meeting",
+    "cam-on",
+    "enable",
+    "webcam",
+    "record",
+    "start"
+  ]
 }

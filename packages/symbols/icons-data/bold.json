@@ -1,5 +1,11 @@
 {
   "icon": "bold",
-  "category": "Typography",
-  "tags": ["strong", "emphasis", "weight", "text-format", "b"]
+  "category": "Write",
+  "tags": [
+    "strong",
+    "emphasis",
+    "weight",
+    "text-format",
+    "b"
+  ]
 }

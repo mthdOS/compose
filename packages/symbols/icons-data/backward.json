@@ -1,5 +1,10 @@
 {
   "icon": "backward",
-  "category": "Keyboard",
-  "tags": ["delete", "remove", "key"]
+  "category": "Input",
+  "tags": [
+    "delete",
+    "remove",
+    "key",
+    "backspace"
+  ]
 }

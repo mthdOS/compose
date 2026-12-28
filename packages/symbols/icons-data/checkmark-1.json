@@ -1,5 +1,13 @@
 {
   "icon": "checkmark-1",
-  "category": "Interface General",
-  "tags": ["tick", "done", "approve", "correct", "success"]
+  "category": "Decide",
+  "tags": [
+    "tick",
+    "done",
+    "approve",
+    "correct",
+    "success",
+    "confirm",
+    "complete"
+  ]
 }

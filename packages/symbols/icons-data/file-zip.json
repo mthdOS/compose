@@ -1,5 +1,11 @@
 {
   "icon": "file-zip",
-  "category": "Folders & Files",
-  "tags": ["archive", "compress", "compressed", "bundle", "package"]
+  "category": "Know",
+  "tags": [
+    "archive",
+    "compress",
+    "compressed",
+    "bundle",
+    "package"
+  ]
 }

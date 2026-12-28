@@ -1,5 +1,14 @@
 {
   "icon": "animation",
-  "category": "Code",
-  "tags": ["motion", "transition", "movement", "tween", "effect"]
+  "category": "Design",
+  "tags": [
+    "motion",
+    "transition",
+    "movement",
+    "tween",
+    "effect",
+    "timing",
+    "easing",
+    "default"
+  ]
 }

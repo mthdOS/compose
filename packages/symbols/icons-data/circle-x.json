@@ -1,5 +1,10 @@
 {
   "icon": "circle-x",
-  "category": "Interface General",
-  "tags": ["close", "checkbox", "remove"]
+  "category": "Decide",
+  "tags": [
+    "close",
+    "checkbox",
+    "remove",
+    "x"
+  ]
 }

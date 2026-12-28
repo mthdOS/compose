@@ -1,5 +1,11 @@
 {
   "icon": "cloud-download",
-  "category": "Clouds",
-  "tags": ["fetch", "retrieve", "pull", "backup", "import"]
+  "category": "Operate",
+  "tags": [
+    "fetch",
+    "retrieve",
+    "pull",
+    "backup",
+    "import"
+  ]
 }

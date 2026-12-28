@@ -1,6 +1,6 @@
 {
   "icon": "map-pin",
-  "category": "Location",
+  "category": "Place",
   "tags": [
     "location",
     "marker",
@@ -8,6 +8,9 @@
     "destination",
     "gps",
     "navigation",
-    "spot"
+    "spot",
+    "route",
+    "waypoint",
+    "direction"
   ]
 }

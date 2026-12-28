@@ -1,0 +1,12 @@
+{
+  "icon": "double-checkmark-1",
+  "category": "Decide",
+  "tags": [
+    "confirmed",
+    "delivered",
+    "read",
+    "verified",
+    "approved",
+    "ticks"
+  ]
+}

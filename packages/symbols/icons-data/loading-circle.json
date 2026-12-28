@@ -1,5 +1,13 @@
 {
   "icon": "loading-circle",
-  "category": "Interface General",
-  "tags": ["quarter", "spinner"]
+  "category": "Status",
+  "tags": [
+    "quarter",
+    "spinner",
+    "loading",
+    "wait",
+    "progress",
+    "buffering",
+    "busy"
+  ]
 }

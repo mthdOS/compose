@@ -1,5 +1,15 @@
 {
   "icon": "arrow-wall-down",
-  "category": "Arrows",
-  "tags": ["align bottom", "snap", "dock", "justify", "stick", "edge"]
+  "category": "Navigate",
+  "tags": [
+    "align bottom",
+    "snap",
+    "dock",
+    "justify",
+    "stick",
+    "edge",
+    "floor",
+    "bottom-edge",
+    "collapse"
+  ]
 }

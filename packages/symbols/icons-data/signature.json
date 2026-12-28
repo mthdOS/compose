@@ -1,5 +1,11 @@
 {
   "icon": "signature",
-  "category": "Edit",
-  "tags": ["sign", "autograph", "approve", "contract", "handwriting"]
+  "category": "Act",
+  "tags": [
+    "sign",
+    "autograph",
+    "approve",
+    "contract",
+    "handwriting"
+  ]
 }

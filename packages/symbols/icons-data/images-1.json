@@ -1,5 +1,22 @@
 {
   "icon": "images-1",
-  "category": "Photography & Video",
-  "tags": ["photos", "pictures", "shot"]
+  "category": "Media",
+  "tags": [
+    "photos",
+    "pictures",
+    "shot",
+    "image",
+    "jpeg",
+    "document",
+    "picture",
+    "graphic",
+    "export",
+    "photo",
+    "cover",
+    "music",
+    "record",
+    "playlist",
+    "collection",
+    "gallery"
+  ]
 }

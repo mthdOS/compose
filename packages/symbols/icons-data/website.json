@@ -1,5 +1,8 @@
 {
   "icon": "website",
-  "category": "Code",
-  "tags": ["webbuilder", "coding"]
+  "category": "Build",
+  "tags": [
+    "webbuilder",
+    "coding"
+  ]
 }

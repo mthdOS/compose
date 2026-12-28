@@ -1,5 +1,12 @@
 {
   "icon": "macbook",
-  "category": "Devices & Signals",
-  "tags": ["laptop", "computer"]
+  "category": "Devices",
+  "tags": [
+    "laptop",
+    "computer",
+    "apple",
+    "notebook",
+    "portable",
+    "mac"
+  ]
 }

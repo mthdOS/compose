@@ -1,5 +1,13 @@
 {
   "icon": "square-checklist",
-  "category": "Interface General",
-  "tags": ["checklist box", "check", "list"]
+  "category": "Know",
+  "tags": [
+    "checklist box",
+    "check",
+    "list",
+    "things",
+    "task",
+    "lists",
+    "todos"
+  ]
 }

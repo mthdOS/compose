@@ -1,5 +1,19 @@
 {
   "icon": "email-3",
-  "category": "Communication",
-  "tags": ["envelope", "mail", "message", "letter", "inbox", "contact", "send"]
+  "category": "Talk",
+  "tags": [
+    "envelope",
+    "mail",
+    "message",
+    "letter",
+    "inbox",
+    "contact",
+    "send",
+    "ai-mail",
+    "smart-reply",
+    "compose",
+    "address",
+    "greeting",
+    "stamp"
+  ]
 }

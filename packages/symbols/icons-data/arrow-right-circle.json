@@ -1,5 +1,15 @@
 {
   "icon": "arrow-right-circle",
-  "category": "Arrows",
-  "tags": ["next", "forward", "proceed", "continue", "east"]
+  "category": "Navigate",
+  "tags": [
+    "next",
+    "forward",
+    "proceed",
+    "continue",
+    "east",
+    "navigate",
+    "boxed",
+    "direction",
+    "move"
+  ]
 }

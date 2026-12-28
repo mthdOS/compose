@@ -1,5 +1,15 @@
 {
   "icon": "add-to-basket",
-  "category": "Shopping & Payment",
-  "tags": ["cart", "buy", "purchase", "shop", "ecommerce"]
+  "category": "Trade",
+  "tags": [
+    "cart",
+    "buy",
+    "purchase",
+    "shop",
+    "ecommerce",
+    "add-to-cart",
+    "new-item",
+    "plus",
+    "include"
+  ]
 }

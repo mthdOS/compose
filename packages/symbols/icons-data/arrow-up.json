@@ -1,5 +1,12 @@
 {
   "icon": "arrow-up",
-  "category": "Arrows",
-  "tags": ["arrow-top", "ascend", "increase", "scroll", "rise", "north"]
+  "category": "Navigate",
+  "tags": [
+    "arrow-top",
+    "ascend",
+    "increase",
+    "scroll",
+    "rise",
+    "north"
+  ]
 }

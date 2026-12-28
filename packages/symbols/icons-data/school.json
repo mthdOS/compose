@@ -1,6 +1,6 @@
 {
   "icon": "school",
-  "category": "Building",
+  "category": "Place",
   "tags": [
     "building",
     "education",
@@ -8,6 +8,11 @@
     "university",
     "campus",
     "institute",
-    "learn"
+    "learn",
+    "instructor",
+    "educator",
+    "mentor",
+    "tutor",
+    "professor"
   ]
 }

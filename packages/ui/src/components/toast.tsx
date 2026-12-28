@@ -7,8 +7,8 @@ import {
   CheckCircle2FilledIcon,
   CircleInfoFilledIcon,
   CircleXFilledIcon,
-  ExclamationCircleFilledIcon,
-  LoadingCircleFilledIcon,
+  ExclamationTriangleFilledIcon,
+  LoadingCircleIcon,
 } from "@compose/symbols";
 import React, { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/motion";
@@ -153,9 +153,9 @@ function formatToastProgress(progress: NonNullable<ToastProgressData["progress"]
 const TOAST_ICONS = {
   error: CircleXFilledIcon,
   info: CircleInfoFilledIcon,
-  loading: LoadingCircleFilledIcon,
+  loading: LoadingCircleIcon,
   success: CheckCircle2FilledIcon,
-  warning: ExclamationCircleFilledIcon,
+  warning: ExclamationTriangleFilledIcon,
 } as const;
 
 function ToastProgressIcon({

@@ -1,5 +1,14 @@
 {
   "icon": "square-placeholder",
-  "category": "Interface General",
-  "tags": ["empty", "frame", "container", "blank", "box"]
+  "category": "Decide",
+  "tags": [
+    "empty",
+    "frame",
+    "container",
+    "blank",
+    "box",
+    "block",
+    "quad",
+    "shape"
+  ]
 }

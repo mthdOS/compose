@@ -1,5 +1,11 @@
 {
   "icon": "broken-chain-link-1",
-  "category": "Interface General",
-  "tags": ["unlink", "disconnect", "detach", "url", "break"]
+  "category": "Act",
+  "tags": [
+    "unlink",
+    "disconnect",
+    "detach",
+    "url",
+    "break"
+  ]
 }

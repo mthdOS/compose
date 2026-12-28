@@ -1,5 +1,16 @@
 {
   "icon": "shield-user",
-  "category": "Security",
-  "tags": ["account", "privacy", "protect", "profile", "permission"]
+  "category": "Protect",
+  "tags": [
+    "account",
+    "privacy",
+    "protect",
+    "profile",
+    "permission",
+    "people",
+    "person",
+    "member",
+    "passkeys",
+    "access"
+  ]
 }

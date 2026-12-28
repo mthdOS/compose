@@ -1,5 +1,18 @@
 {
   "icon": "live-full",
-  "category": "Devices & Signals",
-  "tags": ["signal", "podcast"]
+  "category": "Operate",
+  "tags": [
+    "signal",
+    "podcast",
+    "poor-reception",
+    "low-bars",
+    "unstable",
+    "streaming",
+    "broadcast",
+    "connectivity",
+    "disconnected",
+    "offline",
+    "reception",
+    "network-loss"
+  ]
 }

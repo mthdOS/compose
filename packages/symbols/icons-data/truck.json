@@ -1,6 +1,6 @@
 {
   "icon": "truck",
-  "category": "Shopping & Payment",
+  "category": "Ship",
   "tags": [
     "delivery",
     "shipping",
@@ -8,6 +8,12 @@
     "transport",
     "cargo",
     "logistics",
-    "lorry"
+    "lorry",
+    "quick-commerce",
+    "express",
+    "quick",
+    "courier",
+    "rapid",
+    "truck"
   ]
 }

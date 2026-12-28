@@ -2,9 +2,7 @@
  * Score every Lucide → Blode pair in mapping.ts by how similar the two
  * icons actually look, and rewrite `hasMatch` from the result.
  *
- * Matching names is not evidence: the generator's fuzzy pass produced
- * `Rat → ReceiptionBellIcon`, and a name check cannot tell that apart from
- * `ArrowRight → ArrowRightIcon`. Both icon sets are 24x24 stroke art, so
+ * A shared name is not proof of a shared drawing. Both icon sets are 24x24 stroke art, so
  * rasterising the pair and comparing ink is a direct test of the only thing
  * that matters — does the user get the icon they asked for.
  *
@@ -39,20 +37,12 @@ const SIZE = 48;
 const BLUR = 1.6;
 
 /**
- * Blode is its own icon set, not a Lucide tracing, so a correct pair is usually
- * the same *idea* drawn differently: `Accessibility -> WheelchairIcon` scores
- * 0.69 and is right, while `BusFront -> ReceiptionBellIcon` scores 0.63 and is
- * nonsense. Exact-name pairs have a median of only ~0.69, so no single cutoff
- * separates "drawn differently" from "wrong icon".
- *
- * So each signal is used where it is actually strong:
- *  - A name a human curated (or an identical slug) is good positive evidence.
- *    Rendering only overrides it when the drawings are wildly unrelated.
- *  - A fuzzy guess is no evidence at all, so it needs the drawings to genuinely
- *    match before the package will export it.
+ * This is its own icon set, not a Lucide tracing, so a correct pair is usually
+ * the same idea drawn differently and scores well below 1. A CURATED pair was
+ * chosen by eye and always exports. A pair found by name alone exports unless
+ * the two drawings are wildly unrelated.
  */
 const VETO_SCORE = 0.45;
-const RESCUE_SCORE = 0.82;
 
 /** A row of mapping.ts, as this script needs to read and rewrite it. */
 interface Mapping {
@@ -105,11 +95,22 @@ async function loadMappings(): Promise<Mapping[]> {
   });
 }
 
-function pascalToKebab(name: string): string {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase();
+/** Component name (without `Icon`) → SVG path. Read from the files rather than
+ *  derived from the name, because `Columns2` does not say it is `columns-2`. */
+function svgsByName(dir: string): Map<string, string> {
+  return new Map(
+    fs
+      .readdirSync(dir)
+      .filter((file) => file.endsWith(".svg"))
+      .map((file) => [
+        path
+          .basename(file, ".svg")
+          .split("-")
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join(""),
+        path.join(dir, file),
+      ]),
+  );
 }
 
 /** Alias → canonical, so an alias resolves to the SVG file Lucide ships. */
@@ -189,17 +190,11 @@ function percentile(sorted: number[], p: number): number {
   return sorted[index];
 }
 
-/** Print a handful of pairs, best (or worst) first. Entries without a render
- *  never reach here — they keep the name verdict, so they never move. */
-function report(entries: Scored[], worstFirst: boolean): void {
-  const rendered = entries.filter(
-    (entry): entry is Scored & { score: number } => entry.score !== null,
-  );
-  for (const entry of rendered
-    .toSorted((a, b) => (worstFirst ? a.score - b.score : b.score - a.score))
-    .slice(0, 6)) {
+/** Print the vetoed pairs, least alike first. */
+function report(entries: Scored[]): void {
+  for (const entry of entries.toSorted((a, b) => (a.score ?? 0) - (b.score ?? 0))) {
     console.log(
-      `      ${entry.lucideName} → ${entry.blodeName} (${entry.score.toFixed(2)}${worstFirst ? `, ${entry.match}` : ""})`,
+      `      ${entry.lucideName} → ${entry.blodeName} (${entry.score?.toFixed(2)}, ${entry.match})`,
     );
   }
 }
@@ -209,18 +204,20 @@ async function main(): Promise<void> {
   const mappings = await loadMappings();
   const aliasToCanonical = loadAliasMap();
 
+  const blodeSvgs = svgsByName(blodeSvgDir);
+  const lucideSvgs = svgsByName(lucideSvgDir);
+
   const scored: Scored[] = [];
   let missing = 0;
 
   for (const entry of mappings) {
-    const blodeSlug = pascalToKebab(entry.blodeName.replace(/Icon$/, ""));
-    const blodePath = path.join(blodeSvgDir, `${blodeSlug}.svg`);
+    const blodePath = blodeSvgs.get(entry.blodeName.replace(/Icon$/, ""));
 
     // Aliases have no SVG of their own; Lucide ships the canonical drawing.
     const canonical = aliasToCanonical[entry.lucideName] ?? entry.lucideName;
-    const lucidePath = path.join(lucideSvgDir, `${pascalToKebab(canonical)}.svg`);
+    const lucidePath = lucideSvgs.get(canonical);
 
-    if (!(fs.existsSync(blodePath) && fs.existsSync(lucidePath))) {
+    if (!(blodePath && lucidePath)) {
       missing++;
       scored.push({ ...entry, score: null });
       continue;
@@ -242,9 +239,7 @@ async function main(): Promise<void> {
   console.log(
     `Exact-name pairs: p5=${percentile(exactScores, 5).toFixed(3)} p25=${percentile(exactScores, 25).toFixed(3)} median=${percentile(exactScores, 50).toFixed(3)}`,
   );
-  console.log(
-    `Veto below ${VETO_SCORE} (named pairs), rescue at/above ${RESCUE_SCORE} (fuzzy guesses)\n`,
-  );
+  console.log(`Veto below ${VETO_SCORE}\n`);
 
   const finalEntries: Scored[] = scored.map((entry) => {
     // No render means no evidence either way, so keep the name verdict.
@@ -253,7 +248,7 @@ async function main(): Promise<void> {
     }
     return {
       ...entry,
-      hasMatch: entry.hasMatch ? entry.score >= VETO_SCORE : entry.score >= RESCUE_SCORE,
+      hasMatch: entry.match.endsWith("curated") || entry.score >= VETO_SCORE,
     };
   });
 
@@ -262,13 +257,10 @@ async function main(): Promise<void> {
     `\n${exported.length} of ${finalEntries.length} pairs export after visual verification`,
   );
 
-  const promoted = finalEntries.filter((entry, i) => entry.hasMatch && !scored[i].hasMatch);
   const demoted = finalEntries.filter((entry, i) => !entry.hasMatch && scored[i].hasMatch);
 
-  console.log(`  +${promoted.length} rescued (fuzzy guess, but the drawings really match)`);
-  report(promoted, false);
   console.log(`  -${demoted.length} vetoed (name said yes, the drawings are unrelated)`);
-  report(demoted, true);
+  report(demoted);
 
   if (!apply) {
     console.log("\nDry run. Pass --apply to rewrite mapping.ts.");
@@ -293,9 +285,8 @@ async function main(): Promise<void> {
   category: string;
   /** Whether the pair is exported. Set by the visual check, not the name. */
   hasMatch: boolean;
-  isChanged?: boolean;
   lucideName: string;
-  /** How the pair was proposed: exact | curated | existing | reordered | fuzzy | alias:<kind>. */
+  /** How the pair was proposed: exact | curated | reordered | alias:<kind>. */
   match: string;
   /** Cosine similarity of the two rendered icons, 0-1. null when either SVG is missing. */
   visualScore: number | null;
@@ -304,8 +295,7 @@ async function main(): Promise<void> {
 // Generated by scripts/lucide/generate.mts, then verified by
 // scripts/lucide/verify.mts — do not edit by hand.
 // ${exported.length} of ${finalEntries.length} pairs export: both icons were rendered and
-// compared, and a named pair is vetoed below ${VETO_SCORE} and a fuzzy
-// guess is only exported at/above ${RESCUE_SCORE}.
+// compared, and a pair found by name alone needs ${VETO_SCORE} to export.
 `;
 
   fs.writeFileSync(
@@ -313,8 +303,6 @@ async function main(): Promise<void> {
     `${header}export const mappings: IconMapping[] = [
 ${body}
 ];
-
-export const categories = [...new Set(mappings.map((m) => m.category))];
 `,
   );
   console.log(`\nRewrote ${path.basename(mappingPath)}`);

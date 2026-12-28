@@ -1,5 +1,9 @@
 {
   "icon": "fashion",
-  "category": "Things",
-  "tags": ["wear", "clothes", "t-shirt"]
+  "category": "Categories",
+  "tags": [
+    "wear",
+    "clothes",
+    "t-shirt"
+  ]
 }

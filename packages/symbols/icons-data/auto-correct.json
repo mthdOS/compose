@@ -1,5 +1,8 @@
 {
   "icon": "auto-correct",
-  "category": "Typography",
-  "tags": ["autocheck", "text-correction"]
+  "category": "Write",
+  "tags": [
+    "autocheck",
+    "text-correction"
+  ]
 }

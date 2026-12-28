@@ -1,5 +1,13 @@
 {
   "icon": "key-2",
-  "category": "Security",
-  "tags": ["password", "unlock", "access", "login", "credential", "secret"]
+  "category": "Protect",
+  "tags": [
+    "password",
+    "unlock",
+    "access",
+    "login",
+    "credential",
+    "secret",
+    "api-key"
+  ]
 }

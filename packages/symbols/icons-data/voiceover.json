@@ -1,12 +1,13 @@
 {
   "icon": "voiceover",
-  "category": "Accessibility",
+  "category": "People",
   "tags": [
     "sound",
     "accessibility",
     "screen-reader",
     "narration",
     "speech",
-    "aria"
+    "aria",
+    "eye"
   ]
 }

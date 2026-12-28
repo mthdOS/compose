@@ -1,5 +1,16 @@
 {
   "icon": "arrow-rotate-right-left",
-  "category": "Arrows",
-  "tags": ["repeat", "refresh"]
+  "category": "Act",
+  "tags": [
+    "repeat",
+    "refresh",
+    "repost",
+    "loop",
+    "sync",
+    "share",
+    "cycle",
+    "front-back",
+    "change-cam",
+    "lens"
+  ]
 }

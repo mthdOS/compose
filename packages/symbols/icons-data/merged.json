@@ -1,5 +1,17 @@
 {
   "icon": "merged",
-  "category": "Code",
-  "tags": ["git", "combine", "pull-request", "branch", "integrate", "commit"]
+  "category": "Build",
+  "tags": [
+    "git",
+    "combine",
+    "pull-request",
+    "branch",
+    "integrate",
+    "commit",
+    "join",
+    "converge",
+    "lane",
+    "direction",
+    "traffic"
+  ]
 }

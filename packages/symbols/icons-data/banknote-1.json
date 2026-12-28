@@ -1,5 +1,12 @@
 {
   "icon": "banknote-1",
-  "category": "Shopping & Payment",
-  "tags": ["money", "bill"]
+  "category": "Trade",
+  "tags": [
+    "money",
+    "bill",
+    "payment",
+    "banknote",
+    "currency",
+    "wallet"
+  ]
 }

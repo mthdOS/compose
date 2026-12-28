@@ -1,5 +1,14 @@
 {
   "icon": "note-text",
-  "category": "Folders & Files",
-  "tags": ["memo", "writing", "document", "content", "paragraph"]
+  "category": "Know",
+  "tags": [
+    "memo",
+    "writing",
+    "document",
+    "content",
+    "paragraph",
+    "sticky",
+    "reminder",
+    "journal"
+  ]
 }

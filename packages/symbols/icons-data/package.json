@@ -1,12 +1,18 @@
 {
   "icon": "package",
-  "category": "Shopping & Payment",
+  "category": "Build",
   "tags": [
     "delivery",
     "parcel",
     "box",
     "shipping",
     "courier",
-    "mail"
+    "mail",
+    "inbox",
+    "archive",
+    "tray",
+    "shelf",
+    "cube",
+    "model"
   ]
 }

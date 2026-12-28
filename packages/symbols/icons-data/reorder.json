@@ -1,5 +1,12 @@
 {
   "icon": "reorder",
-  "category": "Filter & Settings",
-  "tags": ["rearrange", "sort", "drag", "move", "organize", "shuffle"]
+  "category": "Arrange",
+  "tags": [
+    "rearrange",
+    "sort",
+    "drag",
+    "move",
+    "organize",
+    "shuffle"
+  ]
 }

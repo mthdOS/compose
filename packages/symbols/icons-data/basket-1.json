@@ -1,5 +1,12 @@
 {
   "icon": "basket-1",
-  "category": "Shopping & Payment",
-  "tags": ["cart", "shopping"]
+  "category": "Trade",
+  "tags": [
+    "cart",
+    "shopping",
+    "shopping-bag",
+    "checkout",
+    "store",
+    "buy"
+  ]
 }

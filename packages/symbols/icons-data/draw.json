@@ -1,5 +1,15 @@
 {
   "icon": "draw",
-  "category": "Edit",
-  "tags": ["sketch", "scratch"]
+  "category": "Design",
+  "tags": [
+    "sketch",
+    "scratch",
+    "forms",
+    "artboard",
+    "brainstorm",
+    "canvas",
+    "presentation",
+    "easel",
+    "planning"
+  ]
 }

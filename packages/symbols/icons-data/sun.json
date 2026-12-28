@@ -1,1 +1,14 @@
-{ "icon": "sun", "category": "Weather", "tags": ["light-mode", "day", "today"] }
+{
+  "icon": "sun",
+  "category": "Design",
+  "tags": [
+    "light-mode",
+    "day",
+    "today",
+    "sun",
+    "light",
+    "exposure",
+    "display",
+    "adjust"
+  ]
+}

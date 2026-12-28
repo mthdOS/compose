@@ -1,5 +1,11 @@
 {
   "icon": "keyboard-up",
-  "category": "Devices & Signals",
-  "tags": ["typing", "show", "expand", "input", "keys"]
+  "category": "Input",
+  "tags": [
+    "typing",
+    "show",
+    "expand",
+    "input",
+    "keys"
+  ]
 }

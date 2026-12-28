@@ -1,5 +1,14 @@
 {
   "icon": "power-plant",
-  "category": "Nature & Energy",
-  "tags": ["coal", "gas", "factory"]
+  "category": "Ship",
+  "tags": [
+    "coal",
+    "gas",
+    "factory",
+    "industry",
+    "manufacturing",
+    "plant",
+    "production",
+    "warehouse"
+  ]
 }

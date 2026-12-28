@@ -1,5 +1,17 @@
 {
   "icon": "emoji-sad",
-  "category": "Things",
-  "tags": ["unhappy", "frown", "upset", "down", "mood", "face"]
+  "category": "Decide",
+  "tags": [
+    "unhappy",
+    "frown",
+    "upset",
+    "down",
+    "mood",
+    "face",
+    "mad",
+    "rage",
+    "furious",
+    "crying",
+    "weeping"
+  ]
 }

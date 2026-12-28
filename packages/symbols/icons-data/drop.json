@@ -1,5 +1,9 @@
 {
   "icon": "drop",
   "category": "Weather",
-  "tags": ["water", "precipitation", "liquid"]
+  "tags": [
+    "water",
+    "precipitation",
+    "liquid"
+  ]
 }

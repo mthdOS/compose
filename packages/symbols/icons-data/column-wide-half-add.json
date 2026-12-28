@@ -1,5 +1,11 @@
 {
   "icon": "column-wide-half-add",
-  "category": "Layout",
-  "tags": ["insert", "split", "layout", "grid", "new"]
+  "category": "Arrange",
+  "tags": [
+    "insert",
+    "split",
+    "layout",
+    "grid",
+    "new"
+  ]
 }

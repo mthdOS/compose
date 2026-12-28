@@ -1,5 +1,12 @@
 {
   "icon": "file-chart",
-  "category": "Folders & Files",
-  "tags": ["document", "report", "analytics", "graph", "data", "statistics"]
+  "category": "Know",
+  "tags": [
+    "document",
+    "report",
+    "analytics",
+    "graph",
+    "data",
+    "statistics"
+  ]
 }

@@ -1,5 +1,20 @@
 {
   "icon": "brush",
-  "category": "Edit",
-  "tags": ["color", "paint", "draw", "art", "stroke"]
+  "category": "Act",
+  "tags": [
+    "color",
+    "paint",
+    "draw",
+    "art",
+    "stroke",
+    "design",
+    "appearance",
+    "recreate",
+    "redo",
+    "paint-roller",
+    "fill",
+    "decorate",
+    "brush",
+    "wall"
+  ]
 }

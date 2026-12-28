@@ -1,1 +1,10 @@
-{ "icon": "hammer", "category": "Code", "tags": ["craft", "build"] }
+{
+  "icon": "hammer",
+  "category": "Act",
+  "tags": [
+    "craft",
+    "build",
+    "crafting",
+    "building"
+  ]
+}

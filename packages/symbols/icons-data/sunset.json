@@ -1,5 +1,11 @@
 {
   "icon": "sunset",
   "category": "Weather",
-  "tags": ["dusk", "evening", "sundown", "twilight", "horizon"]
+  "tags": [
+    "dusk",
+    "evening",
+    "sundown",
+    "twilight",
+    "horizon"
+  ]
 }

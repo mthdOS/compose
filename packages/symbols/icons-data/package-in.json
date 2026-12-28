@@ -1,5 +1,12 @@
 {
   "icon": "package-in",
-  "category": "Shopping & Payment",
-  "tags": ["delivery", "parcel", "box", "incoming", "receive", "arrival"]
+  "category": "Build",
+  "tags": [
+    "delivery",
+    "parcel",
+    "box",
+    "incoming",
+    "receive",
+    "arrival"
+  ]
 }

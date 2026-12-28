@@ -1,5 +1,13 @@
 {
   "icon": "prompt-text-to-image",
-  "category": "AI & Magic",
-  "tags": ["ai", "generate", "picture", "render", "create"]
+  "category": "Think",
+  "tags": [
+    "ai",
+    "generate",
+    "picture",
+    "render",
+    "create",
+    "ai-art",
+    "prompt"
+  ]
 }

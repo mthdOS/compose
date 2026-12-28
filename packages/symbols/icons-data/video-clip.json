@@ -1,5 +1,22 @@
 {
   "icon": "video-clip",
-  "category": "Photography & Video",
-  "tags": ["film", "movie"]
+  "category": "Media",
+  "tags": [
+    "film",
+    "movie",
+    "edit-video",
+    "editing",
+    "clip",
+    "footage",
+    "scrubber",
+    "sequence",
+    "track",
+    "reel",
+    "media",
+    "video-playlist",
+    "playlist",
+    "movies",
+    "clips",
+    "library"
+  ]
 }

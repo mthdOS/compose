@@ -1,5 +1,8 @@
 {
   "icon": "boat",
-  "category": "Vehicles",
-  "tags": ["ship", "sailing"]
+  "category": "Place",
+  "tags": [
+    "ship",
+    "sailing"
+  ]
 }

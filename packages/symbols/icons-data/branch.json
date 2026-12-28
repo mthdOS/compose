@@ -1,5 +1,13 @@
 {
   "icon": "branch",
-  "category": "Code",
-  "tags": ["git", "fork", "version-control", "merge", "tree"]
+  "category": "Build",
+  "tags": [
+    "git",
+    "fork",
+    "version-control",
+    "merge",
+    "tree",
+    "repository",
+    "split"
+  ]
 }

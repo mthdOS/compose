@@ -1,5 +1,14 @@
 {
   "icon": "page-link",
-  "category": "Folders & Files",
-  "tags": ["document", "hyperlink", "url", "file", "connect"]
+  "category": "Know",
+  "tags": [
+    "document",
+    "hyperlink",
+    "url",
+    "file",
+    "connect",
+    "attach",
+    "reference",
+    "shortcut"
+  ]
 }

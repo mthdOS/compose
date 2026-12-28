@@ -1,5 +1,20 @@
 {
   "icon": "bike",
-  "category": "Things",
-  "tags": ["bicycle", "cycling", "ride", "commute", "transport"]
+  "category": "Place",
+  "tags": [
+    "bicycle",
+    "cycling",
+    "ride",
+    "commute",
+    "transport",
+    "offroad",
+    "trail",
+    "sport",
+    "courier",
+    "scooter",
+    "food",
+    "shipping",
+    "moped",
+    "rider"
+  ]
 }

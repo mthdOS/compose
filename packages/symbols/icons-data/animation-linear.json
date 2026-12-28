@@ -1,5 +1,11 @@
 {
   "icon": "animation-linear",
-  "category": "Code",
-  "tags": ["motion", "constant", "timing", "steady", "transition"]
+  "category": "Design",
+  "tags": [
+    "motion",
+    "constant",
+    "timing",
+    "steady",
+    "transition"
+  ]
 }

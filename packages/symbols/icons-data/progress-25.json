@@ -1,5 +1,11 @@
 {
   "icon": "progress-25",
-  "category": "Interface General",
-  "tags": ["ideas", "open", "status", "task"]
+  "category": "Status",
+  "tags": [
+    "ideas",
+    "open",
+    "status",
+    "task",
+    "progress-dynamic"
+  ]
 }

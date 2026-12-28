@@ -1,5 +1,12 @@
 {
   "icon": "cloud-check",
-  "category": "Clouds",
-  "tags": ["save", "saved", "synced", "backup", "uploaded", "done"]
+  "category": "Operate",
+  "tags": [
+    "save",
+    "saved",
+    "synced",
+    "backup",
+    "uploaded",
+    "done"
+  ]
 }

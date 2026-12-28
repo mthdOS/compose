@@ -1,5 +1,11 @@
 {
   "icon": "chevron-double-up",
-  "category": "Arrows",
-  "tags": ["collapse", "top", "fast", "scroll", "caret"]
+  "category": "Navigate",
+  "tags": [
+    "collapse",
+    "top",
+    "fast",
+    "scroll",
+    "caret"
+  ]
 }

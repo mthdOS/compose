@@ -1,5 +1,11 @@
 {
   "icon": "window-square-locked",
-  "category": "Interface General",
-  "tags": ["browser", "secure", "private", "padlock", "restricted"]
+  "category": "Build",
+  "tags": [
+    "browser",
+    "secure",
+    "private",
+    "padlock",
+    "restricted"
+  ]
 }

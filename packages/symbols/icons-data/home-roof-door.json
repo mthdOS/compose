@@ -1,5 +1,16 @@
 {
   "icon": "home-roof-door",
-  "category": "Building",
-  "tags": ["house", "entrance", "main", "property", "dashboard"]
+  "category": "Navigate",
+  "tags": [
+    "house",
+    "entrance",
+    "main",
+    "property",
+    "dashboard",
+    "start",
+    "landing",
+    "outline",
+    "welcome",
+    "shelter"
+  ]
 }

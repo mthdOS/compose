@@ -1,5 +1,11 @@
 {
   "icon": "rewind",
-  "category": "Sound & Music",
-  "tags": ["back", "reverse", "seek", "replay", "scrub"]
+  "category": "Media",
+  "tags": [
+    "back",
+    "reverse",
+    "seek",
+    "replay",
+    "scrub"
+  ]
 }

@@ -1,5 +1,10 @@
 {
   "icon": "bubble-sparkle",
-  "category": "Communication",
-  "tags": ["comment", "feedback"]
+  "category": "Think",
+  "tags": [
+    "comment",
+    "feedback",
+    "message",
+    "chat"
+  ]
 }

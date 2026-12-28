@@ -1,5 +1,14 @@
 {
   "icon": "timeslot",
-  "category": "Time & Date",
-  "tags": ["time", "clock"]
+  "category": "Ship",
+  "tags": [
+    "time",
+    "clock",
+    "speed",
+    "fast",
+    "hurry",
+    "rush",
+    "deadline",
+    "fleeting"
+  ]
 }

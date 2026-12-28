@@ -1,5 +1,13 @@
 {
   "icon": "column-wide-half",
-  "category": "Layout",
-  "tags": ["split", "layout", "grid", "section", "divide"]
+  "category": "Arrange",
+  "tags": [
+    "split",
+    "layout",
+    "grid",
+    "section",
+    "divide",
+    "columns",
+    "panel"
+  ]
 }

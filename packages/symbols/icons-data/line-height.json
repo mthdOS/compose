@@ -1,5 +1,14 @@
 {
   "icon": "line-height",
-  "category": "Typography",
-  "tags": ["spacing", "eleborate"]
+  "category": "Write",
+  "tags": [
+    "spacing",
+    "eleborate",
+    "seperator",
+    "separator",
+    "gap",
+    "divider",
+    "padding",
+    "whitespace"
+  ]
 }

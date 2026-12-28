@@ -1,5 +1,17 @@
 {
   "icon": "dashboard-middle",
-  "category": "Things",
-  "tags": ["speedometer", "gauge", "medium", "meter", "performance", "average"]
+  "category": "Ship",
+  "tags": [
+    "speedometer",
+    "gauge",
+    "medium",
+    "meter",
+    "performance",
+    "average",
+    "tachometer",
+    "speed",
+    "scale",
+    "limit",
+    "level"
+  ]
 }

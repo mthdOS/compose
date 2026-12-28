@@ -1,5 +1,8 @@
 {
   "icon": "maintenance",
-  "category": "Filter & Settings",
-  "tags": ["settings", "service"]
+  "category": "Act",
+  "tags": [
+    "settings",
+    "service"
+  ]
 }

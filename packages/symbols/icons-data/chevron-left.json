@@ -1,5 +1,13 @@
 {
   "icon": "chevron-left",
-  "category": "Arrows",
-  "tags": ["back", "previous", "return", "caret", "navigate"]
+  "category": "Navigate",
+  "tags": [
+    "back",
+    "previous",
+    "return",
+    "caret",
+    "navigate",
+    "chev left",
+    "last"
+  ]
 }

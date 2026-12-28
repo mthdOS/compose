@@ -1,5 +1,13 @@
 {
   "icon": "pull-request",
-  "category": "Code",
-  "tags": ["merge", "git", "branch", "review", "contribute"]
+  "category": "Build",
+  "tags": [
+    "merge",
+    "git",
+    "branch",
+    "review",
+    "contribute",
+    "version-control",
+    "pr"
+  ]
 }

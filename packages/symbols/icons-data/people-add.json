@@ -1,5 +1,15 @@
 {
   "icon": "people-add",
   "category": "People",
-  "tags": ["user-add", "invite", "new-member", "join", "follow", "register"]
+  "tags": [
+    "user-add",
+    "invite",
+    "new-member",
+    "join",
+    "follow",
+    "register",
+    "people",
+    "person",
+    "member"
+  ]
 }

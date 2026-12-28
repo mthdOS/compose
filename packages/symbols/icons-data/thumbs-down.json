@@ -1,5 +1,15 @@
 {
   "icon": "thumbs-down",
-  "category": "Hands",
-  "tags": ["thumb", "hand", "no", "contra"]
+  "category": "Decide",
+  "tags": [
+    "thumb",
+    "hand",
+    "no",
+    "contra",
+    "dislike",
+    "downvote",
+    "reject",
+    "bad",
+    "disapprove"
+  ]
 }

@@ -1,5 +1,22 @@
 {
   "icon": "layout-grid-3",
-  "category": "Layout",
-  "tags": ["columns", "tiles", "gallery", "arrange", "dashboard", "masonry"]
+  "category": "Arrange",
+  "tags": [
+    "columns",
+    "tiles",
+    "gallery",
+    "arrange",
+    "dashboard",
+    "masonry",
+    "grid",
+    "window",
+    "structure",
+    "guides",
+    "alignment",
+    "rule-of-thirds",
+    "hash",
+    "layout",
+    "list",
+    "search"
+  ]
 }

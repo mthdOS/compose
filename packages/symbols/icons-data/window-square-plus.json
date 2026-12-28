@@ -1,5 +1,11 @@
 {
   "icon": "window-square-plus",
-  "category": "Interface General",
-  "tags": ["browser", "new", "add", "tab", "open"]
+  "category": "Build",
+  "tags": [
+    "browser",
+    "new",
+    "add",
+    "tab",
+    "open"
+  ]
 }

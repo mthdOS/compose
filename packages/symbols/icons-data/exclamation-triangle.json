@@ -1,5 +1,11 @@
 {
   "icon": "exclamation-triangle",
-  "category": "Interface General",
-  "tags": ["error", "warning", "alert"]
+  "category": "Status",
+  "tags": [
+    "error",
+    "warning",
+    "alert",
+    "attention",
+    "coution"
+  ]
 }

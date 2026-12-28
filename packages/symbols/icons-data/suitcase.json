@@ -1,1 +1,8 @@
-{ "icon": "suitcase", "category": "Things", "tags": ["luggage", "case"] }
+{
+  "icon": "suitcase",
+  "category": "Place",
+  "tags": [
+    "luggage",
+    "case"
+  ]
+}

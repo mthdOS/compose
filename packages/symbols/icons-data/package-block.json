@@ -1,5 +1,12 @@
 {
   "icon": "package-block",
-  "category": "Shopping & Payment",
-  "tags": ["delivery", "parcel", "box", "blocked", "shipping", "ban"]
+  "category": "Build",
+  "tags": [
+    "delivery",
+    "parcel",
+    "box",
+    "blocked",
+    "shipping",
+    "ban"
+  ]
 }

@@ -1,5 +1,9 @@
 {
   "icon": "code-large",
-  "category": "Code",
-  "tags": ["syntax", "brackets"]
+  "category": "Build",
+  "tags": [
+    "syntax",
+    "brackets",
+    "dev"
+  ]
 }

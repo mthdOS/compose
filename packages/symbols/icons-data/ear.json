@@ -1,1 +1,8 @@
-{ "icon": "ear", "category": "Accessibility", "tags": ["hearing", "loud"] }
+{
+  "icon": "ear",
+  "category": "People",
+  "tags": [
+    "hearing",
+    "loud"
+  ]
+}

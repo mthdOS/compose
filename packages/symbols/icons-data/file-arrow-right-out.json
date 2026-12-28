@@ -1,5 +1,15 @@
 {
   "icon": "file-arrow-right-out",
-  "category": "Folders & Files",
-  "tags": ["document-arrow-right-out", "outgoing"]
+  "category": "Know",
+  "tags": [
+    "document-arrow-right-out",
+    "outgoing",
+    "move",
+    "export",
+    "transfer",
+    "forward",
+    "document",
+    "send",
+    "document-arrow-left-out"
+  ]
 }

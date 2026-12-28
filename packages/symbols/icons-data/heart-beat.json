@@ -1,5 +1,12 @@
 {
   "icon": "heart-beat",
-  "category": "Interface General",
-  "tags": ["heart rate", "pulse"]
+  "category": "Operate",
+  "tags": [
+    "heart rate",
+    "pulse",
+    "activity",
+    "notification",
+    "heartbeat",
+    "beat"
+  ]
 }

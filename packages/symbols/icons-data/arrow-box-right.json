@@ -1,5 +1,14 @@
 {
   "icon": "arrow-box-right",
-  "category": "Interface General",
-  "tags": ["login", "enter", "door"]
+  "category": "Navigate",
+  "tags": [
+    "login",
+    "enter",
+    "door",
+    "sign-in",
+    "authenticate",
+    "access",
+    "account",
+    "session"
+  ]
 }

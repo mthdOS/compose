@@ -1,5 +1,16 @@
 {
   "icon": "plus-medium",
-  "category": "Interface General",
-  "tags": ["add medium", "add-medium", "create", "new", "increase", "insert"]
+  "category": "Decide",
+  "tags": [
+    "add medium",
+    "add-medium",
+    "create",
+    "new",
+    "increase",
+    "insert",
+    "add large",
+    "add-large",
+    "add small",
+    "add-small"
+  ]
 }

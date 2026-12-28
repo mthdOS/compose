@@ -1,5 +1,12 @@
 {
   "icon": "invite",
-  "category": "Communication",
-  "tags": ["briefing", "mail", "request", "welcome", "join", "summon"]
+  "category": "Talk",
+  "tags": [
+    "briefing",
+    "mail",
+    "request",
+    "welcome",
+    "join",
+    "summon"
+  ]
 }

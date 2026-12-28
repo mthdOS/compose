@@ -1,5 +1,11 @@
 {
   "icon": "siren",
-  "category": "Security",
-  "tags": ["alarm", "emergency", "alert", "warning", "police"]
+  "category": "Status",
+  "tags": [
+    "alarm",
+    "emergency",
+    "alert",
+    "warning",
+    "police"
+  ]
 }

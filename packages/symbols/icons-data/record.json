@@ -1,5 +1,20 @@
 {
   "icon": "record",
-  "category": "Sound & Music",
-  "tags": ["capture", "rec", "circle", "dot", "film", "start"]
+  "category": "Media",
+  "tags": [
+    "capture",
+    "rec",
+    "circle",
+    "dot",
+    "film",
+    "start",
+    "voicemail",
+    "band",
+    "tape",
+    "audio",
+    "microphone",
+    "dictation",
+    "memo",
+    "speak"
+  ]
 }

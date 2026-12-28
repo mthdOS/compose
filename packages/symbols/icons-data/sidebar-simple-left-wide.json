@@ -1,5 +1,17 @@
 {
   "icon": "sidebar-simple-left-wide",
-  "category": "Layout",
-  "tags": ["panel", "navigation", "menu", "drawer", "layout"]
+  "category": "Arrange",
+  "tags": [
+    "panel",
+    "navigation",
+    "menu",
+    "drawer",
+    "layout",
+    "list",
+    "window",
+    "floating-window",
+    "overlay",
+    "detached",
+    "grid"
+  ]
 }

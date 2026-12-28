@@ -1,5 +1,14 @@
 {
   "icon": "airplay",
-  "category": "Devices & Signals",
-  "tags": ["cast", "stream", "mirror", "wireless", "screen"]
+  "category": "Media",
+  "tags": [
+    "cast",
+    "stream",
+    "mirror",
+    "wireless",
+    "screen",
+    "video-stream",
+    "audio-stream",
+    "speaker"
+  ]
 }

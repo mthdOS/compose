@@ -1,5 +1,11 @@
 {
   "icon": "library",
-  "category": "Folders & Files",
-  "tags": ["books", "collection", "archive", "catalog", "shelf"]
+  "category": "Know",
+  "tags": [
+    "books",
+    "collection",
+    "archive",
+    "catalog",
+    "shelf"
+  ]
 }

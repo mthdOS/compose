@@ -1,5 +1,13 @@
 {
   "icon": "shuffle",
-  "category": "Sound & Music",
-  "tags": ["random", "mix", "randomize", "swap", "reorder"]
+  "category": "Media",
+  "tags": [
+    "random",
+    "mix",
+    "randomize",
+    "swap",
+    "reorder",
+    "productivity",
+    "smart"
+  ]
 }

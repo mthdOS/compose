@@ -1,5 +1,11 @@
 {
   "icon": "gamecontroller",
-  "category": "Gaming",
-  "tags": ["joystick", "play"]
+  "category": "Devices",
+  "tags": [
+    "joystick",
+    "play",
+    "gaming",
+    "gamepad",
+    "control"
+  ]
 }

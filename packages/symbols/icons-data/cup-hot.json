@@ -1,1 +1,13 @@
-{ "icon": "cup-hot", "category": "Food", "tags": ["coffee", "tea", "milk"] }
+{
+  "icon": "cup-hot",
+  "category": "Categories",
+  "tags": [
+    "coffee",
+    "tea",
+    "milk",
+    "coffee-mug",
+    "dup",
+    "cafe",
+    "vibe"
+  ]
+}

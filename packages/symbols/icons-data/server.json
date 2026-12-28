@@ -1,1 +1,10 @@
-{ "icon": "server", "category": "Folders & Files", "tags": ["data", "storage"] }
+{
+  "icon": "server",
+  "category": "Operate",
+  "tags": [
+    "data",
+    "storage",
+    "coins",
+    "money"
+  ]
+}

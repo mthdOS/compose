@@ -1,5 +1,12 @@
 {
   "icon": "file-download",
-  "category": "Folders & Files",
-  "tags": ["document", "save", "export", "fetch", "get", "retrieve"]
+  "category": "Know",
+  "tags": [
+    "document",
+    "save",
+    "export",
+    "fetch",
+    "get",
+    "retrieve"
+  ]
 }

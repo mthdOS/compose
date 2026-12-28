@@ -1,9 +1,11 @@
 // Validates icons-data/*.json against the metadata schema. Dependency-free.
 // Checks each file's shape, that `icon` matches the filename, that the category
-// is empty (brand/custom icons) or one of the known categories, and that tags
+// is one of the known categories, and that tags
 // are unique non-empty strings. Also checks that metadata and outline SVGs cover
-// each other exactly, and that _concepts.json gives every concept exactly one
-// answer that resolves to a real icon. Exits non-zero on any error.
+// each other exactly, that _concepts.json gives every concept exactly one
+// answer that resolves to a real icon, that every icon answers exactly one need
+// in _needs.json, that _successors.json points only at real icons, and that
+// every icon has its own codepoint. Exits non-zero on any error.
 //
 // Usage: node scripts/data/validate.mts
 
@@ -109,6 +111,107 @@ function checkConcepts(slugs: Set<string>, errors: string[]): number {
   return Object.keys(concepts).length;
 }
 
+function readRecord(name: string): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), "utf-8"));
+  if (!isRecord(parsed)) {
+    throw new Error(`${name}: must be a JSON object.`);
+  }
+  return parsed;
+}
+
+/** An icon is in the set because someone needs it, so each one has to appear
+ *  under exactly one need, and its category has to be that need's category. */
+function checkNeeds(categoryBySlug: Map<string, unknown>, errors: string[]): number {
+  const { needs, products } = readRecord("_needs.json");
+  if (!(Array.isArray(needs) && isRecord(products))) {
+    errors.push('_needs.json: "needs" must be an array and "products" an object.');
+    return 0;
+  }
+  const answered = new Map<string, string>();
+  for (const entry of needs as unknown[]) {
+    if (!(
+      isRecord(entry) &&
+      typeof entry.need === "string" &&
+      Array.isArray(entry.products) &&
+      Array.isArray(entry.icons)
+    )) {
+      errors.push(`_needs.json: malformed need ${JSON.stringify(entry).slice(0, 80)}.`);
+      continue;
+    }
+    const { category, need } = entry;
+    if (!entry.products.length || entry.products.some((id) => !(String(id) in products))) {
+      errors.push(`_needs.json: "${need}" must name the products that have it.`);
+    }
+    for (const icon of entry.icons as unknown[]) {
+      const slug = String(icon);
+      if (!categoryBySlug.has(slug)) {
+        errors.push(`_needs.json: "${need}" lists "${slug}", which is not an icon.`);
+      } else if (categoryBySlug.get(slug) !== category) {
+        errors.push(`${slug}.json: category must be "${String(category)}", as in _needs.json.`);
+      }
+      if (answered.has(slug)) {
+        errors.push(`_needs.json: "${slug}" answers both "${answered.get(slug)}" and "${need}".`);
+      }
+      answered.set(slug, need);
+    }
+  }
+  for (const slug of categoryBySlug.keys()) {
+    if (!answered.has(slug)) {
+      errors.push(`${slug}: answers no need in _needs.json, so it does not belong in the set.`);
+    }
+  }
+  return needs.length;
+}
+
+/** A successor stands in for a name this set does not carry. */
+function checkSuccessors(slugs: Set<string>, errors: string[]): void {
+  const { successors } = readRecord("_successors.json");
+  if (!isRecord(successors)) {
+    errors.push('_successors.json: "successors" must be an object.');
+    return;
+  }
+  for (const [name, target] of Object.entries(successors)) {
+    if (slugs.has(name)) {
+      errors.push(`_successors.json: "${name}" is an icon, so it needs no successor.`);
+    }
+    if (typeof target !== "string" || !slugs.has(target)) {
+      errors.push(
+        `_successors.json: "${name}" points at "${String(target)}", which is not an icon.`,
+      );
+    }
+  }
+}
+
+/** Entries for icons that have left the set are kept on purpose, so only a
+ *  missing or shared codepoint is an error. */
+function checkCodepoints(slugs: Set<string>, errors: string[]): void {
+  const { filledOffset, first, icons } = readRecord("_codepoints.json");
+  if (!isRecord(icons)) {
+    errors.push('_codepoints.json: "icons" must be an object.');
+    return;
+  }
+  const start = Number.parseInt(String(first), 16);
+  const end = start + Number.parseInt(String(filledOffset), 16);
+  const owners = new Map<number, string>();
+  for (const [slug, hex] of Object.entries(icons)) {
+    const codepoint = Number.parseInt(String(hex), 16);
+    if (!(codepoint >= start && codepoint < end)) {
+      errors.push(`_codepoints.json: "${slug}" is outside the line icons' range.`);
+    }
+    if (owners.has(codepoint)) {
+      errors.push(
+        `_codepoints.json: "${slug}" and "${owners.get(codepoint)}" share ${String(hex)}.`,
+      );
+    }
+    owners.set(codepoint, slug);
+  }
+  for (const slug of slugs) {
+    if (!(slug in icons)) {
+      errors.push(`${slug}: has no codepoint. Run \`bun run codepoints\`.`);
+    }
+  }
+}
+
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a flat sequence of independent per-file checks
 function main(): void {
   const categories = loadCategories();
@@ -116,6 +219,7 @@ function main(): void {
   const files = fs.readdirSync(DATA_DIR).filter((f) => f.endsWith(".json") && !f.startsWith("_"));
 
   const errors: string[] = [];
+  const categoryBySlug = new Map<string, unknown>();
   for (const file of files) {
     const slug = path.basename(file, ".json");
     const where = `${file}`;
@@ -134,6 +238,7 @@ function main(): void {
       continue;
     }
 
+    categoryBySlug.set(slug, data.category);
     if (data.icon !== slug) {
       errors.push(`${where}: "icon" is "${data.icon}", expected "${slug}".`);
     }
@@ -142,7 +247,7 @@ function main(): void {
     }
     if (typeof data.category !== "string") {
       errors.push(`${where}: "category" must be a string.`);
-    } else if (data.category !== "" && !categories.has(data.category)) {
+    } else if (!categories.has(data.category)) {
       errors.push(
         `${where}: unknown category "${data.category}" (add it to _categories.json if intended).`,
       );
@@ -165,6 +270,9 @@ function main(): void {
   const slugs = new Set(files.map((f) => path.basename(f, ".json")));
   checkCoverage(slugs, errors);
   const conceptCount = checkConcepts(slugs, errors);
+  const needCount = checkNeeds(categoryBySlug, errors);
+  checkSuccessors(slugs, errors);
+  checkCodepoints(slugs, errors);
 
   if (errors.length) {
     console.error(`\nicons-data validation FAILED — ${errors.length} error(s):`);
@@ -174,7 +282,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    `icons-data OK — ${files.length} files, ${categories.size} categories, ${conceptCount} concepts.`,
+    `icons-data OK — ${files.length} files, ${categories.size} categories, ${needCount} needs, ${conceptCount} concepts.`,
   );
 }
 

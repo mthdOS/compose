@@ -1,5 +1,9 @@
 {
   "icon": "leaderboard",
-  "category": "Statistics & Charts",
-  "tags": ["winner", "stats", "graph"]
+  "category": "Operate",
+  "tags": [
+    "winner",
+    "stats",
+    "graph"
+  ]
 }

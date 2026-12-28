@@ -1,5 +1,8 @@
 {
   "icon": "moneybag",
-  "category": "Shopping & Payment",
-  "tags": ["purse", "savings"]
+  "category": "Trade",
+  "tags": [
+    "purse",
+    "savings"
+  ]
 }

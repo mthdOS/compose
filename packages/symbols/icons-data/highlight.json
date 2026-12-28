@@ -1,1 +1,15 @@
-{ "icon": "highlight", "category": "Edit", "tags": ["mark", "freehand"] }
+{
+  "icon": "highlight",
+  "category": "Write",
+  "tags": [
+    "mark",
+    "marker",
+    "highlight",
+    "pen",
+    "draw",
+    "annotate",
+    "felt-tip",
+    "emphasize",
+    "note"
+  ]
+}

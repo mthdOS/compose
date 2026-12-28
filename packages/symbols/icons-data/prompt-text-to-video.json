@@ -1,5 +1,11 @@
 {
   "icon": "prompt-text-to-video",
-  "category": "AI & Magic",
-  "tags": ["ai", "generate", "clip", "render", "create"]
+  "category": "Think",
+  "tags": [
+    "ai",
+    "generate",
+    "clip",
+    "render",
+    "create"
+  ]
 }

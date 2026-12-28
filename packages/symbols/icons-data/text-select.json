@@ -1,5 +1,12 @@
 {
   "icon": "text-select",
-  "category": "Typography",
-  "tags": ["lollipops", "highlight", "cursor", "choose", "mark", "caret"]
+  "category": "Write",
+  "tags": [
+    "lollipops",
+    "highlight",
+    "cursor",
+    "choose",
+    "mark",
+    "caret"
+  ]
 }

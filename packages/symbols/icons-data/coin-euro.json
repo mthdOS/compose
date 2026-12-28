@@ -1,5 +1,16 @@
 {
   "icon": "coin-euro",
-  "category": "Shopping & Payment",
-  "tags": ["currency", "money"]
+  "category": "Trade",
+  "tags": [
+    "currency",
+    "money",
+    "coin",
+    "EURO",
+    "eur",
+    "cash",
+    "price",
+    "payment",
+    "finance",
+    "europe"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "layout-align-bottom",
-  "category": "Layout",
-  "tags": ["arrange", "position", "grid", "structure", "frame"]
+  "category": "Arrange",
+  "tags": [
+    "arrange",
+    "position",
+    "grid",
+    "structure",
+    "frame"
+  ]
 }

@@ -1,5 +1,12 @@
 {
   "icon": "support",
-  "category": "Things",
-  "tags": ["help", "assistance", "lifebuoy", "service", "aid", "rescue"]
+  "category": "Talk",
+  "tags": [
+    "help",
+    "assistance",
+    "lifebuoy",
+    "service",
+    "aid",
+    "rescue"
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "icon": "connectors-2",
-  "category": "Devices & Signals",
-  "tags": ["connection", "apps"]
+  "category": "Build",
+  "tags": [
+    "connection",
+    "apps"
+  ]
 }

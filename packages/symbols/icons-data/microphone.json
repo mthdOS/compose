@@ -1,5 +1,11 @@
 {
   "icon": "microphone",
-  "category": "Sound & Music",
-  "tags": ["mic", "sound", "podcast"]
+  "category": "Media",
+  "tags": [
+    "mic",
+    "sound",
+    "podcast",
+    "singing",
+    "karaoke"
+  ]
 }

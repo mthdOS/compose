@@ -1,5 +1,17 @@
 {
   "icon": "medal",
-  "category": "Things",
-  "tags": ["trophy", "badge", "winner", "win"]
+  "category": "Categories",
+  "tags": [
+    "trophy",
+    "badge",
+    "winner",
+    "win",
+    "first-place",
+    "second-place",
+    "runner-up",
+    "third-place",
+    "award",
+    "prize",
+    "ranking"
+  ]
 }

@@ -31,6 +31,10 @@
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
     },
+    "./codepoints": {
+      "types": "./dist/codepoints.d.ts",
+      "import": "./dist/codepoints.js"
+    },
     "./dynamic": {
       "types": "./dist/dynamic.d.ts",
       "import": "./dist/dynamic.js"
@@ -46,6 +50,7 @@
     "validate": "node scripts/icons/validate.mts && node scripts/data/validate.mts",
     "audit": "node scripts/icons/audit.mts",
     "audit:update": "node scripts/icons/audit.mts --update",
+    "codepoints": "node scripts/data/codepoints.mts",
     "enrich": "node scripts/data/enrich.mts",
     "generate:lucide-mapping": "node scripts/lucide/generate.mts",
     "verify:lucide-mapping": "node scripts/lucide/verify.mts"
@@ -56,7 +61,6 @@
     "@svgr/plugin-svgo": "^8.1.0",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
-    "fuse.js": "^7.5.0",
     "lucide-static": "^1.61.0",
     "react": "19.2.3",
     "sharp": "^0.35.5",

@@ -1,5 +1,16 @@
 {
   "icon": "calendar-days",
-  "category": "Time & Date",
-  "tags": ["month-view", "grid", "schedule", "planner", "agenda"]
+  "category": "Time",
+  "tags": [
+    "month-view",
+    "grid",
+    "schedule",
+    "planner",
+    "agenda",
+    "date-search",
+    "find-event",
+    "lookup",
+    "filter",
+    "query"
+  ]
 }

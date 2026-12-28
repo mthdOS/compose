@@ -1,0 +1,15 @@
+{
+  "icon": "calendar-today",
+  "category": "Time",
+  "tags": [
+    "current-day",
+    "now",
+    "date",
+    "schedule",
+    "present",
+    "next-day",
+    "upcoming",
+    "forward",
+    "soon"
+  ]
+}

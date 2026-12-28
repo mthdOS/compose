@@ -1,1 +1,14 @@
-{ "icon": "construction-helmet", "category": "Things", "tags": ["work", "wip"] }
+{
+  "icon": "construction-helmet",
+  "category": "Ship",
+  "tags": [
+    "work",
+    "wip",
+    "fan",
+    "hat",
+    "baseball",
+    "headwear",
+    "brim",
+    "sports"
+  ]
+}

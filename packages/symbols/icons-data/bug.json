@@ -1,5 +1,18 @@
 {
   "icon": "bug",
-  "category": "Code",
-  "tags": ["issue", "error", "debug", "defect", "insect"]
+  "category": "Prove",
+  "tags": [
+    "issue",
+    "error",
+    "debug",
+    "defect",
+    "insect",
+    "breakpoint",
+    "inspect",
+    "troubleshoot",
+    "fix",
+    "devtools",
+    "bug",
+    "beetle"
+  ]
 }

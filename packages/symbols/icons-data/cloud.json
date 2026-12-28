@@ -1,5 +1,16 @@
 {
   "icon": "cloud",
-  "category": "Weather",
-  "tags": ["clouds", "forecast", "overcast", "sky", "climate", "weather"]
+  "category": "Operate",
+  "tags": [
+    "clouds",
+    "forecast",
+    "overcast",
+    "sky",
+    "climate",
+    "weather",
+    "storage",
+    "backup",
+    "server",
+    "gray"
+  ]
 }

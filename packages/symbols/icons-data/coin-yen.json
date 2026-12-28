@@ -1,5 +1,15 @@
 {
   "icon": "coin-yen",
-  "category": "Shopping & Payment",
-  "tags": ["currency", "money"]
+  "category": "Trade",
+  "tags": [
+    "currency",
+    "money",
+    "coin",
+    "jpy",
+    "japan",
+    "yuan",
+    "cash",
+    "price",
+    "finance"
+  ]
 }

@@ -1,5 +1,12 @@
 {
   "icon": "share-os",
-  "category": "Interface General",
-  "tags": ["send", "ios", "export", "distribute", "upload", "apple"]
+  "category": "Act",
+  "tags": [
+    "send",
+    "ios",
+    "export",
+    "distribute",
+    "upload",
+    "apple"
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "icon": "desk-lamp",
-  "category": "Things",
-  "tags": ["light", "study"]
+  "category": "Categories",
+  "tags": [
+    "light",
+    "study"
+  ]
 }

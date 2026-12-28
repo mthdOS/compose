@@ -1,5 +1,13 @@
 {
   "icon": "square-arrow-top-right-2",
-  "category": "Arrows",
-  "tags": ["open", "new", "link", "open link", "box", "arrow"]
+  "category": "Navigate",
+  "tags": [
+    "open",
+    "new",
+    "link",
+    "open link",
+    "box",
+    "arrow",
+    "undock"
+  ]
 }

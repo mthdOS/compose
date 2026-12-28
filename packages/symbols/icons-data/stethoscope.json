@@ -1,5 +1,9 @@
 {
   "icon": "stethoscope",
-  "category": "Health & Medical",
-  "tags": ["check", "diagnostics", "analyze"]
+  "category": "Prove",
+  "tags": [
+    "check",
+    "diagnostics",
+    "analyze"
+  ]
 }

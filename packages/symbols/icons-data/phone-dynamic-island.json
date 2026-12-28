@@ -1,5 +1,20 @@
 {
   "icon": "phone-dynamic-island",
-  "category": "Devices & Signals",
-  "tags": ["iphone", "smartphone", "mobile", "notch", "device"]
+  "category": "Devices",
+  "tags": [
+    "iphone",
+    "smartphone",
+    "mobile",
+    "notch",
+    "device",
+    "vibration",
+    "buzz",
+    "silent",
+    "feedback",
+    "ringtone",
+    "status-bar",
+    "android",
+    "camera-cutout",
+    "display"
+  ]
 }

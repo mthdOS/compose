@@ -1,1 +1,14 @@
-{ "icon": "opt", "category": "Keyboard", "tags": ["option", "key"] }
+{
+  "icon": "opt",
+  "category": "Input",
+  "tags": [
+    "option",
+    "key",
+    "alt",
+    "modifier",
+    "mac",
+    "keyboard",
+    "shortcut",
+    "option alt"
+  ]
+}

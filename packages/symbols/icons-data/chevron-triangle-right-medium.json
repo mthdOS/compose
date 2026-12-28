@@ -1,5 +1,12 @@
 {
   "icon": "chevron-triangle-right-medium",
-  "category": "Arrows",
-  "tags": ["dropdown", "caret"]
+  "category": "Navigate",
+  "tags": [
+    "dropdown",
+    "caret",
+    "next",
+    "forward",
+    "play",
+    "expand"
+  ]
 }

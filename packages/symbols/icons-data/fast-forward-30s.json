@@ -1,5 +1,11 @@
 {
   "icon": "fast-forward-30s",
-  "category": "Sound & Music",
-  "tags": ["skip", "seek", "jump", "advance", "ahead"]
+  "category": "Media",
+  "tags": [
+    "skip",
+    "seek",
+    "jump",
+    "advance",
+    "ahead"
+  ]
 }

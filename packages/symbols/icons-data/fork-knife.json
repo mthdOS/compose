@@ -1,5 +1,22 @@
 {
   "icon": "fork-knife",
-  "category": "Food",
-  "tags": ["cable", "restaurant", "cutlery"]
+  "category": "Categories",
+  "tags": [
+    "cable",
+    "restaurant",
+    "cutlery",
+    "stirring",
+    "pot",
+    "kitchen",
+    "recipe",
+    "food",
+    "chef",
+    "dining",
+    "eat",
+    "utensils",
+    "meal",
+    "stripper",
+    "cutter",
+    "tool"
+  ]
 }

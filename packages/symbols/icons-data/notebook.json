@@ -1,5 +1,19 @@
 {
   "icon": "notebook",
-  "category": "Folders & Files",
-  "tags": ["cover", "journal", "diary", "memo", "planner", "writing"]
+  "category": "Know",
+  "tags": [
+    "cover",
+    "journal",
+    "diary",
+    "memo",
+    "planner",
+    "writing",
+    "notes",
+    "scratchpad",
+    "jot",
+    "drawing",
+    "notebook",
+    "art",
+    "draft"
+  ]
 }

@@ -1,1 +1,8 @@
-{ "icon": "h2", "category": "Typography", "tags": ["heading", "headline"] }
+{
+  "icon": "h2",
+  "category": "Write",
+  "tags": [
+    "heading",
+    "headline"
+  ]
+}

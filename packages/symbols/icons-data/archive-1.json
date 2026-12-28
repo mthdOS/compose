@@ -1,5 +1,10 @@
 {
   "icon": "archive-1",
-  "category": "Interface General",
-  "tags": ["inbox", "file"]
+  "category": "Act",
+  "tags": [
+    "inbox",
+    "file",
+    "folder",
+    "box"
+  ]
 }

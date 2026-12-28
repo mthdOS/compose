@@ -1,5 +1,13 @@
 {
   "icon": "settings-toggle-1",
-  "category": "Filter & Settings",
-  "tags": ["switch", "on-off", "options", "control", "preferences", "flip"]
+  "category": "Find",
+  "tags": [
+    "switch",
+    "on-off",
+    "options",
+    "control",
+    "preferences",
+    "flip",
+    "settings"
+  ]
 }

@@ -1,5 +1,14 @@
 {
   "icon": "graduate-cap",
-  "category": "Things",
-  "tags": ["study", "education", "academic", "student"]
+  "category": "Categories",
+  "tags": [
+    "study",
+    "education",
+    "academic",
+    "student",
+    "book",
+    "reading",
+    "freetime",
+    "apple"
+  ]
 }

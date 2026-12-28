@@ -1,5 +1,18 @@
 {
   "icon": "volume-off",
-  "category": "Sound & Music",
-  "tags": ["sound-off", "mute", "silent", "audio", "speaker", "sound", "quiet"]
+  "category": "Media",
+  "tags": [
+    "sound-off",
+    "mute",
+    "silent",
+    "audio",
+    "speaker",
+    "sound",
+    "quiet",
+    "silence",
+    "no-sound",
+    "volume-off",
+    "muffle",
+    "speaker-off"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "text-indicator",
-  "category": "Typography",
-  "tags": ["cursor", "caret", "input", "pointer", "insert"]
+  "category": "Input",
+  "tags": [
+    "cursor",
+    "caret",
+    "input",
+    "pointer",
+    "insert"
+  ]
 }

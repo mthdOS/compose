@@ -1,5 +1,8 @@
 {
   "icon": "table",
-  "category": "Folders & Files",
-  "tags": ["spreedsheet", "chart"]
+  "category": "Arrange",
+  "tags": [
+    "spreedsheet",
+    "chart"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "airplane-down",
-  "category": "Things",
-  "tags": ["landing", "arrival", "descend", "flight", "travel"]
+  "category": "Place",
+  "tags": [
+    "landing",
+    "arrival",
+    "descend",
+    "flight",
+    "travel"
+  ]
 }

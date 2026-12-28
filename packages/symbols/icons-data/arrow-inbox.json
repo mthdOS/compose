@@ -1,5 +1,16 @@
 {
   "icon": "arrow-inbox",
-  "category": "Interface General",
-  "tags": ["download", "file", "down", "save"]
+  "category": "Act",
+  "tags": [
+    "download",
+    "file",
+    "down",
+    "save",
+    "out",
+    "away",
+    "export",
+    "eject",
+    "downward",
+    "release"
+  ]
 }

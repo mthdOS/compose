@@ -1,5 +1,11 @@
 {
   "icon": "arrow-redo-up",
-  "category": "Arrows",
-  "tags": ["forward", "reply", "next", "share", "curve"]
+  "category": "Act",
+  "tags": [
+    "forward",
+    "reply",
+    "next",
+    "share",
+    "curve"
+  ]
 }

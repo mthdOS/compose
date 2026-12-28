@@ -1,5 +1,8 @@
 {
   "icon": "agents",
-  "category": "Code",
-  "tags": ["connections", "flow"]
+  "category": "Think",
+  "tags": [
+    "connections",
+    "flow"
+  ]
 }

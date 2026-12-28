@@ -1,5 +1,11 @@
 {
   "icon": "television",
-  "category": "Devices & Signals",
-  "tags": ["tv", "monitor", "video", "screen", "display"]
+  "category": "Devices",
+  "tags": [
+    "tv",
+    "monitor",
+    "video",
+    "screen",
+    "display"
+  ]
 }

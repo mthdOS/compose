@@ -1,5 +1,11 @@
 {
   "icon": "chart-waterfall",
-  "category": "Statistics & Charts",
-  "tags": ["graph", "cascade", "finance", "cumulative", "data"]
+  "category": "Operate",
+  "tags": [
+    "graph",
+    "cascade",
+    "finance",
+    "cumulative",
+    "data"
+  ]
 }

@@ -1,5 +1,15 @@
 {
   "icon": "share",
-  "category": "Interface General",
-  "tags": ["send", "export", "social", "distribute", "forward", "link"]
+  "category": "Act",
+  "tags": [
+    "send",
+    "export",
+    "social",
+    "distribute",
+    "forward",
+    "link",
+    "network",
+    "nodes",
+    "connect"
+  ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "atom",
-  "category": "Nature & Energy",
-  "tags": ["science", "physics", "molecule", "nuclear", "react"]
+  "category": "Categories",
+  "tags": [
+    "science",
+    "physics",
+    "molecule",
+    "nuclear",
+    "react"
+  ]
 }

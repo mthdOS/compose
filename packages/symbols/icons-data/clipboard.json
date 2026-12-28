@@ -1,5 +1,8 @@
 {
   "icon": "clipboard",
-  "category": "Interface General",
-  "tags": ["copy", "list"]
+  "category": "Act",
+  "tags": [
+    "copy",
+    "list"
+  ]
 }

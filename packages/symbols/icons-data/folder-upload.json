@@ -1,5 +1,11 @@
 {
   "icon": "folder-upload",
-  "category": "Folders & Files",
-  "tags": ["send", "import", "backup", "push", "transfer"]
+  "category": "Know",
+  "tags": [
+    "send",
+    "import",
+    "backup",
+    "push",
+    "transfer"
+  ]
 }

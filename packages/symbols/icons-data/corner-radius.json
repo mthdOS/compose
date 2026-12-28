@@ -1,5 +1,14 @@
 {
   "icon": "corner-radius",
-  "category": "Edit",
-  "tags": ["border-radius", "rounded", "bevel", "curve", "edge"]
+  "category": "Design",
+  "tags": [
+    "border-radius",
+    "rounded",
+    "bevel",
+    "curve",
+    "edge",
+    "corner-radius",
+    "shape",
+    "smooth"
+  ]
 }

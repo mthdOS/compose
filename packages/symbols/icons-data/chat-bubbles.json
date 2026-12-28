@@ -1,5 +1,14 @@
 {
   "icon": "chat-bubbles",
-  "category": "Communication",
-  "tags": ["message", "speech", "comment", "conversation", "talk"]
+  "category": "Talk",
+  "tags": [
+    "message",
+    "speech",
+    "comment",
+    "conversation",
+    "talk",
+    "messages",
+    "chat",
+    "communicate"
+  ]
 }

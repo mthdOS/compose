@@ -1,5 +1,13 @@
 {
   "icon": "apps",
-  "category": "Things",
-  "tags": ["skills", "circles"]
+  "category": "Navigate",
+  "tags": [
+    "skills",
+    "circles",
+    "layout",
+    "grid",
+    "list",
+    "category",
+    "categories"
+  ]
 }

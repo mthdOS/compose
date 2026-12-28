@@ -1,5 +1,12 @@
 {
   "icon": "crown",
-  "category": "Things",
-  "tags": ["vip", "king", "premium", "royal", "winner", "pro"]
+  "category": "Categories",
+  "tags": [
+    "vip",
+    "king",
+    "premium",
+    "royal",
+    "winner",
+    "pro"
+  ]
 }

@@ -1,5 +1,17 @@
 {
   "icon": "agentic-coding",
-  "category": "Code",
-  "tags": ["ai-code", "vibe-code"]
+  "category": "Think",
+  "tags": [
+    "ai-code",
+    "vibe-code",
+    "ai",
+    "ide",
+    "syntax",
+    "vibe-coding",
+    "copilot",
+    "ai-coding",
+    "helper",
+    "autocomplete",
+    "pair-programming"
+  ]
 }

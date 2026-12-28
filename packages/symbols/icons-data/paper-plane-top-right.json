@@ -1,5 +1,14 @@
 {
   "icon": "paper-plane-top-right",
-  "category": "Communication",
-  "tags": ["send", "submit", "message", "deliver", "share"]
+  "category": "Act",
+  "tags": [
+    "send",
+    "submit",
+    "message",
+    "deliver",
+    "share",
+    "email",
+    "paper-plane",
+    "arrow"
+  ]
 }

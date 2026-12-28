@@ -1,5 +1,12 @@
 {
   "icon": "file-pdf",
-  "category": "Folders & Files",
-  "tags": ["document", "acrobat", "export", "print", "attachment", "ebook"]
+  "category": "Know",
+  "tags": [
+    "document",
+    "acrobat",
+    "export",
+    "print",
+    "attachment",
+    "ebook"
+  ]
 }

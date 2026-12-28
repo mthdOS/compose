@@ -1,5 +1,13 @@
 {
   "icon": "folders",
-  "category": "Folders & Files",
-  "tags": ["directories", "files", "archive", "organize", "storage"]
+  "category": "Know",
+  "tags": [
+    "directories",
+    "files",
+    "archive",
+    "organize",
+    "storage",
+    "collection",
+    "stuff"
+  ]
 }

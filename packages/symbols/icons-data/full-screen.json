@@ -1,5 +1,21 @@
 {
   "icon": "full-screen",
-  "category": "Photography & Video",
-  "tags": ["focus", "expand", "maximize", "enlarge", "fit", "fullscreen"]
+  "category": "Arrange",
+  "tags": [
+    "focus",
+    "expand",
+    "maximize",
+    "enlarge",
+    "fit",
+    "fullscreen",
+    "move",
+    "resize",
+    "window",
+    "camera",
+    "autofocus",
+    "target",
+    "sharpen",
+    "lens",
+    "viewfinder"
+  ]
 }

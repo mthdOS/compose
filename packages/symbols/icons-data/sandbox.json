@@ -1,12 +1,15 @@
 {
   "icon": "sandbox",
-  "category": "Code",
+  "category": "Build",
   "tags": [
     "playground",
     "testing",
     "environment",
     "isolated",
     "demo",
-    "experiment"
+    "experiment",
+    "forms",
+    "shapes",
+    "geo"
   ]
 }

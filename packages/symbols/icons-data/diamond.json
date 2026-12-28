@@ -1,1 +1,8 @@
-{ "icon": "diamond", "category": "Things", "tags": ["pro", "premium"] }
+{
+  "icon": "diamond",
+  "category": "Categories",
+  "tags": [
+    "pro",
+    "premium"
+  ]
+}

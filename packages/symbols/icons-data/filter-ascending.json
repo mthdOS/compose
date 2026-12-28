@@ -1,5 +1,13 @@
 {
   "icon": "filter-ascending",
-  "category": "Filter & Settings",
-  "tags": ["sort", "az"]
+  "category": "Find",
+  "tags": [
+    "sort",
+    "az",
+    "order",
+    "arrange",
+    "filter",
+    "low-to-high",
+    "up"
+  ]
 }

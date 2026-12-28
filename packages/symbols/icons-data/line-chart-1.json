@@ -1,5 +1,14 @@
 {
   "icon": "line-chart-1",
-  "category": "Statistics & Charts",
-  "tags": ["statistics", "graph"]
+  "category": "Operate",
+  "tags": [
+    "statistics",
+    "graph",
+    "shares",
+    "market",
+    "trading",
+    "investment",
+    "portfolio",
+    "equity"
+  ]
 }

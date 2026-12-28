@@ -1,6 +1,6 @@
 {
   "icon": "lock",
-  "category": "Security",
+  "category": "Protect",
   "tags": [
     "private",
     "secure",
@@ -8,6 +8,10 @@
     "password",
     "locked",
     "encrypt",
-    "privacy"
+    "privacy",
+    "unlock",
+    "access",
+    "secret",
+    "peek"
   ]
 }

@@ -1,5 +1,11 @@
 {
   "icon": "superscript",
-  "category": "Typography",
-  "tags": ["raised", "format", "exponent", "power", "above"]
+  "category": "Write",
+  "tags": [
+    "raised",
+    "format",
+    "exponent",
+    "power",
+    "above"
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "icon": "multi-media",
-  "category": "Photography & Video",
-  "tags": ["media", "image-video"]
+  "category": "Media",
+  "tags": [
+    "media",
+    "image-video"
+  ]
 }

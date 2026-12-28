@@ -1,5 +1,11 @@
 {
   "icon": "textarea-drag",
-  "category": "Interface General",
-  "tags": ["resize", "input", "field", "stretch", "handle"]
+  "category": "Arrange",
+  "tags": [
+    "resize",
+    "input",
+    "field",
+    "stretch",
+    "handle"
+  ]
 }

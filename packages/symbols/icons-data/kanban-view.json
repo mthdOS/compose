@@ -1,5 +1,12 @@
 {
   "icon": "kanban-view",
-  "category": "Layout",
-  "tags": ["columns", "board", "tasks", "trello", "workflow", "cards"]
+  "category": "Arrange",
+  "tags": [
+    "columns",
+    "board",
+    "tasks",
+    "trello",
+    "workflow",
+    "cards"
+  ]
 }

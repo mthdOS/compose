@@ -1,5 +1,14 @@
 {
   "icon": "screen-capture",
-  "category": "Photography & Video",
-  "tags": ["recording", "screenshot", "record", "grab", "display", "snapshot"]
+  "category": "Media",
+  "tags": [
+    "recording",
+    "screenshot",
+    "record",
+    "grab",
+    "display",
+    "snapshot",
+    "screen",
+    "photo"
+  ]
 }

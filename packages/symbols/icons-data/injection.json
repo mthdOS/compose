@@ -1,5 +1,11 @@
 {
   "icon": "injection",
-  "category": "Things",
-  "tags": ["syringe", "vaccine", "shot", "needle", "medicine"]
+  "category": "Categories",
+  "tags": [
+    "syringe",
+    "vaccine",
+    "shot",
+    "needle",
+    "medicine"
+  ]
 }

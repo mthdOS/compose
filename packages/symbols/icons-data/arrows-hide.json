@@ -1,5 +1,8 @@
 {
   "icon": "arrows-hide",
-  "category": "Arrows",
-  "tags": ["collapse", "minimize"]
+  "category": "Arrange",
+  "tags": [
+    "collapse",
+    "minimize"
+  ]
 }

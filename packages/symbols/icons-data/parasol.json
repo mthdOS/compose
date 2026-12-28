@@ -1,1 +1,8 @@
-{ "icon": "parasol", "category": "Things", "tags": ["umbrella", "vacation"] }
+{
+  "icon": "parasol",
+  "category": "Categories",
+  "tags": [
+    "umbrella",
+    "vacation"
+  ]
+}

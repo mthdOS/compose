@@ -1,5 +1,9 @@
 {
   "icon": "file-sparkle",
-  "category": "AI & Magic",
-  "tags": ["document", "locked", "password"]
+  "category": "Think",
+  "tags": [
+    "document",
+    "locked",
+    "password"
+  ]
 }

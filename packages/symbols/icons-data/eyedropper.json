@@ -1,5 +1,16 @@
 {
   "icon": "eyedropper",
-  "category": "Edit",
-  "tags": ["color-picker", "pipette", "suction-tube", "labor"]
+  "category": "Design",
+  "tags": [
+    "color-picker",
+    "pipette",
+    "suction-tube",
+    "labor",
+    "color",
+    "eyedropper",
+    "sample",
+    "swatch",
+    "hue",
+    "selector"
+  ]
 }

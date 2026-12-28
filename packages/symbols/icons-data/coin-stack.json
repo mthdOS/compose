@@ -1,5 +1,9 @@
 {
   "icon": "coin-stack",
-  "category": "Crypto",
-  "tags": ["tokens", "data", "money"]
+  "category": "Trade",
+  "tags": [
+    "tokens",
+    "data",
+    "money"
+  ]
 }

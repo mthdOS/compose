@@ -1,5 +1,14 @@
 {
   "icon": "arrow-out-of-box",
-  "category": "Interface General",
-  "tags": ["upload", "share"]
+  "category": "Act",
+  "tags": [
+    "upload",
+    "share",
+    "out",
+    "away",
+    "export",
+    "eject",
+    "upward",
+    "release"
+  ]
 }

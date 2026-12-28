@@ -1,5 +1,15 @@
 {
   "icon": "skip",
-  "category": "Sound & Music",
-  "tags": ["next", "forward", "advance", "jump", "fast"]
+  "category": "Media",
+  "tags": [
+    "next",
+    "forward",
+    "advance",
+    "jump",
+    "fast",
+    "continue",
+    "proceed",
+    "skip",
+    "ahead"
+  ]
 }

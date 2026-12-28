@@ -1,1 +1,8 @@
-{ "icon": "location", "category": "Location", "tags": ["explore", "compass"] }
+{
+  "icon": "location",
+  "category": "Place",
+  "tags": [
+    "explore",
+    "compass"
+  ]
+}

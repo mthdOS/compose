@@ -11,7 +11,7 @@ export default defineConfig({
     outExtensions: () => ({ js: ".js", dts: ".d.ts" }),
     dts: true,
     target: "es2018",
-    // 8,700 output files: print warnings only.
+    // 1,700 output files: print warnings only.
     logLevel: "warn",
   },
 });

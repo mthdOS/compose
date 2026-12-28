@@ -1,12 +1,13 @@
 {
   "icon": "move-folder",
-  "category": "Folders & Files",
+  "category": "Know",
   "tags": [
     "relocate",
     "transfer",
     "directory",
     "organize",
     "drag",
-    "reorganize"
+    "reorganize",
+    "into"
   ]
 }

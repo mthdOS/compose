@@ -1,5 +1,14 @@
 {
   "icon": "pin",
-  "category": "Interface General",
-  "tags": ["save", "attach", "mark", "tack", "bookmark"]
+  "category": "Act",
+  "tags": [
+    "save",
+    "attach",
+    "mark",
+    "tack",
+    "bookmark",
+    "favorite",
+    "pin",
+    "location"
+  ]
 }

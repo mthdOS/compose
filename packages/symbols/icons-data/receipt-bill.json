@@ -1,5 +1,14 @@
 {
   "icon": "receipt-bill",
-  "category": "Shopping & Payment",
-  "tags": ["purchase", "invoice"]
+  "category": "Prove",
+  "tags": [
+    "purchase",
+    "invoice",
+    "discount",
+    "vat",
+    "bill",
+    "percent",
+    "deduction",
+    "sale"
+  ]
 }

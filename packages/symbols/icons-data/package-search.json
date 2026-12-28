@@ -1,5 +1,12 @@
 {
   "icon": "package-search",
-  "category": "Shopping & Payment",
-  "tags": ["delivery", "parcel", "box", "track", "find", "locate"]
+  "category": "Build",
+  "tags": [
+    "delivery",
+    "parcel",
+    "box",
+    "track",
+    "find",
+    "locate"
+  ]
 }

@@ -1,5 +1,15 @@
 {
   "icon": "fork-code",
-  "category": "Code",
-  "tags": ["branch", "copy", "clone", "repository", "duplicate"]
+  "category": "Build",
+  "tags": [
+    "branch",
+    "copy",
+    "clone",
+    "repository",
+    "duplicate",
+    "version-control",
+    "caple",
+    "food",
+    "restaurant"
+  ]
 }

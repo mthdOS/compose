@@ -1,5 +1,17 @@
 {
   "icon": "ship",
-  "category": "Code",
-  "tags": ["changelog", "deploy", "release", "launch", "publish"]
+  "category": "Ship",
+  "tags": [
+    "changelog",
+    "deploy",
+    "release",
+    "launch",
+    "publish",
+    "webhooks",
+    "webhook",
+    "link",
+    "endpoint",
+    "hook",
+    "attach"
+  ]
 }

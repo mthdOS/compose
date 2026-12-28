@@ -1,5 +1,11 @@
 {
   "icon": "column-wide-half-remove",
-  "category": "Layout",
-  "tags": ["delete", "split", "layout", "grid", "reduce"]
+  "category": "Arrange",
+  "tags": [
+    "delete",
+    "split",
+    "layout",
+    "grid",
+    "reduce"
+  ]
 }

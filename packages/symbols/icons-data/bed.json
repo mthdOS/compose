@@ -1,5 +1,11 @@
 {
   "icon": "bed",
-  "category": "Furniture & Household",
-  "tags": ["sleep", "bedroom", "hotel", "rest", "furniture"]
+  "category": "Categories",
+  "tags": [
+    "sleep",
+    "bedroom",
+    "hotel",
+    "rest",
+    "furniture"
+  ]
 }

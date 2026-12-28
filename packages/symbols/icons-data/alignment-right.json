@@ -1,5 +1,11 @@
 {
   "icon": "alignment-right",
-  "category": "Typography",
-  "tags": ["text", "paragraph", "format", "ragged", "end"]
+  "category": "Write",
+  "tags": [
+    "text",
+    "paragraph",
+    "format",
+    "ragged",
+    "end"
+  ]
 }

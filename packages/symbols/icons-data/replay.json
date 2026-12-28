@@ -1,5 +1,15 @@
 {
   "icon": "replay",
-  "category": "Sound & Music",
-  "tags": ["play-again", "restart", "rewatch", "again", "loop", "redo"]
+  "category": "Media",
+  "tags": [
+    "play-again",
+    "restart",
+    "rewatch",
+    "again",
+    "loop",
+    "redo",
+    "replay",
+    "cycle",
+    "recurring"
+  ]
 }

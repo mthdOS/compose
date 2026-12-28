@@ -1,5 +1,8 @@
 {
   "icon": "package-out",
-  "category": "Shopping & Payment",
-  "tags": ["return", "delivery"]
+  "category": "Build",
+  "tags": [
+    "return",
+    "delivery"
+  ]
 }

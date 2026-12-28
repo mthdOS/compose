@@ -1,5 +1,13 @@
 {
   "icon": "hourglass",
-  "category": "Time & Date",
-  "tags": ["timer", "wait", "loading", "countdown", "sandglass"]
+  "category": "Status",
+  "tags": [
+    "timer",
+    "wait",
+    "loading",
+    "countdown",
+    "sandglass",
+    "time",
+    "duration"
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "icon": "shield-crossed",
-  "category": "Security",
-  "tags": ["security", "protection"]
+  "category": "Protect",
+  "tags": [
+    "security",
+    "protection"
+  ]
 }

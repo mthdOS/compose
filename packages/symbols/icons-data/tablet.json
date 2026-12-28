@@ -1,5 +1,8 @@
 {
   "icon": "tablet",
-  "category": "Devices & Signals",
-  "tags": ["ipad", "mobile"]
+  "category": "Devices",
+  "tags": [
+    "ipad",
+    "mobile"
+  ]
 }

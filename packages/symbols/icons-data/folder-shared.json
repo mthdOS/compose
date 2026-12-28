@@ -1,5 +1,11 @@
 {
   "icon": "folder-shared",
-  "category": "Folders & Files",
-  "tags": ["collaborate", "team", "public", "group", "access"]
+  "category": "Know",
+  "tags": [
+    "collaborate",
+    "team",
+    "public",
+    "group",
+    "access"
+  ]
 }

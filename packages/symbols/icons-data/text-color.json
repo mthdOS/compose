@@ -1,5 +1,11 @@
 {
   "icon": "text-color",
-  "category": "Typography",
-  "tags": ["font-color", "ink", "highlight", "typography", "fill"]
+  "category": "Write",
+  "tags": [
+    "font-color",
+    "ink",
+    "highlight",
+    "typography",
+    "fill"
+  ]
 }
