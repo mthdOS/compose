@@ -1,5 +1,5 @@
 ---
-import PlusIcon from "@compose/symbols/icons/plus-medium";
+import { PlusIcon } from "@compose/symbols/unicode";
 import Snippet from "./snippet.astro";
 import { demoSource } from "@/lib/demos";
 
@@ -29,7 +29,7 @@ const { source, room } = Astro.props;
     >
       <PlusIcon
         aria-hidden="true"
-        className="size-4 [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-overlay) ease-out-quint group-open/code:rotate-45"
+        className="size-4 [font-weight:var(--icon-weight)] transition-transform duration-(--duration-overlay) ease-out-quint group-open/code:rotate-45"
       />
       <span class="group-open/code:hidden">Show code</span>
       <span class="hidden group-open/code:inline">Hide code</span>

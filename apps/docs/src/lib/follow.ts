@@ -1,5 +1,5 @@
 import { pageOf, viewOf } from "./address";
-import { sectionsOf } from "./place";
+import { gliding, sectionsOf } from "./place";
 
 /** The part of this page that a link leads to: the element its hash names, or `main` without a hash. A link to another page has none. In the Markdown, it is the same section there. */
 export function targetOf(href: string): Element | null {
@@ -63,7 +63,7 @@ export function follow(
     link.addEventListener("click", choose, { signal });
   }
   const scroll = () => {
-    if (chosen) chosen.at ??= scrollY;
+    if (chosen && (chosen.at === undefined || gliding())) chosen.at = scrollY;
     if (chosen?.at !== scrollY) chosen = undefined;
     update();
   };

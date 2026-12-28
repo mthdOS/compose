@@ -1,6 +1,7 @@
 ---
 import { buttonVariants } from "@compose/ui/components/button";
 import { Drawing } from "@/components/drawing";
+import Install from "@/components/install.astro";
 import Sample from "@/components/sample.astro";
 import Section from "@/components/section.astro";
 import Shades from "@/components/shades.astro";
@@ -95,7 +96,7 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
   <Section id="install" tab="Installation" title={install.title}>
     <p class={text}>{install.lead}</p>
     <div class="mt-8 flex flex-col gap-3">
-      <Snippet code={install.command} lang="shell" />
+      <Install package={install.package} />
       <Snippet code={install.styles} lang="css" />
       <Snippet code={install.component} />
     </div>

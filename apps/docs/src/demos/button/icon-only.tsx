@@ -1,4 +1,4 @@
-import { PlusIcon } from "@compose/symbols";
+import { PlusIcon } from "@compose/symbols/unicode";
 import { Button } from "@compose/ui/components/button";
 
 const SIZES = ["icon-xs", "icon-sm", "icon", "icon-lg", "icon-xl"] as const;

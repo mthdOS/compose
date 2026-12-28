@@ -19,7 +19,7 @@ export const HOME = {
   install: {
     title: "One package, and two lines of CSS",
     lead: "@mthd/compose has the components, the styles and the typefaces. It needs React 19.2 and Tailwind 4. Import the styles after Tailwind.",
-    command: "npm install @mthd/compose",
+    package: "@mthd/compose",
     styles: `@import "tailwindcss";\n@import "@mthd/compose/styles.css";`,
     component: `import { Button } from "@mthd/compose";`,
   },

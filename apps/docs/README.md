@@ -29,7 +29,8 @@ src/
   styles/           globals.css, and prose.css for rendered MDX
 public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black.
                     share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches,
-                    and the type of the Markdown and text files
+                    and the type of the Markdown and text files. _redirects sends the address of a page that moved
+                    to its new one
 redirect/           The Cloudflare Worker that sends design.method.computer to the site
 stageshow/          The development-only stage and Agentation
 screenshot-*.png    The picture on the root README, in light and dark: 1600 by 900 at double density, with the home
@@ -85,10 +86,10 @@ A script in `main` has to handle being removed, because its page can go without 
   `demos/button/`, and its address is `/button`.
 - File names are one word where one word is clear, in kebab-case, with no prefixes. A folder adds the context.
 - In `components/`, an `.astro` file renders to static HTML and a `.tsx` file runs in the browser.
-- Code a reader can copy imports from `@mthd/compose`, the package on npm. A demo imports `@compose/ui` as the rest of
-  the site does, and `src/lib/demos.ts` changes the names in the source it shows.
-- General icons come from `@compose/symbols`. It isn't on npm, so the source of a demo shows `lucide-react`. Use a name
-  that both have, such as `TrashIcon`. The mark of a tool, language or framework comes from
+- Code a reader can copy imports from `@mthd/compose` and `@mthd/symbols`, the packages on npm. A demo imports
+  `@compose/ui` and `@compose/symbols/unicode` as the rest of the site does, and `src/lib/demos.ts` changes the names in
+  the source it shows.
+- General icons come from `@compose/symbols/unicode`. The mark of a tool, language or framework comes from
   [svgl](https://svgl.app) and lives in `icons/`, with its fill set to `currentColor` so it follows the theme.
 - Page file names are unique across groups, because the group is not part of the address.
 

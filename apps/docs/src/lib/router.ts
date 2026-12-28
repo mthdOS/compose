@@ -1,5 +1,6 @@
 import { swapFunctions } from "astro:transitions/client";
 import { type View, pageOf, viewOf } from "./address";
+import { startGliding } from "./glide";
 import { point, prepareLabels, track, untrack } from "./navigation";
 import { carry, measure } from "./place";
 
@@ -53,6 +54,10 @@ function show(view: View) {
   }
 }
 
+/** Astro links a page's large stylesheets and writes the small ones into its head. */
+const STYLES = "link[rel=stylesheet], style";
+const nameOf = (sheet: Element) => sheet.getAttribute("href") ?? sheet.textContent;
+
 /** Puts the content of the next page in this document. */
 function replace(next: Document) {
   swapFunctions.deselectScripts(next);
@@ -62,11 +67,9 @@ function replace(next: Document) {
     if (old && fresh) old.replaceWith(fresh);
   }
   // Styles only add up. The ones on this page may belong to the parts that stay.
-  for (const sheet of next.head.querySelectorAll<HTMLLinkElement>("link[rel=stylesheet]")) {
-    const href = sheet.getAttribute("href");
-    if (!document.head.querySelector(`link[rel=stylesheet][href="${href}"]`)) {
-      document.head.append(sheet);
-    }
+  const known = new Set([...document.head.querySelectorAll(STYLES)].map(nameOf));
+  for (const sheet of next.head.querySelectorAll(STYLES)) {
+    if (!known.has(nameOf(sheet))) document.head.append(sheet);
   }
   for (const selector of REGIONS) {
     const [old, fresh] = [document, next].map((page) => page.querySelector(selector));
@@ -172,5 +175,6 @@ export function start(): void {
   addEventListener("resize", () => (tops = {}));
 
   prepareLabels();
+  startGliding();
   track();
 }

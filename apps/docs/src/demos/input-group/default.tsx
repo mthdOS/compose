@@ -1,4 +1,4 @@
-import { SearchIcon } from "@compose/symbols";
+import { SearchIcon } from "@compose/symbols/unicode";
 import {
   InputGroup,
   InputGroupAddon,

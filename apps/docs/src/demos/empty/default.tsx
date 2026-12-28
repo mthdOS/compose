@@ -1,4 +1,4 @@
-import { FolderIcon } from "@compose/symbols";
+import { FolderIcon } from "@compose/symbols/unicode";
 import { Button } from "@compose/ui/components/button";
 import {
   Empty,

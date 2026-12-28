@@ -1,4 +1,4 @@
-import { ArchiveIcon, MailIcon, TrashIcon } from "@compose/symbols";
+import { ArchiveIcon, MailIcon, TrashIcon } from "@compose/symbols/unicode";
 import { Button } from "@compose/ui/components/button";
 import {
   Toolbar,

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, PlusIcon } from "@compose/symbols";
+import { ArrowRightIcon, PlusIcon } from "@compose/symbols/unicode";
 import { Button } from "@compose/ui/components/button";
 
 export default function ButtonWithIcon() {

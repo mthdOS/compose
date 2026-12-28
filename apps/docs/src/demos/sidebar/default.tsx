@@ -1,4 +1,4 @@
-import { InboxIcon, SettingsIcon, UserIcon } from "@compose/symbols";
+import { InboxIcon, SettingsIcon, UserIcon } from "@compose/symbols/unicode";
 import {
   Sidebar,
   SidebarContent,

@@ -1,0 +1,158 @@
+---
+import { Controls } from "./controls";
+import { FORMATS } from "@/lib/formats";
+import { COUNT, INDEX, SECTIONS } from "@/lib/symbols";
+
+/**
+ * Every symbol, drawn as text in the Compose Symbols font. Each has two buttons: the drawing copies the name, and
+ * the line below it copies the codepoint. The controls set `--symbol-size` and `--symbol-weight` here, change how the
+ * codepoints are written, and put what a search finds in the results, which take the place of the sections.
+ */
+---
+
+<div data-symbols class="symbols">
+  <div class="z-(--layer-raised) -mx-1 bg-background px-1 py-3 sm:sticky sm:top-(--bar-height) lg:top-0">
+    <Controls client:load count={COUNT} index={INDEX} />
+  </div>
+  <section data-results aria-label="Results" hidden>
+    <ul></ul>
+  </section>
+  <div data-all>
+  {
+    SECTIONS.map(({ title, symbols }) => (
+      <section aria-label={title} style={`--rows:${Math.ceil(symbols.length / 5)}`}>
+        <h3>{title}</h3>
+        <ul>
+          {symbols.map(({ name, character, hex }) => (
+            <li>
+              <button type="button" data-copy={name} aria-label={`Copy ${name}`}>
+                <span class="tile" aria-hidden="true">{character}</span>
+                <span class="name"><span data-copy-label={name}>{name}</span></span>
+              </button>
+              <button
+                type="button"
+                class="code"
+                data-hex={hex}
+                data-copy={FORMATS.Unicode(hex)}
+                aria-label={`Copy ${FORMATS.Unicode(hex)}, ${name}`}
+              >
+                <span data-copy-label={FORMATS.Unicode(hex)}>{FORMATS.Unicode(hex)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  </div>
+</div>
+
+<style>
+  .symbols {
+    --symbol-size: 24px;
+    --symbol-weight: 400;
+  }
+
+  section {
+    margin: 2.25rem -0.25rem 0;
+    /* A section skipped off screen also cuts off what is outside it, so this leaves room for a focus ring. */
+    padding: 0 0.25rem 0.25rem;
+  }
+
+  /* Sections off screen are skipped until they are scrolled near, because there are over 800 tiles. */
+  [data-all] > section {
+    content-visibility: auto;
+    /* A row with its gap, and what the heading has over a gap. */
+    contain-intrinsic-block-size: auto calc(var(--rows) * 9.3rem + 0.9rem);
+  }
+
+  /* On a phone some names take two lines. A smooth scroll past the sections needs their real heights to end in the right
+     place, and the browser remembers them. */
+  :global([data-gliding]) [data-all] > section {
+    content-visibility: visible;
+  }
+
+  h3 {
+    margin-block-end: 0.75rem;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+
+  @media (width >= 40rem) {
+    ul {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  li {
+    min-inline-size: 0;
+    margin: 0 !important;
+  }
+
+  button {
+    display: block;
+    inline-size: 100%;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .tile {
+    display: grid;
+    block-size: 5rem;
+    place-items: center;
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: "Compose Symbols";
+    /* The font draws a 24-unit grid 1.2em wide, so this makes the grid as large as the size says. */
+    font-size: calc(var(--symbol-size) / 1.2);
+    font-weight: var(--symbol-weight);
+    line-height: 1;
+    transition: border-color var(--duration-control) var(--ease-standard);
+  }
+
+  .name {
+    display: block;
+    margin-block-start: 0.5rem;
+    color: var(--foreground);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .code {
+    /* 24px tall, so it is easy to press. */
+    padding-block: 0.225rem;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    /* Any further out, the focus ring would cross the name above. */
+    outline-offset: 0;
+    transition: color var(--duration-control) var(--ease-standard);
+  }
+
+  [data-copy-label] {
+    display: inline-block;
+    vertical-align: top;
+    white-space: normal !important;
+  }
+
+  @media (hover: hover) {
+    button:hover .tile {
+      border-color: var(--shade-55);
+    }
+
+    .code:hover {
+      color: var(--foreground);
+    }
+  }
+</style>

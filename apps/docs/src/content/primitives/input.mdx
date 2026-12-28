@@ -4,6 +4,7 @@ description: A single line of text.
 ---
 
 import Default from "@/demos/input/default";
+import Focus from "@/demos/input/focus";
 import Sizes from "@/demos/input/sizes";
 import States from "@/demos/input/states";
 
@@ -33,3 +34,29 @@ Set `aria-invalid` yourself only outside a `Field`.
 <Demo source="input/states">
   <States client:visible />
 </Demo>
+
+## Focus
+
+Press Tab to move through these controls. Then click the input, and its ring is fainter and a little wider. On an
+invalid input, the ring takes the colour of the error.
+
+<Demo source="input/focus">
+  <Focus client:visible />
+</Demo>
+
+Call `trackPointerFocus` once when your app starts. Without it, an input you click has the full ring too.
+
+```ts
+import { trackPointerFocus } from "@mthd/compose/lib/focus";
+
+trackPointerFocus();
+```
+
+These tokens change the ring. The first two are for every control, and the others for a field you clicked.
+
+| Token                | Use                               |
+| -------------------- | --------------------------------- |
+| `--ring`             | The colour of the ring            |
+| `--focus-ring-width` | Its width, 2px                    |
+| `--focus-wash`       | The colour on a field you clicked |
+| `--focus-wash-width` | Its width, 3px                    |

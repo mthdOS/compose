@@ -1,11 +1,17 @@
 import { demoSource } from "./demos";
 import { HOME } from "./home";
 import { listPages, slugOf, type Page } from "./pages";
+import { SECTIONS } from "./symbols";
 import { SHADES, SHADOWS } from "./tokens";
 
 const fence = (lang: string, code: string): string => `\`\`\`${lang}\n${code}\n\`\`\``;
 const shades = SHADES.map(({ ink, token, role }) => `- ${ink}%: \`${token}\`. ${role}.`).join("\n");
 const shadows = SHADOWS.map(({ name, utility }) => `- ${name}: \`${utility}\``).join("\n");
+
+const symbols = SECTIONS.map(
+  ({ title, symbols }) =>
+    `### ${title}\n\n${symbols.map(({ name, hex }) => `- \`${name}\`: U+${hex}`).join("\n")}`,
+).join("\n\n");
 
 /** What each component in the MDX becomes. A component without a rule fails the build. */
 const RULES: [RegExp, string | ((...match: string[]) => string)][] = [
@@ -25,6 +31,8 @@ const RULES: [RegExp, string | ((...match: string[]) => string)][] = [
   ],
   [/<Shades \/>/g, shades],
   [/<Shadows \/>/g, shadows],
+  [/<Symbols \/>/g, symbols],
+  [/<Install package="([^"]+)" \/>/g, (_, name) => fence("bash", `npm install ${name}`)],
   [/<Brand(?: mark)? \/>/g, ""],
   [/^<\/?div>\n/gm, ""],
 ];
@@ -60,7 +68,7 @@ export async function homeMarkdown(): Promise<string> {
     shades,
     `## ${install.title}`,
     install.lead,
-    fence("bash", install.command),
+    fence("bash", `npm install ${install.package}`),
     fence("css", install.styles),
     fence("tsx", install.component),
   ].join("\n\n");

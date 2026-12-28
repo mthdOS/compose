@@ -1,4 +1,4 @@
-import { BookmarkIcon } from "@compose/symbols";
+import { BookmarkIcon } from "@compose/symbols/unicode";
 import { Toggle } from "@compose/ui/components/toggle";
 
 export default function ToggleDemo() {

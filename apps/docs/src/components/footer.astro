@@ -1,17 +1,21 @@
 ---
 import Method from "./method.astro";
 import Tab from "./tab.astro";
+import { StarFilledIcon } from "@compose/symbols/unicode";
+import GitHub from "@/icons/github.svg";
+import { github } from "@/lib/github";
 import type { Group } from "@/lib/pages";
 
 interface Props {
   groups: Group[];
-  version: string;
 }
 
 /** Long groups show their first few pages. The home page lists the rest. */
 const LIMIT = 6;
 
-const { groups, version } = Astro.props;
+const { groups } = Astro.props;
+const { href, release, stars, version } = github;
+const link = "py-1 transition-colors duration-(--duration-control) hover:text-foreground";
 ---
 
 <footer class="bg-(--shade-5)">
@@ -24,7 +28,34 @@ const { groups, version } = Astro.props;
     >
       <div>
         <p class="text-sm">The design system<br />of Method Computer</p>
-        <p class="mt-2 text-xs">v{version}</p>
+        {/* The links are 24px tall to press, and the row takes the space of its text. */}
+        <p class="mt-1 -mb-1 flex items-center gap-3 text-xs tabular-nums">
+          {
+            release ? (
+              <a class={link} href={release} aria-label={`Compose ${version}, latest release`}>
+                {version}
+              </a>
+            ) : (
+              version
+            )
+          }
+          <a
+            class={`${link} inline-flex items-center gap-1.5`}
+            href={href}
+            aria-label={stars ? `Compose on GitHub, ${stars} ${stars === "1" ? "star" : "stars"}` : "Compose on GitHub"}
+          >
+            <GitHub aria-hidden="true" class="size-3.5 shrink-0" />
+            GitHub
+            {
+              stars && (
+                <span class="inline-flex items-center gap-1">
+                  <StarFilledIcon className="size-3" />
+                  {stars}
+                </span>
+              )
+            }
+          </a>
+        </p>
       </div>
       <Method class="h-auto w-28 lg:w-full" />
     </div>

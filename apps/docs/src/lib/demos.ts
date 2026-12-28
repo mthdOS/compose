@@ -7,8 +7,7 @@ const sources = import.meta.glob<string>("../demos/*/*.tsx", {
 /** Each import a demo uses in this repository, and what a reader installs in its place. */
 const PUBLIC: [string, string][] = [
   ['"@compose/ui/components/', '"@mthd/compose/'],
-  // The icon library isn't on npm. It has Lucide's names too, so a demo that uses those works with either.
-  ['"@compose/symbols"', '"lucide-react"'],
+  ['"@compose/symbols/', '"@mthd/symbols/'],
 ];
 
 /** The source of `src/demos/<path>.tsx`, as the reader would paste it. */

@@ -1,0 +1,19 @@
+---
+import { Managers } from "./managers";
+import Snippet from "./snippet.astro";
+import { MANAGERS } from "@/lib/managers";
+
+/** The command that adds a package from npm, with a switch for the package manager. */
+interface Props {
+  package: string;
+}
+
+const { package: name } = Astro.props;
+---
+
+{/* The island has no box of its own, so this one takes the space above it. */}
+<div>
+  <Managers client:visible>
+    {MANAGERS.map((manager) => <Fragment slot={manager.name}><Snippet code={`${manager.add} ${name}`} lang="shell" /></Fragment>)}
+  </Managers>
+</div>

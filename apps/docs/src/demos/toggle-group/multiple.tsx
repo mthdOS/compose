@@ -1,4 +1,4 @@
-import { BoldIcon, ItalicIcon, UnderlineIcon } from "@compose/symbols";
+import { BoldIcon, ItalicIcon, UnderlineIcon } from "@compose/symbols/unicode";
 import { ToggleGroup, ToggleGroupItem } from "@compose/ui/components/toggle-group";
 
 export default function ToggleGroupDemo() {

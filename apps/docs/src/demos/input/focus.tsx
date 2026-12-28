@@ -3,7 +3,7 @@ import { Input } from "@compose/ui/components/input";
 import { Label } from "@compose/ui/components/label";
 import { Switch } from "@compose/ui/components/switch";
 
-export default function FocusDemo() {
+export default function InputFocus() {
   return (
     <div className="flex w-full max-w-72 flex-col items-start gap-4">
       <div className="flex w-full flex-col gap-2">

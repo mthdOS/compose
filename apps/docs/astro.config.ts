@@ -20,16 +20,23 @@ export default defineConfig({
     plugins: [tailwindcss()],
     resolve: { dedupe: ["react", "react-dom"] },
     optimizeDeps: {
+      // Vite can't tell that the linked icons were rebuilt, and would show the old ones from its cache.
+      force: true,
       // Every island is scanned at start-up. A dependency found later would reload the page mid-visit.
       entries: ["src/components/*.tsx", "src/demos/*/*.tsx", "stageshow/*.tsx"],
       include: [
         // Linked source of thousands of modules: bundled once, instead of one request per icon.
-        "@compose/symbols",
+        "@compose/symbols/unicode",
         "react",
         "react-dom",
         "react-dom/client",
         "react/jsx-dev-runtime",
         "agentation",
+        // What `astro:transitions/client` stands for.
+        "astro/virtual-modules/transitions-events.js",
+        "astro/virtual-modules/transitions-router.js",
+        "astro/virtual-modules/transitions-swap-functions.js",
+        "astro/virtual-modules/transitions-types.js",
       ],
     },
   },

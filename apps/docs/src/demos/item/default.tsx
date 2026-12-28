@@ -1,4 +1,4 @@
-import { FileTextIcon, TrashIcon } from "@compose/symbols";
+import { FileTextIcon, TrashIcon } from "@compose/symbols/unicode";
 import { Button } from "@compose/ui/components/button";
 import {
   Item,

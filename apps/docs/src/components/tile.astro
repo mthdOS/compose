@@ -1,5 +1,5 @@
 ---
-import ArrowRightIcon from "@compose/symbols/icons/arrow-right";
+import { ArrowRightIcon } from "@compose/symbols/unicode";
 
 /** A full-width link to another page. */
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { href, rel } = Astro.props;
-const icon = "size-4 shrink-0 [stroke-width:1.75]";
+const icon = "size-4 shrink-0";
 ---
 
 <a

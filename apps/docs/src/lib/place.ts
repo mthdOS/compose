@@ -5,6 +5,9 @@ export const sectionsOf = (view: View): Element[] => [
   ...document.querySelectorAll(`main [data-view=${view}] [data-section]`),
 ];
 
+/** Whether the page is on its way to a section that a link named. lib/glide.ts keeps the attribute. */
+export const gliding = (): boolean => "gliding" in document.documentElement.dataset;
+
 /** How far to scroll for the start, each section and the end of a view to reach the top of the screen. The view has to be on screen. */
 export function measure(view: View): number[] {
   const root = document.documentElement;

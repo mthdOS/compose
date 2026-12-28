@@ -1,0 +1,69 @@
+---
+title: Symbols
+description: Icons that are also characters. Select a symbol to copy its name, or its code to copy that.
+order: 6
+---
+
+import Install from "@/components/install.astro";
+import Symbols from "@/components/symbols.astro";
+
+## Library
+
+Each symbol answers one need, so no two mean the same. Search by name or by what it is for, such as “close”.
+
+<Symbols />
+
+## In React
+
+Install `@mthd/symbols`, then add its styles to your global stylesheet. If you use `@mthd/compose`, skip the styles: it
+has the font already.
+
+<Install package="@mthd/symbols" />
+
+```css
+@import "@mthd/symbols/styles.css";
+```
+
+A component has the symbol’s name in capitals with `Icon` after it, so `magnifying-glass` is `MagnifyingGlassIcon`. Most
+[Lucide](https://lucide.dev) names work too.
+
+```tsx
+import { SearchIcon } from "@mthd/symbols/unicode";
+
+<SearchIcon size={24} weight={400} />;
+```
+
+A symbol takes the colour and the weight of the text around it. `size` sets its width and height in pixels, and
+`weight` runs from 100 to 950.
+
+## In text
+
+In Compose Sans, Serif or Mono, a symbol’s character needs nothing else. It sits in a line of text as a wide capital
+does.
+
+```tsx
+import { codepoints } from "@mthd/symbols/codepoints";
+
+<p>
+  <span aria-hidden="true">{String.fromCodePoint(codepoints["checkmark"])}</span> Saved
+</p>;
+```
+
+In CSS, write the code with a backslash:
+
+```css
+.saved::before {
+  content: "\F5099" / "";
+  font-family: "Compose Symbols";
+}
+```
+
+## In design tools
+
+Install `ComposeSymbols[wght].ttf` from the package’s `fonts` folder. Choose Character above, select a code to copy
+it, and paste it into a text layer set in Compose Symbols. The layer’s weight sets the lines.
+
+## Accessibility
+
+A screen reader can’t read these characters. The components hide themselves until you give them an `aria-label`. Hide
+a character you write yourself, and say the same in words.

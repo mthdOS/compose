@@ -31,7 +31,7 @@ actions that lose something.
 ## Icon
 
 Put the icon before or after the text. The button sets its size and the gap.
-The code uses [Lucide](https://lucide.dev), which you install yourself. Any React icon works.
+The code uses [Symbols](/symbols), a package of its own. Any React icon works.
 
 <Demo source="button/icon">
   <Icon client:visible />
@@ -62,3 +62,9 @@ and ignores presses, so nothing is sent twice.
 <Demo source="button/states">
   <States client:visible />
 </Demo>
+
+## Focus
+
+The ring shows when you reach the button with the keyboard. In a group, it sits inside the focused button. When the
+system sets its own colours, as a Windows contrast theme does, the ring is a solid outline in the system’s highlight
+colour. To change the ring, see [the focus tokens](/input#focus).
