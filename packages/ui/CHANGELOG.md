@@ -1,5 +1,16 @@
 # @compose/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 751d24e: A switch's thumb now shows on its track in every theme and flavour. It is grey while the switch is off and `--primary-foreground` while it is on. The `--thumb` token is gone: set `--muted-foreground` or `--primary-foreground` instead, or style `[data-slot="switch-thumb"]`. In high contrast mode, the switch in a menu item now shows its state too.
+
+### Patch Changes
+
+- b3ccd01: `size` on `TabsList` now changes pill tabs, which were always the default size. A `ToggleGroup` with `orientation="vertical"` is now a column in the default variant, as it was in `outline`.
+- 2678ba7: Reduced motion and `data-motion="still"` now make every flavour instant. Before, `studio` kept its own durations, and so did any flavour set on an element inside the page.
+
 ## 0.2.0
 
 ### Minor Changes
