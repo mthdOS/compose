@@ -18,6 +18,7 @@ import { Switch } from "@compose/ui/components/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@compose/ui/components/tabs";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
+import { ToggleGroup, ToggleGroupItem } from "@compose/ui/components/toggle-group";
 import { renderToString } from "react-dom/server.browser";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -207,4 +208,37 @@ test("the paper grain is a layer on the page only while it is on", () => {
   expect(grain()).toBe("block");
   document.documentElement.style.removeProperty("--grain");
   expect(grain()).toBe("none");
+});
+
+test.each(["pill", "segmented", "underline"] as const)(
+  "%s tabs grow with their size",
+  (variant) => {
+    const heights = (["sm", "default", "lg"] as const).map((size) => {
+      const { container, unmount } = render(
+        <Tabs defaultValue="files">
+          <TabsList size={size} variant={variant}>
+            <TabsTab value="files">Files</TabsTab>
+          </TabsList>
+        </Tabs>,
+      );
+      const { height } = container.querySelector('[role="tab"]')!.getBoundingClientRect();
+      unmount();
+      return height;
+    });
+    const [small, medium, large] = heights as [number, number, number];
+    expect(medium).toBeGreaterThan(small);
+    expect(large).toBeGreaterThan(medium);
+  },
+);
+
+test.each(["default", "outline"] as const)("a vertical %s toggle group is a column", (variant) => {
+  render(
+    <ToggleGroup aria-label="Align" orientation="vertical" variant={variant}>
+      <ToggleGroupItem value="top">Top</ToggleGroupItem>
+      <ToggleGroupItem value="bottom">Bottom</ToggleGroupItem>
+    </ToggleGroup>,
+  );
+  const [first, second] = screen.getAllByRole("button").map((item) => item.getBoundingClientRect());
+  expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
+  expect(second!.left).toBe(first!.left);
 });
