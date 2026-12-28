@@ -122,7 +122,8 @@ export function TabsPanel({ className, ...props }: TabsPrimitive.Panel.Props): R
   return (
     <TabsPrimitive.Panel
       className={cn(
-        "flex-1 outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring",
+        // Base UI keeps the closing panel for a frame or two, which would stack it under the new one.
+        "flex-1 outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring data-ending-style:hidden",
         className,
       )}
       data-slot="tabs-content"

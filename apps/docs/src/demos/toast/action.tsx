@@ -7,6 +7,7 @@ export default function ToastAction() {
       onClick={() =>
         toastManager.add({
           title: "Project archived",
+          timeout: 10_000,
           actionProps: {
             children: "Undo",
             onClick: () => toastManager.add({ title: "Project restored" }),

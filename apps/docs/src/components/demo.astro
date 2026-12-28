@@ -1,5 +1,5 @@
 ---
-import ChevronIcon from "@compose/symbols/icons/chevron-right";
+import PlusIcon from "@compose/symbols/icons/plus-medium";
 import Snippet from "./snippet.astro";
 import { demoSource } from "@/lib/demos";
 
@@ -27,9 +27,9 @@ const { source, room } = Astro.props;
     <summary
       class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground focus-visible:-outline-offset-2! [&::-webkit-details-marker]:hidden"
     >
-      <ChevronIcon
+      <PlusIcon
         aria-hidden="true"
-        className="size-4 [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-control) group-open/code:rotate-90"
+        className="size-4 [stroke-width:var(--icon-stroke)] transition-transform duration-(--duration-overlay) ease-out-quint group-open/code:rotate-45"
       />
       <span class="group-open/code:hidden">Show code</span>
       <span class="hidden group-open/code:inline">Hide code</span>

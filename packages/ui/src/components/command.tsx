@@ -5,6 +5,7 @@ import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
 import { SearchIcon } from "@compose/symbols";
 import { Command as CommandPrimitive } from "cmdk";
 import type * as React from "react";
+import { useHydrated } from "../hooks/use-hydrated";
 import { useSquircle } from "../lib/squircle";
 import { cn } from "../lib/utils";
 
@@ -137,7 +138,9 @@ export function CommandList({
 export function CommandEmpty({
   className,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Empty>): React.ReactElement {
+}: React.ComponentProps<typeof CommandPrimitive.Empty>): React.ReactElement | null {
+  // cmdk counts its items in the browser, so on the server every list looks empty.
+  if (!useHydrated()) return null;
   return <CommandPrimitive.Empty className={className} data-slot="command-empty" {...props} />;
 }
 
