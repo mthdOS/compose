@@ -190,6 +190,11 @@
   color: var(--shade-inverse-second);
 }
 
+/* So the thumb of an off switch shows on the inverted row. */
+[data-flavour~="pages"] [data-slot="item"][data-selected] [data-slot="switch"] {
+  --muted-foreground: var(--shade-inverse-second);
+}
+
 [data-flavour~="pages"] [data-slot="toggle"][data-pressed] {
   background: var(--foreground);
   color: var(--background);
