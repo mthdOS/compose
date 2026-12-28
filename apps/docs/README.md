@@ -28,10 +28,29 @@ src/
   lib/              Page list, demo sources, Markdown, token lists and the router
   styles/           globals.css, and prose.css for rendered MDX
 public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black.
-                    share.png is the picture on links shared in other apps
+                    share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches
+redirect/           The Cloudflare Worker that sends design.method.computer to the site
 stageshow/          The development-only stage and Agentation
 screenshot.png      The home page for the root README, 1440 by 900 at double density, from a production build
 scripts/            glyphs.py, which writes src/lib/glyphs.json
+```
+
+## Deploy
+
+The site is at [compose.method.computer](https://compose.method.computer), on Cloudflare. A push doesn't update
+it. Sign in with `bunx wrangler@4.177.0 login`, then run these from the root:
+
+```sh
+bun run build:symbols
+bun run --cwd apps/docs build
+cd apps/docs && bunx wrangler@4.177.0 deploy
+```
+
+`wrangler.jsonc` has the settings. design.method.computer redirects to the same path on the site. Deploy the
+redirect only when it changes, from `apps/docs`:
+
+```sh
+bunx wrangler@4.177.0 deploy -c redirect/wrangler.jsonc
 ```
 
 ## Moving between pages
