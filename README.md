@@ -2,6 +2,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="apps/docs/screenshot-dark.png">
   <img src="apps/docs/screenshot-light.png" width="1600" alt="Compose, the design system of Method Computer: a set of primitives and variable typefaces. Beside it, the home page of its documentation site.">
 </picture>
+<br><br>
 
 | Path                | Package             | Contents                           |
 | ------------------- | ------------------- | ---------------------------------- |
