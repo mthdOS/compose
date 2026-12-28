@@ -220,10 +220,14 @@ divider between groups.
 `TabsList` is a capsule with a sliding pill indicator. `variant="segmented"` gives square-cornered
 segments and `variant="underline"` an underline indicator.
 
+`TabsPanel` hides the closing panel at once, so two panels never stack. For an exit animation, pass
+`data-ending-style:block` and take that panel out of the flow.
+
 ## Command
 
 A palette in `styles/command.css` (part of `globals.css`): blurred scrim, 24px corners, a filled
 squircle search field and `--radius-2xl` rows. `Command size="compact"` is for plain destinations.
+`CommandEmpty` renders nothing on the server, where cmdk cannot count its items yet.
 
 ```tsx
 <CommandDialog open={open} onOpenChange={setOpen}>
