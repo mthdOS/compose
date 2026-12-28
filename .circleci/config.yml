@@ -1,61 +1,317 @@
 version: 2.1
 
-# Setup workflow: decides which parts of the repo this change touches and continues the pipeline with continue.yml,
-# passing one flag per part. A part nothing touched is never started. On main, and whenever the base can't be
-# compared, every flag is on.
-setup: true
+# `bun run ci` split into jobs that run side by side, plus the browser tests, which only run here. The repository lives
+# on Tangled: .tangled/workflows/circleci.yml copies each change to GitHub, where CircleCI builds it, and reports back.
+#
+# Every job first hashes the files it reads (`skip-if-passed`). When a run with the same files has already passed, on
+# any branch, it stops there. So a change only pays for what it touches, and main doesn't repeat what its pull request
+# just proved. A job that starts to read other files needs them in its `inputs`, or it will skip when it shouldn't.
+#
+# Also cached: Bun's downloads, the built icons, and uv's downloads.
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:24.21
+    resource_class: large
+  # Has the browsers and their system libraries. The version is that of `playwright` in packages/ui/package.json.
+  playwright:
+    docker:
+      - image: mcr.microsoft.com/playwright:v1.65.0-noble
+    resource_class: large
+    # A cache goes back to the path it came from, and the other image has these.
+    working_directory: /home/circleci/project
+    environment:
+      BUN_INSTALL_CACHE_DIR: /home/circleci/.bun/install/cache
+
+commands:
+  skip-if-passed:
+    description: Ends the job when it already passed with the same files. Close such a job with `passed`.
+    parameters:
+      inputs:
+        type: string
+        description: The files the job reads, as Git pathspecs. The tool versions and this folder are always included.
+    steps:
+      - run:
+          name: Hash what this job reads
+          command: |
+            {
+              echo "$CIRCLE_JOB $CIRCLE_NODE_INDEX/$CIRCLE_NODE_TOTAL"
+              git ls-files --stage -- .circleci .bun-version .nvmrc package.json bun.lock vite.config.ts << parameters.inputs >>
+            } > /tmp/inputs
+            wc -l < /tmp/inputs
+      - restore_cache:
+          keys:
+            - passed-v1-{{ checksum "/tmp/inputs" }}
+      - run:
+          name: Stop if this already passed
+          command: |
+            if [ -f /tmp/passed/by ]; then
+              echo "The same files passed in $(cat /tmp/passed/by)"
+              circleci-agent step halt
+            fi
+
+  passed:
+    steps:
+      - run: mkdir -p /tmp/passed && echo "$CIRCLE_BUILD_URL" > /tmp/passed/by
+      - save_cache:
+          key: passed-v1-{{ checksum "/tmp/inputs" }}
+          paths:
+            - /tmp/passed
+
+  install:
+    steps:
+      - restore_cache:
+          keys:
+            - bun-v2-{{ arch }}-{{ checksum "bun.lock" }}
+            - bun-v2-{{ arch }}-
+      - run:
+          name: Install Bun and the packages
+          command: |
+            npm install --global --silent --prefix "$HOME/.bun" "bun@$(cat .bun-version)"
+            echo 'export PATH="$HOME/.bun/bin:$PATH"' >> "$BASH_ENV"
+            "$HOME/.bun/bin/bun" install --frozen-lockfile
+      - save_cache:
+          key: bun-v2-{{ arch }}-{{ checksum "bun.lock" }}
+          paths:
+            - /home/circleci/.bun/install/cache
+
+  restore-icons:
+    steps:
+      - run:
+          name: Hash what the icon build reads
+          command: git ls-files --stage -- packages/symbols packages/tsconfig bun.lock .bun-version .nvmrc > /tmp/icons
+      - restore_cache:
+          keys:
+            - icons-v1-{{ checksum "/tmp/icons" }}
+
+  install-with-icons:
+    description: Installs the packages and puts the built icons in place. The job `icons` has already built them.
+    steps:
+      - restore-icons
+      - install
+      - run:
+          name: Build the icons if the cache didn't have them
+          command: test -d packages/symbols/dist || bun run build:symbols
 
 jobs:
-  plan:
-    docker:
-      - image: cimg/base:current
+  checks:
+    executor: node
     steps:
-      - checkout
+      - checkout:
+          method: blobless
+      - skip-if-passed:
+          inputs: . :!packages/fonts/sources :!packages/fonts/fonts/ComposeSans :!packages/fonts/fonts/ComposeSerif :!packages/fonts/fonts/ComposeMono
+      - install
       - run:
-          name: Work out what changed
+          name: Check formatting and lint
+          command: bun run check
+      - run:
+          name: Validate the icons
+          command: bun run validate
+      - passed
+
+  # Builds the icons once for the jobs that need them.
+  icons:
+    executor: node
+    steps:
+      - checkout:
+          method: blobless
+      - restore-icons
+      - run:
+          name: Stop if the cache has these icons
+          command: test ! -d packages/symbols/dist || circleci-agent step halt
+      - install
+      - run:
+          name: Build the icons
+          command: bun run build:symbols
+      - save_cache:
+          key: icons-v1-{{ checksum "/tmp/icons" }}
+          paths:
+            - packages/symbols/src
+            - packages/symbols/dist
+
+  types:
+    executor: node
+    steps:
+      - checkout:
+          method: blobless
+      - skip-if-passed:
+          inputs: apps packages/ui packages/symbols packages/tsconfig packages/fonts/css packages/fonts/package.json
+      - install-with-icons
+      - run:
+          name: Check types
+          command: bun run vp run --filter './packages/*' --filter './apps/*' check:types
+      - passed
+
+  test:
+    executor: node
+    parallelism: 3
+    steps:
+      - checkout:
+          method: blobless
+      - skip-if-passed:
+          inputs: packages/ui packages/symbols packages/tsconfig packages/fonts/css packages/fonts/fonts packages/fonts/package.json
+      - install-with-icons
+      - run:
+          name: Run this machine's share of the UI tests
           command: |
-            set -eu
-            all=0
-            if [ "${CIRCLE_BRANCH:-}" = main ] || ! git fetch --quiet --no-tags origin main 2>/dev/null; then
-              all=1
-            else
-              base="$(git merge-base HEAD FETCH_HEAD || true)"
-              [ -n "$base" ] || all=1
+            bun run --cwd packages/ui test --shard="$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL" \
+              --reporter=default --reporter=junit --outputFile.junit="$PWD/test-results/ui-$CIRCLE_NODE_INDEX.xml"
+      - store_test_results:
+          path: test-results
+      - passed
+
+  # One job for each browser, so a failure names it.
+  test-browser:
+    parameters:
+      browser:
+        type: enum
+        enum: [chromium, firefox, webkit]
+    executor: playwright
+    steps:
+      - checkout:
+          method: blobless
+      - skip-if-passed:
+          inputs: packages/ui packages/symbols packages/tsconfig packages/fonts/css packages/fonts/fonts packages/fonts/package.json
+      - run:
+          name: Check that the image has this Playwright's browsers
+          command: |
+            version=$(node -p 'require("./packages/ui/package.json").devDependencies.playwright')
+            grep -q "playwright:v$version-noble" .circleci/config.yml ||
+              { echo "Change the playwright image in .circleci/config.yml to v$version-noble." >&2; exit 1; }
+      - install-with-icons
+      - run:
+          name: Run the browser tests in << parameters.browser >>
+          command: |
+            bun run --cwd packages/ui test:browser --project << parameters.browser >> \
+              --reporter=default --reporter=junit --outputFile.junit="$PWD/test-results/<< parameters.browser >>.xml"
+      - store_test_results:
+          path: test-results
+      - passed
+
+  # Tries every small grid through every move and resize, which takes too long for the unit tests.
+  grid-layouts:
+    executor: node
+    steps:
+      - checkout:
+          method: blobless
+      - skip-if-passed:
+          inputs: packages/ui/src/lib/dnd.ts packages/ui/tests/exhaustive
+      - run:
+          name: Check every grid layout
+          command: node packages/ui/tests/exhaustive/dnd.ts
+      - passed
+
+  # The build also finds dead links and missing pages.
+  docs:
+    executor: node
+    environment:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - checkout:
+          method: blobless
+      - unless:
+          # main always builds, because `publish` needs the result.
+          condition:
+            equal: [main, << pipeline.git.branch >>]
+          steps:
+            - skip-if-passed:
+                inputs: apps packages/ui packages/symbols packages/tsconfig packages/fonts/css packages/fonts/fonts packages/fonts/package.json
+      - install-with-icons
+      - run:
+          name: Build the docs
+          command: bun run --cwd apps/docs build
+      - persist_to_workspace:
+          root: .
+          paths:
+            - apps/docs/dist
+      - unless:
+          condition:
+            equal: [main, << pipeline.git.branch >>]
+          steps:
+            - passed
+
+  # Publishes compose.method.computer, and the redirect to it from design.method.computer. The context `docs`
+  # holds CLOUDFLARE_API_TOKEN.
+  publish:
+    docker:
+      - image: cimg/node:24.21
+    resource_class: small
+    environment:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - checkout:
+          method: blobless
+      - run:
+          name: Leave it to a newer commit if main has one
+          command: |
+            if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$CIRCLE_SHA1" ]; then
+              echo "main has moved on, and the newer run publishes."
+              circleci-agent step halt
             fi
-            files=""
-            [ "$all" = 1 ] || files="$(git diff --name-only "$base" HEAD)"
-            match() { [ "$all" = 1 ] || printf '%s\n' "$files" | grep -Eq "$1"; }
-            flag() { if match "$2"; then echo true; else echo false; fi; }
+      - attach_workspace:
+          at: .
+      - run:
+          name: Publish the docs
+          command: npx --yes wrangler@4.177.0 deploy --config apps/docs/wrangler.jsonc
+      - run:
+          name: Publish the redirect
+          command: npx --yes wrangler@4.177.0 deploy --config apps/docs/redirect/wrangler.jsonc
 
-            # Anything that changes tooling, dependencies or CI itself runs everything.
-            GLOBAL='^(bun\.lock|package\.json|vite\.config\.ts|\.bun-version|\.nvmrc|\.circleci/)'
-            global="$(flag _ "$GLOBAL")"
-            pick() { if [ "$global" = true ] || [ "$(flag _ "$1")" = true ]; then echo true; else echo false; fi; }
-
-            # Files vp check formats and lints.
-            LINT='^(apps/|packages/(ui|symbols|tsconfig)/|packages/fonts/(proof|css)/|packages/fonts/(package\.json|README\.md)|\.changeset/|README\.md)'
-            # What the icon validation reads.
-            VALIDATE='^packages/symbols/'
-            # What the symbols build, type checks and UI tests read, including the committed font files the UI imports.
-            CODE='^(packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
-            # What the docs site reads: its own files, and everything the packages give it.
-            DOCS='^(apps/docs/|packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
-            # What the font build reads. Its output is committed, so a change that only touches the output skips it.
-            FONTS='^packages/fonts/(scripts|sources|package\.json)'
-
-            params="$(jq -n \
-              --argjson lint "$(pick "$LINT")" --argjson validate "$(pick "$VALIDATE")" \
-              --argjson code "$(pick "$CODE")" --argjson fonts "$(pick "$FONTS")" \
-              --argjson docs "$(pick "$DOCS")" \
-              '{"run-lint": $lint, "run-validate": $validate, "run-code": $code, "run-fonts": $fonts, "run-docs": $docs}')"
-            echo "$params"
-            body="$(jq -n --arg id "$CIRCLE_CONTINUATION_KEY" --argjson p "$params" \
-              --rawfile c .circleci/continue.yml '{"continuation-key": $id, "configuration": $c, "parameters": $p}')"
-            curl --fail --silent --show-error -X POST -H 'Content-Type: application/json' \
-              -d "$body" https://circleci.com/api/v2/pipeline/continue
-            echo
+  fonts:
+    executor: node
+    environment:
+      UV_CACHE_DIR: /home/circleci/.cache/uv
+    steps:
+      - checkout:
+          method: blobless
+      - skip-if-passed:
+          inputs: packages/fonts/scripts packages/fonts/sources packages/fonts/package.json
+      - restore_cache:
+          keys:
+            - uv-v2-{{ arch }}-{{ checksum "/tmp/inputs" }}
+            - uv-v2-{{ arch }}-
+      - run:
+          name: Install hb-shape and uv
+          command: |
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+      - install
+      - run:
+          name: Build the fonts
+          # Some steps print nothing for a long time.
+          no_output_timeout: 30m
+          command: bun run --cwd packages/fonts build
+      - save_cache:
+          key: uv-v2-{{ arch }}-{{ checksum "/tmp/inputs" }}
+          paths:
+            - ~/.cache/uv
+      - passed
 
 workflows:
-  setup:
+  ci:
     jobs:
-      - plan
+      - checks
+      - icons
+      - grid-layouts
+      - fonts
+      - types:
+          requires: [icons]
+      - test:
+          requires: [icons]
+      - test-browser:
+          name: test-<< matrix.browser >>
+          matrix:
+            parameters:
+              browser: [chromium, firefox, webkit]
+          requires: [icons]
+      - docs:
+          requires: [icons]
+      - publish:
+          context: docs
+          serial-group: << pipeline.project.slug >>/publish
+          requires:
+            [checks, grid-layouts, types, test, test-chromium, test-firefox, test-webkit, docs]
+          filters: pipeline.git.branch == "main"
