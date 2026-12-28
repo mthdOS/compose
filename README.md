@@ -5,8 +5,6 @@
 
 # compose
 
-The Compose design system.
-
 | Path                | Package             | Contents                           |
 | ------------------- | ------------------- | ---------------------------------- |
 | `apps/docs`         | `@compose/docs`     | Documentation site                 |
