@@ -3,7 +3,10 @@ import { buttonVariants } from "@compose/ui/components/button";
 import MarkdownIcon from "@/icons/markdown.svg";
 import { otherLabel, otherView, viewOf } from "@/lib/address";
 
-/** Switches between a page and its Markdown. In the browser, lib/navigation.ts keeps it up to date. */
+/**
+ * Switches between a page and its Markdown. In the browser, lib/navigation.ts keeps it up to date. In the sidebar, from
+ * `lg`, the button is as tall as the search field, so its icon shares a centre line with the search icon.
+ */
 const { pathname } = Astro.url;
 const label = otherLabel(pathname);
 ---
@@ -15,7 +18,7 @@ const label = otherLabel(pathname);
   data-open={viewOf(pathname) === "markdown" ? "" : undefined}
   class:list={[
     buttonVariants({ variant: "ghost-muted", size: "icon-lg" }),
-    "group/view data-open:bg-(--shade-10)",
+    "group/view lg:size-8 data-open:bg-(--shade-10)",
   ]}
 >
   <MarkdownIcon aria-hidden="true" class="h-auto w-6!" />
