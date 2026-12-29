@@ -10,7 +10,7 @@ import {
   TriangleAlertFilledIcon,
   LoadingCircleIcon,
 } from "@compose/symbols/unicode";
-import React, { useEffect, useState, type CSSProperties } from "react";
+import React, { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { TextMorph } from "./text-morph";
@@ -77,6 +77,20 @@ export type ToastManager = Omit<BaseToastManager, "add" | "update" | "promise"> 
   add(options: ToastLine): string;
   update(id: string, options: Partial<Omit<ToastLine, "id">>): void;
   promise<Value>(promise: Promise<Value>, options: ToastPromiseOptions<Value>): Promise<Value>;
+};
+
+type StatusToastPromiseOutcome = ToastPromiseLine | undefined;
+
+/** A manager whose promises may have nothing to say when the work ends, which closes the toast. */
+export type StatusToastManager = Omit<ToastManager, "promise"> & {
+  promise<Value>(
+    promise: Promise<Value>,
+    options: {
+      loading: ToastPromiseLine;
+      success?: StatusToastPromiseOutcome | ((result: Value) => StatusToastPromiseOutcome);
+      error?: StatusToastPromiseOutcome | ((error: unknown) => StatusToastPromiseOutcome);
+    },
+  ): Promise<Value>;
 };
 
 function snapshotAnchoredToastInput(toast: ToastInput): ToastInput {
@@ -264,6 +278,20 @@ function toastIconClassName(type: string | undefined): string {
 
 type ToastData = ToastObject<Record<string, unknown>>;
 
+/** What `toastManager` keeps in a toast's `data` about the message it shows. */
+type ToastMessageData = {
+  /** Times the message has repeated. */
+  bounce: number;
+  /** Rises with every new message, on any toast. The highest is at the front of the stack. */
+  order: number;
+};
+
+const FIRST_MESSAGE: ToastMessageData = { bounce: 0, order: 0 };
+
+function getToastMessage(toast: ToastData): ToastMessageData {
+  return { ...FIRST_MESSAGE, ...(toast.data as Partial<ToastMessageData> | undefined) };
+}
+
 // A changed word swaps whole and fades, so the letters inside a word keep their shaping. One stable
 // array keeps torph on the same plugin set.
 const TITLE_PLUGINS = [words(), fade()];
@@ -299,7 +327,11 @@ const COUNT_PLUGINS = [numbers()];
  * corner, and its own padding brings its label to the same optical inset.
  */
 const TOAST_CONTENT_CLASS_NAME =
-  "pointer-events-auto flex min-h-10 items-center gap-2 overflow-hidden ps-3 pe-[13.5px] text-sm leading-5 transition-opacity duration-(--duration-control) has-data-[slot=toast-action]:pe-(--toast-inset) data-behind:not-data-expanded:pointer-events-none data-behind:opacity-0 data-expanded:opacity-100";
+  "pointer-events-auto flex min-h-10 items-center gap-2 overflow-hidden ps-3 pe-[13.5px] text-sm leading-5 has-data-[slot=toast-action]:pe-(--toast-inset)";
+
+/** A toast behind the front one is a blank card until the stack opens. */
+const COVERED_TOAST_CONTENT_CLASS_NAME =
+  "group-[[data-covered]:not([data-expanded])]/toast:pointer-events-none group-[[data-covered]:not([data-expanded])]/toast:opacity-0";
 
 /**
  * One line: status icon, title, then an end slot for a count (`4/10`) or the toast's action
@@ -339,8 +371,7 @@ function ToastRow({ toast }: { toast: ToastObject<Record<string, unknown>> }): R
 }
 
 interface ToastSurfaceProps extends React.ComponentProps<"div"> {
-  /** Repeat count of a duplicate toast; each increase plays one bounce. */
-  bounce?: number;
+  message?: ToastMessageData | undefined;
 }
 
 const BOUNCE_KEYFRAMES = [
@@ -350,21 +381,22 @@ const BOUNCE_KEYFRAMES = [
   { scale: 1 },
 ];
 
-/** Plays one short scale bounce on `element` whenever `count` rises; never on mount. */
-function useBounce(element: React.RefObject<HTMLElement | null>, count: number): void {
-  const previous = React.useRef(count);
+/** Bounces `element` once whenever its message repeats, never on mount. A different message ends the bounce. */
+function useBounce(
+  element: React.RefObject<HTMLElement | null>,
+  { bounce, order }: ToastMessageData,
+): void {
+  const previous = React.useRef(bounce);
   const running = React.useRef<Animation | undefined>(undefined);
   const reduced = useReducedMotion();
   useEffect(() => {
-    if (count > previous.current && !reduced) {
-      running.current?.cancel();
-      running.current = element.current?.animate(BOUNCE_KEYFRAMES, {
-        duration: 310,
-        easing: "ease-out",
-      });
-    }
-    previous.current = count;
-  }, [count, element, reduced]);
+    running.current?.cancel();
+    running.current =
+      bounce > previous.current && !reduced
+        ? element.current?.animate(BOUNCE_KEYFRAMES, { duration: 310, easing: "ease-out" })
+        : undefined;
+    previous.current = bounce;
+  }, [bounce, element, order, reduced]);
 }
 
 /**
@@ -373,14 +405,14 @@ function useBounce(element: React.RefObject<HTMLElement | null>, count: number):
  * itself a little for each toast in front of it.
  */
 function ToastSurface({
-  bounce = 0,
+  message = FIRST_MESSAGE,
   className,
   children,
   style,
   ...props
 }: ToastSurfaceProps): React.ReactElement {
   const squircle = useSquircle<HTMLDivElement>();
-  useBounce(squircle.ref, bounce);
+  useBounce(squircle.ref, message);
 
   return (
     <div
@@ -551,8 +583,45 @@ function getSwipeDirection(position: ToastPosition): SwipeDirection[] {
   return ["right", verticalDirection];
 }
 
-function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
+type StackedToast = { toast: ToastData; index: number; offsetY: number };
+
+/**
+ * Where each toast sits, front first: the one whose message is newest. Base UI keeps a toast where it was
+ * when its message changes, which would leave the new message, and its action, under the toasts in front.
+ *
+ * A closing toast takes no place, so the ones behind it move up while it leaves.
+ */
+function stackToasts(toasts: ToastData[]): {
+  frontHeight: number | undefined;
+  places: Map<string, StackedToast>;
+} {
+  const places = new Map<string, StackedToast>();
+  let frontHeight: number | undefined;
+  let index = 0;
+  let offsetY = 0;
+  const newestFirst = [...toasts].sort(
+    (a, b) => getToastMessage(b).order - getToastMessage(a).order,
+  );
+  for (const toast of newestFirst) {
+    places.set(toast.id, { toast, index, offsetY });
+    if (toast.transitionStatus !== "ending") {
+      frontHeight ??= toast.height;
+      index += 1;
+      offsetY += toast.height ?? 0;
+    }
+  }
+  return { frontHeight, places };
+}
+
+function Toasts({
+  limit,
+  position,
+}: {
+  limit: number;
+  position: ToastPosition;
+}): React.ReactElement {
   const { toasts } = Toast.useToastManager();
+  const { frontHeight, places } = stackToasts(toasts);
   const swipeDirection = getSwipeDirection(position);
 
   return (
@@ -561,7 +630,7 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
         className={cn(
           "fixed mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-70 [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]",
           // Vertical positioning
-          "data-[position*=top]:top-(--toast-inset)",
+          "data-[position*=top]:top-[max(var(--toast-inset),env(safe-area-inset-top,0px))]",
           "data-[position*=bottom]:bottom-[max(var(--toast-inset),env(safe-area-inset-bottom,0px))]",
           // Horizontal positioning
           "data-[position*=left]:left-(--toast-inset)",
@@ -570,70 +639,64 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
         )}
         data-position={position}
         data-slot="toast-viewport"
-        style={TOAST_VIEWPORT_STYLE}
+        style={
+          {
+            ...TOAST_VIEWPORT_STYLE,
+            "--toast-frontmost-height": frontHeight ? `${frontHeight}px` : undefined,
+          } as CSSProperties
+        }
       >
+        {/* In Base UI's order: moving a node to match the stack would cut its transition short. */}
         {toasts.map((toast) => {
+          const { index, offsetY } = places.get(toast.id)!;
+          const limited = index >= limit;
           return (
             <Toast.Root
               className={cn(
-                "group/toast absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-(--toast-radius) text-popover-foreground shadow-(--elevation-toast) [--toast-inset:6px] [--toast-radius:var(--radius-2xl)] [--toast-shade:calc(1%*max(0,var(--toast-index,0)))] [transition:transform_var(--duration-overlay)_var(--ease-out-quint),box-shadow_var(--duration-overlay),height_var(--duration-control)] data-expanded:[--toast-shade:0%] dark:[--toast-shade:calc(6%*max(0,var(--toast-index,0)))] dark:data-expanded:[--toast-shade:0%]",
-                // Base positioning using data-position
-                "data-[position*=right]:right-0 data-[position*=right]:left-auto",
-                "data-[position*=left]:right-auto data-[position*=left]:left-0",
-                "data-[position*=center]:right-0 data-[position*=center]:left-0",
-                "data-[position*=top]:top-0 data-[position*=top]:bottom-auto data-[position*=top]:origin-top",
-                "data-[position*=bottom]:top-auto data-[position*=bottom]:bottom-0 data-[position*=bottom]:origin-bottom",
+                "group/toast absolute inset-x-0 z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-(--toast-radius) text-popover-foreground shadow-(--elevation-toast) data-ending-style:pointer-events-none data-limited:invisible",
+                "[--toast-calc-height:var(--toast-frontmost-height,var(--toast-height))] [--toast-gap:14px] [--toast-inset:6px] [--toast-peek:7px] [--toast-radius:var(--radius-2xl)]",
+                "[--toast-shade:calc(1%*var(--toast-index))] data-expanded:[--toast-shade:0%] dark:[--toast-shade:calc(6%*var(--toast-index))] dark:data-expanded:[--toast-shade:0%]",
+                // The stack grows away from the screen edge that toasts arrive from: -1 up, 1 down.
+                "data-[position*=top]:top-0 data-[position*=top]:origin-bottom data-[position*=top]:[--toast-edge:-1]",
+                "data-[position*=bottom]:bottom-0 data-[position*=bottom]:origin-top data-[position*=bottom]:[--toast-edge:1]",
                 // Gap fill for hover
                 "after:absolute after:left-0 after:h-[calc(var(--toast-gap)+1px)] after:w-full",
                 "data-[position*=top]:after:top-full",
                 "data-[position*=bottom]:after:bottom-full",
-                // Define some variables
-                "[--toast-calc-height:var(--toast-frontmost-height,var(--toast-height))] [--toast-gap:--spacing(3)] [--toast-peek:--spacing(3)] [--toast-scale:calc(max(0,1-(var(--toast-index)*.1)))] [--toast-shrink:calc(1-var(--toast-scale))]",
-                // Define offset-y variable
-                "data-[position*=top]:[--toast-calc-offset-y:calc(var(--toast-offset-y)+var(--toast-index)*var(--toast-gap)+var(--toast-swipe-movement-y))]",
-                "data-[position*=bottom]:[--toast-calc-offset-y:calc(var(--toast-offset-y)*-1+var(--toast-index)*var(--toast-gap)*-1+var(--toast-swipe-movement-y))]",
-                // Default state transform
-                "data-[position*=top]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--toast-peek))+(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]",
-                "data-[position*=bottom]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--toast-peek))-(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]",
-                // Limited state: the surface fades, so the shadow goes with it
-                "data-limited:shadow-none",
-                // Expanded state
-                "data-expanded:h-(--toast-height)",
-                "data-position:data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--toast-calc-offset-y))]",
-                // Starting and ending animations
-                "data-[position*=top]:data-starting-style:transform-[translateY(calc(-100%-var(--toast-inset)))]",
-                "data-[position*=bottom]:data-starting-style:transform-[translateY(calc(100%+var(--toast-inset)))]",
-                "data-ending-style:shadow-none",
-                // Reduced motion: no slide in; the surface fades instead (see ToastSurface)
-                "motion-reduce:data-starting-style:transform-none!",
-                // ...and no slide or stack travel out: leaving keeps the resting (or swiped) transform
-                // while the surface fades, and stack changes snap instead of gliding.
-                "motion-reduce:[transition:box-shadow_var(--duration-overlay),height_var(--duration-control)]",
-                "motion-reduce:data-ending-style:data-[position*=top]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--toast-peek))+(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]!",
-                "motion-reduce:data-ending-style:data-[position*=bottom]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--toast-peek))-(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]!",
-                "motion-reduce:data-expanded:data-ending-style:data-position:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--toast-calc-offset-y))]!",
-                // Ending animations (direction-aware)
-                "data-ending-style:not-data-limited:not-data-swipe-direction:transform-[translateY(calc(100%+var(--toast-inset)))]",
-                "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
-                "data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+100%+var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
-                "data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-100%-var(--toast-inset)))]",
-                "data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+100%+var(--toast-inset)))]",
-                // Ending animations (expanded)
-                "data-expanded:data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
-                "data-expanded:data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+100%+var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
-                "data-expanded:data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-100%-var(--toast-inset)))]",
-                "data-expanded:data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+100%+var(--toast-inset)))]",
+                // Place in the stack. `transform` stays free for the swipe, the entry and the exit.
+                "[scale:calc(1-var(--toast-index)*0.05)] [translate:0_calc(var(--toast-edge)*-1*var(--toast-index)*var(--toast-peek))]",
+                "data-expanded:h-(--toast-height) data-expanded:[scale:1] data-expanded:[translate:0_calc(var(--toast-edge)*-1*(var(--toast-offset-y)+var(--toast-index)*var(--toast-gap)))]",
+                "transform-[translate(var(--toast-swipe-movement-x),var(--toast-swipe-movement-y))_scale(1)]",
+                "[transition:translate_230ms_cubic-bezier(0.21,1.02,0.73,1),scale_230ms_cubic-bezier(0.21,1.02,0.73,1),transform_350ms_cubic-bezier(0.21,1.02,0.73,1),opacity_350ms_cubic-bezier(0.21,1.02,0.73,1)]",
+                // Entry and exit, past the edge. The extra 20% makes the scale read from the toast's centre.
+                "motion-safe:data-starting-style:opacity-50 motion-safe:data-starting-style:transform-[translate(0,calc(var(--toast-edge)*220%))_scale(0.6)]",
+                "data-ending-style:opacity-0 data-ending-style:[transition:translate_230ms_cubic-bezier(0.21,1.02,0.73,1),scale_230ms_cubic-bezier(0.21,1.02,0.73,1),transform_400ms_cubic-bezier(0.06,0.71,0.55,1),opacity_400ms_cubic-bezier(0.06,0.71,0.55,1)]",
+                "motion-safe:data-ending-style:not-data-swipe-direction:transform-[translate(0,calc(var(--toast-edge)*170%))_scale(0.6)]",
+                // A swiped toast leaves the way it was thrown.
+                "motion-safe:data-ending-style:data-[swipe-direction=left]:transform-[translate(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)),0)_scale(1)]",
+                "motion-safe:data-ending-style:data-[swipe-direction=right]:transform-[translate(calc(var(--toast-swipe-movement-x)+100%+var(--toast-inset)),0)_scale(1)]",
+                "motion-safe:data-ending-style:data-[swipe-direction=up]:transform-[translate(0,calc(var(--toast-swipe-movement-y)-100%-var(--toast-inset)))_scale(1)]",
+                "motion-safe:data-ending-style:data-[swipe-direction=down]:transform-[translate(0,calc(var(--toast-swipe-movement-y)+100%+var(--toast-inset)))_scale(1)]",
+                // Reduced motion: toasts fade in and out, and the stack changes at once.
+                "motion-reduce:data-starting-style:opacity-0 motion-reduce:[transition:opacity_350ms] motion-reduce:data-ending-style:[transition:opacity_400ms]",
+                "in-data-[motion=still]:[transition:none]!",
               )}
+              data-covered={index > 0 || undefined}
+              data-limited={limited || undefined}
               data-position={position}
+              data-slot="toast"
+              inert={limited}
               key={toast.id}
+              style={
+                { "--toast-index": index, "--toast-offset-y": `${offsetY}px` } as CSSProperties
+              }
               swipeDirection={swipeDirection}
               toast={toast}
             >
-              <ToastSurface
-                className="size-full transition-opacity duration-(--duration-overlay) motion-reduce:group-data-starting-style/toast:opacity-0 group-data-ending-style/toast:opacity-0 group-data-limited/toast:opacity-0"
-                bounce={(toast.data as { bounce?: number } | undefined)?.bounce}
-              >
-                <Toast.Content className={TOAST_CONTENT_CLASS_NAME}>
+              <ToastSurface className="size-full" message={getToastMessage(toast)}>
+                <Toast.Content
+                  className={cn(TOAST_CONTENT_CLASS_NAME, COVERED_TOAST_CONTENT_CLASS_NAME)}
+                >
                   <ToastRow toast={toast} />
                 </Toast.Content>
               </ToastSurface>
@@ -653,23 +716,28 @@ const STATUS_TOAST_ID = "compose-status";
  * takes over the one on screen, morphing its icon and title. Give work that runs on its own an `id`,
  * and it stacks as a toast of its own.
  *
- * Repeating the message on a surface restarts its timer and bounces it (`data.bounce` counts the
- * repeats). A promise that settles after its surface moved on, or was dismissed, says nothing.
+ * A new message, by `add` or `update`, restarts the toast's timer and brings it to the front of the stack.
+ * Adding the same message again also bounces it. A promise that settles after its surface moved on, or was
+ * dismissed, says nothing.
  */
-function createStatusToastManager(): ToastManager {
+function createStatusToastManager(): StatusToastManager {
   const manager = Toast.createToastManager();
   const baseAdd = manager.add.bind(manager);
   const baseUpdate = manager.update.bind(manager);
-  const open = new Map<string, { type?: string; title?: React.ReactNode; bounce: number }>();
+  const open = new Map<string, { toast: ToastInput; message: ToastMessageData }>();
   /** The promise each surface is waiting on. */
   const tasks = new Map<string, symbol>();
+  let messages = 0;
 
   const add = (toast: ToastInput): string => {
     const id = toast.id ?? STATUS_TOAST_ID;
     const last = open.get(id);
-    const repeated = last !== undefined && last.type === toast.type && last.title === toast.title;
-    const bounce = (last?.bounce ?? 0) + (repeated ? 1 : 0);
-    open.set(id, { type: toast.type, title: toast.title, bounce });
+    const repeated = last?.toast.type === toast.type && last?.toast.title === toast.title;
+    const message = {
+      bounce: (last?.message.bounce ?? 0) + (last && repeated ? 1 : 0),
+      order: ++messages,
+    };
+    open.set(id, { toast, message });
     tasks.delete(id);
     // Base UI merges into an open toast, so what the last message set is cleared by name.
     return baseAdd({
@@ -679,7 +747,7 @@ function createStatusToastManager(): ToastManager {
       timeout: undefined,
       type: undefined,
       ...toast,
-      data: { ...toast.data, bounce },
+      data: { ...toast.data, ...message },
       id,
       onClose: () => {
         open.delete(id);
@@ -697,26 +765,41 @@ function createStatusToastManager(): ToastManager {
     add,
     update(id, updates) {
       const last = open.get(id);
-      if (last) {
-        open.set(id, {
-          type: updates.type ?? last.type,
-          title: updates.title ?? last.title,
-          bounce: last.bounce,
-        });
-        if (updates.data) {
-          baseUpdate(id, { ...updates, data: { ...updates.data, bounce: last.bounce } });
-          return;
-        }
+      if (!last) {
+        baseUpdate(id, updates);
+        return;
       }
-      baseUpdate(id, updates);
+      const toast = { ...last.toast, ...updates };
+      const changed =
+        toast.type !== last.toast.type ||
+        toast.title !== last.toast.title ||
+        toast.actionProps?.children !== last.toast.actionProps?.children;
+      const message = changed ? { ...last.message, order: ++messages } : last.message;
+      open.set(id, { toast, message });
+      baseUpdate(id, {
+        ...updates,
+        // Naming the timeout restarts the timer; the type and action let the provider choose its length.
+        ...(changed && {
+          actionProps: toast.actionProps,
+          timeout: toast.timeout,
+          type: toast.type,
+        }),
+        data: { ...toast.data, ...message },
+      });
     },
     promise(promise, options) {
       const id = add({ ...line(options.loading), type: "loading" });
       const task = Symbol(id);
       tasks.set(id, task);
-      const settle = (type: "success" | "error", options: () => ToastPromiseLine) => {
-        if (tasks.get(id) === task) {
-          add({ ...line(options()), id, type });
+      const settle = (type: "success" | "error", outcome: () => StatusToastPromiseOutcome) => {
+        if (tasks.get(id) !== task) {
+          return;
+        }
+        const options = outcome();
+        if (options === undefined) {
+          manager.close(id);
+        } else {
+          add({ ...line(options), id, type });
         }
       };
       return promise.then(
@@ -735,7 +818,7 @@ function createStatusToastManager(): ToastManager {
   };
 }
 
-export const toastManager: ToastManager = createStatusToastManager();
+export const toastManager: StatusToastManager = createStatusToastManager();
 export type ToastPosition =
   | "top-left"
   | "top-center"
@@ -745,21 +828,67 @@ export type ToastPosition =
   | "bottom-right";
 
 // The managers are Base UI's own, typed to refuse a description; the provider takes the wider type.
-type ProviderManager = Toast.Provider.Props["toastManager"];
+type ProviderManager = NonNullable<Toast.Provider.Props["toastManager"]>;
 
 export interface ToastProviderProps extends Toast.Provider.Props {
   position?: ToastPosition;
 }
 
+/** How long a message shows, in milliseconds. Success is brief, since it only confirms what someone just did. */
+function getMessageTimeout({ actionProps, type }: Partial<ToastInput>): number {
+  if (actionProps) {
+    return 5000;
+  }
+  return type === "success" ? 2000 : 4000;
+}
+
+/** Gives every message that sets no `timeout` the one for its type. */
+function withMessageTimeouts(manager: ProviderManager): ProviderManager {
+  return {
+    ...manager,
+    " subscribe": (listener) =>
+      manager[" subscribe"]((event) => {
+        const { action, options } = event;
+        if (action === "add") {
+          const timeout = options.timeout ?? getMessageTimeout(options);
+          listener({ action, options: { ...options, timeout } });
+        } else if (
+          action === "update" &&
+          "timeout" in options.updates &&
+          options.updates.timeout === undefined
+        ) {
+          const updates = { ...options.updates, timeout: getMessageTimeout(options.updates) };
+          listener({ action, options: { ...options, updates } });
+        } else {
+          listener(event);
+        }
+      }),
+  };
+}
+
 export function ToastProvider({
   children,
+  limit = 3,
   position = "bottom-right",
+  timeout,
+  toastManager: manager = toastManager as ProviderManager,
   ...props
 }: ToastProviderProps): React.ReactElement {
+  const timedManager = useMemo(
+    () => (timeout === undefined ? withMessageTimeouts(manager) : manager),
+    [manager, timeout],
+  );
+
   return (
-    <Toast.Provider toastManager={toastManager as ProviderManager} {...props}>
+    // `Toasts` applies the limit, since Base UI would count toasts in the order they were added.
+    <Toast.Provider
+      {...props}
+      limit={Number.POSITIVE_INFINITY}
+      timeout={timeout}
+      toastManager={timedManager}
+    >
       {children}
-      <Toasts position={position} />
+      <Toasts limit={limit} position={position} />
     </Toast.Provider>
   );
 }

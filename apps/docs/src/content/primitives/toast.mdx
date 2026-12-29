@@ -18,7 +18,7 @@ Render `ToastProvider` once, around the app. Any module can then call `toastMana
   <Default client:load />
 </Demo>
 
-A toast closes after 5 seconds. Pointing at it, or reaching it from the keyboard, holds the timer. To close it sooner, swipe it
+A success message closes after 2 seconds, and any other after 4. Pointing at it, or reaching it from the keyboard, holds the timer. To close it sooner, swipe it
 away, or press F6, Tab to the toast and press Escape.
 
 ## States
@@ -51,7 +51,7 @@ end. Its `label` is what screen readers hear.
 ## Promise
 
 The toast loads until the promise settles, then shows the result in place. `success` and `error` can be functions
-that get the result.
+that get the result. Leave one out, and the toast closes on that result.
 
 <Demo source="toast/promise">
   <Promise client:visible />
@@ -59,7 +59,8 @@ that get the result.
 
 ## Action
 
-A toast holds one action. Allow more time to reach it: a `timeout` of 0 keeps the toast until it’s closed.
+A toast holds one action, and stays for 5 seconds so there’s time to reach it. Set a longer `timeout` for
+anything hard to redo, or 0 to keep the toast until it’s closed.
 
 <Demo source="toast/action">
   <Action client:visible />
@@ -68,7 +69,7 @@ A toast holds one action. Allow more time to reach it: a `timeout` of 0 keeps th
 ## Stacking
 
 Toasts without an `id` share one surface. Give work that runs on its own an `id`, and its toast stacks. Up to
-three show at once.
+three show at once, and one that gets a new message comes to the front.
 
 <Demo source="toast/stacking">
   <Stacking client:visible />

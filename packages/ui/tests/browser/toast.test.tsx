@@ -6,6 +6,19 @@ import { expectAccessible, setTheme, settle, THEMES } from "./axe";
 
 const surfaces = () => [...document.querySelectorAll<HTMLElement>("[data-slot=toast-surface]")];
 const icon = () => document.querySelector("[data-slot=toast-icon]")!;
+const titled = (title: string) => {
+  const name = [...document.querySelectorAll("[data-slot=toast-title]")].find(
+    (element) => (element.querySelector("[torph-sr]") ?? element).textContent === title,
+  );
+  if (!name) throw new Error(`No toast says "${title}"`);
+  return name.closest<HTMLElement>("[data-slot=toast]")!;
+};
+/** Titles front first, with what is hidden left out. */
+const stack = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-slot=toast]")]
+    .filter((toast) => getComputedStyle(toast).visibility === "visible")
+    .sort((a, b) => Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex))
+    .map((toast) => toast.querySelector("[torph-sr]")?.textContent ?? toast.textContent);
 const add = (toast: Parameters<typeof toastManager.add>[0]) =>
   act(() => toastManager.add({ timeout: 0, ...toast }));
 
@@ -26,6 +39,23 @@ function contrast(layers: string[], color: string): number {
   const [light, dark] = [luminance(layers), luminance([...layers, color])].sort((a, b) => b - a);
   return (light! + 0.05) / (dark! + 0.05);
 }
+
+test.each([
+  ["top-center", -1],
+  ["bottom-center", 1],
+] as const)("a toast at %s leaves past the edge it came from", async (position, direction) => {
+  render(<ToastProvider position={position}>{null}</ToastProvider>);
+  add({ title: "Link copied" });
+  await screen.findByRole("dialog");
+  await settle();
+  const toast = titled("Link copied");
+  const rest = toast.getBoundingClientRect().top;
+  act(() => toastManager.close());
+  await waitFor(() =>
+    expect((toast.getBoundingClientRect().top - rest) * direction).toBeGreaterThan(5),
+  );
+  await waitFor(() => expect(surfaces()).toHaveLength(0));
+});
 
 describe("toasts", () => {
   beforeEach(() => {
@@ -100,6 +130,68 @@ describe("toasts", () => {
     add({ id: "export", title: "Report exported", type: "success" });
     add({ id: "import", title: "Feeds imported", type: "success" });
     await waitFor(() => expect(surfaces()).toHaveLength(2));
+  });
+
+  test.each([
+    ["add", (toast: { title: string; actionProps: object }) => add({ id: "a", ...toast })],
+    [
+      "update",
+      (toast: { title: string; actionProps: object }) => act(() => toastManager.update("a", toast)),
+    ],
+  ])("a covered toast comes to the front when %s changes its message", async (_, change) => {
+    const onUndo = vi.fn();
+    for (const id of ["a", "b", "c", "d"]) add({ id, title: `Archiving ${id}`, type: "loading" });
+    await settle();
+    expect(stack()).toEqual(["Archiving d", "Archiving c", "Archiving b"]);
+
+    change({ title: "Archived a", actionProps: { children: "Undo", onClick: onUndo } });
+    await waitFor(() => expect(stack()).toEqual(["Archived a", "Archiving d", "Archiving c"]));
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(onUndo).toHaveBeenCalledOnce();
+  });
+
+  test("a covered toast stays where it is while its progress moves", async () => {
+    const progress = { label: "Feeds imported", max: 10, value: 1 };
+    add({ id: "import", title: "Importing", type: "loading", data: { progress } });
+    add({ id: "export", title: "Exported" });
+    act(() => toastManager.update("import", { data: { progress: { ...progress, value: 2 } } }));
+    await waitFor(() => expect(titled("Importing").textContent).toContain("2/10"));
+    expect(stack()).toEqual(["Exported", "Importing"]);
+  });
+
+  test("covered toasts peek 7px and shrink 5% each, then open 14px apart under the pointer", async () => {
+    // The last test may have left the pointer where the stack opens.
+    await userEvent.hover(screen.getByText("Page"));
+    const names = ["Third", "Second", "First"];
+    for (const title of [...names].reverse()) add({ id: title, title });
+    await settle();
+    const boxes = () => names.map((name) => titled(name).getBoundingClientRect());
+    const [front, second, third] = boxes();
+    expect(front!.top - second!.top).toBeCloseTo(7, 1);
+    expect(front!.top - third!.top).toBeCloseTo(14, 1);
+    expect(second!.width / front!.width).toBeCloseTo(0.95, 3);
+    expect(third!.width / front!.width).toBeCloseTo(0.9, 3);
+
+    await userEvent.hover(titled("Third"));
+    await waitFor(() => expect(titled("Third").hasAttribute("data-expanded")).toBe(true));
+    await settle();
+    const open = boxes();
+    expect(open.map(({ width }) => width)).toEqual(open.map(() => front!.width));
+    expect(open[0]!.top - open[1]!.bottom).toBeCloseTo(14, 1);
+    expect(open[1]!.top - open[2]!.bottom).toBeCloseTo(14, 1);
+    await userEvent.hover(screen.getByText("Page"));
+  });
+
+  test("a promise with nothing to say about the result closes its toast", async () => {
+    let resolve!: () => void;
+    const work = toastManager.promise(new Promise<void>((done) => (resolve = done)), {
+      loading: "Syncing",
+      error: "Sync failed",
+    });
+    await screen.findByRole("dialog", { name: "Syncing" });
+    resolve();
+    await work;
+    await waitFor(() => expect(surfaces()).toHaveLength(0));
   });
 
   test("a promise settles its toast in place", async () => {

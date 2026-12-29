@@ -123,9 +123,18 @@ title, and an end slot. There is no description, and the managers are typed to r
 - Toasts added without an `id` share one surface: a new message takes over the one on screen instead of
   stacking. Give work that runs on its own an `id`, and it stacks. A message replaces everything the last one
   set (action, timeout, `onClose`), and only the message on screen when the toast closes gets its `onClose`.
-- Repeating the same type and title restarts the timer and bounces the toast once (310ms, to 1.055 and back).
+- Any new message, by `add` or `update`, restarts the toast's timer and brings it to the front of the stack, so
+  its text and action are never covered. An `update` that only moves `data.progress` leaves the toast in place.
+- Repeating the same type and title bounces the toast once (310ms, to 1.055 and back).
+- A success message shows for 2 seconds and every other one for 4, or 5 when it holds an action. Loading stays.
+  A toast's own `timeout` comes first, then the provider's `timeout`.
+- Covered toasts are blank cards, each 7px further out and 5% smaller than the one in front. Under the pointer or
+  keyboard focus the stack opens, 14px apart, and every timer waits. Toasts past `limit` (3) are hidden and inert.
+- A toast flies in from past its screen edge in 350ms, growing from 0.6, and leaves the same way in 400ms.
+  Reduced motion fades it instead.
 - `toastManager.promise` shows a loading toast and settles it in place. If another message took over the
-  surface, or the toast was dismissed, the late result says nothing.
+  surface, or the toast was dismissed, the late result says nothing. Leave out `success` or `error` and the toast
+  closes on that result.
 - Status icons are 18px and filled: `CheckCircle2FilledIcon` success, `CircleXFilledIcon` error,
   `CircleInfoFilledIcon` info and `TriangleAlertFilledIcon` warning, the only triangle, so a warning never
   reads as an error in another colour. Loading is a spinning `LoadingCircleIcon`. A toast with no type is plain
