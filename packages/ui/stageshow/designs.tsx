@@ -225,10 +225,7 @@ export function Panel({ current, linkTo, side, ...props }: Omit<DesignProps, "co
   );
 
   const panel = (
-    <SidebarPanel
-      className={side === "right" ? "border-e bg-popover" : "border-s bg-popover"}
-      key="panel"
-    >
+    <SidebarPanel key="panel">
       <SidebarHeader className="gap-3.5 pt-6">
         <div className="flex h-8 items-center justify-between ps-2">
           <h2>{area}</h2>

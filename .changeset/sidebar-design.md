@@ -24,7 +24,7 @@
 - The widths are the tokens `--sidebar-width`, `--sidebar-width-icon` and `--sidebar-width-mobile`. `SidebarProvider` no longer sets them inline.
 - `SidebarMenuSkeleton` no longer causes a hydration mismatch.
 - `SidebarMenuButton` has two new looks, `variant="raised"` and `variant="filled"`, which mark the current item with a tile, and a 36px `size="md"`.
-- `collapsible="panel"` keeps a `SidebarStrip` of icons while the `SidebarPanel` beside it closes.
+- `collapsible="panel"` keeps a `SidebarStrip` of icons while the `SidebarPanel` beside it closes. The panel is a lighter surface, except with `variant="inset"`, where the page is the raised one.
 - A 20px, 24px or 32px tile at the start of a `SidebarMenuButton`, such as a logo or an avatar, is centered on the icons of the other rows. It no longer moves sideways when the sidebar closes to icons.
 - `SidebarTrigger` shows `SidebarLeftHiddenIcon` while the sidebar is closed. When the sidebar holds the trigger, `SidebarPageTrigger` shows another on the page while it is closed, and the button glides between the two places.
 - `SidebarMenuDot` marks an item that has something new. Two `SidebarGroupAction`s in a group sit side by side.

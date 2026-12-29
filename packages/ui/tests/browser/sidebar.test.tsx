@@ -966,3 +966,27 @@ test("the trigger's icon says whether the sidebar is open", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
   await waitFor(() => expect(drawn()).toEqual(["1", "0"]));
 });
+
+test.each(["left", "right"] as const)(
+  "a panel on the %s has no surface of its own beside an inset page, and rounds with a floating card",
+  (side) => {
+    const clear = "rgba(0, 0, 0, 0)";
+    document.documentElement.style.setProperty("--radius-lg", "12px");
+    try {
+      const { unmount } = render(<Areas side={side} variant="inset" />);
+      expect(getComputedStyle(slot("panel")).backgroundColor).toBe(clear);
+      unmount();
+      render(<Areas side={side} variant="floating" />);
+      const panel = getComputedStyle(slot("panel"));
+      expect(panel.backgroundColor).not.toBe(clear);
+      const [outer, towardsStrip] =
+        side === "left"
+          ? [panel.borderTopRightRadius, panel.borderTopLeftRadius]
+          : [panel.borderTopLeftRadius, panel.borderTopRightRadius];
+      expect(outer).toBe("11px");
+      expect(towardsStrip).toBe("0px");
+    } finally {
+      document.documentElement.style.removeProperty("--radius-lg");
+    }
+  },
+);

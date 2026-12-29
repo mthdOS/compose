@@ -762,6 +762,13 @@ export function SidebarPanel({
   return (
     <div
       className={cn(
+        // A lighter surface with a line towards the strip, whichever side that is on. A border would keep its width once the
+        // panel has closed, and push the strip.
+        "relative bg-popover before:pointer-events-none before:absolute before:inset-y-0 before:w-(--stroke-width) before:bg-sidebar-border [[data-sidebar=strip]~&]:before:start-0 has-[~[data-sidebar=strip]]:before:end-0",
+        // It fills a floating card up to its rounded corners.
+        "group-data-[variant=floating]:group-data-[side=left]:rounded-e-[calc(var(--radius-lg)-1px)] group-data-[variant=floating]:group-data-[side=right]:rounded-s-[calc(var(--radius-lg)-1px)]",
+        // In an inset sidebar the page is the raised surface. A second one beside it would end in a hard edge.
+        "group-data-[variant=inset]:bg-transparent group-data-[variant=inset]:before:hidden",
         "min-w-0 flex-1 overflow-clip group-data-[collapsible=panel]:invisible group-data-[collapsible=panel]:transition-[visibility] group-data-[collapsible=panel]:duration-(--duration-overlay) in-data-restored:transition-none!",
         className,
       )}
