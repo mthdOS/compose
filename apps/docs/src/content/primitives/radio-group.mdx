@@ -1,6 +1,6 @@
 ---
 title: Radio group
-description: Picks one of a few visible options.
+description: Choose one option from a visible set of alternatives.
 ---
 
 import Default from "@/demos/radio-group/default";
@@ -8,19 +8,17 @@ import States from "@/demos/radio-group/states";
 
 ## Default
 
-Arrow keys move through the options and choose as they go. Nothing is chosen at first unless you set
-`defaultValue`.
+Set `defaultValue` for an initial choice. Otherwise the group starts empty. Arrow keys move focus and select the next option.
 
 <Demo source="radio-group/default">
   <Default client:visible />
 </Demo>
 
-Name the group with `aria-label`, or put it in a [Fieldset](/fieldset). With more than about five options, a
-[Select](/select) takes less room.
+Give the group an `aria-label` or wrap it in a [Fieldset](/fieldset) with a legend. For a long list, consider [Select](/select).
 
 ## States
 
-Set `disabled` on one `Radio` or on the whole group.
+Apply `disabled` to a single `Radio` to exclude one choice, or to the group to prevent all changes.
 
 <Demo source="radio-group/states">
   <States client:visible />

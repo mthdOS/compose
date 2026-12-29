@@ -1,6 +1,6 @@
 ---
 title: Toggle group
-description: A row of toggles for picking one or several options.
+description: Select one or more options with a row of toggle buttons.
 ---
 
 import Single from "@/demos/toggle-group/single";
@@ -8,8 +8,7 @@ import Multiple from "@/demos/toggle-group/multiple";
 
 ## Single
 
-Press the chosen one again to clear it, so there may be no choice at all. When one must stay chosen, use a
-[Radio group](/radio-group).
+Press a selected toggle to clear it. Even a single-selection group allows an empty selection. Use [Radio group](/radio-group) when a selection must persist.
 
 <Demo source="toggle-group/single">
   <Single client:visible />
@@ -17,8 +16,7 @@ Press the chosen one again to clear it, so there may be no choice at all. When o
 
 ## Multiple
 
-The group is one stop for the Tab key, and arrow keys move inside it. The value is a list in both cases. Name
-the group, and each item that is only an icon, with `aria-label`.
+Set `multiple` for independent choices. In both modes, `onValueChange` receives an array. Tab enters the group and arrow keys move between items. Give the group and each icon-only item an `aria-label`.
 
 <Demo source="toggle-group/multiple">
   <Multiple client:visible />

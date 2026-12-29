@@ -1,20 +1,20 @@
 ---
 title: Sidebar
-description: The main navigation of an app, beside its content.
+description: Place application navigation beside the main content or in a drawer on small screens.
 ---
 
 import Default from "@/demos/sidebar/default";
 
 ## Default
 
-Wrap the app in a `SidebarProvider`. This one stays put, because `collapsible` is `none`.
+Wrap the layout in `SidebarProvider`. The example sets `collapsible="none"` to keep the sidebar visible.
 
 <Demo source="sidebar/default">
   <Default client:visible />
 </Demo>
 
-By default the sidebar slides away, and `icon` leaves a narrow strip. ⌘B or Ctrl+B opens and closes it, and
-the browser remembers which. Below 800px it opens as a drawer.
+Press ⌘B or Ctrl+B to toggle a collapsible sidebar. By default it slides out of view. Set `collapsible="icon"` to keep icons visible.
 
-Put the links in a `nav`, render each button as a link, and add `aria-current="page"` to the current one.
-`isActive` only changes how it looks.
+On desktop, an uncontrolled sidebar reads the `sidebar_state` cookie before `defaultOpen`. Changes persist for seven days. Below 800px, a drawer tracks its open state separately.
+
+Group links in a `nav` and render each navigation button as a link. Set `aria-current="page"` on the current destination. `isActive` controls styling only.

@@ -1,6 +1,6 @@
 ---
 title: Input
-description: A single line of text.
+description: Accept a single line of text in a form.
 ---
 
 import Default from "@/demos/input/default";
@@ -10,8 +10,7 @@ import States from "@/demos/input/states";
 
 ## Default
 
-An input has no label of its own. Use a `Label` with a matching `htmlFor`, or put both in a [Field](/field)
-when there is a hint or an error too.
+Match a `Label` element’s `htmlFor` to the input’s `id`. Use a [Field](/field) to associate help text and validation messages as well.
 
 <Demo source="input/default">
   <Default client:visible />
@@ -19,8 +18,7 @@ when there is a hint or an error too.
 
 ## Sizes
 
-`size` is `sm`, `default` or `lg`. Match it to the button beside it. Every size is taller on a small screen,
-where it’s used by touch.
+Match `size` to adjacent buttons with `sm`, `default` or `lg`. All three sizes gain height on narrow screens for touch input.
 
 <Demo source="input/sizes">
   <Sizes client:visible />
@@ -28,8 +26,7 @@ where it’s used by touch.
 
 ## States
 
-A read-only value can be selected and copied, but it looks like any other. Say in the label that it’s fixed.
-Set `aria-invalid` yourself only outside a `Field`.
+`readOnly` preserves selection and copying. Identify fixed values in the label because the styling stays the same. Outside a `Field`, set `aria-invalid` when validation fails.
 
 <Demo source="input/states">
   <States client:visible />
@@ -37,14 +34,13 @@ Set `aria-invalid` yourself only outside a `Field`.
 
 ## Focus
 
-Press Tab to move through these controls. Then click the input, and its ring is fainter and a little wider. On an
-invalid input, the ring takes the colour of the error.
+Tab through the example to see keyboard focus. Pointer focus uses a wider, lighter ring. Invalid inputs use the error colour.
 
 <Demo source="input/focus">
   <Focus client:visible />
 </Demo>
 
-Call `trackPointerFocus` once when your app starts. Without it, an input you click has the full ring too.
+Call `trackPointerFocus` once in the browser. Without it, pointer clicks also show the keyboard ring. The function returns a cleanup callback that removes the listeners.
 
 ```ts
 import { trackPointerFocus } from "@mthd/compose/lib/focus";
@@ -52,11 +48,11 @@ import { trackPointerFocus } from "@mthd/compose/lib/focus";
 trackPointerFocus();
 ```
 
-These tokens change the ring. The first two are for every control, and the others for a field you clicked.
+The ring tokens apply to all controls. The wash tokens apply to fields focused with a pointer.
 
-| Token                | Use                               |
-| -------------------- | --------------------------------- |
-| `--ring`             | The colour of the ring            |
-| `--focus-ring-width` | Its width, 2px                    |
-| `--focus-wash`       | The colour on a field you clicked |
-| `--focus-wash-width` | Its width, 3px                    |
+| Token                | Effect                              |
+| -------------------- | ----------------------------------- |
+| `--ring`             | Keyboard focus colour               |
+| `--focus-ring-width` | Keyboard ring width, 2px by default |
+| `--focus-wash`       | Pointer focus colour on fields      |
+| `--focus-wash-width` | Pointer ring width, 3px by default  |

@@ -1,6 +1,6 @@
 ---
 title: Table
-description: Rows and columns to compare.
+description: Compare records across labelled columns.
 ---
 
 import Default from "@/demos/table/default";
@@ -8,19 +8,17 @@ import Footer from "@/demos/table/footer";
 
 ## Default
 
-Line numbers up on the right with `text-end tabular-nums`. Cells don’t wrap, and a table wider than the page
-scrolls on its own.
+Apply `text-end tabular-nums` to align numeric columns. Cells stay on one line and wide tables scroll within their container.
 
 <Demo source="table/default">
   <Default client:visible />
 </Demo>
 
-Sorting and selection are yours to add. Mark a selected row with `data-state="selected"`. A `TableCaption`
-names the table and sits below it.
+Add sorting and selection handlers in your app. Use `data-state="selected"` to style selected rows. `TableCaption` gives the table a name and appears below it.
 
 ## Footer
 
-`TableFooter` is for totals.
+Place totals and other summary rows in `TableFooter`.
 
 <Demo source="table/footer">
   <Footer client:visible />

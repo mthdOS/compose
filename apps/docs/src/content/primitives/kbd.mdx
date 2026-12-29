@@ -1,6 +1,6 @@
 ---
 title: Kbd
-description: A key or keyboard shortcut.
+description: Display the keys for a keyboard shortcut.
 ---
 
 import Single from "@/demos/kbd/single";
@@ -8,7 +8,7 @@ import Combination from "@/demos/kbd/combination";
 
 ## Single
 
-It only draws the key. The app listens for the press.
+`Kbd` renders a key label. Register the keyboard handler in your app.
 
 <Demo source="kbd/single">
   <Single client:visible />
@@ -16,7 +16,7 @@ It only draws the key. The app listens for the press.
 
 ## Combination
 
-`KbdGroup` sets the keys side by side, with no plus sign between them.
+Wrap keys in `KbdGroup` to align them without separators.
 
 <Demo source="kbd/combination">
   <Combination client:visible />

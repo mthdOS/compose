@@ -1,6 +1,6 @@
 ---
 title: Symbols
-description: Icons that are also characters. Select a symbol to copy its name, or its code to copy that.
+description: Use the same icon as a React component, a font character or a glyph in a design file.
 order: 6
 ---
 
@@ -9,14 +9,13 @@ import Symbols from "@/components/symbols.astro";
 
 ## Library
 
-Each symbol answers one need, so no two mean the same. Search by name or by what it is for, such as “close”.
+Search by shape or intent. For example, search for “close” to find the cross. Select a symbol to copy its name or select the code to copy it.
 
 <Symbols />
 
 ## In React
 
-Install `@mthd/symbols`, then add its styles to your global stylesheet. If you use `@mthd/compose`, skip the styles: it
-has the font already.
+Install `@mthd/symbols` to import icons. For font-based components, load the following CSS once in your global stylesheet. Skip the import if you already load Compose styles.
 
 <Install package="@mthd/symbols" />
 
@@ -24,8 +23,7 @@ has the font already.
 @import "@mthd/symbols/styles.css";
 ```
 
-A component has the symbol’s name in capitals with `Icon` after it, so `magnifying-glass` is `MagnifyingGlassIcon`. Most
-[Lucide](https://lucide.dev) names work too.
+Import font components from `@mthd/symbols/unicode`. Convert the symbol name to PascalCase and append `Icon`. For example, `magnifying-glass` becomes `MagnifyingGlassIcon`. The example uses its [Lucide](https://lucide.dev) alias, `SearchIcon`.
 
 ```tsx
 import { SearchIcon } from "@mthd/symbols/unicode";
@@ -33,13 +31,11 @@ import { SearchIcon } from "@mthd/symbols/unicode";
 <SearchIcon size={24} weight={400} />;
 ```
 
-A symbol takes the colour and the weight of the text around it. `size` sets its width and height in pixels, and
-`weight` runs from 100 to 950.
+The glyph inherits text colour and weight. Override `size` in pixels or set `weight` between 100 and 950.
 
 ## In text
 
-In Compose Sans, Serif or Mono, a symbol’s character needs nothing else. It sits in a line of text as a wide capital
-does.
+In text set in Compose Sans, Serif or Mono, use `String.fromCodePoint` to insert a symbol by name. The glyph aligns with capital letters.
 
 ```tsx
 import { codepoints } from "@mthd/symbols/codepoints";
@@ -49,7 +45,7 @@ import { codepoints } from "@mthd/symbols/codepoints";
 </p>;
 ```
 
-In CSS, write the code with a backslash:
+For generated content, escape the hexadecimal codepoint with a backslash and set the font family.
 
 ```css
 .saved::before {
@@ -60,10 +56,8 @@ In CSS, write the code with a backslash:
 
 ## In design tools
 
-Install `ComposeSymbols[wght].ttf` from the package’s `fonts` folder. Choose Character above, select a code to copy
-it, and paste it into a text layer set in Compose Symbols. The layer’s weight sets the lines.
+Install `fonts/ComposeSymbols[wght].ttf` from the package. In the library, choose **Character** and copy the glyph. Paste it into a Compose Symbols text layer and adjust the font weight to change the stroke.
 
 ## Accessibility
 
-A screen reader can’t read these characters. The components hide themselves until you give them an `aria-label`. Hide
-a character you write yourself, and say the same in words.
+Give an icon-only control an accessible name. Symbol components hide unlabelled glyphs from screen readers. For a raw character, set `aria-hidden="true"` on the wrapper and provide the meaning in text.

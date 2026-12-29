@@ -1,17 +1,16 @@
 ---
 title: Spinner
-description: Shows that something is loading.
+description: Indicate activity when the completion time is unknown.
 ---
 
 import Sizes from "@/demos/spinner/sizes";
 
 ## Sizes
 
-Set the size and colour with classes. Screen readers hear “Loading”, so use `aria-label` to say what is.
+Set dimensions and colour with utility classes. The default accessible label is “Loading”. Override `aria-label` to identify the pending operation.
 
 <Demo source="spinner/sizes">
   <Sizes client:visible />
 </Demo>
 
-When the shape of the content is known, use a [Skeleton](/skeleton). When you know how much is left, use
-[Progress](/progress).
+Use a [Skeleton](/skeleton) to reserve a known layout or [Progress](/progress) to show a measurable amount of work.

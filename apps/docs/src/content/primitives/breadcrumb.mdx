@@ -1,6 +1,6 @@
 ---
 title: Breadcrumb
-description: The path from the top of a site to this page.
+description: Show the current page within a hierarchy of links.
 ---
 
 import Default from "@/demos/breadcrumb/default";
@@ -9,7 +9,7 @@ import Separator from "@/demos/breadcrumb/separator";
 
 ## Default
 
-The last step is a `BreadcrumbPage`. It isn’t a link, and screen readers hear it as the current page.
+Use links for ancestors and `BreadcrumbPage` for the last item. It marks the current page for assistive technology without linking back to itself.
 
 <Demo source="breadcrumb/default">
   <Default client:visible />
@@ -17,8 +17,7 @@ The last step is a `BreadcrumbPage`. It isn’t a link, and screen readers hear 
 
 ## Ellipsis
 
-You choose which steps to leave out. `BreadcrumbEllipsis` is only an icon, so put it in a menu button when
-people need to reach them.
+Replace omitted levels with `BreadcrumbEllipsis`. It renders an icon only. Wrap it in a menu trigger to expose links to those levels.
 
 <Demo source="breadcrumb/ellipsis">
   <Ellipsis client:visible />
@@ -26,7 +25,7 @@ people need to reach them.
 
 ## Separator
 
-Put any character or icon inside `BreadcrumbSeparator` to replace the chevron. Screen readers skip it.
+Pass text or an icon to `BreadcrumbSeparator` to override the default chevron. The separator is hidden from assistive technology.
 
 <Demo source="breadcrumb/separator">
   <Separator client:visible />

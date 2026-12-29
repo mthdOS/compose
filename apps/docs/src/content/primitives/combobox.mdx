@@ -1,17 +1,16 @@
 ---
 title: Combobox
-description: Filters a long list as you type, then picks from it.
+description: Search a list and select a matching option.
 ---
 
 import Default from "@/demos/combobox/default";
 
 ## Default
 
-Only a value from the list is kept. Type something else and leave, and the last choice comes back.
+Pass the available options in `items`. Typing filters the list. If the field loses focus without a new selection, the input returns to the last selected value.
 
 <Demo source="combobox/default">
   <Default client:visible />
 </Demo>
 
-Set `multiple` to pick several, and show them with `ComboboxChips`. When any text is allowed, use
-[Autocomplete](/autocomplete). When the list is short enough to read, use [Select](/select).
+Enable `multiple` and render the selection with `ComboboxChips`. Use [Autocomplete](/autocomplete) for free text or [Select](/select) for a short list.

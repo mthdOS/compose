@@ -1,13 +1,12 @@
 ---
 title: Radius
-description: The base is square. A flavour sets its own corners through the same tokens.
+description: Radius tokens control the corners of components. The base theme sets them to zero.
 order: 3
 ---
 
 ## Scale
 
-Each class reads the token with the same ending, so `rounded-md` reads `--corner-md`. Set `data-flavour` to
-`studio` or `pages` on the root element to change them all.
+Match the suffix of the utility to the token. For example, `rounded-md` uses `--corner-md`. Set `data-flavour="studio"` or `data-flavour="pages"` on the root element to switch scales.
 
 | Class         | Base | Studio | Pages |
 | ------------- | ---- | ------ | ----- |
@@ -22,7 +21,7 @@ Each class reads the token with the same ending, so `rounded-md` reads `--corner
 
 ## Roles
 
-Buttons, menus and pill tabs read `--corner-pill`. Avatars, radios, switches and meters read `--corner-full`.
+`--corner-pill` controls buttons, menus and pill tabs. `--corner-full` controls avatars, radio buttons, switches and meters.
 
 | Token           | Base | Studio | Pages |
 | --------------- | ---- | ------ | ----- |

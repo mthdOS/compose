@@ -1,17 +1,16 @@
 ---
 title: Card
-description: A surface that holds one subject.
+description: Group content and actions for a single item.
 ---
 
 import Default from "@/demos/card/default";
 
 ## Default
 
-Use only the parts you need, and the padding between them adjusts. `CardAction` puts a button at the end of
-the header, and `CardFrame` holds several cards in one outline.
+Omit unused sections. The card adjusts spacing between the remaining parts. Place `CardAction` at the end of the header or wrap related cards in `CardFrame` to share an outline.
 
 <Demo source="card/default">
   <Default client:visible />
 </Demo>
 
-`CardTitle` is a plain `div`. Pass `render={<h3 />}` when the card needs a real heading.
+By default, `CardTitle` renders a `div`. Set `render={<h3 />}` to include the title in the page’s heading hierarchy.

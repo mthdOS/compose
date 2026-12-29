@@ -1,6 +1,6 @@
 ---
 title: Checkbox
-description: Ticks one option, usually in a form.
+description: Include an option in a form submission when checked.
 ---
 
 import Default from "@/demos/checkbox/default";
@@ -9,8 +9,7 @@ import States from "@/demos/checkbox/states";
 
 ## Default
 
-A ticked box sends its `value` with the form, and an empty one sends nothing. For a setting that applies at
-once, use a [Switch](/switch).
+Give the checkbox a `name` and `value`. An unchecked checkbox contributes no entry to the form. For an immediate setting, use a [Switch](/switch).
 
 <Demo source="checkbox/default">
   <Default client:visible />
@@ -18,8 +17,7 @@ once, use a [Switch](/switch).
 
 ## Indeterminate
 
-The dash means that some of a set are ticked, but not all. You set `indeterminate` and clear it. A [Checkbox
-group](/checkbox-group) with a `parent` box does it for you.
+Set `indeterminate` when only some children are selected. Update it as the selection changes, or let a [Checkbox group](/checkbox-group) manage a `parent` checkbox.
 
 <Demo source="checkbox/indeterminate">
   <Indeterminate client:visible />
@@ -27,7 +25,7 @@ group](/checkbox-group) with a `parent` box does it for you.
 
 ## States
 
-A disabled box isn’t sent with the form, even when it’s ticked. Say nearby why it can’t change.
+Disabled checkboxes never submit a value, even when checked. Explain the restriction next to the control.
 
 <Demo source="checkbox/states">
   <States client:visible />

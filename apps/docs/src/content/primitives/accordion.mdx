@@ -1,6 +1,6 @@
 ---
 title: Accordion
-description: A stack of headings that open to show their content.
+description: Expand and collapse sections under a list of headings.
 ---
 
 import Default from "@/demos/accordion/default";
@@ -8,19 +8,17 @@ import Multiple from "@/demos/accordion/multiple";
 
 ## Default
 
-One section is open at a time. Select the open heading to close it, so they can all be closed.
+Pair an `AccordionTrigger` and `AccordionPanel` inside each `AccordionItem`. Opening a panel closes the previous one. Activate the same trigger again to close it.
 
 <Demo source="accordion/default" room="15.25rem">
   <Default client:visible />
 </Demo>
 
-A closed panel is taken out of the page. Set `hiddenUntilFound`, and the browser’s own search can find the
-text and open the section.
+Closed panels unmount by default. Set `hiddenUntilFound` on `AccordionPanel` to let Find in Page reveal matching content in supported browsers.
 
 ## Multiple
 
-Sections open and close on their own. Use this when people compare them. For a single block of content, use
-[Collapsible](/collapsible).
+Set `multiple` on `Accordion` to keep several panels open for comparison. Pass an array of item values to `defaultValue` to open them initially. For one section, use [Collapsible](/collapsible).
 
 <Demo source="accordion/multiple" room="17.5rem">
   <Multiple client:visible />
