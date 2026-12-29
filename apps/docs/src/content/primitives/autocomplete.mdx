@@ -1,18 +1,16 @@
 ---
 title: Autocomplete
-description: A text field that suggests values but accepts anything.
+description: Suggest completions while allowing a value outside the list.
 ---
 
 import Default from "@/demos/autocomplete/default";
 
 ## Default
 
-Suggestions appear as you type, and any text can stay. When the value has to come from the list, use
-[Combobox](/combobox).
+Typing filters the suggestions. Users can submit their own text or select a match. Use [Combobox](/combobox) to restrict the value to an option.
 
 <Demo source="autocomplete/default">
   <Default client:visible />
 </Demo>
 
-Nothing is highlighted until you press an arrow key, so Enter keeps your own words. Set `autoHighlight` to
-pick the first match with Enter.
+By default, Enter preserves typed text until an arrow key highlights a suggestion. Set `autoHighlight` to highlight the first match automatically.

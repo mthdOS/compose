@@ -1,6 +1,6 @@
 ---
 title: Skeleton
-description: A placeholder in the shape of content that is loading.
+description: Reserve space for content while it loads.
 ---
 
 import Shapes from "@/demos/skeleton/shapes";
@@ -9,7 +9,7 @@ import Row from "@/demos/skeleton/row";
 
 ## Shapes
 
-Give it the size of what it stands for with classes, so nothing moves when the content arrives.
+Match the placeholder’s dimensions to the final content with utility classes to prevent layout shifts.
 
 <Demo source="skeleton/shapes">
   <Shapes client:visible />
@@ -17,7 +17,7 @@ Give it the size of what it stands for with classes, so nothing moves when the c
 
 ## Text block
 
-Make the last line shorter, as the end of a paragraph is.
+For paragraph placeholders, shorten the last line to suggest where the text ends.
 
 <Demo source="skeleton/text">
   <Text client:visible />
@@ -25,8 +25,7 @@ Make the last line shorter, as the end of a paragraph is.
 
 ## List row
 
-Screen readers don’t hear a skeleton. Set `aria-busy="true"` on the box around it, and take it off when the
-content is in.
+Skeletons are hidden from screen readers. Set `aria-busy="true"` on the containing region during loading and clear it when the content arrives.
 
 <Demo source="skeleton/row">
   <Row client:visible />

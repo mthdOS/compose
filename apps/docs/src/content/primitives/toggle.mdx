@@ -1,6 +1,6 @@
 ---
 title: Toggle
-description: Turns one option on or off and stays pressed while on.
+description: Toggle a pressed state on a single button.
 ---
 
 import Default from "@/demos/toggle/default";
@@ -8,8 +8,7 @@ import States from "@/demos/toggle/states";
 
 ## Default
 
-Keep the label the same in both states, because the pressed look tells them apart. For a setting with a label
-beside it, use a [Switch](/switch).
+Use a stable label across both states. The pressed state communicates whether the option is active. For a setting with an adjacent label, use [Switch](/switch).
 
 <Demo source="toggle/default">
   <Default client:visible />
@@ -17,7 +16,7 @@ beside it, use a [Switch](/switch).
 
 ## States
 
-`variant="outline"` gives it the fill you see here. The default is bare until it’s hovered or pressed.
+Use `variant="outline"` for a visible resting background. The default background appears on hover or press.
 
 <Demo source="toggle/states">
   <States client:visible />

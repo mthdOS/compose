@@ -1,16 +1,16 @@
 ---
 title: Fieldset
-description: Groups related fields under one heading.
+description: Give related form controls a shared accessible name.
 ---
 
 import Default from "@/demos/fieldset/default";
 
 ## Default
 
-`FieldsetLegend` names the group, so a screen reader says “Shipping address” on the way in.
+Use `FieldsetLegend` to identify the group when focus enters it. Keep individual labels for each part of the shipping address.
 
 <Demo source="fieldset/default">
   <Default client:visible />
 </Demo>
 
-Set `disabled` on the `Fieldset` to turn off every field in it.
+Set `disabled` on `Fieldset` to disable the group in one place.

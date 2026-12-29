@@ -1,17 +1,16 @@
 ---
 title: Context menu
-description: A menu that opens where you right-click.
+description: Offer actions for the item under the pointer.
 ---
 
 import Default from "@/demos/context-menu/default";
 
 ## Default
 
-On a touch screen, it opens after half a second’s press.
+Right-click the trigger or hold it for half a second on a touch screen to open the menu at that position.
 
 <Demo source="context-menu/default">
   <Default client:visible />
 </Demo>
 
-Few people look for it, and the keyboard can’t reach a trigger that takes no focus. Offer the same actions in
-a [Menu](/menu) as well.
+A trigger outside the tab order is unreachable by keyboard. Provide a visible [Menu](/menu) button with the same actions.

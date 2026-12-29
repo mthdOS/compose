@@ -1,6 +1,6 @@
 ---
 title: OTP field
-description: A short code, one box per character.
+description: Collect a one-time code in separate character inputs.
 ---
 
 import Four from "@/demos/otp-field/four";
@@ -8,19 +8,17 @@ import Six from "@/demos/otp-field/six";
 
 ## Four digits
 
-Set `length` to the number of boxes. Only digits are accepted, unless `validationType` is `alpha`,
-`alphanumeric` or `none`.
+Set `length` to the expected character count. The default accepts digits. For other formats, set `validationType` to `alpha`, `alphanumeric` or `none`.
 
 <Demo source="otp-field/four">
   <Four client:visible />
 </Demo>
 
-The label names the first box, so give each of the others an `aria-label`.
+The visible label identifies the first input. Give each remaining input an `aria-label` that includes its position.
 
 ## Six digits
 
-Paste a code to fill every box. Phones offer the code from a text message. `onValueComplete` runs when the
-last box is filled.
+Paste the full code into the field or use SMS autofill on supported phones. `onValueComplete` fires when all positions have a value.
 
 <Demo source="otp-field/six">
   <Six client:visible />

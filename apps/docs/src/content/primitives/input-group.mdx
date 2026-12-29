@@ -1,6 +1,6 @@
 ---
 title: Input group
-description: An input with an icon, unit or button in its frame.
+description: Attach a label, icon or action to an input within a shared border.
 ---
 
 import Default from "@/demos/input-group/default";
@@ -8,8 +8,7 @@ import Affixes from "@/demos/input-group/affixes";
 
 ## Default
 
-Select the icon or the count, and the input takes focus. `align` puts an `InputGroupAddon` at the start or the
-end, or in a row above or below with `block-start` and `block-end`.
+Clicking the icon or count focuses the input. Set `align` on `InputGroupAddon` to `inline-start` or `inline-end`. Use `block-start` or `block-end` for a separate row above or below.
 
 <Demo source="input-group/default">
   <Default client:visible />
@@ -17,7 +16,7 @@ end, or in a row above or below with `block-start` and `block-end`.
 
 ## Prefix and suffix
 
-Screen readers don’t connect the unit to the input, so put it in the label as well: “Weight in kilograms”.
+Include units in the accessible label, such as “Weight in kilograms”. A visible suffix alone does not name the input.
 
 <Demo source="input-group/affixes">
   <Affixes client:visible />

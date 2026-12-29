@@ -1,6 +1,6 @@
 ---
 title: Inline code
-description: Compose Mono at the size of the text around it.
+description: Set inline identifiers and code samples in Compose Mono.
 order: 5
 ---
 
@@ -8,7 +8,7 @@ import Sample from "@/components/sample.astro";
 
 ## Sizes
 
-`font-mono` keeps the size of the text around it. Add a size only when the code stands on its own.
+Apply `font-mono` alone to inherit the surrounding size. Choose an explicit size for standalone code blocks.
 
 <div>
   <Sample name="Interface" code="font-mono text-ui" class="font-mono text-ui">
@@ -24,7 +24,7 @@ import Sample from "@/components/sample.astro";
 
 ## Colours
 
-Use the colour of the text it’s part of.
+Let inline code inherit the paragraph’s colour, including in muted text.
 
 <div>
   <Sample name="Default" code="text-foreground" class="font-mono text-meta">

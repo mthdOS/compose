@@ -1,6 +1,6 @@
 ---
 title: Text
-description: Two sizes for the interface, and one for long reading.
+description: Choose a text style for primary content, supporting details or long articles.
 order: 3
 ---
 
@@ -8,7 +8,7 @@ import Sample from "@/components/sample.astro";
 
 ## Sizes
 
-Each class sets the size and the line height together. Controls such as buttons and fields set their own.
+`text-ui`, `text-meta` and `reader-prose` set both font size and line height. Buttons and fields include their own type styles.
 
 <div>
   <Sample name="Interface, 17px on 22px" code="text-ui" class="text-ui">
@@ -18,14 +18,14 @@ Each class sets the size and the line height together. Controls such as buttons 
     Secondary body text
   </Sample>
   <Sample name="Reading, 19.5px on 27px" code="reader-prose" class="reader-prose">
-    Serif for long articles, set justified and hyphenated. It fills the column with an even grey,
-    and a new paragraph starts with an indent instead of a gap.
+    The reading style sets articles in justified Serif with automatic hyphenation. An indent marks
+    each new paragraph without adding space between paragraphs.
   </Sample>
 </div>
 
 ## Weights
 
-Use medium for labels and semibold for a word that has to stand out.
+Use medium weight for labels and semibold for emphasis within a line.
 
 <div>
   <Sample name="Regular" code="font-normal" class="text-ui font-normal">
@@ -41,7 +41,7 @@ Use medium for labels and semibold for a word that has to stand out.
 
 ## Colours
 
-Muted is for what people can skip: hints, dates and descriptions.
+Apply `text-muted-foreground` to secondary information such as dates and hints. Keep required instructions at full contrast.
 
 <div>
   <Sample name="Default" code="text-foreground" class="text-ui">

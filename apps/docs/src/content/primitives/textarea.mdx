@@ -1,6 +1,6 @@
 ---
 title: Textarea
-description: Several lines of text.
+description: Accept multiline text in a field that grows with its content.
 ---
 
 import Default from "@/demos/textarea/default";
@@ -9,7 +9,7 @@ import States from "@/demos/textarea/states";
 
 ## Default
 
-It grows with the text, and there is no limit. `className` styles the frame around the text, not the `textarea`.
+Browsers that support `field-sizing: content` expand the field as you type. `className` styles the outer frame. Target its `textarea` child to limit the height.
 
 <Demo source="textarea/default" room="13rem">
   <Default client:visible />
@@ -17,7 +17,7 @@ It grows with the text, and there is no limit. `className` styles the frame arou
 
 ## Sizes
 
-`size` sets the smallest height and the space inside.
+Choose a `size` to set the minimum height and padding.
 
 <Demo source="textarea/sizes" room="23rem">
   <Sizes client:visible />
@@ -25,7 +25,7 @@ It grows with the text, and there is no limit. `className` styles the frame arou
 
 ## States
 
-`aria-invalid` changes the colour, so say what is wrong beside it. A [Field](/field) does both.
+Pair `aria-invalid` with a visible error message. A [Field](/field) coordinates the invalid state and the message.
 
 <Demo source="textarea/states" room="17rem">
   <States client:visible />

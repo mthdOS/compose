@@ -1,18 +1,16 @@
 ---
 title: Progress
-description: How far along a running task is.
+description: Report how much of a task has finished.
 ---
 
 import Default from "@/demos/progress/default";
 
 ## Default
 
-`ProgressLabel` names the bar. Without one, set `aria-label`. When a bar is all you need, leave
-the parts out and `Progress` draws them.
+Label the bar with `ProgressLabel` or `aria-label`. Pass a value to `Progress` without children to use its built-in bar.
 
 <Demo source="progress/default">
   <Default client:visible />
 </Demo>
 
-Use a [Spinner](/spinner) when you can’t tell how much is left, and a [Meter](/meter) for an amount that isn’t
-a task.
+For an unknown duration, show a [Spinner](/spinner). To display a measurement such as disk usage, use [Meter](/meter).

@@ -1,17 +1,16 @@
 ---
 title: Toolbar
-description: Groups controls under a single tab stop.
+description: Navigate a group of controls with a single Tab stop and arrow keys.
 ---
 
 import Default from "@/demos/toolbar/default";
 
 ## Default
 
-Press Tab once to reach it, then arrow keys to move along. Name it with `aria-label`.
+Give the toolbar an `aria-label`. Press Tab to enter it and use arrow keys to focus individual controls.
 
 <Demo source="toolbar/default">
   <Default client:visible />
 </Demo>
 
-Only controls inside a `ToolbarButton`, `ToolbarLink` or `ToolbarInput` join the arrow keys. `variant` is
-`default`, `ghost`, `pill` or `floating`.
+Use `ToolbarButton`, `ToolbarLink` or `ToolbarInput` to include a control in arrow navigation. Choose `default`, `ghost`, `pill` or `floating` with `variant`.

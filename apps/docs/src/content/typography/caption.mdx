@@ -1,6 +1,6 @@
 ---
 title: Caption
-description: Small text for labels, dates and counts.
+description: Set compact labels and metadata such as counts and dates.
 order: 4
 ---
 
@@ -8,7 +8,7 @@ import Sample from "@/components/sample.astro";
 
 ## Sizes
 
-Use the largest that fits. The two smallest are for a word or a number, not for a sentence.
+Use the largest size the layout allows. Reserve 10px and 11px for isolated words or numbers.
 
 <div>
   <Sample name="Large, 13px" code="text-sm-minus" class="text-sm-minus">
@@ -41,7 +41,7 @@ Use the largest that fits. The two smallest are for a word or a number, not for 
 
 ## Figures
 
-With `tabular-nums`, every digit has the same width, so a count can change without moving what is beside it.
+Apply `tabular-nums` to changing counts. Equal digit widths keep neighbouring content aligned as digits change.
 
 <div>
   <Sample name="Proportional" code="" class="text-sm-minus">

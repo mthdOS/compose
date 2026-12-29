@@ -1,6 +1,6 @@
 ---
 title: Button
-description: Runs an action. To go to another page, render it as a link.
+description: Trigger an action or render a link with button styling for navigation.
 ---
 
 import Variants from "@/demos/button/variants";
@@ -12,8 +12,9 @@ import States from "@/demos/button/states";
 
 ## Variants
 
-Use one `default` button for the main action in a view, and quieter ones around it. Keep `destructive` for
-actions that lose something.
+Use `variant="default"` for the primary action and `secondary` for alternatives. Reserve `destructive` for actions such as deleting a record.
+
+Buttons default to `type="button"`. Use `type="submit"` inside a form. For navigation, pass `render={<a href="/projects" />}`. The `link` variant changes appearance only.
 
 <Demo source="button/variants">
   <Variants client:visible />
@@ -21,8 +22,7 @@ actions that lose something.
 
 ## Sizes
 
-`size` runs from `xs` to `xl`, and each step is 4px taller on a small screen. For a button as wide as a form,
-`shape="rounded"` swaps the full ends for a small radius.
+Choose a `size` between `xs` and `xl`. Each size gains 4px in height on small screens. For a full-width form action, use `shape="rounded"` to reduce the corner radius.
 
 <Demo source="button/sizes">
   <Sizes client:visible />
@@ -30,8 +30,7 @@ actions that lose something.
 
 ## Icon
 
-Put the icon before or after the text. The button sets its size and the gap.
-The code uses [Symbols](/symbols), a package of its own. Any React icon works.
+Place a React icon before or after the label. The button controls icon size and spacing. These examples import [Symbols](/symbols) separately.
 
 <Demo source="button/icon">
   <Icon client:visible />
@@ -39,7 +38,7 @@ The code uses [Symbols](/symbols), a package of its own. Any React icon works.
 
 ## Icon only
 
-Name the action with `aria-label`: “Delete invoice”, not “Trash”.
+Supply the missing label with `aria-label="Delete invoice"`. Describe the action rather than the icon’s shape.
 
 <Demo source="button/icon-only">
   <IconOnly client:visible />
@@ -47,8 +46,7 @@ Name the action with `aria-label`: “Delete invoice”, not “Trash”.
 
 ## Group
 
-`attached` joins the buttons into one control, and `split` leaves a thin gap. Name the group with
-`aria-label`. To choose between options, use a [Toggle group](/toggle-group).
+Label `ButtonGroup` with `aria-label`. The default `attached` variant joins adjacent buttons. Use `variant="split"` for a narrow gap or [Toggle group](/toggle-group) for a selection.
 
 <Demo source="button/group">
   <Group client:visible />
@@ -56,8 +54,7 @@ Name the action with `aria-label`: “Delete invoice”, not “Trash”.
 
 ## States
 
-While `loading`, a spinner takes the place of the text and the width stays the same. The button keeps focus
-and ignores presses, so nothing is sent twice.
+Set `loading` while a request is pending. The spinner covers the label without changing the button’s width. The button keeps focus and blocks clicks.
 
 <Demo source="button/states">
   <States client:visible />
@@ -65,6 +62,4 @@ and ignores presses, so nothing is sent twice.
 
 ## Focus
 
-The ring shows when you reach the button with the keyboard. In a group, it sits inside the focused button. When the
-system sets its own colours, as a Windows contrast theme does, the ring is a solid outline in the system’s highlight
-colour. To change the ring, see [the focus tokens](/input#focus).
+Keyboard focus draws a ring inside grouped buttons. In forced-colour modes, a solid outline uses the system highlight colour. Customise the [focus tokens](/input#focus) to change the ring.

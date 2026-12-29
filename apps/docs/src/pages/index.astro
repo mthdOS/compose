@@ -27,7 +27,7 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
 ---
 
 <Shell
-  description="Compose is the design system of Method Computer: React components and three typefaces."
+  description="Explore the React components, design tokens, typefaces and icons in Method Computer’s design system."
   markdown={await homeMarkdown()}
 >
   <section class="px-6 lg:px-8">
@@ -48,7 +48,7 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
   </div>
 
   <Section id="primitives" tab="Primitives" title={primitives.title}>
-    <p class={text}>There are {pages.length} primitives. These six are live, so try them.</p>
+    <p class={text}>Try the examples or choose one of {pages.length} primitives for usage guidance and source code.</p>
     <ul class="mt-8 grid border-t sm:grid-cols-2 [&>li:nth-child(odd)]:sm:border-e">
       <li class={cell}><Menu client:visible /><a class={name} href="/menu">Menu</a></li>
       <li class={cell}><Tabs client:visible /><a class={name} href="/tabs">Tabs</a></li>
@@ -90,7 +90,7 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
   <Section id="colour" tab="Colour" title={colour.title}>
     <p class={text}>{colour.lead}</p>
     <Shades />
-    <p slot="note">Select a bar to copy its token.</p>
+    <p slot="note">Select a shade to copy its CSS variable.</p>
   </Section>
 
   <Section id="install" tab="Installation" title={install.title}>

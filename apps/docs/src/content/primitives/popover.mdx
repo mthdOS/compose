@@ -1,6 +1,6 @@
 ---
 title: Popover
-description: A small panel attached to the button that opened it.
+description: Open interactive content next to a trigger without blocking the page.
 ---
 
 import Default from "@/demos/popover/default";
@@ -8,18 +8,17 @@ import Positions from "@/demos/popover/positions";
 
 ## Default
 
-Focus moves into the panel and goes back to the button when it closes. The rest of the page still works while
-it’s open.
+Opening the popover moves focus inside. Closing it restores focus to the trigger. Users can still interact with the surrounding page.
 
 <Demo source="popover/default">
   <Default client:visible />
 </Demo>
 
-To name a control, use a [Tooltip](/tooltip). For a task that needs an answer first, use a [Dialog](/dialog).
+Use a [Tooltip](/tooltip) for a short hint or a [Dialog](/dialog) when the task requires a response before continuing.
 
 ## Positions
 
-`side` is `bottom` unless you set it. A panel without room on that side opens on the opposite one.
+The preferred `side` defaults to `bottom`. If space is limited, the panel can flip to the opposite side.
 
 <Demo source="popover/positions">
   <Positions client:visible />
