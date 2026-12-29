@@ -61,6 +61,10 @@
   --gutter-page: 1.5rem;
   --inset: 1rem;
   --row-height: calc(var(--space-unit) * 13);
+  /* The sidebar: open, closed to a strip of icons, and as a drawer on small screens. */
+  --sidebar-width: 16rem;
+  --sidebar-width-icon: 3rem;
+  --sidebar-width-mobile: 18rem;
   /* The height the screen shows. A link opened from another app can start Safari with an svh that reaches
      behind its toolbar; dvh is right there, and svh does not grow as the page scrolls. */
   --screen: min(100svh, 100dvh);

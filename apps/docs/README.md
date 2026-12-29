@@ -78,6 +78,8 @@ teaches an agent to build with Compose, and starts from `/llms.txt`.
 A link replaces only the reading column and the margin beside it. The navigation, the search and the footer
 stay mounted, so they keep their scroll and state. `src/lib/router.ts` does this on top of Astro's
 `ClientRouter`, and `src/lib/navigation.ts` keeps the sidebar, the outline and the Markdown link up to date.
+The sidebar is the Compose `Sidebar`, in `src/components/navigation.tsx`. It and the menu on narrow screens read the
+current link from `src/lib/current.ts`.
 A script in `main` has to handle being removed, because its page can go without a reload.
 
 ## Names

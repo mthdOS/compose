@@ -1,7 +1,6 @@
 ---
-import { SearchIcon } from "@compose/symbols/unicode";
-import { Kbd } from "@compose/ui/components/kbd";
 import Logo from "./logo.astro";
+import { Navigation } from "./navigation";
 import View from "./view.astro";
 import type { Group } from "@/lib/pages";
 
@@ -13,56 +12,10 @@ interface Props {
 const { groups, path } = Astro.props;
 ---
 
-<nav aria-label="Main" class="sticky top-0 flex h-(--screen) flex-col ps-7 pe-6 pt-24 pb-8">
-  <a href="/" class="w-fit"><Logo /></a>
-  <button
-    type="button"
-    data-search
-    class="-mx-2 mt-6 flex h-8 cursor-pointer items-center gap-2 bg-field px-2 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground"
-  >
-    <SearchIcon aria-hidden="true" className="size-4 [font-weight:var(--icon-weight)]" />
-    Search
-    <Kbd className="ms-auto bg-transparent">⌘K</Kbd>
-  </button>
-  {/* The list is as wide as the search field. That leaves room for a link's focus ring, and puts the current link's line on the field's left edge. */}
-  {/* The list fades at each end that has more to scroll to. A link reached with the keyboard stops clear of the fade. The scrollbar shows only while it is in use. */}
-  <div
-    data-nav-scroll
-    data-scrollbar="fade"
-    class="-mx-2 mt-5 min-h-0 flex-1 scroll-py-(--fade) overflow-y-auto overscroll-contain px-2 pb-6 [--fade:min(6rem,20%)] scroll-mask-y-edge-(length:--fade) contrast-more:[--fade:0px] forced-colors:[--fade:0px]"
-  >
-    {
-      groups.map((group) => (
-        <section class="not-first:mt-6">
-          <h2 class="mb-1 text-xs text-muted-foreground">{group.title}</h2>
-          <ul>
-            {group.links.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  aria-current={path === link.href ? "page" : undefined}
-                  class="relative block py-1 text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground aria-[current]:text-foreground"
-                >
-                  {path === link.href && (
-                    <span
-                      data-ticker
-                      aria-hidden="true"
-                      class="absolute inset-y-1.5 -start-2 w-0.5 bg-foreground transition-[translate] duration-(--duration-overlay) ease-standard forced-colors:bg-[Highlight]"
-                    />
-                  )}
-                  {link.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
-  </div>
-  <div class="-ms-2 pt-4">
-    <View />
-  </div>
-</nav>
+<Navigation client:media="(width >= 64rem)" groups={groups} path={path}>
+  <Logo slot="logo" />
+  <View slot="view" />
+</Navigation>
 <script is:inline>
   // A page can be opened from outside, so bring its own link into view before the first paint.
   {

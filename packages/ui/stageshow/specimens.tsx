@@ -137,6 +137,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@compose/ui/components/select";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@compose/ui/components/sidebar";
 import { Skeleton } from "@compose/ui/components/skeleton";
 import { Slider, type SliderValue } from "@compose/ui/components/slider";
 import { Spinner } from "@compose/ui/components/spinner";
@@ -689,6 +698,29 @@ function ToastSpecimen() {
 
 /* Order: importance, then group. DOM order is reading order. */
 
+/** Pressing a link moves the line beside the current one. `/sidebar.html` has the whole component. */
+function SidebarSpecimen() {
+  const [current, setCurrent] = useState("Inbox");
+  return (
+    <Sidebar className="h-auto w-40 bg-transparent" collapsible="none">
+      <SidebarContent className="py-0">
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarMenu>
+            {["Inbox", "People", "Settings"].map((title) => (
+              <SidebarMenuItem key={title}>
+                <SidebarMenuButton isActive={title === current} onClick={() => setCurrent(title)}>
+                  {title}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
+
 export const SPECIMENS: Specimen[] = [
   { group: "Actions and inputs", title: "Button", body: <Button>Button</Button> },
   {
@@ -785,6 +817,7 @@ export const SPECIMENS: Specimen[] = [
   { group: "Navigation", title: "Tabs", body: <TabsSpecimen /> },
   { group: "Navigation", title: "Breadcrumb", body: <BreadcrumbSpecimen /> },
   { group: "Navigation", title: "Pagination", body: <PaginationSpecimen /> },
+  { group: "Navigation", title: "Sidebar", body: <SidebarSpecimen /> },
   { group: "Navigation", title: "Scroll area", body: <ScrollAreaSpecimen /> },
 
   { group: "Overlays and feedback", title: "Dialog", body: <DialogSpecimen /> },

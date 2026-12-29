@@ -7,20 +7,27 @@ import * as React from "react";
 import { createContext, use, type ReactNode } from "react";
 import { useMediaQuery } from "../hooks/use-media";
 import { cn } from "../lib/utils";
+import { EASE_OUT_QUINT } from "../lib/motion";
 import { AnimatePresence, LazyMotion, domMax, m, useReducedMotion } from "motion/react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { createPortal } from "react-dom";
 import { PanelLeftIcon } from "@compose/symbols/unicode";
 import { Button } from "./button";
 import { Drawer, DrawerDescription, DrawerHeader, DrawerPopup, DrawerTitle } from "./drawer";
 import { Input } from "./input";
-import { ScrollArea } from "./scroll-area";
+import { Popover, PopoverPopup } from "./popover";
 import { Separator } from "./separator";
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 
+/** The fill of the two looks that have one. */
+const filled =
+  "hover:bg-sidebar-accent active:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-popup-open:hover:bg-sidebar-accent";
+
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-lg p-2 text-start text-sm outline-hidden ring-sidebar-ring transition-[width,background-color,color,opacity,transform] in-data-restored:transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate [&>svg:not([class*='size-']):not([width])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-']):not([width])]:size-4.5 [&>svg]:shrink-0",
+  // Only the sides clip, so the line beside the current item can slide past the top and bottom.
+  "peer/menu-button relative flex w-full cursor-pointer items-center gap-2 overflow-x-clip rounded-lg px-2 text-start text-sm text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[width,background-color,color,opacity,transform] in-data-restored:transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) group-has-[>[data-sidebar=menu-action]]/menu-item:pe-8 group-has-[>[data-sidebar=menu-badge]]/menu-item:pe-12 group-has-[>[data-sidebar=menu-badge]~[data-sidebar=menu-action],>[data-sidebar=menu-action]~[data-sidebar=menu-badge]]/menu-item:pe-20 aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) data-[active=true]:text-sidebar-accent-foreground data-popup-open:text-sidebar-accent-foreground data-within:text-sidebar-accent-foreground group-data-[collapsible=icon]:w-8! group-data-[collapsible=icon]:whitespace-nowrap group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate in-data-mobile:[&>span:last-child]:whitespace-normal pointer-coarse:[&>span:last-child]:whitespace-normal [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0",
   {
     defaultVariants: {
       size: "default",
@@ -29,20 +36,124 @@ const sidebarMenuButtonVariants = cva(
     variants: {
       size: {
         default:
-          "h-8 text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-10 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
-        lg: "h-12 text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-13 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6 group-data-[collapsible=icon]:p-0!",
-        sm: "h-7 text-xs group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-7.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5",
+          "min-h-(--row) py-[calc((var(--row)-1lh)/2)] [--row:var(--control-xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(10)] in-data-mobile:text-ui group-data-[collapsible=icon]:pe-2! group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
+        lg: "min-h-12 py-1 in-data-mobile:text-ui group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-h-13 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6 group-data-[collapsible=icon]:p-0!",
+        sm: "min-h-(--row) py-[calc((var(--row)-1lh)/2)] [--row:var(--control-2xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(7.5)] text-xs group-data-[collapsible=icon]:pe-2! in-data-mobile:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5",
       },
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        outline:
-          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+        default: "",
+        outline: `${filled} bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:shadow-[0_0_0_1px_var(--sidebar-accent)]`,
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/90 hover:text-secondary-foreground active:bg-secondary/80 data-[active=true]:bg-secondary data-[active=true]:text-secondary-foreground data-[state=open]:hover:bg-secondary/90 data-[state=open]:hover:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/90 hover:text-secondary-foreground active:bg-secondary/80 data-[active=true]:bg-secondary data-[active=true]:font-medium data-[active=true]:text-secondary-foreground data-popup-open:hover:bg-secondary/90 data-popup-open:hover:text-secondary-foreground",
       },
     },
   },
 );
+
+/** Puts a badge or action level with the first line of its row, whatever the row's height. */
+const centeredInRow =
+  "top-[calc(var(--row)/2)] -translate-y-1/2 [--row:var(--control-xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] not-in-data-mobile:not-pointer-coarse:peer-data-[size=sm]/menu-button:[--row:var(--control-2xs)] peer-data-[size=lg]/menu-button:[--row:--spacing(12)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(10)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=sm]/menu-button:[--row:--spacing(7.5)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=lg]/menu-button:[--row:--spacing(13)]";
+
+/** Whether this is a strip of icons, inside a sidebar closed with `collapsible="icon"`. */
+const StripContext = createContext(false);
+
+/** What an item in the strip shares with its sub-items, which open beside it. */
+interface ItemContextProps {
+  /** Where the sub-items go while they are open beside the strip. */
+  container: HTMLElement | null;
+  isOpen: boolean;
+  hasSub: boolean;
+  hasCurrent: boolean;
+  setHasSub: (hasSub: boolean) => void;
+  setHasCurrent: (hasCurrent: boolean) => void;
+}
+
+const ItemContext = createContext<ItemContextProps | null>(null);
+const NestedContext = createContext(false);
+
+/** Shows a name in a tooltip when there is no room for it: in the strip, or when an ellipsis cuts it off. */
+function NameTooltip({
+  children,
+  isDisabled,
+  tooltip,
+}: {
+  children: React.ReactElement;
+  isDisabled?: boolean;
+  tooltip?: string | React.ComponentProps<typeof TooltipPopup>;
+}) {
+  const isStrip = use(StripContext);
+  const [name, setName] = React.useState("");
+  const popup = typeof tooltip === "string" ? { children: tooltip } : tooltip;
+
+  return (
+    <Tooltip
+      disabled={isDisabled}
+      onOpenChange={(isOpen, details) => {
+        if (!isOpen) return;
+        const cut = [...(details.trigger?.children ?? [])].find(
+          (part) => part.matches("span") && part.scrollWidth > part.clientWidth,
+        );
+        if (isStrip ? !popup : !cut) details.cancel();
+        else setName(cut?.textContent ?? "");
+      }}
+    >
+      <TooltipTrigger render={children as React.ReactElement<Record<string, unknown>>} />
+      <TooltipPopup align="center" side="right" {...(isStrip ? popup : { children: name })} />
+    </Tooltip>
+  );
+}
+
+/** Where the line beside the current item last was on screen, for the length of one render. */
+const TrailContext = createContext<{ top?: number }>({});
+
+/**
+ * The line beside the current item. When another item becomes current, its line starts where the last one was, even
+ * halfway through a slide, and the list scrolls to keep the item in view.
+ */
+function SidebarMarker(): React.ReactElement {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const trail = use(TrailContext);
+
+  React.useLayoutEffect(() => {
+    const line = ref.current;
+    // In the strip a sub-item is hidden, and its parent has the line.
+    if (!line || line.getClientRects().length === 0) return;
+    const list = line.closest<HTMLElement>("[data-sidebar=content]");
+    const from = trail.top;
+    if (list && list.clientHeight > 0) {
+      const box = list.getBoundingClientRect();
+      const { bottom, top } = line.getBoundingClientRect();
+      // The list only: scrollIntoView would move the page too.
+      if (top < box.top || bottom > box.bottom) list.scrollTop += top - box.top - box.height / 2;
+      if (from !== undefined) {
+        // An item scrolled out of the list sends the line in from the nearest edge.
+        const start = Math.min(Math.max(from, box.top - 16), box.bottom);
+        line.style.transition = "none";
+        line.style.translate = `0 ${start - line.getBoundingClientRect().top}px`;
+        // Reading the position makes the browser take it as the start of the slide.
+        line.getBoundingClientRect();
+        line.style.transition = "";
+        line.style.translate = "0 0";
+      }
+    }
+    return () => {
+      trail.top = line.getBoundingClientRect().top;
+      // The next item's line reads this in the same render. After that it would be out of date.
+      queueMicrotask(() => {
+        trail.top = undefined;
+      });
+    };
+  }, [trail]);
+
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-1.5 start-0 w-0.5 bg-sidebar-accent-foreground transition-[translate] duration-(--duration-overlay) ease-standard forced-colors:bg-[Highlight]"
+      data-slot="sidebar-marker"
+      ref={ref}
+    />
+  );
+}
 
 const SidebarReaderFocusContext = createContext(false);
 
@@ -68,9 +179,13 @@ const SIDEBAR_COOKIE_NAME: string = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE: number = 60 * 60 * 24 * 7;
 const SIDEBAR_KEYBOARD_SHORTCUT: string = "b";
 
-const SIDEBAR_WIDTH: string = "16rem";
-const SIDEBAR_WIDTH_MOBILE: string = "18rem";
-const SIDEBAR_WIDTH_ICON: string = "3rem";
+/** Where typing happens, and ⌘B means bold. */
+function isEditing(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.matches("input, textarea, select"))
+  );
+}
 
 function readSidebarOpenCookie(): boolean | undefined {
   if (typeof document === "undefined") {
@@ -109,6 +224,9 @@ export type SidebarContextProps = {
 export const SidebarContext: React.Context<SidebarContextProps | null> =
   React.createContext<SidebarContextProps | null>(null);
 
+/** Whether the page read right to left when the drawer last opened. */
+const MirroredContext = createContext(false);
+
 export function useSidebar(): SidebarContextProps {
   const context = use(SidebarContext);
   if (!context) {
@@ -122,17 +240,28 @@ export function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  shortcut = SIDEBAR_KEYBOARD_SHORTCUT,
   className,
   style,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"div"> & {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The key that opens and closes the sidebar with ⌘ or Ctrl. `false` turns it off. */
+  shortcut?: string | false;
 }): React.ReactElement {
   const isMobile = useMediaQuery("max-md");
-  const [openMobile, setOpenMobile] = React.useState(false);
+  const wrapper = React.useRef<HTMLDivElement>(null);
+  const [isMirrored, setMirrored] = React.useState(false);
+  const [openMobile, setOpenDrawer] = React.useState(false);
+  const setOpenMobile = React.useCallback((open: React.SetStateAction<boolean>) => {
+    // A drawer slides from a side of the screen, so it has to know which one the text starts from.
+    setMirrored(!!wrapper.current && getComputedStyle(wrapper.current).direction === "rtl");
+    setOpenDrawer(open);
+  }, []);
 
   // The server can't read the cookie, so the first client render has to match `defaultOpen`. The saved state
   // follows in the same frame, before anyone has pressed the trigger.
@@ -159,12 +288,13 @@ export function SidebarProvider({
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-  }, [isMobile, setOpen]);
+  }, [isMobile, setOpen, setOpenMobile]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
+      if (event.defaultPrevented || event.repeat || isEditing(event.target)) return;
+      if (event.key === shortcut && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         toggleSidebar();
       }
@@ -172,7 +302,7 @@ export function SidebarProvider({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [toggleSidebar]);
+  }, [shortcut, toggleSidebar]);
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
@@ -188,73 +318,37 @@ export function SidebarProvider({
       state,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, toggleSidebar],
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
   );
 
-  return (
-    <SidebarContext.Provider value={contextValue}>
-      <div
-        className={cn(
-          "group/sidebar-wrapper flex min-h-(--screen) w-full has-data-[variant=inset]:bg-sidebar",
-          className,
-        )}
-        // Turns the slide off until someone opens or closes the sidebar, so a saved state shows at once.
-        data-restored={openProp === undefined && chosen === undefined ? "" : undefined}
-        data-slot="sidebar-wrapper"
-        style={
-          {
-            "--sidebar-width": SIDEBAR_WIDTH,
-            "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-            ...style,
-          } as React.CSSProperties
-        }
-        {...props}
-      >
-        {children}
-      </div>
-    </SidebarContext.Provider>
-  );
+  const defaultProps = {
+    children: <MirroredContext.Provider value={isMirrored}>{children}</MirroredContext.Provider>,
+    className: cn(
+      "group/sidebar-wrapper flex min-h-(--screen) w-full has-data-[variant=inset]:bg-sidebar",
+      className,
+    ),
+    // Turns the slide off until someone opens or closes the sidebar, so a saved state shows at once.
+    "data-restored": openProp === undefined && chosen === undefined ? "" : undefined,
+    "data-slot": "sidebar-wrapper",
+    style,
+  };
+  const element = useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(defaultProps, props),
+    ref: ref ? [wrapper, ref] : wrapper,
+  });
+
+  return <SidebarContext.Provider value={contextValue}>{element}</SidebarContext.Provider>;
 }
 
-const ENTER_EASE = [0.32, 0.72, 0, 1] as const;
-const EXIT_EASE = [0.7, 0, 0.84, 0] as const;
-
+// --duration-overlay in, --duration-control out.
 const variants = {
-  animate: {
-    opacity: 1,
-    scale: 1,
-    transition: {
-      opacity: {
-        delay: 0.02,
-        duration: 0.6,
-        ease: ENTER_EASE,
-      },
-      scale: {
-        delay: 0.02,
-        duration: 0.6,
-        ease: ENTER_EASE,
-      },
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.96,
-    transition: {
-      opacity: {
-        duration: 0.4,
-        ease: EXIT_EASE,
-      },
-      scale: {
-        duration: 0.4,
-        ease: EXIT_EASE,
-      },
-    },
-  },
-  initial: {
-    opacity: 0,
-    scale: 0.96,
-  },
+  animate: { opacity: 1, scale: 1, transition: { duration: 0.2, ease: EASE_OUT_QUINT } },
+  exit: { opacity: 0, scale: 0.96, transition: { duration: 0.15, ease: EASE_OUT_QUINT } },
+  initial: { opacity: 0, scale: 0.96 },
 } as const;
+
+const readStill = () => document.documentElement.dataset.motion === "still";
 
 export function SidebarModeAnimatedText({
   children,
@@ -266,7 +360,9 @@ export function SidebarModeAnimatedText({
   const readerFocusSidebar = useSidebarReaderFocus();
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
+  const isStill = React.useSyncExternalStore(noopSubscribe, readStill, () => false);
+
+  if (prefersReducedMotion || isStill) {
     return <span className={className}>{children}</span>;
   }
 
@@ -291,6 +387,13 @@ export function SidebarModeAnimatedText({
   );
 }
 
+const edge = (side: "left" | "right") =>
+  side === "left"
+    ? "border-e-(length:--stroke-width) border-sidebar-border"
+    : "border-s-(length:--stroke-width) border-sidebar-border";
+
+const floating = "rounded-lg border border-transparent shadow-popup";
+
 export function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -304,40 +407,114 @@ export function Sidebar({
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }): React.ReactElement {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
-
+  // One that never closes has no state to share, so it works without a provider.
   if (collapsible === "none") {
+    const surface = "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground";
+    const root = {
+      "data-side": side,
+      "data-slot": "sidebar",
+      "data-variant": variant,
+      style,
+      ...props,
+    };
+    if (variant === "sidebar") {
+      return (
+        <div className={cn("peer", surface, edge(side), className)} {...root}>
+          {children}
+        </div>
+      );
+    }
     return (
       <div
         className={cn(
-          "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground",
+          "peer h-full w-(--sidebar-width) py-2",
+          side === "left" ? "ps-2" : "pe-2",
           className,
         )}
-        data-slot="sidebar"
-        {...props}
+        {...root}
       >
-        {children}
+        <div
+          className={cn(surface, "w-full", variant === "floating" && floating)}
+          data-sidebar="sidebar"
+          data-slot="sidebar-inner"
+        >
+          {children}
+        </div>
       </div>
     );
   }
 
+  return (
+    <CollapsibleSidebar
+      className={className}
+      collapsible={collapsible}
+      side={side}
+      style={style}
+      variant={variant}
+      {...props}
+    >
+      {children}
+    </CollapsibleSidebar>
+  );
+}
+
+function CollapsibleSidebar({
+  side,
+  variant,
+  collapsible,
+  className,
+  children,
+  style,
+  ...props
+}: React.ComponentProps<"div"> & {
+  side: "left" | "right";
+  variant: "sidebar" | "floating" | "inset";
+  collapsible: "offcanvas" | "icon";
+}): React.ReactElement {
+  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const isMirrored = use(MirroredContext);
+  const inner = React.useRef<HTMLDivElement>(null);
+  // The button to fall back on when the item that has focus is taken away.
+  const fallback = React.useRef<HTMLElement | null>(null);
+  const isStrip = !isMobile && state === "collapsed" && collapsible === "icon";
+
+  // Closing hides whatever had focus, so focus moves to what stays.
+  React.useLayoutEffect(() => {
+    const panel = inner.current;
+    const last = fallback.current;
+    if (state !== "collapsed" || !panel) return;
+    const focused = document.activeElement;
+    const isInside = panel.contains(focused);
+    if (!isInside && !(last && focused === document.body)) return;
+    if (collapsible === "icon") {
+      if (!isInside || focused?.getClientRects().length === 0) last?.focus();
+      return;
+    }
+    const trigger = panel
+      .closest("[data-slot=sidebar-wrapper]")
+      ?.querySelector<HTMLElement>("[data-sidebar=trigger]");
+    if (trigger && !panel.contains(trigger)) trigger.focus();
+  }, [state, collapsible]);
+
   if (isMobile) {
+    const { "aria-label": label = "Sidebar", ...rest } = props;
+    const position = (side === "left") === isMirrored ? "right" : "left";
     return (
-      <Drawer onOpenChange={setOpenMobile} open={openMobile} position={side} {...props}>
+      <Drawer onOpenChange={setOpenMobile} open={openMobile} position={position}>
         <DrawerPopup
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground"
+          {...(rest as Omit<React.ComponentProps<typeof DrawerPopup>, "className" | "style">)}
+          className={cn(
+            "w-(--sidebar-width-mobile) bg-sidebar p-0 text-sidebar-foreground",
+            className,
+          )}
           data-mobile="true"
           data-sidebar="sidebar"
           data-slot="sidebar"
-          position={side}
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
+          position={position}
+          style={style}
         >
           <DrawerHeader className="sr-only">
-            <DrawerTitle>Sidebar</DrawerTitle>
+            <DrawerTitle>{label}</DrawerTitle>
             <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
           </DrawerHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
@@ -369,7 +546,7 @@ export function Sidebar({
       />
       <div
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-(--screen) w-(--sidebar-width) transition-[inset-inline,width] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none md:flex",
+          "fixed inset-y-0 z-(--layer-float) hidden h-(--screen) w-(--sidebar-width) transition-[inset-inline,width] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none md:flex",
           // The left is the start of the line, so a right-to-left page mirrors the sidebar with the rest.
           side === "left"
             ? "start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]"
@@ -377,7 +554,7 @@ export function Sidebar({
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "py-2 group-data-[side=left]:ps-2 group-data-[side=right]:pe-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(2))+2px)]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e-[0.5px] group-data-[side=right]:border-s-[0.5px] border-sidebar-border",
+            : cn("group-data-[collapsible=icon]:w-(--sidebar-width-icon)", edge(side)),
           className,
         )}
         data-slot="sidebar-container"
@@ -385,11 +562,24 @@ export function Sidebar({
       >
         <div
           // Hidden once it has slid away, so Tab and screen readers skip its links. The rail stays visible.
-          className="flex h-full w-full flex-col bg-sidebar transition-[visibility] duration-(--duration-overlay) in-data-restored:transition-none group-data-[collapsible=offcanvas]:invisible group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-transparent group-data-[variant=floating]:shadow-popup"
+          className={cn(
+            "flex h-full w-full flex-col bg-sidebar transition-[visibility] duration-(--duration-overlay) in-data-restored:transition-none group-data-[collapsible=offcanvas]:invisible",
+            variant === "floating" && floating,
+          )}
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
+          onBlur={() => {
+            fallback.current = null;
+          }}
+          onFocus={(event) => {
+            fallback.current =
+              event.target
+                .closest("[data-sidebar=menu-item]")
+                ?.querySelector<HTMLElement>("[data-sidebar=menu-button]") ?? null;
+          }}
+          ref={inner}
         >
-          {children}
+          <StripContext.Provider value={isStrip}>{children}</StripContext.Provider>
         </div>
       </div>
     </div>
@@ -406,7 +596,7 @@ export function SidebarTrigger({
   return (
     <Button
       aria-expanded={isMobile ? openMobile : open}
-      className={cn("size-7", className)}
+      className={className}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
@@ -433,7 +623,7 @@ export function SidebarRail({
     <button
       aria-label="Toggle Sidebar"
       className={cn(
-        "visible absolute inset-y-0 z-20 hidden w-4 cursor-ew-resize transition-[background-color,opacity] duration-(--duration-control) ease-out-quint after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 hover:after:bg-sidebar-border group-data-[side=left]:-end-2 group-data-[side=right]:-start-2 sm:flex",
+        "visible absolute inset-y-0 z-(--layer-float) hidden w-4 cursor-ew-resize transition-[background-color,opacity] duration-(--duration-control) ease-out-quint after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 hover:after:bg-sidebar-border group-data-[side=left]:-end-2 group-data-[side=right]:-start-2 sm:flex",
         "hover:group-data-[collapsible=offcanvas]:bg-sidebar group-data-[collapsible=offcanvas]:after:start-full",
         className,
       )}
@@ -456,7 +646,9 @@ export function SidebarInset({
     <main
       className={cn(
         "relative flex w-full flex-1 flex-col bg-background transition-none",
-        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-sidebar-border md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:supports-[-webkit-touch-callout:none]:rounded-3xl",
+        "md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-sidebar-border md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:supports-[-webkit-touch-callout:none]:rounded-3xl md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:ms-2",
+        // A sidebar on the right comes after the page.
+        "md:has-[~[data-variant=inset]]:m-2 md:has-[~[data-variant=inset]]:border md:has-[~[data-variant=inset]]:border-sidebar-border md:has-[~[data-variant=inset]]:rounded-2xl md:has-[~[data-variant=inset]]:supports-[-webkit-touch-callout:none]:rounded-3xl md:has-[~[data-variant=inset]]:me-0 md:has-[~[data-variant=inset][data-collapsible=offcanvas]]:me-2",
         className,
       )}
       data-slot="sidebar-inset"
@@ -523,7 +715,10 @@ export function SidebarSeparator({
 }: React.ComponentProps<typeof Separator>): React.ReactElement {
   return (
     <Separator
-      className={cn("mx-2 w-auto bg-sidebar-border", className)}
+      className={cn(
+        "mx-2 bg-sidebar-border data-[orientation=horizontal]:w-auto in-data-[sidebar=content]:mt-6",
+        className,
+      )}
       data-sidebar="separator"
       data-slot="sidebar-separator"
       {...props}
@@ -531,23 +726,34 @@ export function SidebarSeparator({
   );
 }
 
+/**
+ * The part that scrolls. It fades at each end that has more to scroll to, and an item reached with the keyboard stops
+ * clear of the fade. Its scrollbar shows only while it is in use, once the app calls `trackScrolling`. Pass
+ * `render={<nav aria-label="Main" />}` when it holds links.
+ */
 export function SidebarContent({
   className,
+  render,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
-  return (
-    <ScrollArea className="h-auto min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.5 group-data-[collapsible=icon]:overflow-hidden",
-          className,
-        )}
-        data-sidebar="content"
-        data-slot="sidebar-content"
-        {...props}
-      />
-    </ScrollArea>
-  );
+}: useRender.ComponentProps<"div">): React.ReactElement {
+  const [trail] = React.useState<{ top?: number }>(() => ({}));
+  const defaultProps = {
+    className: cn(
+      "min-h-0 flex-1 scroll-py-(--fade) overflow-x-hidden overflow-y-auto overscroll-contain py-2 [--fade:min(6rem,20%)] scroll-mask-y-edge-(length:--fade) contrast-more:[--fade:0px] forced-colors:[--fade:0px] group-data-[collapsible=icon]:[scrollbar-width:none]",
+      className,
+    ),
+    "data-scrollbar": "fade",
+    "data-sidebar": "content",
+    "data-slot": "sidebar-content",
+  };
+
+  const content = useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(defaultProps, props),
+    render,
+  });
+
+  return <TrailContext.Provider value={trail}>{content}</TrailContext.Provider>;
 }
 
 export function SidebarGroup({
@@ -557,7 +763,7 @@ export function SidebarGroup({
   return (
     <div
       className={cn(
-        "relative flex w-full min-w-0 flex-col px-2 py-2 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:py-2.25",
+        "relative flex w-full min-w-0 flex-col px-2 not-first:mt-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5",
         className,
       )}
       data-sidebar="group"
@@ -574,8 +780,9 @@ export function SidebarGroupLabel({
 }: useRender.ComponentProps<"div">): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "flex min-h-8 shrink-0 items-center rounded-lg px-2 py-1.5 font-medium text-sidebar-foreground text-xs outline-hidden ring-sidebar-ring transition-[margin,opacity] in-data-restored:transition-none duration-(--duration-control) ease-out-quint motion-reduce:transition-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5 [&>svg]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg]:size-4.5 [&>svg]:shrink-0",
-      "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0",
+      "mb-1 flex min-h-4 shrink-0 items-center rounded-lg px-2 text-sidebar-foreground text-xs outline-hidden ring-sidebar-ring transition-opacity in-data-restored:transition-none duration-(--duration-control) ease-out-quint motion-reduce:transition-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5 [&>svg]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg]:size-4.5 [&>svg]:shrink-0",
+      // It keeps its height, so the icons below stay where they were.
+      "group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:whitespace-nowrap group-data-[collapsible=icon]:opacity-0",
       className,
     ),
     "data-sidebar": "group-label",
@@ -596,9 +803,9 @@ export function SidebarGroupAction({
 }: useRender.ComponentProps<"button">): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "absolute top-3.5 end-3 flex aspect-square w-5 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
-      // Increases the hit area of the button on mobile.
-      "after:absolute after:-inset-2 md:after:hidden",
+      "absolute -top-1 end-2.5 flex aspect-square w-6 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
+      // A fingertip's height on touch, all of it above the first item.
+      "after:absolute after:-inset-x-2.5 after:-top-5 after:bottom-0 after:hidden in-data-mobile:after:block pointer-coarse:after:block",
       "group-data-[collapsible=icon]:hidden",
       className,
     ),
@@ -636,10 +843,7 @@ export function SidebarMenu({
 }: React.ComponentProps<"ul">): React.ReactElement {
   return (
     <ul
-      className={cn(
-        "flex w-full min-w-0 flex-col gap-1 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-1.25",
-        className,
-      )}
+      className={cn("flex w-full min-w-0 flex-col", className)}
       data-sidebar="menu"
       data-slot="sidebar-menu"
       {...props}
@@ -647,17 +851,136 @@ export function SidebarMenu({
   );
 }
 
+/** How long the pointer may be off an item before its sub-items close, so that it can cross the gap to them. */
+const LEAVE_DELAY = 200;
+
 export function SidebarMenuItem({
+  children,
   className,
+  onClickCapture,
+  onKeyDown,
+  onPointerDownCapture,
+  onPointerEnter,
+  onPointerLeave,
+  ref,
   ...props
 }: React.ComponentProps<"li">): React.ReactElement {
+  const isStrip = use(StripContext);
+  const own = React.useRef<HTMLLIElement>(null);
+  const [hasSub, setHasSub] = React.useState(false);
+  const [hasCurrent, setHasCurrent] = React.useState(false);
+  const [container, setContainer] = React.useState<HTMLElement | null>(null);
+  const [openedBy, setOpenedBy] = React.useState<"hover" | "press">();
+  const [name, setName] = React.useState("");
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const isTouch = React.useRef(false);
+  const opensSub = isStrip && hasSub;
+  const isOpen = opensSub && openedBy !== undefined;
+
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+
+  const getButton = () =>
+    own.current?.querySelector<HTMLElement>(":scope > [data-sidebar=menu-button]") ?? null;
+  const open = (by: "hover" | "press") => {
+    clearTimeout(timer.current);
+    setName(getButton()?.textContent ?? "");
+    setOpenedBy(by);
+  };
+
+  const context = React.useMemo<ItemContextProps>(
+    () => ({ container, hasCurrent, hasSub, isOpen, setHasCurrent, setHasSub }),
+    [container, hasCurrent, hasSub, isOpen],
+  );
+
+  const content = (
+    <ItemContext.Provider value={context}>
+      {children}
+      {opensSub && (
+        <Popover
+          onOpenChange={(next, details) => {
+            // A press on the item is for the item to handle.
+            if (own.current?.contains(details.event.target as Node)) details.cancel();
+            else if (!next) setOpenedBy(undefined);
+          }}
+          open={isOpen}
+        >
+          <PopoverPopup
+            align="start"
+            anchor={getButton}
+            aria-label={name}
+            className="w-56 **:data-[slot=popover-viewport]:p-2"
+            initialFocus={openedBy === "press"}
+            onClick={(event) => {
+              if ((event.target as Element).closest("a")) setOpenedBy(undefined);
+            }}
+            side="right"
+            sideOffset={12}
+          >
+            <p className="mb-1 px-4 text-muted-foreground text-xs">{name}</p>
+            <div ref={setContainer} />
+          </PopoverPopup>
+        </Popover>
+      )}
+    </ItemContext.Provider>
+  );
+
+  const handlers = {
+    onClickCapture: (event: React.MouseEvent<HTMLLIElement>) => {
+      onClickCapture?.(event);
+      const button = getButton();
+      if (!opensSub || !button?.contains(event.target as Node)) return;
+      const isPageLink = button.matches("a[href]");
+      // A link goes to its page. A finger can't hover, so its first tap opens the sub-items instead.
+      if (isPageLink && (!isTouch.current || isOpen)) return;
+      if (isPageLink) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      open("press");
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLLIElement>) => {
+      onKeyDown?.(event);
+      const button = getButton();
+      if (!opensSub || !button || event.target !== button) return;
+      const isMirrored = getComputedStyle(button).direction === "rtl";
+      if (event.key !== (isMirrored ? "ArrowLeft" : "ArrowRight")) return;
+      event.preventDefault();
+      open("press");
+    },
+    onPointerDownCapture: (event: React.PointerEvent<HTMLLIElement>) => {
+      onPointerDownCapture?.(event);
+      isTouch.current = event.pointerType === "touch";
+    },
+    onPointerEnter: (event: React.PointerEvent<HTMLLIElement>) => {
+      onPointerEnter?.(event);
+      if (!opensSub || event.pointerType === "touch") return;
+      if (isOpen) clearTimeout(timer.current);
+      else open("hover");
+    },
+    onPointerLeave: (event: React.PointerEvent<HTMLLIElement>) => {
+      onPointerLeave?.(event);
+      if (openedBy !== "hover") return;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setOpenedBy(undefined), LEAVE_DELAY);
+    },
+  };
+  return useRender({
+    defaultTagName: "li",
+    props: {
+      className: cn("group/menu-item relative", className),
+      "data-sidebar": "menu-item",
+      "data-slot": "sidebar-menu-item",
+      ...props,
+      ...handlers,
+      children: content,
+    },
+    ref: ref ? [own, ref] : own,
+  });
+}
+
+function isLink(render: useRender.ComponentProps<"button">["render"]): boolean {
   return (
-    <li
-      className={cn("group/menu-item relative", className)}
-      data-sidebar="menu-item"
-      data-slot="sidebar-menu-item"
-      {...props}
-    />
+    React.isValidElement<{ href?: string }>(render) && (render.type === "a" || !!render.props.href)
   );
 }
 
@@ -677,31 +1000,40 @@ export function SidebarMenuButton({
   endAdornment?: React.ReactNode;
   tooltip?: string | React.ComponentProps<typeof TooltipPopup>;
 } & VariantProps<typeof sidebarMenuButtonVariants>): React.ReactElement {
-  const { isMobile, state } = useSidebar();
+  const isStrip = use(StripContext);
+  const item = use(ItemContext);
+  const opensSub = isStrip && !!item?.hasSub;
+  const isWithin = isStrip && !!item?.hasCurrent;
 
   const resolvedAdornment = isActive && activeAdornment ? activeAdornment : endAdornment;
 
-  const childrenWithAdornment = resolvedAdornment ? (
+  const content = (
     <>
+      {(isActive || isWithin) && variant === "default" && <SidebarMarker />}
       {props.children}
-      <span className="ms-auto shrink-0 group-data-[collapsible=icon]:hidden">
-        {resolvedAdornment}
-      </span>
+      {resolvedAdornment && (
+        <span className="ms-auto shrink-0 group-data-[collapsible=icon]:hidden">
+          {resolvedAdornment}
+        </span>
+      )}
     </>
-  ) : (
-    props.children
   );
 
   const defaultProps = {
     className: cn(sidebarMenuButtonVariants({ size, variant }), className),
-    children: childrenWithAdornment,
+    "aria-current": isActive && isLink(render) ? ("page" as const) : undefined,
     "data-active": isActive,
     "data-sidebar": "menu-button",
     "data-size": size,
     "data-slot": "sidebar-menu-button",
+    "data-within": isWithin ? "" : undefined,
   };
 
-  const buttonProps = mergeProps<"button">(defaultProps, props);
+  const buttonProps = mergeProps<"button">(defaultProps, {
+    ...props,
+    ...(opensSub && { "aria-expanded": item.isOpen, "aria-haspopup": "dialog" }),
+    children: content,
+  });
 
   const buttonElement = useRender({
     defaultTagName: "button",
@@ -709,26 +1041,11 @@ export function SidebarMenuButton({
     render,
   });
 
-  if (!tooltip) {
-    return buttonElement;
-  }
-
-  if (typeof tooltip === "string") {
-    tooltip = {
-      children: tooltip,
-    };
-  }
-
   return (
-    <Tooltip>
-      <TooltipTrigger render={buttonElement as React.ReactElement<Record<string, unknown>>} />
-      <TooltipPopup
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        side="right"
-        {...tooltip}
-      />
-    </Tooltip>
+    // Sub-items that open beside it are already under its name.
+    <NameTooltip isDisabled={opensSub} tooltip={tooltip}>
+      {buttonElement}
+    </NameTooltip>
   );
 }
 
@@ -742,15 +1059,12 @@ export function SidebarMenuAction({
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "absolute top-1.5 end-1 flex aspect-square w-5 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) peer-hover/menu-button:text-sidebar-accent-foreground [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
-      // Increases the hit area of the button on mobile.
-      "after:absolute after:-inset-2 md:after:hidden",
-      "peer-data-[size=sm]/menu-button:top-1",
-      "peer-data-[size=default]/menu-button:top-1.5",
-      "peer-data-[size=lg]/menu-button:top-2.5",
+      centeredInRow,
+      "absolute end-0.5 flex aspect-square w-6 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) peer-hover/menu-button:text-sidebar-accent-foreground [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
+      "after:absolute after:-inset-2.5 after:hidden in-data-mobile:after:block pointer-coarse:after:block",
       "group-data-[collapsible=icon]:hidden",
       showOnHover &&
-        "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0",
+        "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-popup-open:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground [@media(hover:hover)]:not-in-data-mobile:opacity-0",
       className,
     ),
     "data-sidebar": "menu-action",
@@ -771,11 +1085,8 @@ export function SidebarMenuBadge({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute end-2 flex h-5 min-w-5 select-none items-center justify-center rounded-(--corner-full) bg-sidebar-foreground/10 px-1.5 font-semibold text-sidebar-foreground text-xs-plus leading-4 tabular-nums transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:end-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-w-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm-minus group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-4.5",
-        "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground",
-        "peer-data-[size=sm]/menu-button:top-1",
-        "peer-data-[size=default]/menu-button:top-1.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=default]/menu-button:top-2",
-        "peer-data-[size=lg]/menu-button:top-3.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=lg]/menu-button:top-3.5",
+        centeredInRow,
+        "pointer-events-none absolute end-2 group-has-[>[data-sidebar=menu-action]]/menu-item:end-8 flex h-5 min-w-5 select-none items-center justify-center rounded-(--corner-full) bg-sidebar-foreground/10 px-1.5 font-semibold text-(length:--text-xs-plus) text-sidebar-accent-foreground leading-4 tabular-nums transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:end-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-w-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm-minus group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-4.5",
         "group-data-[collapsible=icon]:hidden",
         className,
       )}
@@ -793,13 +1104,14 @@ export function SidebarMenuSkeleton({
 }: React.ComponentProps<"div"> & {
   showIcon?: boolean;
 }): React.ReactElement {
-  // Random width between 50 to 90%.
-  const [width] = React.useState(() => `${Math.floor(Math.random() * 40) + 50}%`);
+  // Between 50 and 90%, and the same on the server and in the browser.
+  const id = React.useId();
+  const width = `${50 + ([...id].reduce((sum, letter) => sum + letter.charCodeAt(0) * 17, 0) % 41)}%`;
 
   return (
     <div
       className={cn(
-        "flex h-8 items-center gap-2 rounded-lg px-2 transition-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-9 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5",
+        "flex h-(--control-xs) items-center gap-2 rounded-lg px-2 in-data-mobile:h-11 pointer-coarse:h-11 transition-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-9 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5",
         className,
       )}
       data-sidebar="menu-skeleton"
@@ -824,18 +1136,35 @@ export function SidebarMenuSub({
   className,
   ...props
 }: React.ComponentProps<"ul">): React.ReactElement {
-  return (
-    <ul
-      className={cn(
-        "mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-sidebar-border border-s px-2.5 py-0.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:mx-3.75 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-1.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.75 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:py-0.75 rtl:-translate-x-px",
-        "group-data-[collapsible=icon]:hidden",
-        className,
-      )}
-      data-sidebar="menu-sub"
-      data-slot="sidebar-menu-sub"
-      {...props}
-    />
+  const isStrip = use(StripContext);
+  const item = use(ItemContext);
+  const isNested = use(NestedContext);
+  const setHasSub = item?.setHasSub;
+  const container = isStrip && !isNested ? item?.container : null;
+
+  React.useLayoutEffect(() => {
+    if (isNested || !setHasSub) return;
+    setHasSub(true);
+    return () => setHasSub(false);
+  }, [isNested, setHasSub]);
+
+  const list = (
+    <NestedContext.Provider value={true}>
+      <ul
+        className={cn(
+          "flex min-w-0 flex-col",
+          !container &&
+            "ms-3.5 translate-x-px border-sidebar-border border-s group-data-[reader-focus-sidebar=true]/sidebar-wrapper:ms-3.75 rtl:-translate-x-px",
+          "group-data-[collapsible=icon]:hidden",
+          className,
+        )}
+        data-sidebar="menu-sub"
+        data-slot="sidebar-menu-sub"
+        {...props}
+      />
+    </NestedContext.Provider>
   );
+  return container ? createPortal(list, container) : list;
 }
 
 export function SidebarMenuSubItem({
@@ -862,26 +1191,44 @@ export function SidebarMenuSubButton({
   size?: "sm" | "md";
   isActive?: boolean;
 }): React.ReactElement {
+  const setHasCurrent = use(ItemContext)?.setHasCurrent;
+  React.useLayoutEffect(() => {
+    if (!isActive || !setHasCurrent) return;
+    setHasCurrent(true);
+    return () => setHasCurrent(false);
+  }, [isActive, setHasCurrent]);
+
   const defaultProps = {
     className: cn(
-      "flex h-8 min-w-0 -translate-x-px rtl:translate-x-px items-center gap-2 overflow-hidden rounded-lg px-2 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) sm:h-7 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
-      "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
+      "relative flex min-h-(--row) py-[calc((var(--row)-1lh)/2)] [--row:var(--control-xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(8.5)] min-w-0 -translate-x-px rtl:translate-x-px items-center gap-2 overflow-x-clip rounded-lg ps-4.25 pe-2 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 [&>span:last-child]:truncate in-data-mobile:[&>span:last-child]:whitespace-normal pointer-coarse:[&>span:last-child]:whitespace-normal [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0",
+      "data-[active=true]:text-sidebar-accent-foreground",
       size === "sm" &&
         "text-xs group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5",
       size === "md" &&
-        "text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
+        "text-sm in-data-mobile:text-ui group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
       "group-data-[collapsible=icon]:hidden",
       className,
     ),
+    "aria-current": isActive && (!render || isLink(render)) ? ("page" as const) : undefined,
     "data-active": isActive,
     "data-sidebar": "menu-sub-button",
     "data-size": size,
     "data-slot": "sidebar-menu-sub-button",
   };
 
-  return useRender({
+  const button = useRender({
     defaultTagName: "a",
-    props: mergeProps<"a">(defaultProps, props),
+    props: mergeProps<"a">(defaultProps, {
+      ...props,
+      children: (
+        <>
+          {isActive && <SidebarMarker />}
+          {props.children}
+        </>
+      ),
+    }),
     render,
   });
+
+  return <NameTooltip>{button}</NameTooltip>;
 }

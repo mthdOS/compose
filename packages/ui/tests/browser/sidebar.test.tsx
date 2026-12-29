@@ -1,3 +1,4 @@
+import { InboxIcon } from "@compose/symbols/unicode";
 import {
   Sidebar,
   SidebarContent,
@@ -7,18 +8,26 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
+  SidebarSeparator,
   SidebarTrigger,
 } from "@compose/ui/components/sidebar";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@compose/ui/components/menu";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server.browser";
 import { afterEach, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expectAccessible, settle } from "./axe";
 
 const WIDTH = 256;
@@ -130,7 +139,9 @@ test("a saved strip of icons shows at once when the page loads", async () => {
   try {
     expect(boxOf("container").width).toBe(48);
     expect(boxOf("menu-button").width).toBe(32);
-    expect(document.getAnimations()).toEqual([]);
+    // The fade at each end of the list is an animation too, but the scroll moves it, not time.
+    const sliding = document.getAnimations().filter((each) => each instanceof CSSTransition);
+    expect(sliding).toEqual([]);
   } finally {
     act(() => root.unmount());
     container.remove();
@@ -194,8 +205,9 @@ test("closing slides, and is instant when motion is off", async () => {
       widths.add(boxOf("gap").width);
       if (isWatching) requestAnimationFrame(watch);
     };
-    await userEvent.click(trigger());
+    // Before the press, because on a busy machine the slide can end before the press returns.
     watch();
+    await userEvent.click(trigger());
     await settle();
     isWatching = false;
     return [...widths].filter((width) => width > 0 && width < WIDTH);
@@ -224,6 +236,479 @@ test.each(["sidebar", "floating", "inset"] as const)(
   "the %s look is accessible in light and dark",
   async (variant) => {
     render(<App variant={variant} />);
+    await expectAccessible(document.body);
+    document.documentElement.classList.add("dark");
+    await expectAccessible(document.body);
+  },
+);
+
+/** Links in two groups, where pressing one makes it current. */
+function Links({ start = "Page 1", count = 3 }: { start?: string; count?: number }) {
+  const [current, setCurrent] = useState(start);
+  const item = (title: string) => (
+    <SidebarMenuItem key={title}>
+      <SidebarMenuButton isActive={title === current} onClick={() => setCurrent(title)}>
+        {title}
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+  return (
+    <Sidebar className="fixed top-0 h-(--screen)" collapsible="none">
+      <SidebarContent render={<nav aria-label="Main" />}>
+        <SidebarGroup>
+          <SidebarMenu>{item("First")}</SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarMenu>
+            {Array.from({ length: count }, (_, index) => item(`Page ${index + 1}`))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
+
+/** How far the line is below the top of the current item. At rest it is always the same. */
+const restOf = (name: string) =>
+  slot("marker").getBoundingClientRect().top -
+  screen.getByRole("button", { name }).getBoundingClientRect().top;
+
+test("a sidebar that never closes needs no provider", () => {
+  render(<Links />);
+  expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+});
+
+test("the line slides to the new item from where it was, across groups", async () => {
+  render(<Links />);
+  const before = slot("marker").getBoundingClientRect().top;
+  const rest = restOf("Page 1");
+  act(() => screen.getByRole("button", { name: "First" }).click());
+  expect(slot("marker").getBoundingClientRect().top).toBeCloseTo(before, 0);
+  await settle();
+  expect(restOf("First")).toBeCloseTo(rest, 1);
+  expect(document.querySelectorAll("[data-slot=sidebar-marker]")).toHaveLength(1);
+});
+
+test("the current item is brought into view without moving the page", () => {
+  render(
+    <>
+      <Links count={80} start="Page 80" />
+      <div style={{ height: 3000 }} />
+    </>,
+  );
+  const { bottom, top } = slot("marker").getBoundingClientRect();
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(bottom).toBeLessThanOrEqual(window.innerHeight);
+  expect(slot("content").scrollTop).toBeGreaterThan(0);
+  expect(window.scrollY).toBe(0);
+});
+
+test("a name too long for one line wraps, and nothing covers it", () => {
+  render(
+    <Sidebar collapsible="none">
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton>Quarterly review of the whole design system</SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton>Next</SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </Sidebar>,
+  );
+  const text = document.createRange();
+  text.selectNodeContents(screen.getByRole("button", { name: /Quarterly/ }));
+  const next = screen.getByRole("button", { name: "Next" }).getBoundingClientRect();
+  expect(text.getBoundingClientRect().height).toBeGreaterThan(30);
+  expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(next.top);
+});
+
+test("a separator keeps to the list, and an icon is as tall as the text beside it", () => {
+  render(
+    <Sidebar collapsible="none">
+      <SidebarContent>
+        <SidebarMenuButton>
+          <InboxIcon /> Inbox
+        </SidebarMenuButton>
+        <SidebarSeparator />
+      </SidebarContent>
+    </Sidebar>,
+  );
+  expect(slot("content").scrollWidth).toBe(slot("content").clientWidth);
+  expect(boxOf("menu-button").height).toBe(28);
+  expect(screen.getByRole("button").querySelector("svg")!.getBoundingClientRect().width).toBe(16);
+});
+
+// A menu trigger gives it a slot of its own.
+const action = () => document.querySelector<HTMLElement>("[data-sidebar=menu-action]")!;
+
+const middleOf = (element: Element) => {
+  const { height, top } = element.getBoundingClientRect();
+  return top + height / 2;
+};
+
+/** The middle of the first line, which is not the middle of the button when the name wraps. */
+const firstLineOf = (element: Element) => {
+  const text = document.createRange();
+  text.selectNodeContents(element);
+  const [{ height, top }] = text.getClientRects();
+  return top + height / 2;
+};
+
+interface ProjectsProps extends Pick<
+  ComponentProps<typeof Sidebar>,
+  "className" | "collapsible" | "side" | "variant"
+> {
+  current?: string;
+  name?: string;
+  size?: ComponentProps<typeof SidebarMenuButton>["size"];
+}
+
+/** A sidebar with an item that has a badge, an action and sub-items. */
+function Projects({
+  current,
+  name = "Projects of the whole design team",
+  size,
+  ...props
+}: ProjectsProps) {
+  return (
+    <SidebarProvider>
+      <Sidebar aria-label="Workspace" id="workspace" {...props}>
+        <SidebarHeader>
+          <input aria-label="Search" />
+        </SidebarHeader>
+        <SidebarContent render={<nav aria-label="Main" />}>
+          <SidebarGroup>
+            <SidebarGroupLabel>Work</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={current === "Projects"}
+                  render={<a href="#projects" />}
+                  size={size}
+                >
+                  <InboxIcon />
+                  <span>{name}</span>
+                </SidebarMenuButton>
+                <SidebarMenuBadge>12</SidebarMenuBadge>
+                <Menu>
+                  <MenuTrigger render={<SidebarMenuAction aria-label="More" showOnHover />}>
+                    <InboxIcon />
+                  </MenuTrigger>
+                  <MenuPopup>
+                    <MenuItem>Rename</MenuItem>
+                  </MenuPopup>
+                </Menu>
+                <SidebarMenuSub>
+                  {["Launch", "Quarterly review of the whole design system"].map((title) => (
+                    <SidebarMenuSubItem key={title}>
+                      <SidebarMenuSubButton href="#sub" isActive={title === current}>
+                        <span>{title}</span>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="People">
+                  <InboxIcon />
+                  <span>People</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <SidebarTrigger />
+        <div aria-label="Note" contentEditable role="textbox" suppressContentEditableWarning />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+/** Runs `check` in a window as wide as a phone. */
+async function onPhone(check: () => Promise<void>) {
+  const { innerHeight, innerWidth } = window;
+  await page.viewport(390, 844);
+  try {
+    await check();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+}
+
+test.each(["default", "sm", "lg"] as const)(
+  "in a %s row the badge and the action are level with the button, and clear of the name",
+  async (size) => {
+    const check = () => {
+      const button = slot("menu-button");
+      const line = firstLineOf(button.querySelector(":scope > span")!);
+      expect(Math.abs(middleOf(slot("menu-badge")) - line)).toBeLessThanOrEqual(1);
+      expect(Math.abs(middleOf(action()) - line)).toBeLessThanOrEqual(1);
+      const name = button.querySelector(":scope > span")!.getBoundingClientRect();
+      expect(name.right).toBeLessThanOrEqual(boxOf("menu-badge").left);
+      expect(boxOf("menu-badge").right).toBeLessThanOrEqual(action().getBoundingClientRect().left);
+      expect(action().getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+    };
+    const { unmount } = render(<Projects size={size} />);
+    check();
+    unmount();
+    await onPhone(async () => {
+      // A large row centers its content, so there the first line moves when the name wraps.
+      render(<Projects name={size === "lg" ? "Projects" : undefined} size={size} />);
+      await userEvent.click(trigger());
+      await settle();
+      check();
+      expect(boxOf("menu-button").height).toBeGreaterThanOrEqual(44);
+    });
+  },
+);
+
+test("the names of sub-items start where the name of their parent does", () => {
+  render(<Projects />);
+  const parent = slot("menu-button").querySelector(":scope > span")!;
+  const child = slot("menu-sub-button").querySelector(":scope > span")!;
+  expect(child.getBoundingClientRect().left).toBeCloseTo(parent.getBoundingClientRect().left, 0);
+});
+
+test("the icons stay at the same height when the sidebar closes to a strip", async () => {
+  render(<Projects collapsible="icon" size="lg" />);
+  const icon = slot("menu-button").querySelector("svg")!;
+  const before = middleOf(icon);
+  await userEvent.click(trigger());
+  await settle();
+  expect(middleOf(icon)).toBeCloseTo(before, 0);
+  expect(boxOf("menu-button").width).toBe(32);
+});
+
+test.each(["left", "right"] as const)(
+  "an inset page keeps its gaps with the sidebar on the %s",
+  async (side) => {
+    render(<App side={side} variant="inset" />);
+    const { clientWidth } = document.documentElement;
+    const gaps = () => {
+      const { left, right, top } = boxOf("inset");
+      const near = side === "left" ? left : clientWidth - right;
+      const far = side === "left" ? clientWidth - right : left;
+      return { far, near, top };
+    };
+    expect(gaps()).toEqual({ far: 8, near: WIDTH, top: 8 });
+    expect(Number.parseFloat(getComputedStyle(slot("inset")).borderTopWidth)).toBeGreaterThan(0);
+    await userEvent.click(trigger());
+    await settle();
+    expect(gaps()).toEqual({ far: 8, near: 8, top: 8 });
+  },
+);
+
+test("an action shown on hover stays while its menu is open", async () => {
+  render(<Projects />);
+  expect(getComputedStyle(action()).opacity).toBe("0");
+  await userEvent.click(screen.getByRole("button", { name: "More" }));
+  await userEvent.hover(await screen.findByRole("menuitem", { name: "Rename" }));
+  await settle();
+  expect(getComputedStyle(action()).opacity).toBe("1");
+});
+
+test("a name cut off by an ellipsis shows whole in a tooltip, and a name that fits has none", async () => {
+  render(<Projects />);
+  await userEvent.hover(screen.getByRole("button", { name: "People" }));
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  expect(document.querySelector("[data-slot=tooltip-popup]")).toBeNull();
+  await userEvent.hover(screen.getByRole("link", { name: /Quarterly/ }));
+  await waitFor(
+    () =>
+      expect(document.querySelector("[data-slot=tooltip-popup]")).toHaveTextContent(
+        "Quarterly review of the whole design system",
+      ),
+    { timeout: 3000 },
+  );
+});
+
+test("in the strip, an item marks a current sub-item and opens its sub-items beside it", async () => {
+  render(<Projects collapsible="icon" current="Launch" />);
+  await userEvent.click(trigger());
+  await settle();
+  const item = slot("menu-button");
+  expect(item.querySelector("[data-slot=sidebar-marker]")).toBeVisible();
+  expect(item).toHaveAttribute("aria-expanded", "false");
+  act(() => item.focus());
+  await userEvent.keyboard("{ArrowRight}");
+  const launch = await screen.findByRole("link", { name: "Launch" });
+  await waitFor(() => expect(launch).toHaveFocus());
+  await settle();
+  expect(launch.getBoundingClientRect().left).toBeGreaterThan(boxOf("container").right);
+  // Not the whole page: in Safari, Base UI's own focus guards around it are buttons without a name.
+  await expectAccessible(screen.getByRole("dialog"));
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("link", { name: "Launch" })).toBeNull());
+  expect(item).toHaveFocus();
+});
+
+test("in the strip, sub-items also open on hover and leave focus alone", async () => {
+  render(<Projects collapsible="icon" />);
+  await userEvent.click(trigger());
+  await settle();
+  // Safari doesn't focus a button that is clicked.
+  act(() => trigger().focus());
+  await userEvent.hover(slot("menu-button"));
+  const launch = await screen.findByRole("link", { name: "Launch" });
+  expect(trigger()).toHaveFocus();
+  await userEvent.hover(launch);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(launch).toBeVisible();
+  await userEvent.hover(screen.getByRole("textbox", { name: "Note" }));
+  await waitFor(() => expect(screen.queryByRole("link", { name: "Launch" })).toBeNull());
+  expect(trigger()).toHaveFocus();
+});
+
+test("the shortcut leaves text fields alone, and can be turned off", async () => {
+  const { unmount } = render(<Projects />);
+  for (const name of ["Search", "Note"]) {
+    act(() => screen.getByRole("textbox", { name }).focus());
+    await userEvent.keyboard("{Control>}b{/Control}");
+    expect(state()).toBe("expanded");
+  }
+  act(() => trigger().focus());
+  await userEvent.keyboard("{Control>}b{/Control}");
+  expect(state()).toBe("collapsed");
+  unmount();
+  document.cookie = "sidebar_state=; path=/; max-age=0";
+  render(
+    <SidebarProvider shortcut={false}>
+      <Sidebar />
+      <SidebarTrigger />
+    </SidebarProvider>,
+  );
+  act(() => trigger().focus());
+  await userEvent.keyboard("{Control>}b{/Control}");
+  expect(state()).toBe("expanded");
+});
+
+test("closing the sidebar moves focus out of it, to the trigger", async () => {
+  render(<Projects />);
+  act(() => screen.getByRole("button", { name: "People" }).focus());
+  await userEvent.keyboard("{Control>}b{/Control}");
+  await settle();
+  expect(trigger()).toHaveFocus();
+});
+
+test("closing to a strip moves focus from a sub-item to its parent", async () => {
+  render(<Projects collapsible="icon" />);
+  act(() => screen.getByRole("link", { name: "Launch" }).focus());
+  await userEvent.keyboard("{Control>}b{/Control}");
+  await settle();
+  expect(slot("menu-button")).toHaveFocus();
+});
+
+test("a current link says so, a current button does not, and the app can choose its own value", () => {
+  render(
+    <Sidebar collapsible="none">
+      <SidebarMenuButton isActive render={<a href="#a" />}>
+        Page
+      </SidebarMenuButton>
+      <SidebarMenuButton aria-current="true" isActive render={<a href="#b" />}>
+        Part
+      </SidebarMenuButton>
+      <SidebarMenuButton isActive>View</SidebarMenuButton>
+    </Sidebar>,
+  );
+  expect(screen.getByRole("link", { name: "Page" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Part" })).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("button", { name: "View" })).not.toHaveAttribute("aria-current");
+});
+
+test("a sidebar that never closes takes a style, a look and an edge", () => {
+  const { rerender } = render(
+    <Sidebar collapsible="none" style={{ "--sidebar-width": "20rem" } as object} />,
+  );
+  const root = () => document.querySelector<HTMLElement>("[data-slot=sidebar]")!;
+  expect(root().getBoundingClientRect().width).toBe(320);
+  expect(getComputedStyle(root()).borderInlineEndWidth).toBe("1px");
+  rerender(<Sidebar collapsible="none" side="right" />);
+  expect(getComputedStyle(root()).borderInlineStartWidth).toBe("1px");
+  rerender(<Sidebar collapsible="none" variant="floating" />);
+  expect(getComputedStyle(slot("inner")).boxShadow).not.toBe("none");
+});
+
+test("on a phone the drawer keeps the name, id and class of the sidebar", async () => {
+  await onPhone(async () => {
+    render(<Projects className="custom" />);
+    await userEvent.click(trigger());
+    const drawer = await screen.findByRole("dialog", { name: "Workspace" });
+    expect(drawer).toHaveAttribute("id", "workspace");
+    expect(drawer).toHaveClass("custom");
+    await settle();
+    expect(drawer.getBoundingClientRect().width).toBe(288);
+  });
+});
+
+test.each([
+  { dir: "ltr", side: "left", atLeft: true },
+  { dir: "ltr", side: "right", atLeft: false },
+  { dir: "rtl", side: "left", atLeft: false },
+  { dir: "rtl", side: "right", atLeft: true },
+] as const)(
+  "on a phone, side $side in $dir slides in from the edge it rests on",
+  async (options) => {
+    const { atLeft, dir, side } = options;
+    document.documentElement.dir = dir;
+    try {
+      await onPhone(async () => {
+        render(<Projects side={side} />);
+        const lefts: number[] = [];
+        let isWatching = true;
+        const watch = () => {
+          const drawer = document.querySelector("[data-slot=sidebar][data-mobile]");
+          if (drawer) lefts.push(drawer.getBoundingClientRect().left);
+          if (isWatching) requestAnimationFrame(watch);
+        };
+        watch();
+        await userEvent.click(trigger());
+        await screen.findByRole("dialog");
+        await settle();
+        isWatching = false;
+        const { left, right } = screen.getByRole("dialog").getBoundingClientRect();
+        expect(atLeft ? left : right).toBeCloseTo(
+          atLeft ? 0 : document.documentElement.clientWidth,
+          0,
+        );
+        // It never passes over the page from the other side.
+        if (atLeft) expect(Math.max(...lefts)).toBeLessThanOrEqual(left + 1);
+        else expect(Math.min(...lefts)).toBeGreaterThanOrEqual(left - 1);
+      });
+    } finally {
+      document.documentElement.removeAttribute("dir");
+    }
+  },
+);
+
+test("a skeleton is the same on the server and in the browser", async () => {
+  const container = document.createElement("div");
+  const skeletons = (
+    <>
+      <SidebarMenuSkeleton showIcon />
+      <SidebarMenuSkeleton />
+    </>
+  );
+  container.innerHTML = renderToString(skeletons);
+  document.body.append(container);
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const root = await act(async () => hydrateRoot(container, skeletons));
+  try {
+    expect(error).not.toHaveBeenCalled();
+    expect(boxOf("menu-skeleton").height).toBe(28);
+  } finally {
+    error.mockRestore();
+    act(() => root.unmount());
+    container.remove();
+  }
+});
+
+test.each(["Projects", "Launch"])(
+  "badges, actions and sub-items are accessible in light and dark (%s)",
+  async (current) => {
+    render(<Projects current={current} />);
     await expectAccessible(document.body);
     document.documentElement.classList.add("dark");
     await expectAccessible(document.body);

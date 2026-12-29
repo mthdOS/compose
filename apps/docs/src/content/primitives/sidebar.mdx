@@ -7,14 +7,22 @@ import Default from "@/demos/sidebar/default";
 
 ## Default
 
-Wrap the layout in `SidebarProvider`. The example sets `collapsible="none"` to keep the sidebar visible.
+A line marks the current item and slides when another takes its place. The navigation of this site is the same component.
 
 <Demo source="sidebar/default">
   <Default client:visible />
 </Demo>
 
-Press ⌘B or Ctrl+B to toggle a collapsible sidebar. By default it slides out of view. Set `collapsible="icon"` to keep icons visible.
+The example sets `collapsible="none"`, so it is always open. To let people close the sidebar, leave that out and wrap the layout in `SidebarProvider`. ⌘B or Ctrl+B then toggles it, except while someone is typing. Pass `shortcut` to use another key, or `shortcut={false}` to turn it off. By default the sidebar slides out of view.
+
+Set `collapsible="icon"` to keep icons visible. Pass `tooltip` to each button to show its name there. An item with a `SidebarMenuSub` opens its sub-items beside the icon on hover, on tap or with the right arrow key, and marks the icon when one of them is current.
 
 On desktop, an uncontrolled sidebar reads the `sidebar_state` cookie before `defaultOpen`. Changes persist for seven days. Below 800px, a drawer tracks its open state separately.
 
-Group links in a `nav` and render each navigation button as a link. Set `aria-current="page"` on the current destination. `isActive` controls styling only.
+For links, pass `render={<nav aria-label="Main" />}` to `SidebarContent` and render each button as a link. `isActive` draws the line and sets `aria-current="page"` on a link. For a link to part of a page, pass `aria-current="true"` yourself.
+
+Wrap a name in a `span` to cut it off with an ellipsis. Its tooltip then shows the whole name, and on touch screens the name wraps instead.
+
+To change the width, set `--sidebar-width`, `--sidebar-width-icon` or `--sidebar-width-mobile` in CSS or through `style` on `SidebarProvider`. The drawer opens outside the provider, so set its width on `:root` or on `Sidebar`.
+
+`SidebarContent` fades where there is more to scroll to, and scrolls to the current item. Call `trackScrolling` from `@mthd/compose/lib/scrollbar` once in the browser to show its scrollbar while it is in use.
