@@ -41,7 +41,7 @@ export function Search({ groups }: { groups: Group[] }) {
           Search the docs
         </CommandDialogPrimitive.Title>
         <Command label="Search the docs" loop size="compact">
-          <CommandSearch placeholder="Button, colour, headings" />
+          <CommandSearch enterKeyHint="go" placeholder="Button, colour, headings" />
           <CommandList>
             <CommandEmpty>No page matches. Try a component’s name.</CommandEmpty>
             {groups.map((group) => (

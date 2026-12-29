@@ -115,7 +115,8 @@ export function DrawerViewport({
       className={cn(
         "fixed inset-0 z-(--layer-overlay) [--bleed:--spacing(12)] [--inset:--spacing(0)]",
         "touch-none",
-        position === "bottom" && "grid grid-rows-[1fr_auto] pt-12",
+        position === "bottom" &&
+          "bottom-[var(--drawer-keyboard-inset,0px)] grid grid-rows-[1fr_auto] pt-12",
         position === "top" &&
           "grid grid-rows-[auto_1fr] pb-12 supports-[-webkit-touch-callout:none]:bottom-auto",
         position === "left" && "flex justify-start",
@@ -146,13 +147,13 @@ function drawerPopupClassName(
     position !== "top" &&
       "supports-[-webkit-touch-callout:none]:**:data-[slot=drawer-footer]:bg-popover",
     position === "bottom" &&
-      "transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] data-ending-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] data-starting-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] row-start-2 -mb-[max(0px,calc(var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))] border-t [--safe:env(safe-area-inset-bottom,0px)] has-data-[slot=drawer-footer]:[--safe:0px] pb-[max(0px,calc(var(--safe)+var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))] not-data-starting-style:not-data-ending-style:transition-[transform,box-shadow,height,background-color,margin,padding] after:inset-x-0 after:top-full after:h-(--bleed) has-data-[slot=drawer-bar]:pt-2 data-ending-style:mb-0 data-starting-style:mb-0 data-ending-style:pb-0 data-starting-style:pb-0 motion-reduce:not-data-starting-style:not-data-ending-style:transition-[opacity,box-shadow,height,background-color,margin,padding] motion-reduce:data-ending-style:transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] motion-reduce:data-starting-style:transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))]",
+      "transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] data-ending-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] data-starting-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] row-start-2 -mb-[max(0px,calc(var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))] border-t [--safe:env(safe-area-inset-bottom,0px)] has-data-[slot=drawer-footer]:[--safe:0px] pb-[max(0px,calc(var(--safe)+var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))] not-data-starting-style:not-data-ending-style:transition-[transform,box-shadow,height,background-color,margin,padding] after:inset-x-0 after:top-full after:h-[max(var(--bleed),var(--drawer-keyboard-inset,0px))] has-data-[slot=drawer-bar]:pt-2 data-ending-style:mb-0 data-starting-style:mb-0 data-ending-style:pb-0 data-starting-style:pb-0 motion-reduce:not-data-starting-style:not-data-ending-style:transition-[opacity,box-shadow,height,background-color,margin,padding] motion-reduce:data-ending-style:transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] motion-reduce:data-starting-style:transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))]",
     position === "top" &&
       "data-starting-style:transform-[translateY(calc(-100%-var(--inset)))] data-ending-style:transform-[translateY(calc(-100%-var(--inset)))] transform-[translateY(var(--drawer-swipe-movement-y))] border-b after:inset-x-0 after:bottom-full after:h-(--bleed) has-data-[slot=drawer-bar]:pb-2 motion-reduce:data-ending-style:transform-[translateY(var(--drawer-swipe-movement-y))] motion-reduce:data-starting-style:transform-[translateY(var(--drawer-swipe-movement-y))]",
     position === "top" &&
-      "supports-[-webkit-touch-callout:none]:max-h-[calc(100dvh---spacing(12))]",
+      "supports-[-webkit-touch-callout:none]:max-h-[calc(100dvh---spacing(12)-var(--drawer-keyboard-inset,0px))]",
     (position === "left" || position === "right") &&
-      "supports-[-webkit-touch-callout:none]:-my-(--reach) supports-[-webkit-touch-callout:none]:max-h-none",
+      "pb-[var(--drawer-keyboard-inset,0px)] supports-[-webkit-touch-callout:none]:-my-(--reach) supports-[-webkit-touch-callout:none]:max-h-none",
     position === "left" &&
       "data-starting-style:transform-[translateX(calc(-100%-var(--inset)))] data-ending-style:transform-[translateX(calc(-100%-var(--inset)))] transform-[translateX(var(--drawer-swipe-movement-x))] w-[calc(100%-(--spacing(12)))] max-w-md border-e after:inset-y-0 after:end-full after:w-(--bleed) has-data-[slot=drawer-bar]:pe-2 motion-reduce:data-ending-style:transform-[translateX(var(--drawer-swipe-movement-x))] motion-reduce:data-starting-style:transform-[translateX(var(--drawer-swipe-movement-x))]",
     position === "right" &&
@@ -201,26 +202,28 @@ export function DrawerPopup({
   return (
     <DrawerPortal>
       <DrawerBackdrop />
-      <DrawerViewport position={position} variant={variant}>
-        <DrawerPrimitive.Popup
-          className={drawerPopupClassName(position, variant, className)}
-          data-slot="drawer-popup"
-          {...props}
-        >
-          {children}
-          {showCloseButton && (
-            <DrawerPrimitive.Close
-              aria-label="Close"
-              className="absolute end-4 top-[17px] sm:top-[19px]"
-              data-slot="drawer-close"
-              render={<Button size="icon" variant="ghost" />}
-            >
-              <XIcon />
-            </DrawerPrimitive.Close>
-          )}
-          {showBar && <DrawerBar />}
-        </DrawerPrimitive.Popup>
-      </DrawerViewport>
+      <DrawerPrimitive.VirtualKeyboardProvider>
+        <DrawerViewport position={position} variant={variant}>
+          <DrawerPrimitive.Popup
+            className={drawerPopupClassName(position, variant, className)}
+            data-slot="drawer-popup"
+            {...props}
+          >
+            {children}
+            {showCloseButton && (
+              <DrawerPrimitive.Close
+                aria-label="Close"
+                className="absolute end-4 top-[17px] sm:top-[19px]"
+                data-slot="drawer-close"
+                render={<Button size="icon" variant="ghost" />}
+              >
+                <XIcon />
+              </DrawerPrimitive.Close>
+            )}
+            {showBar && <DrawerBar />}
+          </DrawerPrimitive.Popup>
+        </DrawerViewport>
+      </DrawerPrimitive.VirtualKeyboardProvider>
     </DrawerPortal>
   );
 }

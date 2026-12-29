@@ -50,8 +50,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Safari on iPhone shows the page behind its clock and toolbar, where nothing fixed can paint. A drawer's backdrop
-   is absolute there, so it dims that part too, and this makes it cover the whole page. */
+/* Safari on iPhone shows the page behind its clock, toolbar and keyboard, where nothing fixed can paint. The
+   backdrops are absolute there, so they dim that part too, and this makes them cover the whole page. */
 @supports (-webkit-touch-callout: none) {
   body {
     position: relative;

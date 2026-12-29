@@ -5,7 +5,9 @@ import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
 import { SearchIcon } from "@compose/symbols/unicode";
 import { Command as CommandPrimitive } from "cmdk";
 import type * as React from "react";
+import { useEffect } from "react";
 import { useHydrated } from "../hooks/use-hydrated";
+import { trackKeyboard } from "../lib/keyboard";
 import { useSquircle } from "../lib/squircle";
 import { cn } from "../lib/utils";
 
@@ -41,10 +43,11 @@ export function CommandDialogViewport({
   className,
   ...props
 }: CommandDialogPrimitive.Viewport.Props): React.ReactElement {
+  useEffect(() => trackKeyboard(), []);
   return (
     <CommandDialogPrimitive.Viewport
       className={cn(
-        "fixed inset-0 z-(--layer-overlay) flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]",
+        "fixed inset-x-0 top-[var(--keyboard-top,0px)] bottom-[var(--keyboard-inset,0px)] z-(--layer-overlay) flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]",
         className,
       )}
       data-slot="command-dialog-viewport"
@@ -53,12 +56,19 @@ export function CommandDialogViewport({
   );
 }
 
+/** Sits in the portal, so the keyboard is only followed while the dialog is open. */
+function KeyboardTracker(): null {
+  useEffect(() => trackKeyboard(), []);
+  return null;
+}
+
 export function CommandDialogPopup({
   className,
   ...props
 }: CommandDialogPrimitive.Popup.Props): React.ReactElement {
   return (
     <CommandDialogPortal>
+      <KeyboardTracker />
       <CommandDialogBackdrop />
       <CommandDialogPrimitive.Popup
         className={cn("compose-command-dialog", className)}
