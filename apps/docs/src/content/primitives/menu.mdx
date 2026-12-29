@@ -1,50 +1,68 @@
 ---
 title: Menu
-description: Present related actions in a popup anchored to a trigger.
+description: Present related actions in a popup.
+family: true
 ---
 
-import Default from "@/demos/menu/default";
-import Shortcuts from "@/demos/menu/shortcuts";
-import Checkbox from "@/demos/menu/checkbox";
-import RadioGroup from "@/demos/menu/radio-group";
-import Submenu from "@/demos/menu/submenu";
+import MenuDefault from "@/demos/menu/default";
+import MenuShortcuts from "@/demos/menu/shortcuts";
+import MenuCheckbox from "@/demos/menu/checkbox";
+import MenuRadioGroup from "@/demos/menu/radio-group";
+import MenuSubmenu from "@/demos/menu/submenu";
+import ContextMenuDefault from "@/demos/context-menu/default";
 
-## Default
+Both open the same popup, so shortcuts, checkbox items, radio groups and submenus work in either. Arrow keys navigate, and typing a letter jumps to a matching item.
+
+## Menu
+
+Present related actions in a popup anchored to a trigger.
 
 Arrow keys navigate the menu. Type a letter to jump to a matching item. Activating an action closes the menu and restores focus to the trigger.
 
 <Demo source="menu/default">
-  <Default client:visible />
+  <MenuDefault client:visible />
 </Demo>
 
-## Shortcuts
+### Shortcuts
 
 `MenuShortcut` displays a key combination. Your app must register the shortcut.
 
 <Demo source="menu/shortcuts">
-  <Shortcuts client:visible />
+  <MenuShortcuts client:visible />
 </Demo>
 
-## Checkbox items
+### Checkbox items
 
 Checkbox items keep the menu open for further changes. Use `variant="switch"` to replace the checkmark with a switch.
 
 <Demo source="menu/checkbox">
-  <Checkbox client:visible />
+  <MenuCheckbox client:visible />
 </Demo>
 
-## Radio group
+### Radio group
 
 Radio items also keep the menu open. Set `closeOnClick` on an item to dismiss after selection.
 
 <Demo source="menu/radio-group">
-  <RadioGroup client:visible />
+  <MenuRadioGroup client:visible />
 </Demo>
 
-## Submenu
+### Submenu
 
 Hover over the submenu trigger or press Right Arrow to enter. Press Left Arrow to return to the parent menu.
 
 <Demo source="menu/submenu">
-  <Submenu client:visible />
+  <MenuSubmenu client:visible />
 </Demo>
+
+## Context menu
+
+Offer actions for the item under the pointer.
+
+Right-click the trigger or hold it for half a second on a touch screen to open the menu at that position.
+
+<Demo source="context-menu/default">
+  <ContextMenuDefault client:visible />
+</Demo>
+
+A trigger outside the tab order is unreachable by keyboard. Provide a visible [Menu](#menu) button with the same actions.

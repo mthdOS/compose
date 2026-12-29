@@ -1,16 +1,32 @@
 ---
 title: Card
-description: Group content and actions for a single item.
+description: Group content on a surface.
+family: true
 ---
 
-import Default from "@/demos/card/default";
+import CardDefault from "@/demos/card/default";
+import FrameDefault from "@/demos/frame/default";
 
-## Default
+Neither is interactive on its own. Use Card for a single item and Frame to set panels on a shared background.
+
+## Card
+
+Group content and actions for a single item.
 
 Omit unused sections. The card adjusts spacing between the remaining parts. Place `CardAction` at the end of the header or wrap related cards in `CardFrame` to share an outline.
 
 <Demo source="card/default">
-  <Default client:visible />
+  <CardDefault client:visible />
 </Demo>
 
 By default, `CardTitle` renders a `div`. Set `render={<h3 />}` to include the title in the page’s heading hierarchy.
+
+## Frame
+
+Place one or more panels on a shared background.
+
+Wrap each section in `FramePanel` to space adjacent panels. Place `FrameHeader` and `FrameFooter` outside the panels to expose the frame background.
+
+<Demo source="frame/default">
+  <FrameDefault client:visible />
+</Demo>

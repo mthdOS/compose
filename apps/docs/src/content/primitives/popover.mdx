@@ -1,25 +1,58 @@
 ---
 title: Popover
-description: Open interactive content next to a trigger without blocking the page.
+description: Open a small surface next to a trigger.
+family: true
 ---
 
-import Default from "@/demos/popover/default";
-import Positions from "@/demos/popover/positions";
+import PopoverDefault from "@/demos/popover/default";
+import PopoverPositions from "@/demos/popover/positions";
+import TooltipPositions from "@/demos/tooltip/positions";
+import PreviewCardDefault from "@/demos/preview-card/default";
 
-## Default
+The page behind stays usable, and the surface can flip to the opposite side when space is limited. Put controls in Popover only, because touch users may never see the other two.
+
+## Popover
+
+Open interactive content next to a trigger without blocking the page.
 
 Opening the popover moves focus inside. Closing it restores focus to the trigger. Users can still interact with the surrounding page.
 
 <Demo source="popover/default">
-  <Default client:visible />
+  <PopoverDefault client:visible />
 </Demo>
 
-Use a [Tooltip](/tooltip) for a short hint or a [Dialog](/dialog) when the task requires a response before continuing.
+Use a [Tooltip](#tooltip) for a short hint or a [Dialog](/dialog) when the task requires a response before continuing.
 
-## Positions
+### Positions
 
 The preferred `side` defaults to `bottom`. If space is limited, the panel can flip to the opposite side.
 
 <Demo source="popover/positions">
-  <Positions client:visible />
+  <PopoverPositions client:visible />
 </Demo>
+
+## Tooltip
+
+Show a brief description when a control receives hover or keyboard focus.
+
+### Positions
+
+Hover opens the tooltip after 600ms. Keyboard focus opens it immediately. Group adjacent triggers under one `TooltipProvider` to skip the delay when moving between them.
+
+<Demo source="tooltip/positions">
+  <TooltipPositions client:visible />
+</Demo>
+
+Keep required instructions visible because touch users cannot open the tooltip. Give icon buttons their own `aria-label` for an accessible name.
+
+## Preview card
+
+Preview a link on hover or keyboard focus without leaving the page.
+
+The trigger waits 600ms before opening on hover to ignore passing pointers. Set `delay` on the trigger to adjust the interval.
+
+<Demo source="preview-card/default">
+  <PreviewCardDefault client:visible />
+</Demo>
+
+Touch users and screen readers may miss the preview. Keep essential information on the destination page. Use a [Popover](#popover) for interactive content.

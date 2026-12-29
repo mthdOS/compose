@@ -11,7 +11,7 @@ import { Search } from "./search";
 import Share from "./share.astro";
 import { pageOf, viewOf } from "@/lib/address";
 import { HOME } from "@/lib/home";
-import { listGroups } from "@/lib/pages";
+import { listGroups, listTargets } from "@/lib/pages";
 
 interface Props {
   /** Left out on the home page, where the site name stands alone. */
@@ -23,6 +23,7 @@ interface Props {
 
 const { title, description, markdown } = Astro.props;
 const groups = await listGroups();
+const targets = await listTargets();
 /** The page's own address, whether this is the page or its Markdown. */
 const path = pageOf(Astro.url.pathname);
 const address = new URL(path, Astro.site).href;
@@ -119,7 +120,7 @@ const titles = {
     </div>
     <Footer groups={groups} />
     <Copy />
-    <Search client:idle groups={groups} />
+    <Search client:idle groups={targets} />
     <script>
       import { trackPointerFocus } from "@compose/ui/lib/focus";
       import { trackScrolling } from "@compose/ui/lib/scrollbar";

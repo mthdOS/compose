@@ -1,16 +1,80 @@
 ---
 title: Progress
-description: Report how much of a task has finished.
+description: Report progress, usage or loading.
+family: true
 ---
 
-import Default from "@/demos/progress/default";
+import ProgressDefault from "@/demos/progress/default";
+import MeterDefault from "@/demos/meter/default";
+import SpinnerSizes from "@/demos/spinner/sizes";
+import SkeletonShapes from "@/demos/skeleton/shapes";
+import SkeletonText from "@/demos/skeleton/text";
+import SkeletonRow from "@/demos/skeleton/row";
 
-## Default
+None of these takes focus or accepts a change. Use Progress when you know how much is left, Spinner when you don’t and Skeleton to reserve the layout. Meter shows a measurement, not a task.
+
+## Progress
+
+Report how much of a task has finished.
 
 Label the bar with `ProgressLabel` or `aria-label`. Pass a value to `Progress` without children to use its built-in bar.
 
 <Demo source="progress/default">
-  <Default client:visible />
+  <ProgressDefault client:visible />
 </Demo>
 
-For an unknown duration, show a [Spinner](/spinner). To display a measurement such as disk usage, use [Meter](/meter).
+For an unknown duration, show a [Spinner](#spinner). To display a measurement such as disk usage, use [Meter](#meter).
+
+## Meter
+
+Show a measurement within a known range, such as storage used.
+
+Set `value` on a scale of 0 to 100 or specify `min` and `max`. Use `getAriaValueText` to announce units such as “40 of 100 GB” instead of a percentage.
+
+<Demo source="meter/default">
+  <MeterDefault client:visible />
+</Demo>
+
+To report completion of a running task, use [Progress](#progress).
+
+## Spinner
+
+Indicate activity when the completion time is unknown.
+
+### Sizes
+
+Set dimensions and colour with utility classes. The default accessible label is “Loading”. Override `aria-label` to identify the pending operation.
+
+<Demo source="spinner/sizes">
+  <SpinnerSizes client:visible />
+</Demo>
+
+Use a [Skeleton](#skeleton) to reserve a known layout or [Progress](#progress) to show a measurable amount of work.
+
+## Skeleton
+
+Reserve space for content while it loads.
+
+### Shapes
+
+Match the placeholder’s dimensions to the final content with utility classes to prevent layout shifts.
+
+<Demo source="skeleton/shapes">
+  <SkeletonShapes client:visible />
+</Demo>
+
+### Text block
+
+For paragraph placeholders, shorten the last line to suggest where the text ends.
+
+<Demo source="skeleton/text">
+  <SkeletonText client:visible />
+</Demo>
+
+### List row
+
+Skeletons are hidden from screen readers. Set `aria-busy="true"` on the containing region during loading and clear it when the content arrives.
+
+<Demo source="skeleton/row">
+  <SkeletonRow client:visible />
+</Demo>

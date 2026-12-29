@@ -1,50 +1,61 @@
 ---
 title: Input
-description: Accept a single line of text in a form.
+description: Accept typed values in a framed field.
+family: true
 ---
 
-import Default from "@/demos/input/default";
-import Focus from "@/demos/input/focus";
-import Sizes from "@/demos/input/sizes";
-import States from "@/demos/input/states";
+import InputDefault from "@/demos/input/default";
+import InputFocus from "@/demos/input/focus";
+import InputSizes from "@/demos/input/sizes";
+import InputStates from "@/demos/input/states";
+import TextareaDefault from "@/demos/textarea/default";
+import TextareaSizes from "@/demos/textarea/sizes";
+import TextareaStates from "@/demos/textarea/states";
+import InputGroupDefault from "@/demos/input-group/default";
+import InputGroupAffixes from "@/demos/input-group/affixes";
+import NumberFieldDefault from "@/demos/number-field/default";
+import OtpFieldFour from "@/demos/otp-field/four";
+import OtpFieldSix from "@/demos/otp-field/six";
 
-## Default
+All fields share one focus ring and invalid style. None of them includes a label, so pair each with a [Label](/form#label) or a [Field](/form#field).
 
-Match a `Label` element’s `htmlFor` to the input’s `id`. Use a [Field](/field) to associate help text and validation messages as well.
+## Input
+
+Accept a single line of text in a form.
+
+Match a `Label` element’s `htmlFor` to the input’s `id`. Use a [Field](/form#field) to associate help text and validation messages as well.
 
 <Demo source="input/default">
-  <Default client:visible />
+  <InputDefault client:visible />
 </Demo>
 
-## Sizes
+### Sizes
 
 Match `size` to adjacent buttons with `sm`, `default` or `lg`. All three sizes gain height on narrow screens for touch input.
 
 <Demo source="input/sizes">
-  <Sizes client:visible />
+  <InputSizes client:visible />
 </Demo>
 
-## States
+### States
 
 `readOnly` preserves selection and copying. Identify fixed values in the label because the styling stays the same. Outside a `Field`, set `aria-invalid` when validation fails.
 
 <Demo source="input/states">
-  <States client:visible />
+  <InputStates client:visible />
 </Demo>
 
-## Focus
+### Focus
 
 Tab through the example to see keyboard focus. Pointer focus uses a wider, lighter ring. Invalid inputs use the error colour.
 
 <Demo source="input/focus">
-  <Focus client:visible />
+  <InputFocus client:visible />
 </Demo>
 
 Call `trackPointerFocus` once in the browser. Without it, pointer clicks also show the keyboard ring. The function returns a cleanup callback that removes the listeners.
 
 ```ts
-import { trackPointerFocus } from "@mthd/compose/lib/focus";
-
 trackPointerFocus();
 ```
 
@@ -56,3 +67,81 @@ The ring tokens apply to all controls. The wash tokens apply to fields focused w
 | `--focus-ring-width` | Keyboard ring width, 2px by default |
 | `--focus-wash`       | Pointer focus colour on fields      |
 | `--focus-wash-width` | Pointer ring width, 3px by default  |
+
+## Textarea
+
+Accept multiline text in a field that grows with its content.
+
+Browsers that support `field-sizing: content` expand the field as you type. `className` styles the outer frame. Target its `textarea` child to limit the height.
+
+<Demo source="textarea/default" room="13rem">
+  <TextareaDefault client:visible />
+</Demo>
+
+### Sizes
+
+Choose a `size` to set the minimum height and padding.
+
+<Demo source="textarea/sizes" room="23rem">
+  <TextareaSizes client:visible />
+</Demo>
+
+### States
+
+Pair `aria-invalid` with a visible error message. A [Field](/form#field) coordinates the invalid state and the message.
+
+<Demo source="textarea/states" room="17rem">
+  <TextareaStates client:visible />
+</Demo>
+
+## Input group
+
+Attach a label, icon or action to an input within a shared border.
+
+Clicking the icon or count focuses the input. Set `align` on `InputGroupAddon` to `inline-start` or `inline-end`. Use `block-start` or `block-end` for a separate row above or below.
+
+<Demo source="input-group/default">
+  <InputGroupDefault client:visible />
+</Demo>
+
+### Prefix and suffix
+
+Include units in the accessible label, such as “Weight in kilograms”. A visible suffix alone does not name the input.
+
+<Demo source="input-group/affixes">
+  <InputGroupAffixes client:visible />
+</Demo>
+
+## Number field
+
+Enter a number directly or adjust it in increments.
+
+Up and Down use `step`, which defaults to 1. Hold Shift for `largeStep` or Alt for `smallStep`. The default increments are 10 and 0.1 respectively.
+
+<Demo source="number-field/default">
+  <NumberFieldDefault client:visible />
+</Demo>
+
+Set `min` and `max` to constrain the range. Home and End jump to those bounds. On blur, the field clamps typed values to the nearest bound.
+
+## OTP field
+
+Collect a one-time code in separate character inputs.
+
+### Four digits
+
+Set `length` to the expected character count. The default accepts digits. For other formats, set `validationType` to `alpha`, `alphanumeric` or `none`.
+
+<Demo source="otp-field/four">
+  <OtpFieldFour client:visible />
+</Demo>
+
+The visible label identifies the first input. Give each remaining input an `aria-label` that includes its position.
+
+### Six digits
+
+Paste the full code into the field or use SMS autofill on supported phones. `onValueComplete` fires when all positions have a value.
+
+<Demo source="otp-field/six">
+  <OtpFieldSix client:visible />
+</Demo>

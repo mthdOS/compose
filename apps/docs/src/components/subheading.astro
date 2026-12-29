@@ -1,0 +1,9 @@
+---
+import Heading from "./heading.astro";
+
+interface Props {
+  id: string;
+}
+---
+
+<Heading as="h3" id={Astro.props.id}><slot /></Heading>

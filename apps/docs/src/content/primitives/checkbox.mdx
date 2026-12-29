@@ -1,32 +1,94 @@
 ---
 title: Checkbox
-description: Include an option in a form submission when checked.
+description: Turn visible options on or off.
+family: true
 ---
 
-import Default from "@/demos/checkbox/default";
-import Indeterminate from "@/demos/checkbox/indeterminate";
-import States from "@/demos/checkbox/states";
+import CheckboxDefault from "@/demos/checkbox/default";
+import CheckboxIndeterminate from "@/demos/checkbox/indeterminate";
+import CheckboxStates from "@/demos/checkbox/states";
+import CheckboxGroupDefault from "@/demos/checkbox-group/default";
+import RadioGroupDefault from "@/demos/radio-group/default";
+import RadioGroupStates from "@/demos/radio-group/states";
+import SwitchDefault from "@/demos/switch/default";
+import SwitchStates from "@/demos/switch/states";
 
-## Default
+Every option stays on screen, and wrapping it in a `Label` makes the text part of the click target. Checkboxes and radios take effect when the form is submitted. A switch applies at once.
 
-Give the checkbox a `name` and `value`. An unchecked checkbox contributes no entry to the form. For an immediate setting, use a [Switch](/switch).
+## Checkbox
+
+Include an option in a form submission when checked.
+
+Give the checkbox a `name` and `value`. An unchecked checkbox contributes no entry to the form. For an immediate setting, use a [Switch](#switch).
 
 <Demo source="checkbox/default">
-  <Default client:visible />
+  <CheckboxDefault client:visible />
 </Demo>
 
-## Indeterminate
+### Indeterminate
 
-Set `indeterminate` when only some children are selected. Update it as the selection changes, or let a [Checkbox group](/checkbox-group) manage a `parent` checkbox.
+Set `indeterminate` when only some children are selected. Update it as the selection changes, or let a [Checkbox group](#checkbox-group) manage a `parent` checkbox.
 
 <Demo source="checkbox/indeterminate">
-  <Indeterminate client:visible />
+  <CheckboxIndeterminate client:visible />
 </Demo>
 
-## States
+### States
 
 Disabled checkboxes never submit a value, even when checked. Explain the restriction next to the control.
 
 <Demo source="checkbox/states">
-  <States client:visible />
+  <CheckboxStates client:visible />
+</Demo>
+
+## Checkbox group
+
+Collect the values of selected checkboxes in one array.
+
+Set `defaultValue` to the initially checked values. `onValueChange` receives the full selection after each change, or `[]` when cleared. For mutually exclusive options, use a [Radio group](#radio-group).
+
+<Demo source="checkbox-group/default">
+  <CheckboxGroupDefault client:visible />
+</Demo>
+
+Pass every child value in `allValues`. A `Checkbox` with `parent` then selects or clears the group and reflects partial selection.
+
+## Radio group
+
+Choose one option from a visible set of alternatives.
+
+Set `defaultValue` for an initial choice. Otherwise the group starts empty. Arrow keys move focus and select the next option.
+
+<Demo source="radio-group/default">
+  <RadioGroupDefault client:visible />
+</Demo>
+
+Give the group an `aria-label` or wrap it in a [Fieldset](/form#fieldset) with a legend. For a long list, consider [Select](/select).
+
+### States
+
+Apply `disabled` to a single `Radio` to exclude one choice, or to the group to prevent all changes.
+
+<Demo source="radio-group/states">
+  <RadioGroupStates client:visible />
+</Demo>
+
+## Switch
+
+Apply a binary setting as soon as it changes.
+
+Name the enabled setting, such as “Email notifications”. Wrap the switch in a `Label` to make the text activate the control.
+
+<Demo source="switch/default">
+  <SwitchDefault client:visible />
+</Demo>
+
+For a choice that takes effect on form submission, use [Checkbox](#checkbox).
+
+### States
+
+Use `disabled` to remove the switch from keyboard navigation. `readOnly` keeps the value focusable without allowing changes.
+
+<Demo source="switch/states">
+  <SwitchStates client:visible />
 </Demo>

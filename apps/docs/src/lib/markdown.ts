@@ -1,6 +1,6 @@
 import { demoSource } from "./demos";
 import { HOME } from "./home";
-import { listPages, slugOf, type Page } from "./pages";
+import { listPrimitives, type Page } from "./pages";
 import { SECTIONS } from "./symbols";
 import { SHADES, SHADOWS } from "./tokens";
 
@@ -52,14 +52,12 @@ export function pageMarkdown({ id, body = "", data }: Page): string {
 /** The home page as plain Markdown. */
 export async function homeMarkdown(): Promise<string> {
   const { title, lead, primitives, typography, colour, install } = HOME;
-  const pages = await listPages("primitives");
+  const all = await listPrimitives();
   return [
     `# ${title}`,
     lead,
     `## ${primitives.title}`,
-    pages
-      .map((page) => `- [${page.data.title}](/${slugOf(page)}): ${page.data.description}`)
-      .join("\n"),
+    all.map(({ title, href, description }) => `- [${title}](${href}): ${description}`).join("\n"),
     `## ${typography.title}`,
     typography.lead,
     typography.faces.map(({ name, utility }) => `- ${name}: \`${utility}\``).join("\n"),

@@ -1,23 +1,52 @@
 ---
 title: Badge
-description: Label an item with a status or count.
+description: Set a few characters apart from the surrounding text.
+family: true
 ---
 
-import Variants from "@/demos/badge/variants";
-import Sizes from "@/demos/badge/sizes";
+import BadgeVariants from "@/demos/badge/variants";
+import BadgeSizes from "@/demos/badge/sizes";
+import KbdSingle from "@/demos/kbd/single";
+import KbdCombination from "@/demos/kbd/combination";
 
-## Variants
+Neither is interactive. Use Badge for a status or count and Kbd for a key.
+
+## Badge
+
+Label an item with a status or count.
+
+### Variants
 
 Set `variant` to `success`, `warning`, `error` or `info` for status. Use `outline` or `secondary` for counts and categories. Include the status in the text because the base theme is greyscale.
 
 <Demo source="badge/variants">
-  <Variants client:visible />
+  <BadgeVariants client:visible />
 </Demo>
 
-## Sizes
+### Sizes
 
 Choose `sm`, `default` or `lg` with `size`. Each variant gains height on small screens.
 
 <Demo source="badge/sizes">
-  <Sizes client:visible />
+  <BadgeSizes client:visible />
+</Demo>
+
+## Kbd
+
+Display the keys for a keyboard shortcut.
+
+### Single
+
+`Kbd` renders a key label. Register the keyboard handler in your app.
+
+<Demo source="kbd/single">
+  <KbdSingle client:visible />
+</Demo>
+
+### Combination
+
+Wrap keys in `KbdGroup` to align them without separators.
+
+<Demo source="kbd/combination">
+  <KbdCombination client:visible />
 </Demo>

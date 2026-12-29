@@ -13,12 +13,13 @@ Compose has React primitives on Base UI and Tailwind 4. The package has two name
 ## Find a primitive
 
 1. Read <https://compose.method.computer/llms.txt>. It lists every primitive with one line on what it is for.
-2. Read the page of each one you might use, at `https://compose.method.computer/<name>.md`. It has working examples.
+2. Open the link of each one you might use. It has working examples. Some primitives share a page, and the end of the
+   link, such as `#combobox`, names the heading to read there.
 3. For props and variants, read `node_modules/@mthd/compose/dist/components/<name>.d.ts`, or
    `packages/ui/src/components/<name>.tsx` in the repository. The pages don't list every prop.
 
-In the repository, the same examples are in `apps/docs/src/demos/<name>/`, and the list is
-`apps/docs/src/content/primitives/`.
+In the repository, the same examples are in `apps/docs/src/demos/<name>/`, and the pages
+are in `apps/docs/src/content/primitives/`.
 
 Check the list before writing a control by hand. These are easy to mix up:
 

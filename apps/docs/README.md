@@ -22,7 +22,7 @@ an agent. A production build has neither Agentation nor `/stageshow`.
 src/
   pages/            Routes: the home page, one page per MDX file, the Markdown of each, and llms.txt
   content/<group>/  One MDX file per page. The folder is its group in the navigation
-  demos/<page>/     One live example per file, shown with its own source and the package names from npm
+  demos/<name>/     One live example per file, shown with its own source and the package names from npm
   components/       The site's own parts
   icons/            Marks of tools and languages, from svgl.app
   lib/              Page list, demo sources, Markdown, code highlighting, token lists and the router
@@ -84,6 +84,7 @@ A script in `main` has to handle being removed, because its page can go without 
 
 - One concept has one word everywhere. The button page is `content/primitives/button.mdx`, its examples are in
   `demos/button/`, and its address is `/button`.
+- Primitives that are easy to mix up share a page, named after the best known. Combobox is at `/select#combobox`.
 - File names are one word where one word is clear, in kebab-case, with no prefixes. A folder adds the context.
 - In `components/`, an `.astro` file renders to static HTML and a `.tsx` file runs in the browser.
 - Code a reader can copy imports from `@mthd/compose` and `@mthd/symbols`, the packages on npm. A demo imports
@@ -112,6 +113,16 @@ A script in `main` has to handle being removed, because its page can go without 
 
    If the example grows in place, as an accordion does, add `room` with its largest height, such as
    `room="15rem"`. Opening it then moves nothing around it.
+
+To put a primitive on a page with others:
+
+1. Set `family: true` on the page, and open it with a paragraph on what its primitives have in common.
+2. Give each primitive a `##` and a one-line paragraph that describes it. The home page, the search and `llms.txt` take
+   both from there. The first primitive has the name of the page.
+3. Give each example after the first a `###`. Its address starts with the primitive, such as `#textarea-sizes`.
+
+The build fails when a folder in `src/demos` has no primitive, or more than one. If the primitive had its own page,
+add its three old addresses to `public/_redirects`.
 
 `client:visible` starts an example when it scrolls into view. Use `client:load` when other examples on the
 page need it, as the toast page does for the one with `ToastProvider`: a link can open the page further down.
