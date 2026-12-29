@@ -1,5 +1,5 @@
 import { pageOf, viewOf } from "./address";
-import { gliding, sectionsOf } from "./place";
+import { gliding, isAt, sectionsOf } from "./place";
 
 /** The part of this page that a link leads to: the element its hash names, or `main` without a hash. A link to another page has none. In the Markdown, it is the same section there. */
 export function targetOf(href: string): Element | null {
@@ -67,9 +67,15 @@ export function follow(
     if (chosen?.at !== scrollY) chosen = undefined;
     update();
   };
+  // A key, the scrollbar or going back can leave the page somewhere else than at the chosen part.
+  const rest = () => {
+    if (chosen) chosen = isAt(chosen.target) ? { ...chosen, at: scrollY } : undefined;
+    update();
+  };
 
   update();
   addEventListener("scroll", scroll, { passive: true, signal });
+  document.documentElement.addEventListener("glideend", rest, { signal });
   addEventListener("resize", update, { signal });
   // Examples that load late and code that opens move the targets without a scroll.
   const size = new ResizeObserver(update);

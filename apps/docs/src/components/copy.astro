@@ -42,6 +42,9 @@
   document.addEventListener("click", async (event) => {
     const button = buttonOf(event);
     if (!button) return;
+    const label = labelOf(button);
+    // Read now, because the button may name something else by the time the clipboard answers.
+    const name = label?.dataset.copyLabel ?? "code";
     try {
       await navigator.clipboard.writeText(button.dataset.copy ?? "");
     } catch {
@@ -49,7 +52,6 @@
       if (status) status.textContent = "Unable to copy. Select the text and copy it instead.";
       return;
     }
-    const label = labelOf(button);
     if (copied === button) {
       clearTimeout(timer);
     } else {
@@ -63,7 +65,7 @@
       }
     }
     // Names the token, so that copying a second one is announced too.
-    if (status) status.textContent = `Copied ${label?.dataset.copyLabel ?? "code"}`;
+    if (status) status.textContent = `Copied ${name}`;
     timer = window.setTimeout(() => {
       release();
       if (status) status.textContent = "";

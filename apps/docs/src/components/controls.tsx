@@ -78,7 +78,8 @@ export function Controls({ count, index }: Props) {
       // The character itself is a blank box in the label's font, so it keeps its Unicode name.
       const written = format === "Character" ? FORMATS.Unicode(hex) : FORMATS[format](hex);
       label.dataset.copyLabel = written;
-      label.textContent = written;
+      // While the tile says "Copied", copy.astro has the label. It goes back to the new words by itself.
+      if (!("copied" in button.dataset)) label.textContent = written;
     }
   }, [format]);
 

@@ -96,20 +96,27 @@ function pairsIn(index: Index): Map<string, number[]> {
 }
 
 /**
- * The places of the words closest to one that matches nothing. One mistake breaks up to three pairs of letters, so only
- * the words that share the rest are measured.
+ * The places of the words that may be within `mistakes` of one that matches nothing. A mistake breaks up to three pairs of
+ * letters, so they are the words that share the rest. A short word may have no pair left, so then it can be any word.
  */
-function closest(index: Index, typed: string): number[] {
+function candidates(index: Index, typed: string, mistakes: number): Iterable<number> {
+  const typedPairs = new Set(pairsOf(typed));
+  const enough = typedPairs.size - mistakes * 3;
+  if (enough < 1) return index.words.keys();
   const known = pairsIn(index);
   const shared = new Map<number, number>();
-  for (const pair of new Set(pairsOf(typed))) {
+  for (const pair of typedPairs) {
     for (const place of known.get(pair) ?? []) shared.set(place, (shared.get(place) ?? 0) + 1);
   }
+  return [...shared].filter(([, count]) => count >= enough).map(([place]) => place);
+}
+
+/** The places of the words closest to one that matches nothing. */
+function closest(index: Index, typed: string): number[] {
   let nearest = allowance(typed);
-  const enough = Math.max(typed.length - 1 - nearest * 3, 1);
+  if (nearest === 0) return [];
   let found: number[] = [];
-  for (const [place, count] of shared) {
-    if (count < enough) continue;
+  for (const place of candidates(index, typed, nearest)) {
     const away = distance(typed, index.words[place]!);
     if (away > nearest) continue;
     if (away < nearest) found = [];
