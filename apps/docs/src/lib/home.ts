@@ -1,6 +1,8 @@
 /** The words of the home page, shared by the page and its Markdown. */
 export const HOME = {
   title: "Compose for React",
+  /** The title on a shared link to the home page, and on its image. */
+  tagline: "The Design System of Method Computer",
   lead: "Build interfaces with Method Computer’s React components, typefaces and icons. Use the base theme or customise it with CSS tokens.",
   primitives: { title: "Interactive components" },
   typography: {
