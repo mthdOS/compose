@@ -14,7 +14,7 @@ export const HOME = {
   },
   colour: {
     title: "Colour tokens",
-    lead: "The base palette mixes foreground and background colours. Each token keeps the same proportions in light and dark mode.",
+    lead: "The base palette mixes foreground and background colours. Each shade keeps the same proportions in light and dark mode.",
   },
   install: {
     title: "Install Compose",
