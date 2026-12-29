@@ -140,7 +140,7 @@ function matchesFilter(name: string): boolean {
   }
   if (filterPattern.includes("*")) {
     const escaped = filterPattern.replaceAll(/[-/\\^$+?.()|[\]{}]/g, "\\$&");
-    const regex = new RegExp(`^${escaped.replaceAll("\\*", ".*")}$`);
+    const regex = new RegExp(`^${escaped.replaceAll("*", ".*")}$`);
     return regex.test(name);
   }
   return name.includes(filterPattern);
@@ -438,6 +438,10 @@ async function generateIcons(): Promise<void> {
   console.log(
     `Processing SVG files... (${filesToProcess.length} total${force ? ", forced rebuild" : ""})`,
   );
+
+  // The hashes are saved at the end, after the components. Without the old ones, a build that stops partway leaves
+  // nothing for the next one to trust, so that one draws every icon again.
+  fs.rmSync(manifestPath, { force: true });
 
   // Process in parallel batches for speed
   const BATCH_SIZE = 50;
