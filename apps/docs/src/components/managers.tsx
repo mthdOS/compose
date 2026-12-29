@@ -1,3 +1,5 @@
+import { CheckmarkIcon, CopyIcon } from "@compose/symbols/unicode";
+import { buttonVariants } from "@compose/ui/components/button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@compose/ui/components/tabs";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { MANAGERS } from "@/lib/managers";
@@ -32,23 +34,52 @@ function choose(name: string) {
   for (const listener of listeners) listener();
 }
 
-/** Shows one of the code blocks it is given, each under the name of its package manager, and remembers the choice. */
-export function Managers(blocks: Record<string, ReactNode>) {
-  const manager = useSyncExternalStore(subscribe, read, () => FIRST);
+interface Props {
+  /** The package that the commands add. */
+  package: string;
+  /** The command of each package manager, under its name. */
+  [manager: string]: ReactNode;
+}
+
+/** Shows the command of one package manager under a row that switches between them, and remembers the choice. */
+export function Managers({ package: name, ...commands }: Props) {
+  const chosen = useSyncExternalStore(subscribe, read, () => FIRST);
+  const add = MANAGERS.find((manager) => manager.name === chosen)!.add;
 
   return (
-    <Tabs className="gap-3" onValueChange={choose} value={manager}>
-      <TabsList aria-label="Package manager" size="sm" variant="segmented">
-        {MANAGERS.map(({ name, logo }) => (
-          <TabsTab key={name} value={name}>
-            {logo}
-            {name}
-          </TabsTab>
-        ))}
-      </TabsList>
+    <Tabs className="gap-0" onValueChange={choose} value={chosen}>
+      <div className="flex items-center justify-between border-b ps-2.5 pe-1">
+        <TabsList
+          aria-label="Package manager"
+          className="data-[orientation=horizontal]:py-1.5"
+          size="sm"
+          variant="underline"
+        >
+          {MANAGERS.map(({ name, logo }) => (
+            // Four names and four logos don't fit beside the copy button on the narrowest phones.
+            <TabsTab className="text-sm @max-[19.5rem]:[&_svg]:hidden" key={name} value={name}>
+              {logo}
+              {name}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {/* The key gives each command a button of its own, so a new choice never shows as copied. */}
+        <button
+          aria-label="Copy code"
+          className={buttonVariants({ variant: "ghost-muted", size: "icon-sm" })}
+          data-copy={`${add} ${name}`}
+          key={chosen}
+          type="button"
+        >
+          <span className="swap">
+            <CopyIcon />
+            <CheckmarkIcon />
+          </span>
+        </button>
+      </div>
       {MANAGERS.map(({ name }) => (
         <TabsPanel keepMounted key={name} value={name}>
-          {blocks[name]}
+          {commands[name]}
         </TabsPanel>
       ))}
     </Tabs>
