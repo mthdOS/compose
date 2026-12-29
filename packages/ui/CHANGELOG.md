@@ -51,7 +51,7 @@
   - `TableHead` takes `sort` and `onSort`, which make it a button, and `TableHead` and `TableCell` take `align`: `start`, `center` or `end`. The HTML `align` values no longer pass through.
   - `TableSelectHead`, `TableSelectCell`, `TableEmpty`, `TableLoading` and `TablePagination` are new.
   - `Table` takes `stickyHeader`, `scroll` and `containerClassName`.
-  - `TableRow` takes `selected`. A selected row has a line at its start as well as a fill.
+  - `TableRow` takes `selected`, which fills the row.
   - Rows are 40px tall, from 34px, so wrapped text has room between its lines.
   - A checkbox in a cell has the same space on both sides, so its target no longer runs into the next column. The ones in `TableSelectHead` and `TableSelectCell` have a drawn edge.
   - Headers start at the right in right-to-left text, and fills come from the shade tokens.
