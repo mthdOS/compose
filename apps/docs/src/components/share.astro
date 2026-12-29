@@ -1,13 +1,17 @@
 ---
-/** The tags an app reads to show a card when someone shares a link. Every page has the same image, `public/share.png`. */
+import { HOME } from "@/lib/home";
+
+/** The tags an app reads to show a card when someone shares a link. Each page has its own image, from `pages/cards`. */
 interface Props {
   title: string;
   description: string;
   /** The page's full address. */
   address: string;
+  /** The page's name in its image's address. */
+  name: string;
 }
 
-const { title, description, address } = Astro.props;
+const { title, description, address, name } = Astro.props;
 ---
 
 <meta property="og:type" content="website" />
@@ -15,9 +19,9 @@ const { title, description, address } = Astro.props;
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={address} />
-<meta property="og:image" content={new URL("/share.png", Astro.site).href} />
+<meta property="og:image" content={new URL(`/cards/${name}.png`, Astro.site).href} />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The Compose name and logo" />
+<meta property="og:image:alt" content={`“${name === "index" ? HOME.tagline : title}” beside the Compose logo`} />
 <meta name="twitter:card" content="summary_large_image" />
