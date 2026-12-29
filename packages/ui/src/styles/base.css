@@ -96,10 +96,10 @@ body {
 
 /* Reduced motion: Base UI popups slide and scale through `scale` and `translate` on their
    starting and ending styles. Neutralise that movement so the same state change is an opacity
-   fade (every popup also sets opacity-0 in those styles). */
+   fade (every popup also sets opacity-0 in those styles). A toast is left out: `translate` and `scale`
+   hold its place in the stack, and it enters and leaves without them. */
 @media (prefers-reduced-motion: reduce) {
-  [data-starting-style],
-  [data-ending-style] {
+  :is([data-starting-style], [data-ending-style]):not([data-slot="toast"]) {
     scale: none !important;
     translate: none !important;
   }

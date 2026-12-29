@@ -188,6 +188,80 @@ describe("ToastProvider", () => {
     expect(onUndo).toHaveBeenCalledTimes(1);
   });
 
+  describe("a message without a timeout", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const lasts = async (shown: number) => {
+      expect(document.querySelectorAll('[data-slot="toast"]')).toHaveLength(1);
+      await act(() => vi.advanceTimersByTimeAsync(shown - 200));
+      expect(document.querySelectorAll('[data-slot="toast"]')).toHaveLength(1);
+      await act(() => vi.advanceTimersByTimeAsync(400));
+      expect(document.querySelectorAll('[data-slot="toast"]')).toHaveLength(0);
+    };
+
+    test.each([
+      ["success", 2000],
+      ["error", 4000],
+      ["info", 4000],
+      ["warning", 4000],
+      [undefined, 4000],
+    ])("of type %s closes after %i ms", async (type, shown) => {
+      render(<ToastProvider>{null}</ToastProvider>);
+      act(() => void toastManager.add({ title: "Message", type }));
+      await lasts(shown);
+    });
+
+    test("closes after 5 seconds when it holds an action", async () => {
+      render(<ToastProvider>{null}</ToastProvider>);
+      const actionProps = { children: "Undo" };
+      act(() => void toastManager.add({ title: "Archived", type: "success", actionProps }));
+      await lasts(5000);
+    });
+
+    test("closes after the provider's timeout when it sets one", async () => {
+      render(<ToastProvider timeout={8000}>{null}</ToastProvider>);
+      act(() => void toastManager.add({ title: "Saved", type: "success" }));
+      await lasts(8000);
+    });
+
+    test("gets the full time of its new type after an update", async () => {
+      render(<ToastProvider>{null}</ToastProvider>);
+      let id = "";
+      act(() => {
+        id = toastManager.add({ title: "Saved", type: "success" });
+      });
+      await act(() => vi.advanceTimersByTimeAsync(1500));
+      act(() => toastManager.update(id, { title: "Save failed", type: "error" }));
+      await lasts(4000);
+    });
+  });
+
+  test("keeps a toast's own timeout when an update changes its message", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      render(<ToastProvider>{null}</ToastProvider>);
+      showToast({ id: "sync", title: "Syncing" });
+      act(() => toastManager.update("sync", { title: "Synced" }));
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+      expect(document.querySelectorAll('[data-slot="toast"]')).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("shows `limit` toasts and keeps the rest out of reach", async () => {
+    render(<ToastProvider limit={2}>{null}</ToastProvider>);
+    for (const id of ["a", "b", "c"]) showToast({ id, title: id });
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-slot="toast"]')).toHaveLength(3);
+    });
+    expect(document.querySelectorAll('[data-slot="toast"]:not([inert])')).toHaveLength(2);
+  });
+
   test("shapes the surface as a squircle", async () => {
     render(<ToastProvider>{null}</ToastProvider>);
 
