@@ -3,6 +3,7 @@ import {
   TableBody,
   TableCell,
   TableEmpty,
+  TableFooter,
   TableHead,
   TableHeader,
   TableLoading,
@@ -255,6 +256,39 @@ describe("search, pages and columns", () => {
     expect(onSortingChange).toHaveBeenCalledWith([{ desc: false, id: "name" }]);
     expect(onPaginationChange).toHaveBeenCalledWith({ pageIndex: 0, pageSize: 2 });
   });
+});
+
+test("lines sit between the rows, and a class on a cell changes its own", () => {
+  render(
+    <Table aria-label="Prices">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="border-b-4">Item</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Pen</TableCell>
+          <TableCell className="border-b-2 border-primary">€2</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Ink</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell>Total</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>,
+  );
+  const style = (text: string) => getComputedStyle(screen.getByText(text));
+  expect(style("Item").borderBottomWidth).toBe("4px");
+  expect(style("Pen").borderBottomWidth).toBe("1px");
+  expect(style("€2").borderBottomWidth).toBe("2px");
+  expect(style("€2").borderBottomColor).not.toBe(style("Pen").borderBottomColor);
+  expect(style("Ink").borderBottomWidth).toBe("0px");
+  expect(style("Total").borderTopWidth).toBe("1px");
 });
 
 describe("selection", () => {
