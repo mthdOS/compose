@@ -28,6 +28,10 @@ const inputGroupAddonVariants = cva(
   },
 );
 
+/**
+ * With a textarea, the group stops growing where a textarea does and the text scrolls. Beside a row of addons, part of
+ * the textarea's padding is a margin, which stays between them while the text scrolls.
+ */
 export function InputGroup({
   className,
   ...props
@@ -36,7 +40,7 @@ export function InputGroup({
     <div
       className={cn(
         controlVariants({ state: "group" }),
-        "min-w-0 items-center has-[textarea]:h-auto has-data-[align=block-end]:h-auto has-data-[align=block-start]:h-auto has-data-[align=block-end]:flex-col has-data-[align=block-start]:flex-col has-data-[align=inline-start]:**:[[data-size=sm]_input]:ps-1.5 has-data-[align=inline-end]:**:[[data-size=sm]_input]:pe-1.5 *:[[data-slot=input-control],[data-slot=textarea-control]]:contents has-[[data-align=block-start],[data-align=block-end]]:**:[input]:h-auto has-data-[align=inline-start]:**:[input]:ps-2 has-data-[align=inline-end]:**:[input]:pe-2 has-data-[align=block-end]:**:[input]:pt-1.5 has-data-[align=block-start]:**:[input]:pb-1.5 **:[textarea]:min-h-20.5 **:[textarea]:resize-none **:[textarea]:py-[calc(--spacing(3)-var(--stroke-width))] **:[textarea]:max-sm:min-h-23.5 **:[textarea_button]:rounded-[calc(var(--radius-md)-var(--stroke-width))]",
+        "min-w-0 items-center has-[textarea]:h-auto max-h-(--group-height-max) has-[textarea]:[--group-height-max:var(--textarea-height-max)] print:max-h-none has-data-[align=block-end]:h-auto has-data-[align=block-start]:h-auto has-data-[align=block-end]:flex-col has-data-[align=block-start]:flex-col has-data-[align=inline-start]:**:[[data-size=sm]_input]:ps-1.5 has-data-[align=inline-end]:**:[[data-size=sm]_input]:pe-1.5 *:[[data-slot=input-control],[data-slot=textarea-control]]:contents has-[[data-align=block-start],[data-align=block-end]]:**:[input]:h-auto has-data-[align=inline-start]:**:[input]:ps-2 has-data-[align=inline-end]:**:[input]:pe-2 has-data-[align=block-end]:**:[input]:pt-1.5 has-data-[align=block-start]:**:[input]:pb-1.5 **:[textarea]:min-h-20.5 **:[textarea]:resize-none **:[textarea]:self-stretch **:[textarea]:py-[calc(--spacing(3)-var(--stroke-width))] **:[textarea]:max-sm:min-h-23.5 has-data-[align=block-end]:**:[textarea]:mb-2 has-data-[align=block-end]:**:[textarea]:min-h-18.5 has-data-[align=block-end]:**:[textarea]:pb-[calc(--spacing(1)-var(--stroke-width))] has-data-[align=block-end]:**:[textarea]:max-sm:min-h-21.5 has-data-[align=block-start]:**:[textarea]:mt-2 has-data-[align=block-start]:**:[textarea]:min-h-18.5 has-data-[align=block-start]:**:[textarea]:pt-[calc(--spacing(1)-var(--stroke-width))] has-data-[align=block-start]:**:[textarea]:max-sm:min-h-21.5 **:[textarea_button]:rounded-[calc(var(--radius-md)-var(--stroke-width))]",
         className,
       )}
       data-slot="input-group"

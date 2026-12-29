@@ -61,6 +61,8 @@
   --gutter-page: 1.5rem;
   --inset: 1rem;
   --row-height: calc(var(--space-unit) * 13);
+  /* Where a textarea stops growing and starts to scroll: about ten lines, or half of a short screen. */
+  --textarea-height-max: min(calc(var(--space-unit) * 60), calc(var(--screen) / 2));
   /* The sidebar: open, closed to a strip of icons, and as a drawer on small screens. */
   --sidebar-width: 16rem;
   --sidebar-width-icon: 3rem;

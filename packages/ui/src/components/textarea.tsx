@@ -12,6 +12,11 @@ export type TextareaProps = React.ComponentPropsWithoutRef<"textarea"> &
     unstyled?: boolean;
   };
 
+/**
+ * Grows with its text, then scrolls inside. The frame sets the limit, so a height class or a flex container that is
+ * full holds back the typed text and the resize handle alike. That takes a grid: a percentage height inside a flex
+ * frame counts for nothing until the frame itself has a set height.
+ */
 export function Textarea({
   className,
   size = "default",
@@ -21,7 +26,17 @@ export function Textarea({
 }: TextareaProps): React.ReactElement {
   return (
     <span
-      className={cn(!unstyled && controlVariants({ state: "child" }), className) || undefined}
+      className={
+        cn(
+          !unstyled && [
+            controlVariants({ state: "child" }),
+            "inline-grid max-h-(--textarea-height-max) min-h-18 grid-rows-[minmax(0,1fr)] max-sm:min-h-21 print:max-h-none",
+            size === "sm" && "min-h-17 max-sm:min-h-20",
+            size === "lg" && "min-h-19 max-sm:min-h-22",
+          ],
+          className,
+        ) || undefined
+      }
       data-size={size}
       data-slot="textarea-control"
     >
@@ -35,7 +50,7 @@ export function Textarea({
         render={(defaultProps: React.ComponentProps<"textarea">) => (
           <textarea
             className={cn(
-              "field-sizing-content min-h-17.5 w-full rounded-[inherit] px-[calc(--spacing(3)-var(--stroke-width))] py-[calc(--spacing(1.5)-var(--stroke-width))] outline-none max-sm:min-h-20.5",
+              "field-sizing-content max-h-full min-h-17.5 w-full scroll-py-1.5 rounded-[inherit] px-[calc(--spacing(3)-var(--stroke-width))] py-[calc(--spacing(1.5)-var(--stroke-width))] outline-none max-sm:min-h-20.5",
               size === "sm" &&
                 "min-h-16.5 px-[calc(--spacing(2.5)-var(--stroke-width))] py-[calc(--spacing(1)-var(--stroke-width))] max-sm:min-h-19.5",
               size === "lg" &&

@@ -8,18 +8,20 @@ interface Props {
   source: string;
   /** The least height of the box, for an example that grows in place. It fits the example at its largest, so nothing around it moves. */
   room?: string;
+  /** The exact height of the box, for an example with `max-h-full` that grows until it fills the box and then scrolls. */
+  height?: string;
 }
 
-const { source, room } = Astro.props;
+const { source, room, height } = Astro.props;
 ---
 
 <div data-demo class="border">
   <div
     class:list={[
       "flex min-h-40 min-w-0 justify-center-safe overflow-x-auto px-4 py-10 text-foreground sm:px-6",
-      room ? "items-start" : "items-center",
+      room || height ? "items-start" : "items-center",
     ]}
-    style={room && { minBlockSize: room }}
+    style={{ minBlockSize: room, blockSize: height }}
   >
     <slot />
   </div>

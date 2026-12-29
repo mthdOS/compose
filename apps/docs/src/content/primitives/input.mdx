@@ -72,9 +72,11 @@ The ring tokens apply to all controls. The wash tokens apply to fields focused w
 
 Accept multiline text with automatic sizing in supported browsers.
 
-Browsers that support `field-sizing: content` expand the field as you type. `className` styles the outer frame. Target its `textarea` child to limit the height.
+Browsers that support `field-sizing: content` expand the field as you type. It stops at `--textarea-height-max`, which is 15rem, or half the screen’s height if that is less. The text then scrolls. The resize handle stops there too.
 
-<Demo source="textarea/default" room="13rem">
+Set another limit with a class such as `max-h-40`. In a flex column with a limited height, the field shrinks to leave room for its neighbours.
+
+<Demo source="textarea/default" height="16rem">
   <TextareaDefault client:visible />
 </Demo>
 
@@ -82,7 +84,7 @@ Browsers that support `field-sizing: content` expand the field as you type. `cla
 
 Choose a `size` to set the minimum height and padding.
 
-<Demo source="textarea/sizes" room="23rem">
+<Demo source="textarea/sizes" height="23rem">
   <TextareaSizes client:visible />
 </Demo>
 
@@ -90,7 +92,9 @@ Choose a `size` to set the minimum height and padding.
 
 Pair `aria-invalid` with a visible error message. A [Field](/form#field) coordinates the invalid state and the message.
 
-<Demo source="textarea/states" room="17rem">
+For text that people still need to read, use `readOnly` instead of `disabled`. A disabled field takes no focus, so long text can’t be scrolled from the keyboard.
+
+<Demo source="textarea/states" height="17rem">
   <TextareaStates client:visible />
 </Demo>
 
