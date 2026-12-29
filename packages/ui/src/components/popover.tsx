@@ -12,6 +12,12 @@ import { cn } from "../lib/utils";
 export const popupSurface =
   "border-transparent bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-popup";
 
+/**
+ * The band behind the actions at the foot of a dialog or drawer. It is opaque, because Safari on iPhone continues
+ * the lowest opaque colour of a sheet behind its toolbar.
+ */
+export const popupFooter = "bg-[color-mix(in_srgb,var(--muted)_72%,var(--popover))]";
+
 export const PopoverCreateHandle: typeof PopoverPrimitive.createHandle =
   PopoverPrimitive.createHandle;
 

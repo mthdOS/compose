@@ -7,7 +7,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { XIcon } from "@compose/symbols/unicode";
 import type React from "react";
 import { cn } from "../lib/utils";
-import { popupSurface } from "./popover";
+import { popupFooter, popupSurface } from "./popover";
 import { Button } from "./button";
 import { ScrollArea } from "./scroll-area";
 
@@ -136,7 +136,7 @@ export function DialogFooter({
   const defaultProps = {
     className: cn(
       "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-var(--stroke-width))]",
-      variant === "default" && "bg-muted/72 py-4",
+      variant === "default" && [popupFooter, "py-4"],
       variant === "bare" &&
         "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
       className,

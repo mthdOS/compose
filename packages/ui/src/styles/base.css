@@ -50,6 +50,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Safari on iPhone shows the page behind its clock and toolbar, where nothing fixed can paint. A drawer's backdrop
+   is absolute there, so it dims that part too, and this makes it cover the whole page. */
+@supports (-webkit-touch-callout: none) {
+  body {
+    position: relative;
+  }
+}
+
 /* Forced colors drops box shadows and fills, which draw the focus rings and the state of these controls,
    so system colours take over. Unlayered, so it wins over the components' utilities. */
 @media (forced-colors: active) {

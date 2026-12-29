@@ -4,7 +4,7 @@
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import type React from "react";
 import { cn } from "../lib/utils";
-import { popupSurface } from "./popover";
+import { popupFooter, popupSurface } from "./popover";
 
 export const AlertDialogCreateHandle: typeof AlertDialogPrimitive.createHandle =
   AlertDialogPrimitive.createHandle;
@@ -102,7 +102,7 @@ export function AlertDialogFooter({
     <div
       className={cn(
         "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-var(--stroke-width))]",
-        variant === "default" && "bg-muted/72 py-4",
+        variant === "default" && [popupFooter, "py-4"],
         variant === "bare" && "pb-6",
         className,
       )}
