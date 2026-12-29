@@ -9,6 +9,8 @@ const STILL = 120;
 const reportsEnd = "onscrollend" in window;
 
 let timer: number | undefined;
+/** Where a halted trip left the page, until the next frame jumps there again. */
+let place: number | undefined;
 
 /** Ends the trip and says so with a `glideend` event. The page may have stopped short of the section. */
 function arrive() {
@@ -28,10 +30,13 @@ function jump(top: number) {
 function halt() {
   if (!gliding()) return;
   arrive();
-  const place = scrollY;
+  place = scrollY;
   jump(place);
   // Chromium scrolls on another thread, which adds its last step to the place after the jump.
-  requestAnimationFrame(() => jump(place));
+  requestAnimationFrame(() => {
+    if (place !== undefined) jump(place);
+    place = undefined;
+  });
 }
 
 /**
@@ -67,5 +72,9 @@ export function startGliding(): void {
   // So has someone who opens another page or goes back. The router's own listener for `popstate` comes first, so by now
   // the page is where it was before. A link to a section sends a `popstate` too, without the router's state.
   document.addEventListener("astro:before-preparation", halt);
+  // The next page can be here before the next frame. The router has already moved it to its own place.
+  document.addEventListener("astro:after-swap", () => {
+    if (place !== undefined) place = scrollY;
+  });
   addEventListener("popstate", ({ state }) => state && halt());
 }
