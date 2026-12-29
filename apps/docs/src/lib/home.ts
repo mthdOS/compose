@@ -1,4 +1,4 @@
-/** The words of the home page, shared by the page and its Markdown. */
+/** The words of the home page, shared by the page and its Markdown. Backticks in `install.lead` mark code. */
 export const HOME = {
   title: "Compose for React",
   lead: "Build interfaces with Method Computer’s React components, typefaces and icons. Use the base theme or customise it with CSS tokens.",
@@ -18,7 +18,7 @@ export const HOME = {
   },
   install: {
     title: "Install Compose",
-    lead: "In a React 19.2 project with Tailwind CSS 4, install @mthd/compose. Import its stylesheet after Tailwind in your global CSS to load component styles, tokens and fonts.",
+    lead: "In a React 19.2 project with Tailwind CSS 4, install `@mthd/compose`. Import its stylesheet after Tailwind in your global CSS to load component styles, tokens and fonts.",
     package: "@mthd/compose",
     styles: `@import "tailwindcss";\n@import "@mthd/compose/styles.css";`,
     component: `import { Button } from "@mthd/compose";\n\nexport function Save() {\n  return <Button type="submit">Save changes</Button>;\n}`,

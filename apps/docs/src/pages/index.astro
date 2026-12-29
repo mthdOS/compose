@@ -20,6 +20,9 @@ import { listPrimitives } from "@/lib/pages";
 const all = await listPrimitives();
 const { title, lead, primitives, typography, colour, install } = HOME;
 const text = "mt-3 max-w-[34rem] text-ui leading-[1.6] text-pretty text-muted-foreground";
+/** Inline code, as `.prose` draws it in the guides. */
+const code =
+  "bg-(--shade-5) px-[0.3em] py-[0.1em] font-mono text-[0.875em] whitespace-nowrap text-foreground";
 const cell = "relative flex min-h-52 min-w-0 items-center justify-center border-b px-6 pt-8 pb-14";
 const link =
   "text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground";
@@ -94,7 +97,9 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
   </Section>
 
   <Section id="install" tab="Installation" title={install.title}>
-    <p class={text}>{install.lead}</p>
+    <p class={text}>
+      {install.lead.split("`").map((part, index) => (index % 2 ? <code class={code}>{part}</code> : part))}
+    </p>
     <div class="mt-8 flex flex-col gap-3">
       <Install package={install.package} />
       <Snippet code={install.styles} lang="css" />
