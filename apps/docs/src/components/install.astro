@@ -1,9 +1,9 @@
 ---
+import { highlight } from "sugar-high";
 import { Managers } from "./managers";
-import Snippet from "./snippet.astro";
 import { MANAGERS } from "@/lib/managers";
 
-/** The command that adds a package from npm, with a switch for the package manager. */
+/** The command that adds a package from npm, in one block with a switch for the package manager. */
 interface Props {
   package: string;
 }
@@ -11,9 +11,17 @@ interface Props {
 const { package: name } = Astro.props;
 ---
 
-{/* The island has no box of its own, so this one takes the space above it. */}
-<div>
-  <Managers client:visible>
-    {MANAGERS.map((manager) => <Fragment slot={manager.name}><Snippet code={`${manager.add} ${name}`} lang="shell" /></Fragment>)}
+<figure
+  class="@container bg-(--shade-5) [&_code]:font-mono [&_pre]:overflow-x-auto [&_pre]:overscroll-x-contain [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[0.8125rem] [&_pre]:leading-[1.6]"
+>
+  <Managers client:visible package={name}>
+    {/* The `pre` scrolls, and `tabindex` lets the keyboard scroll it too. */}
+    {
+      MANAGERS.map((manager) => (
+        <Fragment slot={manager.name}>
+          <pre tabindex="0"><code set:html={highlight(`${manager.add} ${name}`, { lang: "shell" })} /></pre>
+        </Fragment>
+      ))
+    }
   </Managers>
-</div>
+</figure>
