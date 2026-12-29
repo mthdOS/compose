@@ -1,6 +1,6 @@
 ---
 title: Scroll area
-description: A scrolling region with the same scrollbar in every browser.
+description: Constrain overflowing content to a region with custom scrollbars.
 ---
 
 import Vertical from "@/demos/scroll-area/vertical";
@@ -8,8 +8,7 @@ import Horizontal from "@/demos/scroll-area/horizontal";
 
 ## Vertical
 
-Give it a height, because it grows with its content until you do. The scrollbar shows while someone scrolls or
-points at the area.
+Set a height to limit vertical growth. The scrollbar appears on hover and while scrolling.
 
 <Demo source="scroll-area/vertical">
   <Vertical client:visible />
@@ -17,8 +16,7 @@ points at the area.
 
 ## Horizontal
 
-The content has to be wider than the area, which `w-max` does here. `scrollFade` fades the edges where there is
-more to see.
+Horizontal scrolling requires content wider than the viewport. The example uses `w-max`. Set `scrollFade` to indicate which edges have hidden content.
 
 <Demo source="scroll-area/horizontal">
   <Horizontal client:visible />
@@ -26,8 +24,7 @@ more to see.
 
 ## Without the component
 
-Any element that scrolls can have a scrollbar that shows only while it’s in use. Put `data-scrollbar="fade"` on
-the element, and call `trackScrolling` once when the app starts. Without the call, the scrollbar never shows.
+Add `data-scrollbar="fade"` to a scrolling element and call `trackScrolling` once in the browser. The tracker covers elements added later and returns a cleanup callback. Without it the scrollbar stays hidden.
 
 ```ts
 import { trackScrolling } from "@mthd/compose/lib/scrollbar";
@@ -35,4 +32,4 @@ import { trackScrolling } from "@mthd/compose/lib/scrollbar";
 trackScrolling();
 ```
 
-A scroll that a script starts doesn’t show the scrollbar. For people who ask for more contrast, it always shows.
+Programmatic scrolling leaves the scrollbar hidden. A preference for increased contrast keeps it visible.

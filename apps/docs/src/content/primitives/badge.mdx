@@ -1,6 +1,6 @@
 ---
 title: Badge
-description: A short status or count.
+description: Label an item with a status or count.
 ---
 
 import Variants from "@/demos/badge/variants";
@@ -8,8 +8,7 @@ import Sizes from "@/demos/badge/sizes";
 
 ## Variants
 
-Choose by meaning, not by looks: `success`, `warning`, `error` and `info` are for status, `outline` and
-`secondary` for everything else. The base theme has no hue, so the word has to carry the status.
+Set `variant` to `success`, `warning`, `error` or `info` for status. Use `outline` or `secondary` for counts and categories. Include the status in the text because the base theme is greyscale.
 
 <Demo source="badge/variants">
   <Variants client:visible />
@@ -17,7 +16,7 @@ Choose by meaning, not by looks: `success`, `warning`, `error` and `info` are fo
 
 ## Sizes
 
-`size` is `sm`, `default` or `lg`. Each is a little taller on a small screen.
+Choose `sm`, `default` or `lg` with `size`. Each variant gains height on small screens.
 
 <Demo source="badge/sizes">
   <Sizes client:visible />

@@ -1,6 +1,6 @@
 ---
 title: Dnd
-description: A grid of items that people move and resize.
+description: Arrange resizable items on a grid using a pointer, touch or keyboard.
 ---
 
 import Default from "@/demos/dnd/default";
@@ -14,9 +14,7 @@ import Responsive from "@/demos/dnd/responsive";
 
 ## Default
 
-Each item has a cell in the layout with the same `id`: `x` and `w` count columns, `y` and `h` count rows.
-Drag the handle to move an item, or the corner to resize it. `onLayoutChange` gets the whole layout
-after each drop that changes it.
+Match each item’s `id` to a layout cell. `x` and `w` use columns, while `y` and `h` use rows. Drag the handle to move or the corner to resize. After a drop changes the grid, `onLayoutChange` receives the full layout.
 
 <Demo source="dnd/default">
   <Default client:visible />
@@ -24,23 +22,20 @@ after each drop that changes it.
 
 ## Without dragging
 
-A click on the handle or the corner picks the item up, and the next click puts it down. On a touch screen, tap
-the handle and then tap the new place.
+Click or tap the handle, then the destination. To resize, select the corner and then its new position.
 
-From the keyboard, focus the handle or the corner:
+Focus the handle to move an item or the corner to resize it.
 
-| Key          | Does                             |
-| ------------ | -------------------------------- |
-| Enter, Space | Picks the item up, or drops it   |
-| Arrow keys   | Move or resize the item it holds |
-| Escape       | Puts the item back               |
-| Tab          | Drops the item and moves on      |
+| Key          | Action                                 |
+| ------------ | -------------------------------------- |
+| Enter, Space | Start or commit the change             |
+| Arrow keys   | Move the item or adjust its dimensions |
+| Escape       | Restore the original layout            |
+| Tab          | Commit and advance focus               |
 
 ## Surface
 
-With `drag="surface"` a press anywhere on the item drags it, except on its own controls. On a touch screen,
-press and hold first, so a swipe still scrolls the page. Add a `DndHandle` as well when people need to move
-items by clicking.
+Set `drag="surface"` to start a drag anywhere except on interactive controls. On touch screens, hold before dragging so a swipe can scroll. Include `DndHandle` for click-to-move interaction.
 
 <Demo source="dnd/surface">
   <Surface client:visible />
@@ -48,7 +43,7 @@ items by clicking.
 
 ## Resize
 
-`resize` sets which edges pull: the `corner`, the `edges`, `all` or `none`. Set it on a `DndItem` to change one item.
+Set `resize` to `corner`, `edges`, `all` or `none` on the grid. Override it on a `DndItem` to restrict one item.
 
 <Demo source="dnd/resize">
   <Resize client:visible />
@@ -56,8 +51,7 @@ items by clicking.
 
 ## Limits
 
-A cell can have `minW`, `maxW`, `minH` and `maxH`. `ratio` holds a number of columns per row, so an item with a
-ratio of 1 is as many columns wide as it is rows tall. `fixed` keeps the cell where it is, at its size.
+Bound each cell with `minW`, `maxW`, `minH` and `maxH`. `ratio` measures columns per row. A ratio of 1 spans equal numbers of columns and rows, even if the cells are rectangular. Set `fixed` to lock position and size.
 
 <Demo source="dnd/limits">
   <Limits client:visible />
@@ -65,7 +59,7 @@ ratio of 1 is as many columns wide as it is rows tall. `fixed` keeps the cell wh
 
 ## Sizes
 
-`size` sets the row height and the gap. Both grow with the reader’s text size.
+`size` controls both row height and cell spacing. Both scale with the reader’s text size.
 
 <Demo source="dnd/sizes">
   <Sizes client:visible />
@@ -73,7 +67,7 @@ ratio of 1 is as many columns wide as it is rows tall. `fixed` keeps the cell wh
 
 ## Packing
 
-`pack` closes the gaps upwards, towards the start of the row, or not at all.
+Set `pack="vertical"` to move items up or `pack="horizontal"` to move them towards the start of each row. Set `pack="none"` to preserve empty cells.
 
 <Demo source="dnd/packing" room="22.5rem">
   <Packing client:visible />
@@ -81,8 +75,7 @@ ratio of 1 is as many columns wide as it is rows tall. `fixed` keeps the cell wh
 
 ## Collision
 
-`collision` decides what happens to the items in the way: `push` moves them out of the way, `block` refuses the place,
-and `overlap` covers them. With `overlap` nothing packs.
+Choose a `collision` policy. `push` moves other items, `block` rejects occupied positions and `overlap` allows stacking. Overlap disables packing.
 
 <Demo source="dnd/collision">
   <Collision client:visible />
@@ -90,8 +83,7 @@ and `overlap` covers them. With `overlap` nothing packs.
 
 ## Responsive
 
-`useDndColumns` gives the number of columns for the grid’s width, and `fitLayout` reflows a layout into it.
-Keep one layout per number of columns, so a change on a phone leaves the wide layout alone.
+Read the column count with `useDndColumns` and pass it to `fitLayout` to reflow the grid. Store layouts by column count to preserve desktop positions after mobile edits.
 
 <Demo source="dnd/responsive">
   <Responsive client:visible />

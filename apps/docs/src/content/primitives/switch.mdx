@@ -1,6 +1,6 @@
 ---
 title: Switch
-description: Turns a setting on or off at once.
+description: Apply a binary setting as soon as it changes.
 ---
 
 import Default from "@/demos/switch/default";
@@ -8,18 +8,17 @@ import States from "@/demos/switch/states";
 
 ## Default
 
-Label it with what happens when it’s on. The `Label` around it names the switch and makes the words part of
-what people select.
+Name the enabled setting, such as “Email notifications”. Wrap the switch in a `Label` to make the text activate the control.
 
 <Demo source="switch/default">
   <Default client:visible />
 </Demo>
 
-For a choice that waits for a form to be sent, use a [Checkbox](/checkbox).
+For a choice that takes effect on form submission, use [Checkbox](/checkbox).
 
 ## States
 
-`disabled` takes it out of the tab order. With `readOnly`, people can still reach it and hear its value.
+Use `disabled` to remove the switch from keyboard navigation. `readOnly` keeps the value focusable without allowing changes.
 
 <Demo source="switch/states">
   <States client:visible />

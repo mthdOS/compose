@@ -1,11 +1,11 @@
 /** The words of the home page, shared by the page and its Markdown. */
 export const HOME = {
-  title: "The design system of Method Computer",
-  lead: "Compose is a set of primitives and variable typefaces. Use the base theme or make it yours.",
-  primitives: { title: "Built for keyboard, touch and screen readers" },
+  title: "Compose for React",
+  lead: "Build interfaces with Method Computer’s React components, typefaces and icons. Use the base theme or customise it with CSS tokens.",
+  primitives: { title: "Interactive components" },
   typography: {
     title: "Compose Sans, Serif and Mono",
-    lead: "Sans for the interface, Serif for titles, Mono for code.",
+    lead: "Use Sans for controls, Serif for headings and articles, and Mono for code.",
     faces: [
       { name: "Compose Sans", utility: "font-sans" },
       { name: "Compose Serif", utility: "font-serif" },
@@ -13,14 +13,14 @@ export const HOME = {
     ],
   },
   colour: {
-    title: "Every shade is a percentage of ink",
-    lead: "The base has no hue. Each shade mixes a set share of the text colour into the page colour, in light and in dark.",
+    title: "Colour tokens",
+    lead: "The base palette mixes foreground and background colours. Each shade keeps the same proportions in light and dark mode.",
   },
   install: {
-    title: "One package, and two lines of CSS",
-    lead: "@mthd/compose has the components, the styles and the typefaces. It needs React 19.2 and Tailwind 4. Import the styles after Tailwind.",
+    title: "Install Compose",
+    lead: "In a React 19.2 project with Tailwind CSS 4, install @mthd/compose. Import its stylesheet after Tailwind in your global CSS to load component styles, tokens and fonts.",
     package: "@mthd/compose",
     styles: `@import "tailwindcss";\n@import "@mthd/compose/styles.css";`,
-    component: `import { Button } from "@mthd/compose";`,
+    component: `import { Button } from "@mthd/compose";\n\nexport function Save() {\n  return <Button type="submit">Save changes</Button>;\n}`,
   },
 };

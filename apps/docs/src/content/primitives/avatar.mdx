@@ -1,6 +1,6 @@
 ---
 title: Avatar
-description: A person’s picture, or their initials.
+description: Display a profile image with a text fallback.
 ---
 
 import Individual from "@/demos/avatar/individual";
@@ -9,8 +9,7 @@ import Sizes from "@/demos/avatar/sizes";
 
 ## Individual
 
-You write the initials in `AvatarFallback`. Put an `AvatarImage` before it, and the initials show while the
-picture loads or if it fails.
+Place `AvatarImage` before `AvatarFallback`. Supply initials as the fallback content for loading and failed requests.
 
 <Demo source="avatar/individual">
   <Individual client:visible />
@@ -18,8 +17,7 @@ picture loads or if it fails.
 
 ## Group
 
-Overlap them with a negative margin, and give each a ring in the colour of the page. Name the whole group
-once, so a screen reader doesn’t read a row of initials.
+Apply a negative margin to overlap avatars and a background-coloured ring to separate them. Give the group a single accessible name to avoid announcing each set of initials.
 
 <Demo source="avatar/group">
   <Group client:visible />
@@ -27,7 +25,7 @@ once, so a screen reader doesn’t read a row of initials.
 
 ## Sizes
 
-An avatar is 32px. Set the size and the text size together with classes.
+The default avatar measures 32px. When resizing it with utility classes, scale the fallback text as well.
 
 <Demo source="avatar/sizes">
   <Sizes client:visible />

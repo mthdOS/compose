@@ -1,17 +1,16 @@
 ---
 title: Checkbox group
-description: Several checkboxes whose ticked values make one list.
+description: Collect the values of selected checkboxes in one array.
 ---
 
 import Default from "@/demos/checkbox-group/default";
 
 ## Default
 
-`onValueChange` gets the whole list on every change. Any number can be ticked, including none. For exactly
-one, use a [Radio group](/radio-group).
+Set `defaultValue` to the initially checked values. `onValueChange` receives the full selection after each change, or `[]` when cleared. For mutually exclusive options, use a [Radio group](/radio-group).
 
 <Demo source="checkbox-group/default">
   <Default client:visible />
 </Demo>
 
-For a box that ticks the rest, pass every value as `allValues` and add a `Checkbox` with `parent`.
+Pass every child value in `allValues`. A `Checkbox` with `parent` then selects or clears the group and reflects partial selection.

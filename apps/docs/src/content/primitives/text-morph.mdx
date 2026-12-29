@@ -1,18 +1,16 @@
 ---
 title: Text morph
-description: Text that changes in place, letter by letter.
+description: Animate the differences between successive text values.
 ---
 
 import Default from "@/demos/text-morph/default";
 
 ## Default
 
-Letters that stay slide to their new place, the rest fade, and numbers roll. With reduced motion, the text
-changes at once.
+Matching letters move to their new positions. Other letters fade and digits roll. Reduced motion switches the text immediately.
 
 <Demo source="text-morph/default">
   <Default client:visible />
 </Demo>
 
-Give it plain text on one line. For text that wraps, pass `plugins={WHOLE_WORD_MORPH}`. Leave it out of long
-lists and of values that change during a drag.
+Pass a plain string for a single line. Use `plugins={WHOLE_WORD_MORPH}` for wrapping text. Avoid animating long lists or updating the text on every drag event.

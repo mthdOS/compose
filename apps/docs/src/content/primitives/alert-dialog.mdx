@@ -1,20 +1,18 @@
 ---
 title: Alert dialog
-description: Asks before something that can’t be undone.
+description: Require a decision before an irreversible action, such as deleting a project.
 ---
 
 import Default from "@/demos/alert-dialog/default";
 
 ## Default
 
-Name the action on the button and say what is lost. Focus starts on the first button, so put the safe choice
-first.
+State what the user will lose and label the confirmation button with the action. Put Cancel first so it receives initial focus.
 
 <Demo source="alert-dialog/default">
   <Default client:visible />
 </Demo>
 
-Escape cancels, but selecting outside does nothing. There is no close button in the corner, so always include
-an `AlertDialogClose` that cancels.
+Escape dismisses the dialog. Outside presses have no effect. Include an `AlertDialogClose` for cancellation because the dialog has no built-in corner close button.
 
-If people can undo the action, skip the question and offer an undo in a [Toast](/toast).
+For a reversible action, offer Undo in a [Toast](/toast) instead.

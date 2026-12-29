@@ -1,6 +1,6 @@
 ---
 title: Select
-description: Picks from a list that opens on demand.
+description: Choose one or more options from a popup list.
 ---
 
 import Default from "@/demos/select/default";
@@ -9,19 +9,17 @@ import Grouped from "@/demos/select/grouped";
 
 ## Default
 
-Pass `items`, so the closed control shows “Frankfurt” and not its value, `fra`. Name it with `aria-label` or a
-`SelectLabel`.
+Pass `items` so the trigger can resolve a stored value such as `fra` to its label, “Frankfurt”. Name the control with `SelectLabel` or `aria-label`.
 
 <Demo source="select/default">
   <Default client:visible />
 </Demo>
 
-Typing jumps to a match, even while the list is closed. Set `multiple` to pick several. When people need to
-search the list, use a [Combobox](/combobox).
+Type to jump to a matching option even when the popup is closed. Enable `multiple` for more than one selection. Use [Combobox](/combobox) to filter the list as the user types.
 
 ## Sizes
 
-Set `size` on the `SelectTrigger`. It matches the sizes of an [Input](/input).
+Set `size` on `SelectTrigger` to align it with an adjacent [Input](/input).
 
 <Demo source="select/sizes">
   <Sizes client:visible />
@@ -29,7 +27,7 @@ Set `size` on the `SelectTrigger`. It matches the sizes of an [Input](/input).
 
 ## Grouped
 
-Put each set in a `SelectGroup` and start it with a `SelectGroupLabel`.
+Wrap related options in `SelectGroup`. Place `SelectGroupLabel` before the options it describes.
 
 <Demo source="select/grouped">
   <Grouped client:visible />

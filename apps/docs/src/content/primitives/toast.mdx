@@ -1,6 +1,6 @@
 ---
 title: Toast
-description: A short message about something that just happened.
+description: Report the result of an operation without interrupting the current task.
 ---
 
 import Default from "@/demos/toast/default";
@@ -12,37 +12,34 @@ import Stacking from "@/demos/toast/stacking";
 
 ## Default
 
-Render `ToastProvider` once, around the app. Any module can then call `toastManager`.
+Mount `ToastProvider` once around your app. Call `toastManager.add` from a component or another module to display a message.
 
 <Demo source="toast/default">
   <Default client:load />
 </Demo>
 
-A success message closes after 2 seconds, and any other after 4. Pointing at it, or reaching it from the keyboard, holds the timer. To close it sooner, swipe it
-away, or press F6, Tab to the toast and press Escape.
+A success message closes after two seconds and any other message after four. Hover or keyboard focus pauses the timer. Swipe to dismiss, or press F6, Tab to the toast and press Escape.
 
 ## States
 
-The `type` sets the icon. A new message takes over the toast on screen, and repeating the same message
-bounces it.
+`type` sets the icon. Repeating the same title and type on an open toast restarts its timer and animates it.
 
 <Demo source="toast/states">
   <States client:visible />
 </Demo>
 
-| State   | Type      | Use                                              |
-| ------- | --------- | ------------------------------------------------ |
-| Plain   | None      | A small action worked, and the title says it all |
-| Info    | `info`    | Something changed, and there is nothing to do    |
-| Success | `success` | Work finished                                    |
-| Warning | `warning` | Something needs attention soon                   |
-| Error   | `error`   | Work failed                                      |
-| Loading | `loading` | Work is running. It stays until the next message |
+| State   | Type      | Behaviour                                     |
+| ------- | --------- | --------------------------------------------- |
+| Plain   | Omitted   | Show a confirmation without an icon           |
+| Info    | `info`    | Report a change that requires no action       |
+| Success | `success` | Confirm completion                            |
+| Warning | `warning` | Flag a condition that needs attention         |
+| Error   | `error`   | Report a failed operation                     |
+| Loading | `loading` | Keep a pending message visible until replaced |
 
 ## Progress
 
-Set `data.progress` when the work has a known length. A ring replaces the spinner, and the count sits at the
-end. Its `label` is what screen readers hear.
+Set `data.progress` with `value`, `max` and an accessible `label`. Call `toastManager.update` with the same ID as work completes. A progress ring replaces the spinner and the count appears at the end.
 
 <Demo source="toast/progress">
   <Progress client:visible />
@@ -50,8 +47,9 @@ end. Its `label` is what screen readers hear.
 
 ## Promise
 
-The toast loads until the promise settles, then shows the result in place. `success` and `error` can be functions
-that get the result. Leave one out, and the toast closes on that result.
+`toastManager.promise` displays `loading` until the promise settles. Set `success` and `error` to strings or functions of the result or rejection. Omit one to close the toast on that outcome.
+
+Dismissed or replaced toasts stay closed when the promise settles. The returned promise still resolves or rejects with the original outcome. Handle rejections in your app.
 
 <Demo source="toast/promise">
   <Promise client:visible />
@@ -59,8 +57,7 @@ that get the result. Leave one out, and the toast closes on that result.
 
 ## Action
 
-A toast holds one action, and stays for 5 seconds so there’s time to reach it. Set a longer `timeout` for
-anything hard to redo, or 0 to keep the toast until it’s closed.
+Include at most one action. A toast with an action stays for five seconds. Set a longer `timeout` for anything hard to redo, or 0 to keep the toast available until dismissal.
 
 <Demo source="toast/action">
   <Action client:visible />
@@ -68,8 +65,7 @@ anything hard to redo, or 0 to keep the toast until it’s closed.
 
 ## Stacking
 
-Toasts without an `id` share one surface. Give work that runs on its own an `id`, and its toast stacks. Up to
-three show at once, and one that gets a new message comes to the front.
+Messages without an `id` replace each other. Give concurrent operations distinct IDs to stack their toasts. Reuse an ID to replace that operation’s message and bring its toast to the front. The default limit is three visible toasts.
 
 <Demo source="toast/stacking">
   <Stacking client:visible />

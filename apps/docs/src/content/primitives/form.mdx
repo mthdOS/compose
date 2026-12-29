@@ -1,21 +1,18 @@
 ---
 title: Form
-description: Checks its fields on submit and points to the first mistake.
+description: Validate fields before submission and focus the first invalid control.
 ---
 
 import Default from "@/demos/form/default";
 
 ## Default
 
-Send the form empty. The error shows, the field takes focus, and `onSubmit` doesn’t run. After that, the field
-is checked again on each change.
+Select **Send invite** with an empty email field. The form displays an error, focuses the invalid field and skips `onSubmit`. Editing the field triggers validation again.
 
 <Demo source="form/default" room="16rem">
   <Default client:visible />
 </Demo>
 
-Give the button `type="submit"`, because a Compose button is a plain one by default. For errors that come from
-the server, pass `errors` with a message for each field’s `name`.
+Set `type="submit"` on the action button. Compose buttons default to `type="button"`. Pass server errors in `errors`, keyed by field `name`.
 
-`onFormSubmit` passes the values as an object and stops the page from reloading. Use it in place of `onSubmit`
-when you don’t need the event.
+Use `onFormSubmit` to receive a values object and prevent page navigation. Use `onSubmit` for access to the submit event.

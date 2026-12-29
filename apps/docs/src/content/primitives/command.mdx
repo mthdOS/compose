@@ -1,18 +1,16 @@
 ---
 title: Command
-description: A searchable list of pages and actions.
+description: Filter commands and destinations with a search field.
 ---
 
 import Default from "@/demos/command/default";
 
 ## Default
 
-Matches are filtered and sorted for you. Give an item `keywords` for the other words people try, and
-`onSelect` to run it.
+The command list ranks and filters matches. Add synonyms to an item’s `keywords` and handle activation with `onSelect`.
 
 <Demo source="command/default" room="20rem">
   <Default client:visible />
 </Demo>
 
-To open it over the page, put it in a `CommandDialog`. The shortcut, such as ⌘K, is yours to add.
-`size="compact"` makes the rows shorter.
+Wrap the list in `CommandDialog` for an overlay. Register the opening shortcut, such as ⌘K, in your app. Use `size="compact"` to fit more rows.

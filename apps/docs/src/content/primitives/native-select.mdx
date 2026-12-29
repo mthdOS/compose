@@ -1,17 +1,16 @@
 ---
 title: Native select
-description: The browser’s own select, styled to match.
+description: Use the platform’s option picker with a trigger styled to match Compose fields.
 ---
 
 import Default from "@/demos/native-select/default";
 
 ## Default
 
-The list is drawn by the system, so on a phone it’s the picker people know. For icons or groups with their own
-style, use [Select](/select).
+The browser renders the option list, including the native picker on mobile. Choose [Select](/select) for custom option layouts or icons.
 
 <Demo source="native-select/default">
   <Default client:visible />
 </Demo>
 
-`Field` can’t label it. Use a `Label` with a matching `htmlFor`.
+Associate a `Label` with the select’s `id` using `htmlFor`. A `Field` alone does not supply its accessible name.

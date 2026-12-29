@@ -1,18 +1,16 @@
 ---
 title: Number field
-description: A number with buttons to step it up and down.
+description: Enter a number directly or adjust it in increments.
 ---
 
 import Default from "@/demos/number-field/default";
 
 ## Default
 
-Up and Down change it by one step, Shift with an arrow key by ten, and Alt by a tenth. Set these with `step`,
-`largeStep` and `smallStep`.
+Up and Down use `step`, which defaults to 1. Hold Shift for `largeStep` or Alt for `smallStep`. The default increments are 10 and 0.1 respectively.
 
 <Demo source="number-field/default">
   <Default client:visible />
 </Demo>
 
-Home and End go to `min` and `max`. A number typed outside them moves back to the nearest limit when the field
-loses focus.
+Set `min` and `max` to constrain the range. Home and End jump to those bounds. On blur, the field clamps typed values to the nearest bound.

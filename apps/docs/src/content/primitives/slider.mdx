@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: Picks a value from a range.
+description: Adjust a numeric value by dragging a thumb along a track.
 ---
 
 import Default from "@/demos/slider/default";
@@ -8,20 +8,19 @@ import Disabled from "@/demos/slider/disabled";
 
 ## Default
 
-Press anywhere on it or drag. Arrow keys move by `step`, and Shift with an arrow key by ten.
+Press the track to jump to a value or drag for continuous adjustment. Arrow keys move by `step`. Hold Shift for larger changes.
 
 <Demo source="slider/default">
   <Default client:visible />
 </Demo>
 
-Keep the value yourself and pass it back, because there is no `defaultValue`. `onChange` runs all through a
-drag. `formatValue` adds a unit to what people see and to what screen readers say.
+Store `value` in React state and update it in `onChange` during the drag. The slider has no `defaultValue`. Use `formatValue` to include units in both the visible and announced value.
 
-For an exact number, use a [Number field](/number-field).
+Use [Number field](/number-field) when users need to type an exact value.
 
 ## Disabled
 
-Set `disabled`. The value stays readable.
+Set `disabled` to prevent changes while keeping the current value visible.
 
 <Demo source="slider/disabled">
   <Disabled client:visible />

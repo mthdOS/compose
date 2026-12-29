@@ -1,17 +1,16 @@
 ---
 title: Meter
-description: How much of a fixed amount is used.
+description: Show a measurement within a known range, such as storage used.
 ---
 
 import Default from "@/demos/meter/default";
 
 ## Default
 
-`value` runs from 0 to 100 unless you set `min` and `max`. Screen readers hear a percentage, and
-`getAriaValueText` can say “40 of 100 GB” instead.
+Set `value` on a scale of 0 to 100 or specify `min` and `max`. Use `getAriaValueText` to announce units such as “40 of 100 GB” instead of a percentage.
 
 <Demo source="meter/default">
   <Default client:visible />
 </Demo>
 
-For work that is still running, use [Progress](/progress).
+To report completion of a running task, use [Progress](/progress).

@@ -1,6 +1,6 @@
 ---
 title: Menu
-description: A list of actions that opens from a button.
+description: Present related actions in a popup anchored to a trigger.
 ---
 
 import Default from "@/demos/menu/default";
@@ -11,8 +11,7 @@ import Submenu from "@/demos/menu/submenu";
 
 ## Default
 
-Choosing an item closes the menu, and focus goes back to the button. Arrow keys move through the items, and
-typing a letter jumps to the next one that starts with it.
+Arrow keys navigate the menu. Type a letter to jump to a matching item. Activating an action closes the menu and restores focus to the trigger.
 
 <Demo source="menu/default">
   <Default client:visible />
@@ -20,7 +19,7 @@ typing a letter jumps to the next one that starts with it.
 
 ## Shortcuts
 
-`MenuShortcut` only shows the keys. The app has to listen for them.
+`MenuShortcut` displays a key combination. Your app must register the shortcut.
 
 <Demo source="menu/shortcuts">
   <Shortcuts client:visible />
@@ -28,8 +27,7 @@ typing a letter jumps to the next one that starts with it.
 
 ## Checkbox items
 
-The menu stays open, so people can change several at once. `variant="switch"` draws a switch in place of the
-tick.
+Checkbox items keep the menu open for further changes. Use `variant="switch"` to replace the checkmark with a switch.
 
 <Demo source="menu/checkbox">
   <Checkbox client:visible />
@@ -37,7 +35,7 @@ tick.
 
 ## Radio group
 
-The menu stays open here too. Add `closeOnClick` to an item to close the menu when it’s chosen.
+Radio items also keep the menu open. Set `closeOnClick` on an item to dismiss after selection.
 
 <Demo source="menu/radio-group">
   <RadioGroup client:visible />
@@ -45,7 +43,7 @@ The menu stays open here too. Add `closeOnClick` to an item to close the menu wh
 
 ## Submenu
 
-It opens on hover, or with the right arrow key. The left arrow key goes back.
+Hover over the submenu trigger or press Right Arrow to enter. Press Left Arrow to return to the parent menu.
 
 <Demo source="menu/submenu">
   <Submenu client:visible />

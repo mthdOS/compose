@@ -1,18 +1,16 @@
 ---
 title: Preview card
-description: A glimpse of a link’s destination on hover or focus.
+description: Preview a link on hover or keyboard focus without leaving the page.
 ---
 
 import Default from "@/demos/preview-card/default";
 
 ## Default
 
-The card opens after 0.6 seconds, so it stays shut when the pointer only passes over. Change that with `delay`
-on the trigger.
+The trigger waits 600ms before opening on hover to ignore passing pointers. Set `delay` on the trigger to adjust the interval.
 
 <Demo source="preview-card/default">
   <Default client:visible />
 </Demo>
 
-It never opens by touch, and screen readers skip it. Keep to what is on the linked page already, and use a
-[Popover](/popover) for anything people can select.
+Touch users and screen readers may miss the preview. Keep essential information on the destination page. Use a [Popover](/popover) for interactive content.
