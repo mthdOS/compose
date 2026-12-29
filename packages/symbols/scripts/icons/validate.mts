@@ -9,6 +9,7 @@
 //   - filled icons drawn as solids, the same size as their line icon
 //   - at least 1 unit of clear space inside every edge of the grid
 //   - no two icons that look the same, a line icon and its filled one included
+//   - straight lines and arcs that meet exactly, with no spare points (geometry.mts)
 //   - no more than MAX_ICONS files
 //
 // Usage: node scripts/icons/validate.mts
@@ -17,6 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
+
+import { geometryErrors } from "./geometry.mts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
 const SVG_DIR = path.join(ROOT, "icons-svg");
@@ -58,13 +61,16 @@ function toComponentName(slug: string): string {
     .join("")}Icon`;
 }
 
-/** Everything wrong with how one icon is painted. */
-function paintErrors(svg: string, filled: boolean): string[] {
+/** Everything wrong with how one icon is painted and drawn. */
+function drawingErrors(slug: string, svg: string): string[] {
+  const filled = slug.endsWith(FILLED_SUFFIX);
   const errors: string[] = [];
   if (!svg.includes(`viewBox="0 0 ${GRID} ${GRID}"`)) {
     errors.push(`viewBox must be 0 0 ${GRID} ${GRID}`);
   }
   const pens = new Set<string>();
+  const strokes: string[] = [];
+  const solids: string[] = [];
   for (const [, tag, raw] of svg.matchAll(ELEMENT_RE)) {
     const attrs = Object.fromEntries(
       [...raw.matchAll(ATTR_RE)].map(([, key, value]) => [key, value]),
@@ -73,6 +79,11 @@ function paintErrors(svg: string, filled: boolean): string[] {
     if (paints.length !== 1 || paints[0] !== "currentColor") {
       errors.push(`<${tag}> must have one paint, currentColor, as its stroke or its fill`);
     }
+    if (tag !== "path") {
+      errors.push(`<${tag}> must be a <path>`);
+      continue;
+    }
+    (attrs.stroke ? strokes : solids).push(attrs.d ?? "");
     if (!attrs.stroke) {
       continue;
     }
@@ -89,7 +100,7 @@ function paintErrors(svg: string, filled: boolean): string[] {
       `stroke-width is ${[...pens].join(" and ")}, expected one of ${[...PENS].join(", ")}`,
     );
   }
-  return errors;
+  return [...errors, ...geometryErrors(slug, strokes, solids)];
 }
 
 /** The ink of each half unit of the grid, 0 to 1. */
@@ -181,7 +192,7 @@ async function main(): Promise<void> {
       }
 
       const svg = fs.readFileSync(path.join(SVG_DIR, `${slug}.svg`), "utf-8");
-      for (const error of new Set(paintErrors(svg, filled))) {
+      for (const error of new Set(drawingErrors(slug, svg))) {
         errors.push(`${slug}: ${error}.`);
       }
 

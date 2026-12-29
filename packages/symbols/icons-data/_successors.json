@@ -2,7 +2,7 @@
   "description": "Blode Icons names that Compose does not carry, and the Compose icon that takes their place. A Blode name in neither this table nor icons-svg has no counterpart.",
   "successors": {
     "add-to-basket-2": "add-to-basket",
-    "ai-bot-head": "robot",
+    "ai-bot-head": "robot-head",
     "ai-translate": "translate",
     "airplay-audio": "airplay",
     "airplay-video": "airplay",
@@ -262,7 +262,6 @@
     "column-wide-half-remove": "row-remove",
     "column-wide-remove": "column-remove",
     "columns-3-wide": "columns-3",
-    "compass-pointer": "compass",
     "compass-pointer-square": "compass",
     "compass-round": "compass",
     "compass-square": "compass",

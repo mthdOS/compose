@@ -693,6 +693,8 @@
     "wip": "F52B2",
     "pen-nib": "F52B3",
     "zoom-in": "F52B4",
-    "zoom-out": "F52B5"
+    "zoom-out": "F52B5",
+    "compass-pointer": "F52B6",
+    "robot-head": "F52B7"
   }
 }

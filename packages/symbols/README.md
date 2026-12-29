@@ -1,5 +1,5 @@
 <h3 align="center">@compose/symbols</h3>
-<p align="center">691 line icons and 138 filled ones for React and as a font, with Lucide-compatible names and props.</p>
+<p align="center">693 line icons and 142 filled ones for React and as a font, with Lucide-compatible names and props.</p>
 
 ## Highlights
 
@@ -87,7 +87,7 @@ stands on its own, and the character inside running text, in a `<canvas>`, a ter
 
 ## Find an icon
 
-- By meaning: `icons-data/_concepts.json` gives one icon for each of 1,421 concepts, such as `close` or `settings`.
+- By meaning: `icons-data/_concepts.json` gives one icon for each of 1,437 concepts, such as `close` or `settings`.
 - By need: `icons-data/_needs.json` groups the icons by what they are for, and says which products need them.
 - By eye: run `bun run stageshow` from the root and open `/symbols.html`.
 - From a Blode Icons name that isn't here: `icons-data/_successors.json` gives the icon that takes its place.

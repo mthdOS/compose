@@ -1,6 +1,6 @@
 # Compose Symbols
 
-The icons of [Compose](https://compose.method.computer), the design system of Method Computer: 691 line icons and 138 filled ones, as React components and as a variable font. No dependencies.
+The icons of [Compose](https://compose.method.computer), the design system of Method Computer: 693 line icons and 142 filled ones, as React components and as a variable font. No dependencies.
 
 See, search and copy them all at [compose.method.computer/symbols](https://compose.method.computer/symbols).
 

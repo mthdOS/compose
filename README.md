@@ -8,7 +8,7 @@
 | ------------------- | ------------------- | ---------------------------------- |
 | `apps/docs`         | `@compose/docs`     | Documentation site                 |
 | `packages/ui`       | `@compose/ui`       | Base UI primitives, tokens, motion |
-| `packages/symbols`  | `@compose/symbols`  | 691 icons, 138 of them also filled |
+| `packages/symbols`  | `@compose/symbols`  | 693 icons, 142 of them also filled |
 | `packages/fonts`    | `@compose/fonts`    | Compose Sans, Serif, Mono, Symbols |
 | `packages/tsconfig` | `@compose/tsconfig` | Shared TypeScript settings         |
 

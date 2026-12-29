@@ -402,6 +402,7 @@
       ],
       "icons": [
         "home",
+        "compass-pointer",
         "compass",
         "direction",
         "apps"
@@ -1252,6 +1253,16 @@
         "agents",
         "agent-network",
         "organisation"
+      ]
+    },
+    {
+      "category": "Think",
+      "need": "What a model has learned about you",
+      "products": [
+        "pages"
+      ],
+      "icons": [
+        "robot-head"
       ]
     },
     {
