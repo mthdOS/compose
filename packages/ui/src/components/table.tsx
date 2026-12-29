@@ -96,6 +96,7 @@ export function Table({
   );
 }
 
+// The lines of the header, body and footer are in `:where`, so a border class on one cell wins over them.
 export function TableHeader({
   className,
   ...props
@@ -103,7 +104,7 @@ export function TableHeader({
   return (
     <thead
       className={cn(
-        "*:[tr]:*:border-b *:[tr]:*:border-border in-data-[variant=card]:*:[tr]:*:border-b-0 in-data-sticky:*:[tr]:*:sticky in-data-sticky:*:[tr]:*:top-0 in-data-sticky:*:[tr]:*:z-(--layer-raised) in-data-sticky:*:[tr]:*:bg-background",
+        "[:where(&>tr>*)]:border-b [:where(&>tr>*)]:border-border in-data-[variant=card]:*:[tr]:*:border-b-0 in-data-sticky:*:[tr]:*:sticky in-data-sticky:*:[tr]:*:top-0 in-data-sticky:*:[tr]:*:z-(--layer-raised) in-data-sticky:*:[tr]:*:bg-background",
         className,
       )}
       data-slot="table-header"
@@ -119,11 +120,9 @@ export function TableBody({
   return (
     <tbody
       className={cn(
-        "[&>tr:not(:last-child)>*]:border-b *:[tr]:*:border-border in-data-[variant=card]:*:[tr]:*:border-b in-data-[variant=card]:*:[tr]:*:bg-card in-data-[variant=card]:*:[tr]:first:*:first:rounded-ss-xl in-data-[variant=card]:*:[tr]:*:first:border-s in-data-[variant=card]:*:[tr]:first:*:border-t in-data-[variant=card]:*:[tr]:last:*:last:rounded-ee-xl in-data-[variant=card]:*:[tr]:*:last:border-e in-data-[variant=card]:*:[tr]:first:*:last:rounded-se-xl in-data-[variant=card]:*:[tr]:last:*:first:rounded-es-xl",
+        "[:where(&>tr:not(:last-child)>*)]:border-b [:where(&>tr>*)]:border-border in-data-[variant=card]:*:[tr]:*:border-b in-data-[variant=card]:*:[tr]:*:bg-card in-data-[variant=card]:*:[tr]:first:*:first:rounded-ss-xl in-data-[variant=card]:*:[tr]:*:first:border-s in-data-[variant=card]:*:[tr]:first:*:border-t in-data-[variant=card]:*:[tr]:last:*:last:rounded-ee-xl in-data-[variant=card]:*:[tr]:*:last:border-e in-data-[variant=card]:*:[tr]:first:*:last:rounded-se-xl in-data-[variant=card]:*:[tr]:last:*:first:rounded-es-xl",
         "*:[tr]:not-data-placeholder:hover:bg-(--shade-5) in-data-[variant=card]:*:[tr]:not-data-placeholder:hover:*:bg-[color-mix(in_srgb,var(--shade-5),var(--shade-10))]",
-        // A line at the start as well as the fill, which is too faint to be the only sign. A border, because
-        // forced colors remove a background.
-        "*:data-[state=selected]:bg-(--shade-10)! in-data-[variant=card]:*:data-[state=selected]:*:bg-(--shade-10)! *:data-[state=selected]:*:first:relative *:data-[state=selected]:*:first:before:absolute *:data-[state=selected]:*:first:before:inset-y-2 *:data-[state=selected]:*:first:before:start-0 *:data-[state=selected]:*:first:before:border-s-2 *:data-[state=selected]:*:first:before:border-primary",
+        "*:data-[state=selected]:bg-(--shade-10)! in-data-[variant=card]:*:data-[state=selected]:*:bg-(--shade-10)!",
         className,
       )}
       data-slot="table-body"
@@ -139,7 +138,7 @@ export function TableFooter({
   return (
     <tfoot
       className={cn(
-        "font-medium not-in-data-[variant=card]:*:[tr]:*:bg-card not-in-data-[variant=card]:*:[tr]:first:*:border-t *:[tr]:*:border-border",
+        "font-medium not-in-data-[variant=card]:*:[tr]:*:bg-card [:where([data-slot=table-container]:not([data-variant=card])_&>tr:first-child>*)]:border-t [:where(&>tr>*)]:border-border",
         className,
       )}
       data-slot="table-footer"

@@ -3,6 +3,7 @@ import {
   TableBody,
   TableCell,
   TableEmpty,
+  TableFooter,
   TableHead,
   TableHeader,
   TableLoading,
@@ -257,6 +258,39 @@ describe("search, pages and columns", () => {
   });
 });
 
+test("lines sit between the rows, and a class on a cell changes its own", () => {
+  render(
+    <Table aria-label="Prices">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="border-b-4">Item</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Pen</TableCell>
+          <TableCell className="border-b-2 border-primary">€2</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Ink</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell>Total</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>,
+  );
+  const style = (text: string) => getComputedStyle(screen.getByText(text));
+  expect(style("Item").borderBottomWidth).toBe("4px");
+  expect(style("Pen").borderBottomWidth).toBe("1px");
+  expect(style("€2").borderBottomWidth).toBe("2px");
+  expect(style("€2").borderBottomColor).not.toBe(style("Pen").borderBottomColor);
+  expect(style("Ink").borderBottomWidth).toBe("0px");
+  expect(style("Total").borderTopWidth).toBe("1px");
+});
+
 describe("selection", () => {
   test("the header selects this page, shows a dash for some, and keeps the other pages", async () => {
     render(<People defaultPagination={{ pageIndex: 0, pageSize: 2 }} />);
@@ -282,9 +316,9 @@ describe("selection", () => {
     await expectSelected("3");
     const row = (await checkbox("Select Zoe")).closest("tr");
     expect(row?.dataset.state).toBe("selected");
-    const cell = row?.firstElementChild;
-    if (!cell) throw new Error("No cell");
-    expect(getComputedStyle(cell, "::before").borderInlineStartWidth).toBe("2px");
+    const other = (await checkbox("Select Émile")).closest("tr");
+    if (!row || !other) throw new Error("No row");
+    expect(getComputedStyle(row).backgroundColor).not.toBe(getComputedStyle(other).backgroundColor);
     expect(screen.getByRole("status").textContent).toBe("1–5 of 5 · 1 selected");
   });
 
@@ -354,7 +388,7 @@ describe("layout", () => {
     window.scrollTo(0, 0);
   });
 
-  test("right to left, text starts at the right and the marker follows", async () => {
+  test("right to left, text starts at the right", async () => {
     render(
       <div dir="rtl">
         <People defaultSelection={{ 1: true }} />
@@ -363,7 +397,6 @@ describe("layout", () => {
     expect(getComputedStyle(header("Name")).textAlign).toBe("start");
     const cell = (await checkbox("Select Émile")).closest("td");
     if (!cell) throw new Error("No cell");
-    expect(getComputedStyle(cell, "::before").right).toBe("0px");
     expect(cell.getBoundingClientRect().left).toBeGreaterThan(
       screen.getByRole("cell", { name: "Émile" }).getBoundingClientRect().left,
     );
