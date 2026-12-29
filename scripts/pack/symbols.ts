@@ -45,7 +45,7 @@ writeFileSync(path.join(out, "styles.css"), css);
 const manifest = {
   name: "@mthd/symbols",
   version,
-  description: "Compose Symbols: 829 icons as React components and as a variable font.",
+  description: "Compose Symbols: 835 icons as React components and as a variable font.",
   keywords: ["font", "icons", "lucide", "react", "svg", "symbols", "unicode", "variable-font"],
   homepage: "https://compose.method.computer/symbols",
   license: "MIT",

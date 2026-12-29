@@ -10,7 +10,7 @@ fonts/ComposeSymbols/{variable,webfonts} and fonts/ComposeSymbols/icons.sha256, 
 compares with the icons so a changed icon cannot ship with an old font.
 
 An icon sits in text like a wide capital. One grid unit is UNIT font units, so the 20-unit keyline circle is 1.41
-capital heights across (SF Symbols uses 1.42), and the grid's middle sits at half the capital height of Compose Sans.
+capital heights across, and the grid's middle sits at half the capital height of Compose Sans.
 The advance is 1.2em, two cells of Compose Mono.
 
 The `wght` axis has Compose Sans's three masters, and at each one the pen is as wide as the stem of Compose Sans's
