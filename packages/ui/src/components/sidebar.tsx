@@ -12,7 +12,7 @@ import { AnimatePresence, LazyMotion, domMax, m, useReducedMotion } from "motion
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { createPortal } from "react-dom";
-import { PanelLeftIcon } from "@compose/symbols/unicode";
+import { SidebarLeftHiddenIcon, SidebarLeftIcon } from "@compose/symbols/unicode";
 import { Button } from "./button";
 import { Drawer, DrawerDescription, DrawerHeader, DrawerPopup, DrawerTitle } from "./drawer";
 import { Input } from "./input";
@@ -25,9 +25,20 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 const filled =
   "hover:bg-sidebar-accent active:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-popup-open:hover:bg-sidebar-accent";
 
+/** Forced colors drops fills and shadows, so there an outline marks the current item. */
+const forcedOutline =
+  "forced-colors:data-[active=true]:outline-2 forced-colors:data-[active=true]:-outline-offset-2 forced-colors:data-[active=true]:outline-[Highlight] forced-colors:data-within:outline-2 forced-colors:data-within:-outline-offset-2 forced-colors:data-within:outline-[Highlight]";
+
+/**
+ * Centers a tile, such as a logo or an avatar, on the icons of the other rows, whether the sidebar is open or closed to
+ * icons. The names after a 20px or 24px tile also line up with the others. A 32px one needs more room.
+ */
+const tileInIconColumn =
+  "[&>[class*='size-5']:not(:last-child)]:-mx-0.5 [&>[class*='size-6']:not(:last-child)]:-mx-1 [&>[class*='size-8']:not(:last-child)]:-ms-2";
+
 const sidebarMenuButtonVariants = cva(
   // Only the sides clip, so the line beside the current item can slide past the top and bottom.
-  "peer/menu-button relative flex w-full cursor-pointer items-center gap-2 overflow-x-clip rounded-lg px-2 text-start text-sm text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[width,background-color,color,opacity,transform] in-data-restored:transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) group-has-[>[data-sidebar=menu-action]]/menu-item:pe-8 group-has-[>[data-sidebar=menu-badge]]/menu-item:pe-12 group-has-[>[data-sidebar=menu-badge]~[data-sidebar=menu-action],>[data-sidebar=menu-action]~[data-sidebar=menu-badge]]/menu-item:pe-20 aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) data-[active=true]:text-sidebar-accent-foreground data-popup-open:text-sidebar-accent-foreground data-within:text-sidebar-accent-foreground group-data-[collapsible=icon]:w-8! group-data-[collapsible=icon]:whitespace-nowrap group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate in-data-mobile:[&>span:last-child]:whitespace-normal pointer-coarse:[&>span:last-child]:whitespace-normal [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0",
+  `${tileInIconColumn} peer/menu-button relative flex w-full cursor-pointer items-center gap-2 overflow-x-clip rounded-lg px-2 text-start text-sm text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[width,background-color,color,opacity,transform] in-data-restored:transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) group-has-[>[data-sidebar=menu-action]]/menu-item:pe-8 group-has-[>[data-sidebar=menu-badge]]/menu-item:pe-12 group-has-[>[data-sidebar=menu-badge]~[data-sidebar=menu-action],>[data-sidebar=menu-action]~[data-sidebar=menu-badge]]/menu-item:pe-20 aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) data-[active=true]:text-sidebar-accent-foreground data-popup-open:text-sidebar-accent-foreground data-within:text-sidebar-accent-foreground group-data-[collapsible=icon]:w-8! group-data-[collapsible=icon]:whitespace-nowrap group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate in-data-mobile:[&>span:last-child]:whitespace-normal pointer-coarse:[&>span:last-child]:whitespace-normal group-data-[collapsible=icon]:[&>span:last-child]:whitespace-nowrap! [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0`,
   {
     defaultVariants: {
       size: "default",
@@ -37,12 +48,15 @@ const sidebarMenuButtonVariants = cva(
       size: {
         default:
           "min-h-(--row) py-[calc((var(--row)-1lh)/2)] [--row:var(--control-xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(10)] in-data-mobile:text-ui group-data-[collapsible=icon]:pe-2! group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
-        lg: "min-h-12 py-1 in-data-mobile:text-ui group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-h-13 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6 group-data-[collapsible=icon]:p-0!",
+        lg: "min-h-12 py-1 in-data-mobile:text-ui group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-h-13 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6 group-data-[collapsible=icon]:pe-0!",
+        md: "min-h-(--row) py-[calc((var(--row)-1lh)/2)] [--row:var(--control-md)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] in-data-mobile:text-ui group-data-[collapsible=icon]:pe-2! group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
         sm: "min-h-(--row) py-[calc((var(--row)-1lh)/2)] [--row:var(--control-2xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(7.5)] text-xs group-data-[collapsible=icon]:pe-2! in-data-mobile:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5",
       },
       variant: {
         default: "",
+        filled: `${forcedOutline} hover:bg-sidebar-accent active:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-popup-open:bg-sidebar-accent data-within:bg-sidebar-accent`,
         outline: `${filled} bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:shadow-[0_0_0_1px_var(--sidebar-accent)]`,
+        raised: `${forcedOutline} hover:bg-sidebar-accent active:bg-sidebar-accent data-popup-open:bg-sidebar-accent data-[active=true]:bg-popover data-[active=true]:shadow-[0_0_0_1px_var(--sidebar-border),var(--elevation-raised)] data-within:bg-popover data-within:shadow-[0_0_0_1px_var(--sidebar-border),var(--elevation-raised)]`,
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/90 hover:text-secondary-foreground active:bg-secondary/80 data-[active=true]:bg-secondary data-[active=true]:font-medium data-[active=true]:text-secondary-foreground data-popup-open:hover:bg-secondary/90 data-popup-open:hover:text-secondary-foreground",
       },
@@ -52,9 +66,9 @@ const sidebarMenuButtonVariants = cva(
 
 /** Puts a badge or action level with the first line of its row, whatever the row's height. */
 const centeredInRow =
-  "top-[calc(var(--row)/2)] -translate-y-1/2 [--row:var(--control-xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] not-in-data-mobile:not-pointer-coarse:peer-data-[size=sm]/menu-button:[--row:var(--control-2xs)] peer-data-[size=lg]/menu-button:[--row:--spacing(12)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(10)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=sm]/menu-button:[--row:--spacing(7.5)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=lg]/menu-button:[--row:--spacing(13)]";
+  "top-[calc(var(--row)/2)] -translate-y-1/2 [--row:var(--control-xs)] in-data-mobile:[--row:--spacing(11)] pointer-coarse:[--row:--spacing(11)] not-in-data-mobile:not-pointer-coarse:peer-data-[size=sm]/menu-button:[--row:var(--control-2xs)] not-in-data-mobile:not-pointer-coarse:peer-data-[size=md]/menu-button:[--row:var(--control-md)] peer-data-[size=lg]/menu-button:[--row:--spacing(12)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[--row:--spacing(10)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=sm]/menu-button:[--row:--spacing(7.5)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=md]/menu-button:[--row:--spacing(11)] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=lg]/menu-button:[--row:--spacing(13)]";
 
-/** Whether this is a strip of icons, inside a sidebar closed with `collapsible="icon"`. */
+/** Whether this is a strip of icons: a sidebar closed with `collapsible="icon"`, or a `SidebarStrip`. */
 const StripContext = createContext(false);
 
 /** What an item in the strip shares with its sub-items, which open beside it. */
@@ -236,6 +250,108 @@ export function useSidebar(): SidebarContextProps {
   return context;
 }
 
+const triggersIn = (wrapper: Element) => [
+  ...wrapper.querySelectorAll<HTMLElement>("[data-sidebar=trigger]"),
+];
+
+const isShown = (element: Element) =>
+  element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
+
+const centerOf = (element: Element) => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
+};
+
+/**
+ * Carries the trigger from where it was to where it is once the sidebar has opened or closed. That can be another
+ * button, or one inside a part that clips, so a copy of it travels and the buttons hide their icon until it lands.
+ * Returns a function that must run before the sidebar changes.
+ */
+function useTriggerGlide(
+  wrapper: React.RefObject<HTMLDivElement | null>,
+  open: boolean,
+  isMobile: boolean,
+) {
+  const start = React.useRef<{ x: number; y: number } | null>(null);
+  const flight = React.useRef<{ copy: HTMLElement; land: () => void } | null>(null);
+
+  React.useLayoutEffect(() => () => flight.current?.land(), []);
+
+  React.useLayoutEffect(() => {
+    const from = start.current;
+    start.current = null;
+    const root = wrapper.current;
+    const gap = root?.querySelector("[data-slot=sidebar-gap]");
+    if (!from || !root || !gap || isMobile) return;
+    flight.current?.land();
+    const { transitionDuration, transitionTimingFunction } = getComputedStyle(gap);
+    const duration = Number.parseFloat(transitionDuration) * 1000;
+    if (!duration) return;
+
+    // Everything is still where it was. Skip the transitions to their end for a moment, to see where it will be.
+    const triggers = triggersIn(root);
+    const before = new Map(triggers.map((trigger) => [trigger, centerOf(trigger)]));
+    const moves = root
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation instanceof CSSTransition)
+      .map((animation) => ({ animation, time: animation.currentTime }));
+    for (const { animation } of moves) {
+      animation.currentTime = animation.effect?.getComputedTiming().endTime ?? null;
+    }
+    const target = triggers.find(isShown);
+    const to = target && centerOf(target);
+    for (const { animation, time } of moves) animation.currentTime = time;
+    if (!target || !to) return;
+
+    // It already slides there by itself.
+    const now = before.get(target);
+    if (now && Math.hypot(now.x - from.x, now.y - from.y) < 1) return;
+
+    const copy = target.cloneNode(true) as HTMLElement;
+    for (const name of ["id", "data-sidebar", "data-slot"]) copy.removeAttribute(name);
+    copy.setAttribute("aria-hidden", "true");
+    copy.inert = true;
+    Object.assign(copy.style, {
+      left: "0",
+      margin: "0",
+      pointerEvents: "none",
+      position: "fixed",
+      right: "auto",
+      top: "0",
+      zIndex: "var(--layer-float)",
+    });
+    copy.setAttribute("aria-expanded", String(!open));
+    root.append(copy);
+    const origin = centerOf(copy);
+    // The copy has been measured, so it has styles to change from and its icon fades like the others.
+    copy.setAttribute("aria-expanded", String(open));
+    root.setAttribute("data-gliding", "");
+    const at = ({ x, y }: typeof from) => ({
+      translate: `${x - origin.x}px ${y - origin.y}px`,
+    });
+    const animation = copy.animate([at(from), at(to)], {
+      duration,
+      easing: transitionTimingFunction,
+      fill: "both",
+    });
+    const land = () => {
+      animation.onfinish = null;
+      animation.cancel();
+      copy.remove();
+      root.removeAttribute("data-gliding");
+      flight.current = null;
+    };
+    animation.onfinish = land;
+    flight.current = { copy, land };
+  }, [open, isMobile, wrapper]);
+
+  return React.useCallback(() => {
+    const shown =
+      flight.current?.copy ?? (wrapper.current && triggersIn(wrapper.current).find(isShown));
+    start.current = shown ? centerOf(shown) : null;
+  }, [wrapper]);
+}
+
 export function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -269,9 +385,11 @@ export function SidebarProvider({
   const saved = React.useSyncExternalStore(noopSubscribe, readSaved, () => undefined);
   const [chosen, setChosen] = React.useState<boolean>();
   const open = openProp ?? chosen ?? saved ?? defaultOpen;
+  const markTrigger = useTriggerGlide(wrapper, open, isMobile);
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value;
+      if (openState !== open) markTrigger();
       if (setOpenProp) {
         setOpenProp(openState);
       } else {
@@ -282,7 +400,7 @@ export function SidebarProvider({
         document.cookie = `${SIDEBAR_COOKIE_NAME}=${String(openState)}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
       }
     },
-    [setOpenProp, open],
+    [setOpenProp, open, markTrigger],
   );
 
   // Helper to toggle the sidebar.
@@ -405,7 +523,8 @@ export function Sidebar({
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
-  collapsible?: "offcanvas" | "icon" | "none";
+  /** What closing leaves: nothing, a strip of icons, or the `SidebarStrip` beside a `SidebarPanel`. */
+  collapsible?: "offcanvas" | "icon" | "panel" | "none";
 }): React.ReactElement {
   // One that never closes has no state to share, so it works without a provider.
   if (collapsible === "none") {
@@ -458,6 +577,12 @@ export function Sidebar({
   );
 }
 
+/** The strip and the panel side by side, with room for their borders and for the margin of the looks that have one. */
+const openPanel = (hasMargin: boolean) =>
+  hasMargin
+    ? "w-[calc(var(--sidebar-width-icon)+var(--sidebar-width)+(--spacing(2))+2px)]"
+    : "w-[calc(var(--sidebar-width-icon)+var(--sidebar-width)+2px)]";
+
 function CollapsibleSidebar({
   side,
   variant,
@@ -469,7 +594,7 @@ function CollapsibleSidebar({
 }: React.ComponentProps<"div"> & {
   side: "left" | "right";
   variant: "sidebar" | "floating" | "inset";
-  collapsible: "offcanvas" | "icon";
+  collapsible: "offcanvas" | "icon" | "panel";
 }): React.ReactElement {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
   const isMirrored = use(MirroredContext);
@@ -490,11 +615,17 @@ function CollapsibleSidebar({
       if (!isInside || focused?.getClientRects().length === 0) last?.focus();
       return;
     }
-    const trigger = panel
-      .closest("[data-slot=sidebar-wrapper]")
-      ?.querySelector<HTMLElement>("[data-sidebar=trigger]");
-    if (trigger && !panel.contains(trigger)) trigger.focus();
+    // The strip is still there.
+    if (focused?.closest("[data-sidebar=strip]")) return;
+    const wrapper = panel.closest("[data-slot=sidebar-wrapper]");
+    if (!wrapper) return;
+    triggersIn(wrapper)
+      .find((trigger) => !panel.contains(trigger))
+      ?.focus();
   }, [state, collapsible]);
+
+  const isPanel = collapsible === "panel";
+  const hasMargin = variant !== "sidebar";
 
   if (isMobile) {
     const { "aria-label": label = "Sidebar", ...rest } = props;
@@ -517,7 +648,7 @@ function CollapsibleSidebar({
             <DrawerTitle>{label}</DrawerTitle>
             <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
           </DrawerHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div className={cn("flex h-full w-full", !isPanel && "flex-col")}>{children}</div>
         </DrawerPopup>
       </Drawer>
     );
@@ -536,25 +667,30 @@ function CollapsibleSidebar({
       {/* This is what handles the sidebar gap on desktop */}
       <div
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none",
+          "relative bg-transparent transition-[width] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none",
+          isPanel ? openPanel(hasMargin) : "w-(--sidebar-width)",
           "group-data-[collapsible=offcanvas]:w-0",
-          variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          hasMargin
+            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))] group-data-[collapsible=panel]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[collapsible=panel]:w-(--sidebar-width-icon)",
         )}
         data-slot="sidebar-gap"
       />
       <div
         className={cn(
-          "fixed inset-y-0 z-(--layer-float) hidden h-(--screen) w-(--sidebar-width) transition-[inset-inline,width] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none md:flex",
+          "fixed inset-y-0 z-(--layer-float) hidden h-(--screen) transition-[inset-inline,width] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none md:flex",
+          isPanel ? openPanel(hasMargin) : "w-(--sidebar-width)",
           // The left is the start of the line, so a right-to-left page mirrors the sidebar with the rest.
           side === "left"
             ? "start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]"
             : "end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]",
           // Adjust the padding for floating and inset variants.
-          variant === "floating" || variant === "inset"
-            ? "py-2 group-data-[side=left]:ps-2 group-data-[side=right]:pe-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(2))+2px)]"
-            : cn("group-data-[collapsible=icon]:w-(--sidebar-width-icon)", edge(side)),
+          hasMargin
+            ? "py-2 group-data-[side=left]:ps-2 group-data-[side=right]:pe-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(2))+2px)] group-data-[collapsible=panel]:w-[calc(var(--sidebar-width-icon)+(--spacing(2))+2px)]"
+            : cn(
+                "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[collapsible=panel]:w-(--sidebar-width-icon)",
+                edge(side),
+              ),
           className,
         )}
         data-slot="sidebar-container"
@@ -562,8 +698,10 @@ function CollapsibleSidebar({
       >
         <div
           // Hidden once it has slid away, so Tab and screen readers skip its links. The rail stays visible.
+          // It shows again at once, so that focus can go into it.
           className={cn(
-            "flex h-full w-full flex-col bg-sidebar transition-[visibility] duration-(--duration-overlay) in-data-restored:transition-none group-data-[collapsible=offcanvas]:invisible",
+            "flex h-full w-full bg-sidebar group-data-[collapsible=offcanvas]:invisible group-data-[collapsible=offcanvas]:transition-[visibility] group-data-[collapsible=offcanvas]:duration-(--duration-overlay) in-data-restored:transition-none!",
+            !isPanel && "flex-col",
             variant === "floating" && floating,
           )}
           data-sidebar="sidebar"
@@ -586,17 +724,84 @@ function CollapsibleSidebar({
   );
 }
 
+/**
+ * A column of icons that stays when the sidebar closes. It goes in a `Sidebar` with `collapsible="panel"`, next to a
+ * `SidebarPanel`. On the right, put it after the panel, so that it keeps to the edge of the screen.
+ */
+export function SidebarStrip({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div">): React.ReactElement {
+  const defaultProps = {
+    className: cn(
+      // `group` and `data-collapsible` give its parts the styles of a sidebar closed to icons.
+      "group flex w-(--sidebar-width-icon) shrink-0 flex-col gap-2 py-2",
+      // Square tiles, and a fingertip's height on touch screens.
+      "**:data-[sidebar=menu-item]:[--row:--spacing(8)] **:data-[sidebar=menu-button]:[--row:inherit] **:data-[sidebar=menu-dot]:[--row:inherit] in-data-mobile:**:data-[sidebar=menu-item]:[--row:--spacing(11)] pointer-coarse:**:data-[sidebar=menu-item]:[--row:--spacing(11)]",
+      className,
+    ),
+    "data-collapsible": "icon",
+    "data-sidebar": "strip",
+    "data-slot": "sidebar-strip",
+  };
+  const element = useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(defaultProps, props),
+    render,
+  });
+  return <StripContext.Provider value={true}>{element}</StripContext.Provider>;
+}
+
+/** The part of a sidebar with `collapsible="panel"` that closes. It takes the parts that a `Sidebar` does. */
+export function SidebarPanel({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"div">): React.ReactElement {
+  return (
+    <div
+      className={cn(
+        "min-w-0 flex-1 overflow-clip group-data-[collapsible=panel]:invisible group-data-[collapsible=panel]:transition-[visibility] group-data-[collapsible=panel]:duration-(--duration-overlay) in-data-restored:transition-none!",
+        className,
+      )}
+      data-sidebar="panel"
+      data-slot="sidebar-panel"
+      {...props}
+    >
+      {/* It keeps its width, so nothing wraps again while the panel slides. */}
+      <div className="flex h-full w-(--sidebar-width) flex-col in-data-mobile:w-full">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function SidebarTrigger({
   className,
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>): React.ReactElement {
   const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
+  const focusedIn = React.useRef<Element | null>(null);
+
+  // A page can swap this for the trigger inside the sidebar once it opens. Focus then goes with it.
+  React.useLayoutEffect(
+    () => () => {
+      const wrapper = focusedIn.current;
+      if (!wrapper) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return;
+        wrapper.querySelector<HTMLElement>("[data-sidebar=trigger]")?.focus();
+      });
+    },
+    [],
+  );
 
   return (
     <Button
       aria-expanded={isMobile ? openMobile : open}
-      className={className}
+      className={cn("group/trigger in-data-gliding:not-aria-hidden:[&_svg]:invisible", className)}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
@@ -606,10 +811,59 @@ export function SidebarTrigger({
       size="icon"
       variant="ghost"
       {...props}
+      onBlur={(event) => {
+        focusedIn.current = null;
+        props.onBlur?.(event);
+      }}
+      onFocus={(event) => {
+        focusedIn.current = event.currentTarget.closest("[data-slot=sidebar-wrapper]");
+        props.onFocus?.(event);
+      }}
     >
-      <PanelLeftIcon className="rtl:-scale-x-100" />
+      {/* The icons differ only in the line, so one fades over the other and the frame never dims. */}
+      <span className="grid place-items-center opacity-(--opacity-icon) in-data-restored:*:transition-none *:[grid-area:1/1] rtl:-scale-x-100">
+        <SidebarLeftHiddenIcon className="opacity-100 transition-opacity duration-0 group-aria-expanded/trigger:opacity-0 group-aria-expanded/trigger:delay-(--duration-control)" />
+        <SidebarLeftIcon className="opacity-0 transition-opacity duration-(--duration-control) ease-out-quint group-aria-expanded/trigger:opacity-100" />
+      </span>
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
+  );
+}
+
+/**
+ * The trigger to put on the page when the sidebar holds the main one. It shows on small screens and while the sidebar is
+ * closed. The content after it slides over as it comes and goes. Space it with `className`, such as `me-3`, rather than
+ * with a gap, which would stay when it leaves.
+ */
+export function SidebarPageTrigger({
+  className,
+  ...props
+}: React.ComponentProps<typeof SidebarTrigger>): React.ReactElement {
+  const { isMobile, open } = useSidebar();
+  const slot = React.useRef<HTMLDivElement>(null);
+  const isAway = open && !isMobile;
+
+  React.useLayoutEffect(() => {
+    const wrapper = slot.current?.closest("[data-slot=sidebar-wrapper]");
+    if (!isAway || !wrapper || !slot.current?.contains(document.activeElement)) return;
+    triggersIn(wrapper)
+      .find((trigger) => !slot.current?.contains(trigger))
+      ?.focus();
+  }, [isAway]);
+
+  return (
+    <div
+      className={cn(
+        "grid shrink-0 transition-[grid-template-columns] duration-(--duration-overlay) ease-drawer in-data-restored:transition-none",
+        isAway ? "invisible grid-cols-[0fr]" : "grid-cols-[1fr]",
+      )}
+      data-slot="sidebar-page-trigger"
+      ref={slot}
+    >
+      <div className="flex min-w-0">
+        <SidebarTrigger className={className} {...props} />
+      </div>
+    </div>
   );
 }
 
@@ -623,8 +877,9 @@ export function SidebarRail({
     <button
       aria-label="Toggle Sidebar"
       className={cn(
-        "visible absolute inset-y-0 z-(--layer-float) hidden w-4 cursor-ew-resize transition-[background-color,opacity] duration-(--duration-control) ease-out-quint after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 hover:after:bg-sidebar-border group-data-[side=left]:-end-2 group-data-[side=right]:-start-2 sm:flex",
-        "hover:group-data-[collapsible=offcanvas]:bg-sidebar group-data-[collapsible=offcanvas]:after:start-full",
+        "visible absolute inset-y-0 z-(--layer-float) hidden w-4 cursor-pointer transition-[background-color,opacity] duration-(--duration-control) ease-out-quint after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 group-data-[side=left]:-end-2 group-data-[side=right]:-start-2 sm:flex",
+        // The line shows where to press once the sidebar is closed. An open one has its own edge there.
+        "hover:group-data-[state=collapsed]:after:bg-sidebar-border hover:group-data-[collapsible=offcanvas]:bg-sidebar group-data-[collapsible=offcanvas]:after:start-full",
         className,
       )}
       data-sidebar="rail"
@@ -806,6 +1061,8 @@ export function SidebarGroupAction({
       "absolute -top-1 end-2.5 flex aspect-square w-6 items-center justify-center rounded-lg p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
       // A fingertip's height on touch, all of it above the first item.
       "after:absolute after:-inset-x-2.5 after:-top-5 after:bottom-0 after:hidden in-data-mobile:after:block pointer-coarse:after:block",
+      // Two actions sit side by side, in the order they are written.
+      "has-[~[data-sidebar=group-action]]:end-9.5 in-data-mobile:has-[~[data-sidebar=group-action]]:end-13.5 pointer-coarse:has-[~[data-sidebar=group-action]]:end-13.5",
       "group-data-[collapsible=icon]:hidden",
       className,
     ),
@@ -1094,6 +1351,31 @@ export function SidebarMenuBadge({
       data-slot="sidebar-menu-badge"
       {...props}
     />
+  );
+}
+
+/** A dot on the icon of an item that has something new. It shows in a strip of icons too, where a badge doesn't fit. */
+export function SidebarMenuDot({
+  className,
+  label,
+  ...props
+}: Omit<React.ComponentProps<"span">, "children"> & {
+  /** What the dot means, for screen readers: "New alerts". */
+  label: string;
+}): React.ReactElement {
+  return (
+    <span
+      className={cn(
+        centeredInRow,
+        "pointer-events-none absolute start-5 size-1.5 -translate-y-[calc(50%+--spacing(1.75))] rounded-(--corner-full) bg-destructive forced-colors:bg-[Highlight]",
+        className,
+      )}
+      data-sidebar="menu-dot"
+      data-slot="sidebar-menu-dot"
+      {...props}
+    >
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
 

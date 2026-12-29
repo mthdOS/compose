@@ -23,6 +23,10 @@ For links, pass `render={<nav aria-label="Main" />}` to `SidebarContent` and ren
 
 Wrap a name in a `span` to cut it off with an ellipsis. Its tooltip then shows the whole name, and on touch screens the name wraps instead.
 
+A line marks the current item by default. `variant="raised"` or `variant="filled"` on `SidebarMenuButton` marks it with a tile instead, and `size="md"` makes the row 36px tall.
+
+For two levels of navigation, set `collapsible="panel"` and put a `SidebarStrip` of icons next to a `SidebarPanel`. Closing the sidebar hides the panel and keeps the strip. With `side="right"`, put the strip after the panel. If the sidebar holds the `SidebarTrigger`, put a `SidebarPageTrigger` on the page. It shows while the sidebar is closed and on small screens, and the button glides between the two places. `SidebarMenuDot` marks an icon that has something new.
+
 To change the width, set `--sidebar-width`, `--sidebar-width-icon` or `--sidebar-width-mobile` in CSS or through `style` on `SidebarProvider`. The drawer opens outside the provider, so set its width on `:root` or on `Sidebar`.
 
 `SidebarContent` fades where there is more to scroll to, and scrolls to the current item. Call `trackScrolling` from `@mthd/compose/lib/scrollbar` once in the browser to show its scrollbar while it is in use.

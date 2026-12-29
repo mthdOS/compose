@@ -29,6 +29,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
+  SidebarPageTrigger,
   SidebarTrigger,
 } from "@compose/ui/components/sidebar";
 import { Switch } from "@compose/ui/components/switch";
@@ -38,11 +39,13 @@ import { trackScrolling } from "@compose/ui/lib/scrollbar";
 import { Agentation } from "agentation";
 import { StrictMode, useState, type ComponentProps, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { Panel, START, Tiles } from "./designs";
 import { Guides } from "./guides";
 import "./styles.css";
 
 type Look = NonNullable<ComponentProps<typeof Sidebar>["variant"]>;
-type Closing = NonNullable<ComponentProps<typeof Sidebar>["collapsible"]>;
+type Closing = Exclude<ComponentProps<typeof Sidebar>["collapsible"], "panel" | undefined>;
+type Design = "line" | "tiles" | "panel";
 type Flavour = "base" | "pages" | "studio";
 type Side = NonNullable<ComponentProps<typeof Sidebar>["side"]>;
 
@@ -100,6 +103,7 @@ function Option({ isOn, label, onChange }: OptionProps) {
 /** One app that uses every part of the sidebar, with the settings to QA it in its own page. */
 function Stage() {
   const [current, setCurrent] = useState("Inbox");
+  const [design, setDesign] = useState<Design>("line");
   const [look, setLook] = useState<Look>("sidebar");
   const [closing, setClosing] = useState<Closing>("offcanvas");
   const [side, setSide] = useState<Side>("left");
@@ -123,7 +127,7 @@ function Stage() {
     render: <a href={`#${title}`} />,
   });
 
-  const sidebar = (
+  const line = (
     <Sidebar
       className={closing === "none" ? "sticky top-0 h-(--screen) shrink-0" : undefined}
       collapsible={closing}
@@ -134,7 +138,7 @@ function Stage() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg">
-              <span className="grid size-8 shrink-0 place-items-center bg-primary text-primary-foreground">
+              <span className="grid size-5 shrink-0 place-items-center rounded-sm bg-primary text-xs text-primary-foreground">
                 A
               </span>
               <span>Acme</span>
@@ -149,7 +153,7 @@ function Stage() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent className="pt-4" render={<nav aria-label="Main" />}>
+      <SidebarContent className="pt-5.5" render={<nav aria-label="Main" />}>
         <SidebarGroup>
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarMenu>
@@ -235,27 +239,62 @@ function Stage() {
     </Sidebar>
   );
 
+  const shared = { current, linkTo, side, variant: look };
+  const sidebar = {
+    line,
+    panel: <Panel {...shared} />,
+    tiles: (
+      <Tiles
+        {...shared}
+        className={closing === "none" ? "sticky top-0 h-(--screen) shrink-0" : undefined}
+        collapsible={closing}
+      />
+    ),
+  }[design];
+
+  // On the same side as the sidebar, so it has little way to go.
+  const space = side === "left" ? "me-3" : "ms-3";
+  const isOnPage = design === "line" && closing !== "none";
+  const isInSidebar = design === "panel" || (design === "tiles" && closing === "offcanvas");
+  const toggle = isOnPage ? (
+    <SidebarTrigger className={space} />
+  ) : (
+    isInSidebar && <SidebarPageTrigger className={space} />
+  );
+
   return (
     <SidebarProvider>
       {side === "left" && sidebar}
       <SidebarInset className="min-w-0 gap-8 p-6">
-        <header className="flex items-center gap-3">
-          {closing !== "none" && <SidebarTrigger />}
-          <h1 className="font-serif text-2xl">{current}</h1>
+        <header className="flex items-center">
+          {side === "left" && toggle}
+          <h1 className="me-auto font-serif text-2xl">{current}</h1>
+          {side === "right" && toggle}
         </header>
         <div className="flex flex-wrap gap-6">
+          <Choice
+            label="Design"
+            onChange={(next) => {
+              setDesign(next);
+              setCurrent(next === "line" ? "Inbox" : START[next]);
+            }}
+            options={{ line: "Line", tiles: "Tiles", panel: "Strip and panel" }}
+            value={design}
+          />
           <Choice
             label="Look"
             onChange={setLook}
             options={{ sidebar: "Sidebar", floating: "Floating", inset: "Inset" }}
             value={look}
           />
-          <Choice
-            label="Closes to"
-            onChange={setClosing}
-            options={{ offcanvas: "Nothing", icon: "Icons", none: "Never" }}
-            value={closing}
-          />
+          {design !== "panel" && (
+            <Choice
+              label="Closes to"
+              onChange={setClosing}
+              options={{ offcanvas: "Nothing", icon: "Icons", none: "Never" }}
+              value={closing}
+            />
+          )}
           <Choice
             label="Side"
             onChange={setSide}

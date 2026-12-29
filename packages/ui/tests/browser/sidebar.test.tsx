@@ -4,6 +4,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupAction,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
@@ -11,14 +12,18 @@ import {
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuDot,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  SidebarPanel,
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
+  SidebarStrip,
+  SidebarPageTrigger,
   SidebarTrigger,
 } from "@compose/ui/components/sidebar";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@compose/ui/components/menu";
@@ -438,7 +443,7 @@ async function onPhone(check: () => Promise<void>) {
   }
 }
 
-test.each(["default", "sm", "lg"] as const)(
+test.each(["default", "sm", "md", "lg"] as const)(
   "in a %s row the badge and the action are level with the button, and clear of the name",
   async (size) => {
     const check = () => {
@@ -714,3 +719,250 @@ test.each(["Projects", "Launch"])(
     await expectAccessible(document.body);
   },
 );
+
+test("the rail draws a line on hover only while the sidebar is closed", async () => {
+  render(<App />);
+  const line = () => getComputedStyle(slot("rail"), "::after").backgroundColor;
+  const hoverRail = () => userEvent.hover(slot("rail"), { position: { x: 12, y: 300 } });
+  await hoverRail();
+  await settle();
+  expect(line()).toBe("rgba(0, 0, 0, 0)");
+  expect(getComputedStyle(slot("rail")).cursor).toBe("pointer");
+  await userEvent.click(trigger());
+  await settle();
+  await hoverRail();
+  await settle();
+  expect(line()).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+/** Areas in a strip that stays, beside a panel that closes. */
+function Areas({ side = "left", variant }: Pick<AppProps, "side" | "variant">) {
+  const strip = (
+    <SidebarStrip key="strip" render={<nav aria-label="Areas" />}>
+      <SidebarMenu className="px-2">
+        <SidebarMenuItem>
+          <SidebarMenuButton isActive tooltip="Mail" variant="filled">
+            <InboxIcon />
+            <span>Mail for the whole team</span>
+          </SidebarMenuButton>
+          <SidebarMenuDot label="New mail" />
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarStrip>
+  );
+  const panel = (
+    <SidebarPanel key="panel">
+      <SidebarHeader className="items-end">
+        <SidebarTrigger />
+      </SidebarHeader>
+      <SidebarContent render={<nav aria-label="Mail" />}>
+        <SidebarGroup>
+          <SidebarGroupLabel>Folders</SidebarGroupLabel>
+          <SidebarGroupAction aria-label="Options">
+            <InboxIcon />
+          </SidebarGroupAction>
+          <SidebarGroupAction aria-label="Add">
+            <InboxIcon />
+          </SidebarGroupAction>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton isActive render={<a href="#all" />} size="md" variant="raised">
+                All mail
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+    </SidebarPanel>
+  );
+  const sidebar = (
+    <Sidebar collapsible="panel" side={side} variant={variant}>
+      {side === "right" ? [panel, strip] : [strip, panel]}
+    </Sidebar>
+  );
+  return (
+    <SidebarProvider>
+      {side === "left" && sidebar}
+      <SidebarInset>
+        <SidebarPageTrigger />
+      </SidebarInset>
+      {side === "right" && sidebar}
+    </SidebarProvider>
+  );
+}
+
+test.each([
+  { side: "left", variant: "sidebar" },
+  { side: "right", variant: "sidebar" },
+  { side: "left", variant: "floating" },
+  { side: "right", variant: "inset" },
+] as const)(
+  "the $variant strip on the $side stays where it is while its panel closes",
+  async (props) => {
+    render(<Areas {...props} />);
+    const mail = () => screen.getByRole("button", { name: "Mail for the whole team" });
+    const before = mail().getBoundingClientRect().left;
+    const isWithin = () => {
+      const [outer, tile] = [boxOf("container"), mail().getBoundingClientRect()];
+      expect(tile.left).toBeGreaterThanOrEqual(outer.left);
+      expect(tile.right).toBeLessThanOrEqual(outer.right);
+    };
+    isWithin();
+    expect(boxOf("panel").width).toBeGreaterThanOrEqual(WIDTH - 1);
+    await userEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+    await settle();
+    isWithin();
+    expect(Math.abs(mail().getBoundingClientRect().left - before)).toBeLessThanOrEqual(1);
+    expect(screen.queryByRole("link", { name: "All mail" })).toBeNull();
+  },
+);
+
+test("focus goes from the trigger in the panel to the one on the page, and back", async () => {
+  render(<Areas />);
+  act(() => trigger().focus());
+  await userEvent.keyboard("{Enter}");
+  await settle();
+  expect(document.activeElement).toBe(slot("inset").querySelector("[data-sidebar=trigger]"));
+  await userEvent.keyboard("{Enter}");
+  await waitFor(() =>
+    expect(document.activeElement).toBe(slot("panel").querySelector("[data-sidebar=trigger]")),
+  );
+});
+
+test("a strip has square tiles, tall ones on a phone, and a dot that says what it means", async () => {
+  const { unmount } = render(<Areas />);
+  const tile = () =>
+    boxOf("strip") && slot("strip").querySelector("button")!.getBoundingClientRect();
+  expect(tile()).toMatchObject({ height: 32, width: 32 });
+  expect(slot("menu-dot")).toHaveTextContent("New mail");
+  unmount();
+  await onPhone(async () => {
+    render(<Areas />);
+    await userEvent.click(trigger());
+    await settle();
+    // The name in it is hidden, so it must not wrap and make the tile taller.
+    expect(tile()).toMatchObject({ height: 44, width: 32 });
+    const [panel, strip] = [boxOf("panel"), boxOf("strip")];
+    expect(panel.left).toBeCloseTo(strip.right, 0);
+    expect(panel.right).toBeLessThanOrEqual(288);
+  });
+});
+
+test("two group actions sit side by side in the order they are written", () => {
+  render(<Areas />);
+  const [first, second] = ["Options", "Add"].map((name) =>
+    screen.getByRole("button", { name }).getBoundingClientRect(),
+  );
+  expect(first.right).toBeLessThanOrEqual(second.left);
+});
+
+test("medium rows are 36px, and the strip and tiles are accessible in light and dark", async () => {
+  render(<Areas />);
+  expect(screen.getByRole("link", { name: "All mail" }).getBoundingClientRect().height).toBe(36);
+  await expectAccessible(document.body);
+  document.documentElement.classList.add("dark");
+  await expectAccessible(document.body);
+});
+
+test.each(["size-5", "size-6", "size-8"])(
+  "a %s tile is centered on the icons below it, open and closed to a strip",
+  async (tile) => {
+    render(
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarMenu className="px-2">
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg">
+                <span className={`${tile} shrink-0`} data-testid="tile" />
+                <span>Acme</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <InboxIcon />
+                <span>Inbox</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </Sidebar>
+        <SidebarTrigger />
+      </SidebarProvider>,
+    );
+    const centerOf = (element: Element) => {
+      const { left, width } = element.getBoundingClientRect();
+      return left + width / 2;
+    };
+    const icon = screen.getByRole("button", { name: "Inbox" }).querySelector("svg")!;
+    const center = centerOf(icon);
+    expect(centerOf(screen.getByTestId("tile"))).toBeCloseTo(center, 1);
+    const [name, other] = ["Acme", "Inbox"].map(
+      (text) => screen.getByText(text).getBoundingClientRect().left,
+    );
+    if (tile !== "size-8") expect(name).toBeCloseTo(other, 1);
+    await userEvent.click(trigger());
+    await settle();
+    expect(centerOf(screen.getByTestId("tile"))).toBeCloseTo(center, 1);
+    expect(centerOf(icon)).toBeCloseTo(center, 1);
+  },
+);
+
+test("nothing in an open panel is cut off by the edge of the sidebar", () => {
+  render(<Areas />);
+  const { right } = slot("panel").firstElementChild!.getBoundingClientRect();
+  expect(right).toBeLessThanOrEqual(boxOf("container").right);
+});
+
+test("the trigger travels in one line between the panel and the page, and can turn back", async () => {
+  render(<Areas />);
+  const current = () => {
+    const isOpen = document.querySelector("[data-slot=sidebar][data-state=expanded]");
+    return slot(isOpen ? "panel" : "inset").querySelector<HTMLElement>("[data-sidebar=trigger]")!;
+  };
+  const onScreen = () => {
+    const copy = document.querySelector("[data-slot=sidebar-wrapper] > button[aria-hidden]");
+    const button = current();
+    expect(getComputedStyle(button.querySelector("svg")!).visibility).toBe(
+      copy ? "hidden" : "visible",
+    );
+    const { left, width } = (copy ?? button).getBoundingClientRect();
+    return left + width / 2;
+  };
+  const record = async (press: () => void) => {
+    const path = [onScreen()];
+    press();
+    const end = performance.now() + 400;
+    while (performance.now() < end) {
+      path.push(onScreen());
+      await new Promise(requestAnimationFrame);
+    }
+    return path;
+  };
+  const press = () => act(() => current().click());
+  const closing = await record(press);
+  expect(closing[1]).toBeCloseTo(closing[0], 0);
+  closing.forEach((x, i) => i && expect(x).toBeLessThanOrEqual(closing[i - 1] + 1));
+  expect(closing.at(-1)).toBeLessThan(closing[0] - 100);
+  const opening = await record(press);
+  expect(opening[1]).toBeCloseTo(opening[0], 0);
+  opening.forEach((x, i) => i && expect(x).toBeGreaterThanOrEqual(opening[i - 1] - 1));
+  expect(opening.at(-1)).toBeCloseTo(closing[0], 0);
+
+  press();
+  await new Promise((done) => setTimeout(done, 60));
+  const middle = onScreen();
+  press();
+  expect(Math.abs(onScreen() - middle)).toBeLessThan(40);
+  await settle();
+  expect(onScreen()).toBeCloseTo(closing[0], 0);
+});
+
+test("the trigger's icon says whether the sidebar is open", async () => {
+  render(<Areas />);
+  const drawn = () =>
+    [...screen.getByRole("button", { name: "Toggle Sidebar" }).querySelectorAll("svg")].map(
+      (icon) => getComputedStyle(icon).opacity,
+    );
+  expect(drawn()).toEqual(["0", "1"]);
+  await userEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+  await waitFor(() => expect(drawn()).toEqual(["1", "0"]));
+});
