@@ -58,7 +58,7 @@ git push origin <tag>
 
 Write the notes for someone who uses the package:
 
-- The first line is only the tag's name, such as `v0.2.0` or `symbols-v2.0.0`.
+- The first line is only the tag's name, such as `v0.2.0` or `symbols-v0.5.0`.
 - One sentence says what changed for them. If there is no reason to update, say so.
 - A few bullets follow, each with a short lead and a number where there is one. Leave out work they can't see.
 - If they have to change something, say what under `Upgrading`, with the old and new code.

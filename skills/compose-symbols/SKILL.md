@@ -108,4 +108,4 @@ Unless the user explicitly asks for something else:
 - Do not assume every icon has a Lucide alias, or that every Lucide icon has one here: 634 Lucide names are mapped.
 - Do not assume an icon has a filled form. Filled is for a lasting state, severity, playback and the current place.
 - Do not draw a second icon for a concept that has one.
-- Do not rename or remove a published icon without a major version, and never give its character to another one.
+- Do not rename or remove a published icon without a breaking version (minor below 1.0, major after), and never give its character to another one.
