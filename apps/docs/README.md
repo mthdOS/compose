@@ -113,7 +113,8 @@ A script in `main` has to handle being removed, because its page can go without 
    ```
 
    If the example grows in place, as an accordion does, add `room` with its largest height, such as
-   `room="15rem"`. Opening it then moves nothing around it.
+   `room="15rem"`. Opening it then moves nothing around it. If it can grow without end, as a textarea does, set
+   `height` instead, and `max-h-full` in the example.
 
 To put a primitive on a page with others:
 

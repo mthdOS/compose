@@ -110,6 +110,12 @@ const button = (name: string) => screen.getByRole("button", { name });
 const checkbox = (name: string) => screen.findByRole("checkbox", { name });
 const press = async (element: Element) => userEvent.click(element);
 const selected = () => screen.getByTestId("selected").textContent;
+/** A checkbox reports a press a moment after it, and draws a new state a moment after that. */
+const expectSelected = (ids: string) => expect.poll(selected).toBe(ids);
+const expectChecked = (name: string, state: "true" | "false" | "mixed") =>
+  expect
+    .poll(() => screen.queryByRole("checkbox", { name })?.getAttribute("aria-checked"))
+    .toBe(state);
 
 describe("sorting", () => {
   test("a press goes from ascending to descending to unsorted, and empty values stay last", async () => {
@@ -254,25 +260,26 @@ describe("search, pages and columns", () => {
 describe("selection", () => {
   test("the header selects this page, shows a dash for some, and keeps the other pages", async () => {
     render(<People defaultPagination={{ pageIndex: 0, pageSize: 2 }} />);
-    const head = () => checkbox("Select all on this page");
+    const ALL = "Select all on this page";
+    const head = () => checkbox(ALL);
     await press(await checkbox("Select Ada"));
-    expect((await head()).getAttribute("aria-checked")).toBe("mixed");
+    await expectChecked(ALL, "mixed");
     await press(await head());
-    expect((await head()).getAttribute("aria-checked")).toBe("true");
-    expect(selected()).toBe("1 2");
+    await expectChecked(ALL, "true");
+    await expectSelected("1 2");
     await press(button("Next"));
-    expect((await head()).getAttribute("aria-checked")).toBe("false");
+    await expectChecked(ALL, "false");
     await press(await head());
-    expect(selected()).toBe("1 2 3 4");
+    await expectSelected("1 2 3 4");
     await press(await head());
-    expect(selected()).toBe("1 2");
+    await expectSelected("1 2");
   });
 
   test("works from the keyboard and marks the row", async () => {
     render(<People />);
     (await checkbox("Select Zoe")).focus();
     await userEvent.keyboard(" ");
-    expect(selected()).toBe("3");
+    await expectSelected("3");
     const row = (await checkbox("Select Zoe")).closest("tr");
     expect(row?.dataset.state).toBe("selected");
     const cell = row?.firstElementChild;
@@ -284,15 +291,15 @@ describe("selection", () => {
   test("rows that cannot be selected are left out of all", async () => {
     render(<People canSelect={({ age }) => age !== null} />);
     await press(await checkbox("Select all on this page"));
-    expect(selected()).toBe("1 2 4 5");
-    expect((await checkbox("Select all on this page")).getAttribute("aria-checked")).toBe("true");
+    await expectSelected("1 2 4 5");
+    await expectChecked("Select all on this page", "true");
   });
 
-  test("a row that leaves the data leaves the selection", () => {
+  test("a row that leaves the data leaves the selection", async () => {
     const { rerender } = render(<People defaultSelection={{ 1: true, 2: true }} />);
-    expect(selected()).toBe("1 2");
+    await expectSelected("1 2");
     rerender(<People data={PEOPLE.slice(1)} />);
-    expect(selected()).toBe("2");
+    await expectSelected("2");
   });
 
   test("the app can hold the state", async () => {
@@ -303,7 +310,7 @@ describe("selection", () => {
     render(<Held />);
     await press(await checkbox("Select Cal"));
     await press(await checkbox("Select Ada"));
-    expect(selected()).toBe("2");
+    await expectSelected("2");
   });
 });
 
