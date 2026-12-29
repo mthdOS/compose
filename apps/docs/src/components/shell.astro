@@ -27,11 +27,13 @@ const targets = await listTargets();
 /** The page's own address, whether this is the page or its Markdown. */
 const path = pageOf(Astro.url.pathname);
 const address = new URL(path, Astro.site).href;
+/** The home page's image also stands for the page that says an address doesn't exist. */
+const card = path === "/" || path === "/404" ? "index" : path.slice(1);
 /** Cut before each heading, so lib/place.ts can find the sections. */
 const parts = markdown?.split(/^(?=## )/m) ?? [];
 const open = markdown !== undefined && viewOf(Astro.url.pathname) === "markdown";
 const titles = {
-  page: title ? `${title} · Compose` : "Compose, the design system of Method Computer",
+  page: title ? `${title} · Compose` : "Compose, the Design System of Method Computer",
   markdown: `${title ?? "Introduction"} in Markdown · Compose`,
 };
 ---
@@ -45,7 +47,7 @@ const titles = {
     <meta name="description" content={description} />
     <link rel="canonical" href={address} />
     {markdown !== undefined && <link rel="alternate" type="text/markdown" href={`${path === "/" ? "/index" : path}.md`} />}
-    <Share title={title ?? HOME.title} description={description} address={address} />
+    <Share title={title ?? HOME.tagline} description={description} address={address} name={card} />
     {/* The SVG follows light and dark tabs, except in Safari, which gets a PNG from the script. The .ico is for browsers that can't show the SVG. */}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -94,7 +96,7 @@ const titles = {
     <Bar groups={groups} path={path} />
     {/* The columns are fixed here, so they hold their places while the page is still arriving. */}
     <div
-      class="grid grid-cols-[minmax(0,1fr)] justify-center lg:grid-cols-[var(--margin-width)_minmax(0,var(--column-width))] xl:grid-cols-[var(--margin-width)_minmax(0,var(--column-width))_var(--margin-width)]"
+      class="grid grid-cols-[minmax(0,1fr)] justify-center bg-background lg:grid-cols-[var(--margin-width)_minmax(0,var(--column-width))] xl:grid-cols-[var(--margin-width)_minmax(0,var(--column-width))_var(--margin-width)]"
     >
       <div class="hidden lg:block">
         <Nav groups={groups} path={path} />

@@ -3,8 +3,10 @@
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import type React from "react";
+import { useEffect } from "react";
+import { trackKeyboard } from "../lib/keyboard";
 import { cn } from "../lib/utils";
-import { popupSurface } from "./popover";
+import { popupFooter, popupSurface } from "./popover";
 
 export const AlertDialogCreateHandle: typeof AlertDialogPrimitive.createHandle =
   AlertDialogPrimitive.createHandle;
@@ -24,7 +26,7 @@ export function AlertDialogBackdrop({
   return (
     <AlertDialogPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-(--layer-overlay) bg-(--modal-scrim) backdrop-blur-sm transition-opacity duration-(--duration-overlay) data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-(--layer-overlay) bg-(--modal-scrim) backdrop-blur-sm transition-opacity duration-(--duration-overlay) data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
         className,
       )}
       data-slot="alert-dialog-backdrop"
@@ -37,10 +39,11 @@ export function AlertDialogViewport({
   className,
   ...props
 }: AlertDialogPrimitive.Viewport.Props): React.ReactElement {
+  useEffect(() => trackKeyboard(), []);
   return (
     <AlertDialogPrimitive.Viewport
       className={cn(
-        "fixed inset-0 z-(--layer-overlay) grid grid-rows-[1fr_auto_3fr] justify-items-center p-4",
+        "fixed inset-x-0 top-[var(--keyboard-top,0px)] bottom-[var(--keyboard-inset,0px)] z-(--layer-overlay) grid grid-rows-[1fr_auto_3fr] justify-items-center p-4",
         className,
       )}
       data-slot="alert-dialog-viewport"
@@ -67,7 +70,7 @@ export function AlertDialogPopup({
             popupSurface,
             "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl border opacity-[calc(1-var(--nested-dialogs))] transition-[scale,opacity,translate] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0 sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:data-ending-style:scale-99 sm:data-starting-style:scale-98",
             bottomStickOnMobile &&
-              "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4",
+              "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:after:pointer-events-none max-sm:after:absolute max-sm:after:inset-x-0 max-sm:after:top-full max-sm:after:h-[var(--keyboard-inset,0px)] max-sm:after:bg-popover max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4",
             className,
           )}
           data-slot="alert-dialog-popup"
@@ -102,7 +105,7 @@ export function AlertDialogFooter({
     <div
       className={cn(
         "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-var(--stroke-width))]",
-        variant === "default" && "bg-muted/72 py-4",
+        variant === "default" && [popupFooter, "py-4"],
         variant === "bare" && "pb-6",
         className,
       )}

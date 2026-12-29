@@ -46,8 +46,12 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
     </div>
   </section>
 
-  <div class="mt-14 overflow-x-clip px-6 lg:overflow-x-visible lg:px-8">
+  <div class="relative mt-14 overflow-x-clip px-6 lg:overflow-x-visible lg:px-8">
     <Drawing client:load />
+    {/* In the margin, it is as tall as the slider, so the two share a centre line. */}
+    <p class="mt-3 text-[0.8125rem] leading-normal text-pretty text-muted-foreground xl:absolute xl:start-full xl:bottom-0 xl:mt-0 xl:flex xl:h-(--control-md) xl:w-(--margin-width) xl:items-center xl:ps-7">
+      Move the slider to change the weight of the text above.
+    </p>
   </div>
 
   <Section id="primitives" tab="Primitives" title={primitives.title}>

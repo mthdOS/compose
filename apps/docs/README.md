@@ -20,7 +20,7 @@ an agent. A production build has neither Agentation nor `/stageshow`.
 
 ```text
 src/
-  pages/            Routes: the home page, one page per MDX file, the Markdown of each, and llms.txt
+  pages/            Routes: the home page, one page per MDX file, the Markdown and the shared link's image of each, and llms.txt
   content/<group>/  One MDX file per page. The folder is its group in the navigation
   demos/<name>/     One live example per file, shown with its own source and the package names from npm
   components/       The site's own parts
@@ -28,9 +28,8 @@ src/
   lib/              Page list, demo sources, Markdown, code highlighting, token lists and the router
   styles/           globals.css, and prose.css for rendered MDX
 public/             The favicons and the web manifest. favicon.svg changes colour in dark tabs, and the rest are black.
-                    share.png is the picture on links shared in other apps. _headers sets how long Cloudflare caches,
-                    and the type of the Markdown and text files. _redirects sends the address of a page that moved
-                    to its new one
+                    _headers sets how long Cloudflare caches, and the type of the Markdown and text files. _redirects
+                    sends the address of a page that moved to its new one
 redirect/           The Cloudflare Worker that sends design.method.computer to the site
 stageshow/          The development-only stage and Agentation
 screenshot-*.png    The picture on the root README, in light and dark: 1600 by 900 at double density, with the home

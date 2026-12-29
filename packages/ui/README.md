@@ -76,6 +76,12 @@ or has a pointer on the scrollbar. Call `trackScrolling()` from `@compose/ui/lib
 starts, or the scrollbar never shows. With more contrast or forced colors it always shows. `ScrollArea` does the
 same on its own.
 
+### On-screen keyboard
+
+`Dialog`, `AlertDialog`, `Drawer` and `CommandDialog` stay above a phone's keyboard on their own. For a fixed box of
+your own, call `trackKeyboard()` from `@compose/ui/lib/keyboard` while the box is open, and the returned function when
+it closes. Give the box `top: var(--keyboard-top, 0px)` and `bottom: var(--keyboard-inset, 0px)`.
+
 ### Palette (iro)
 
 `styles/palette.css` holds eight eleven-step ramps named for traditional Japanese dyes, so any

@@ -12,10 +12,17 @@
     transition: opacity var(--duration-overlay) var(--ease-out-quint);
   }
 
+  /* Behind the clock, the toolbar and the keyboard of an iPhone (base.css). */
+  @supports (-webkit-touch-callout: none) {
+    .compose-command-overlay {
+      position: absolute;
+    }
+  }
+
   .compose-command-dialog {
     position: fixed;
     inset-inline: 1rem;
-    top: max(1rem, 10vh);
+    top: calc(var(--keyboard-top, 0px) + max(1rem, 10vh));
     z-index: 51;
     width: min(calc(100vw - 2rem), 42rem);
     margin-inline: auto;
@@ -41,7 +48,12 @@
   .compose-command {
     position: relative;
     display: flex;
-    max-height: min(34rem, calc(100vh - 8rem));
+    /* The last length is what an on-screen keyboard leaves below the palette's top (lib/keyboard.ts). */
+    max-height: min(
+      34rem,
+      calc(100vh - 8rem),
+      calc(100dvh - var(--keyboard-top, 0px) - var(--keyboard-inset, 0px) - max(1rem, 10vh) - 1rem)
+    );
     min-height: 0;
     flex-direction: column;
     overflow: hidden;
