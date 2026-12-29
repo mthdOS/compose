@@ -137,6 +137,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@compose/ui/components/select";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@compose/ui/components/sidebar";
 import { Skeleton } from "@compose/ui/components/skeleton";
 import { Slider, type SliderValue } from "@compose/ui/components/slider";
 import { Spinner } from "@compose/ui/components/spinner";
@@ -145,9 +154,14 @@ import {
   Table,
   TableBody,
   TableCell,
+  type TableColumn,
   TableHead,
   TableHeader,
+  TablePagination,
   TableRow,
+  TableSelectCell,
+  TableSelectHead,
+  useTable,
 } from "@compose/ui/components/table";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@compose/ui/components/tabs";
 import { Textarea } from "@compose/ui/components/textarea";
@@ -390,26 +404,52 @@ function CardSpecimen() {
   );
 }
 
+const TABLE_ROWS = Array.from({ length: 6 }, (_, index) => ({
+  id: `${index + 1}`,
+  name: `Row ${index + 1}`,
+  value: ((index * 7) % 5) * 10,
+}));
+
+const TABLE_COLUMNS: TableColumn<(typeof TABLE_ROWS)[number]>[] = [
+  { id: "name", label: "Name", sort: true },
+  { align: "end", id: "value", label: "Value", sort: true },
+];
+
 function TableSpecimen() {
+  const table = useTable({
+    columns: TABLE_COLUMNS,
+    data: TABLE_ROWS,
+    defaultPagination: { pageIndex: 0, pageSize: 4 },
+    defaultSelection: { 2: true },
+    defaultSorting: [{ desc: true, id: "value" }],
+    getRowId: ({ id }) => id,
+  });
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead className="text-end">Value</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow>
-          <TableCell>Row 1</TableCell>
-          <TableCell className="text-end">1</TableCell>
-        </TableRow>
-        <TableRow>
-          <TableCell>Row 2</TableCell>
-          <TableCell className="text-end">2</TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
+    <div>
+      <Table aria-label="Rows">
+        <TableHeader>
+          <TableRow>
+            <TableSelectHead {...table.selectPage} label="Select all rows on this page" />
+            {table.columns.map((column) => (
+              <TableHead key={column.id} {...column.head} />
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {table.rows.map((row) => (
+            <TableRow key={row.id} selected={row.selected}>
+              <TableSelectCell {...row.select} label={`Select ${row.data.name}`} />
+              {table.columns.map((column) => (
+                <TableCell align={column.align} key={column.id}>
+                  {column.render(row.data)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <TablePagination {...table.pages} />
+    </div>
   );
 }
 
@@ -689,6 +729,29 @@ function ToastSpecimen() {
 
 /* Order: importance, then group. DOM order is reading order. */
 
+/** Pressing a link moves the line beside the current one. `/sidebar.html` has the whole component. */
+function SidebarSpecimen() {
+  const [current, setCurrent] = useState("Inbox");
+  return (
+    <Sidebar className="h-auto w-40 bg-transparent" collapsible="none">
+      <SidebarContent className="py-0">
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarMenu>
+            {["Inbox", "People", "Settings"].map((title) => (
+              <SidebarMenuItem key={title}>
+                <SidebarMenuButton isActive={title === current} onClick={() => setCurrent(title)}>
+                  {title}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
+
 export const SPECIMENS: Specimen[] = [
   { group: "Actions and inputs", title: "Button", body: <Button>Button</Button> },
   {
@@ -785,6 +848,7 @@ export const SPECIMENS: Specimen[] = [
   { group: "Navigation", title: "Tabs", body: <TabsSpecimen /> },
   { group: "Navigation", title: "Breadcrumb", body: <BreadcrumbSpecimen /> },
   { group: "Navigation", title: "Pagination", body: <PaginationSpecimen /> },
+  { group: "Navigation", title: "Sidebar", body: <SidebarSpecimen /> },
   { group: "Navigation", title: "Scroll area", body: <ScrollAreaSpecimen /> },
 
   { group: "Overlays and feedback", title: "Dialog", body: <DialogSpecimen /> },

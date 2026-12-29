@@ -1,19 +1,20 @@
 ---
-/** A section heading that links to itself. MDX uses it for `##`. */
+/** A heading that links to itself. MDX uses it for `##`, and subheading.astro for `###`. */
 interface Props {
   id: string;
+  as?: "h2" | "h3";
   class?: string;
 }
 
-const { id, class: className } = Astro.props;
+const { as: Element = "h2", id, class: className } = Astro.props;
 ---
 
-<h2 id={id} data-section class={className}
+<Element id={id} data-section={Element === "h2" ? "" : undefined} class={className}
   ><a href={`#${id}`} class="group/heading"
     ><slot /><span
       aria-hidden="true"
       class="ps-2 text-muted-foreground opacity-0 transition-opacity duration-(--duration-control) group-hover/heading:opacity-100 group-focus-visible/heading:opacity-100"
       >#</span
     ></a
-  ></h2
+  ></Element
 >

@@ -10,6 +10,8 @@ const pages = defineCollection({
     description: z.string(),
     /** Position in the group. Pages without one sort by title. */
     order: z.number().optional(),
+    /** Set on a page that covers several primitives, one per `##`. The first paragraph under each describes it. */
+    family: z.boolean().default(false),
   }),
 });
 

@@ -1,32 +1,50 @@
 ---
 title: Breadcrumb
-description: Show the current page within a hierarchy of links.
+description: Link to related pages and mark the current one.
+family: true
 ---
 
-import Default from "@/demos/breadcrumb/default";
-import Ellipsis from "@/demos/breadcrumb/ellipsis";
-import Separator from "@/demos/breadcrumb/separator";
+import BreadcrumbDefault from "@/demos/breadcrumb/default";
+import BreadcrumbEllipsis from "@/demos/breadcrumb/ellipsis";
+import BreadcrumbSeparator from "@/demos/breadcrumb/separator";
+import PaginationDefault from "@/demos/pagination/default";
 
-## Default
+Both render a `nav` and set `aria-current="page"`. Breadcrumb leads up the site, and Pagination moves along a list of results.
+
+## Breadcrumb
+
+Show the current page within a hierarchy of links.
 
 Use links for ancestors and `BreadcrumbPage` for the last item. It marks the current page for assistive technology without linking back to itself.
 
 <Demo source="breadcrumb/default">
-  <Default client:visible />
+  <BreadcrumbDefault client:visible />
 </Demo>
 
-## Ellipsis
+### Ellipsis
 
 Replace omitted levels with `BreadcrumbEllipsis`. It renders an icon only. Wrap it in a menu trigger to expose links to those levels.
 
 <Demo source="breadcrumb/ellipsis">
-  <Ellipsis client:visible />
+  <BreadcrumbEllipsis client:visible />
 </Demo>
 
-## Separator
+### Separator
 
 Pass text or an icon to `BreadcrumbSeparator` to override the default chevron. The separator is hidden from assistive technology.
 
 <Demo source="breadcrumb/separator">
-  <Separator client:visible />
+  <BreadcrumbSeparator client:visible />
 </Demo>
+
+## Pagination
+
+Navigate between pages of results using links.
+
+Set each link’s `href` so users can open it in another tab. Apply `isActive` to the current page.
+
+<Demo source="pagination/default">
+  <PaginationDefault client:visible />
+</Demo>
+
+Render only the page numbers you need. Insert `PaginationEllipsis` for gaps. Omit `PaginationPrevious` at the start and `PaginationNext` at the end.

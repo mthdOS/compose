@@ -1,20 +1,86 @@
 ---
 title: Table
-description: Compare records across labelled columns.
+description: Compare records across labelled columns, with sorting, search, selection and pages.
 ---
 
+import Data from "@/demos/table/data";
 import Default from "@/demos/table/default";
 import Footer from "@/demos/table/footer";
+import Loading from "@/demos/table/loading";
+import Sticky from "@/demos/table/sticky";
 
 ## Default
 
-Apply `text-end tabular-nums` to align numeric columns. Cells stay on one line and wide tables scroll within their container.
+Set `align="end"` on a numeric column’s `TableHead` and `TableCell`. Cells stay on one line, and a wide table scrolls within its container.
 
 <Demo source="table/default">
   <Default client:visible />
 </Demo>
 
-Add sorting and selection handlers in your app. Use `data-state="selected"` to style selected rows. `TableCaption` gives the table a name and appears below it.
+Name the table with `aria-label`, or with a `TableCaption` to show the name below it.
+
+## Sort, search and select
+
+`useTable` keeps the state and returns the rows to show. Describe each column once, then spread what the hook returns on the matching part.
+
+<Demo source="table/data">
+  <Data client:visible />
+</Demo>
+
+Set `sort: true` to sort a column by its value. A press sorts the rows in ascending order, the next in descending order, and a third restores the original order. Hold Shift to sort by a second column. Empty values stay last.
+
+A column reads the property named by its `id`. Pass `value` to read something else, and `cell` to format it. Search covers every column that holds text or numbers. For a formatted value such as a date, return the text people see from `search`.
+
+The hook holds six pieces of state:
+
+```ts
+sorting: [{ id: "due", desc: true }]; // the first column, then the ties
+search: "lumen"; // text to find in any column
+filters: [{ id: "client", value: "Northwind" }]; // one value for each column
+selection: { "INV-9": true }; // row ids
+visibility: { due: false }; // hidden columns
+pagination: { pageIndex: 0, pageSize: 5 }; // counted from 0
+```
+
+Set where one starts with an option such as `defaultSorting`, or control it with `sorting` and `onSortingChange`. To filter one column, call `table.setFilter` with its `id` and a value.
+
+`selectPage` selects the rows on this page. `selectedIds` lists the selected rows on every page.
+
+## Data from a server
+
+Set `manual` when the server sorts, filters and pages. Pass one page as `data` and the size of the whole set as `rowCount`, then fetch again when the state changes. To leave only some steps to the server, pass an object such as `{ pagination: true }`.
+
+```tsx
+const table = useTable({
+  data: page.rows,
+  rowCount: page.total,
+  columns,
+  getRowId: (row) => row.id,
+  manual: true,
+  sorting,
+  onSortingChange: setSorting,
+  pagination,
+  onPaginationChange: setPagination,
+});
+```
+
+If the server also renders the page, set `locale` so that both sides sort text the same way.
+
+## Sticky header
+
+Set `stickyHeader` and limit the height with `containerClassName`. To keep the header in view as the page scrolls, set `scroll={false}` instead of a height. The table must then fit the width of its parent.
+
+<Demo source="table/sticky">
+  <Sticky client:visible />
+</Demo>
+
+## Loading and empty
+
+`TableLoading` holds the table’s shape until its data arrives. When there are no rows, use `TableEmpty` to say why and offer a next step.
+
+<Demo source="table/loading">
+  <Loading client:visible />
+</Demo>
 
 ## Footer
 
@@ -23,3 +89,13 @@ Place totals and other summary rows in `TableFooter`.
 <Demo source="table/footer">
   <Footer client:visible />
 </Demo>
+
+## TanStack Table
+
+`useTable` does not group rows, pin or resize columns, or render only the rows on screen. For those, install TanStack Table and render its rows with these parts. Its sorting state fits `TableHead`.
+
+```tsx
+<TableHead onSort={header.column.getToggleSortingHandler()} sort={header.column.getIsSorted()}>
+  {flexRender(header.column.columnDef.header, header.getContext())}
+</TableHead>
+```

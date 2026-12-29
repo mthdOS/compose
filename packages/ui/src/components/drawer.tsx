@@ -119,8 +119,8 @@ export function DrawerViewport({
           "bottom-[var(--drawer-keyboard-inset,0px)] grid grid-rows-[1fr_auto] pt-12",
         position === "top" &&
           "grid grid-rows-[auto_1fr] pb-12 supports-[-webkit-touch-callout:none]:bottom-auto",
-        position === "left" && "flex justify-start",
-        position === "right" && "flex justify-end",
+        position === "left" && "flex justify-start rtl:justify-end",
+        position === "right" && "flex justify-end rtl:justify-start",
         (position === "left" || position === "right") &&
           "[--reach:10dvh] supports-[-webkit-touch-callout:none]:inset-y-(--reach)",
         variant === "inset" && "px-(--inset) sm:[--inset:--spacing(4)]",
@@ -155,15 +155,15 @@ function drawerPopupClassName(
     (position === "left" || position === "right") &&
       "pb-[var(--drawer-keyboard-inset,0px)] supports-[-webkit-touch-callout:none]:-my-(--reach) supports-[-webkit-touch-callout:none]:max-h-none",
     position === "left" &&
-      "data-starting-style:transform-[translateX(calc(-100%-var(--inset)))] data-ending-style:transform-[translateX(calc(-100%-var(--inset)))] transform-[translateX(var(--drawer-swipe-movement-x))] w-[calc(100%-(--spacing(12)))] max-w-md border-e after:inset-y-0 after:end-full after:w-(--bleed) has-data-[slot=drawer-bar]:pe-2 motion-reduce:data-ending-style:transform-[translateX(var(--drawer-swipe-movement-x))] motion-reduce:data-starting-style:transform-[translateX(var(--drawer-swipe-movement-x))]",
+      "data-starting-style:transform-[translateX(calc(-100%-var(--inset)))] data-ending-style:transform-[translateX(calc(-100%-var(--inset)))] transform-[translateX(var(--drawer-swipe-movement-x))] w-[calc(100%-(--spacing(12)))] max-w-md border-r after:inset-y-0 after:right-full after:w-(--bleed) has-data-[slot=drawer-bar]:pr-2 motion-reduce:data-ending-style:transform-[translateX(var(--drawer-swipe-movement-x))] motion-reduce:data-starting-style:transform-[translateX(var(--drawer-swipe-movement-x))]",
     position === "right" &&
-      "transform-[translateX(var(--drawer-swipe-movement-x))] data-ending-style:transform-[translateX(calc(100%+var(--inset)))] data-starting-style:transform-[translateX(calc(100%+var(--inset)))] col-start-2 w-[calc(100%-(--spacing(12)))] max-w-md border-s after:inset-y-0 after:start-full after:w-(--bleed) has-data-[slot=drawer-bar]:ps-2 motion-reduce:data-ending-style:transform-[translateX(var(--drawer-swipe-movement-x))] motion-reduce:data-starting-style:transform-[translateX(var(--drawer-swipe-movement-x))]",
+      "transform-[translateX(var(--drawer-swipe-movement-x))] data-ending-style:transform-[translateX(calc(100%+var(--inset)))] data-starting-style:transform-[translateX(calc(100%+var(--inset)))] col-start-2 w-[calc(100%-(--spacing(12)))] max-w-md border-l after:inset-y-0 after:left-full after:w-(--bleed) has-data-[slot=drawer-bar]:pl-2 motion-reduce:data-ending-style:transform-[translateX(var(--drawer-swipe-movement-x))] motion-reduce:data-starting-style:transform-[translateX(var(--drawer-swipe-movement-x))]",
     variant !== "straight" &&
       cn(
         position === "bottom" && "rounded-t-2xl",
         position === "top" && "rounded-b-2xl **:data-[slot=drawer-footer]:rounded-b-2xl-inner",
-        position === "left" && "rounded-e-2xl **:data-[slot=drawer-footer]:rounded-ee-2xl-inner",
-        position === "right" && "rounded-s-2xl **:data-[slot=drawer-footer]:rounded-es-2xl-inner",
+        position === "left" && "rounded-r-2xl **:data-[slot=drawer-footer]:rounded-br-2xl-inner",
+        position === "right" && "rounded-l-2xl **:data-[slot=drawer-footer]:rounded-bl-2xl-inner",
       ),
     variant === "inset" &&
       "sm:rounded-2xl sm:border sm:after:bg-transparent sm:**:data-[slot=drawer-footer]:rounded-b-2xl-inner",

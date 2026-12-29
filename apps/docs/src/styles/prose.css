@@ -11,6 +11,11 @@
     margin-block-start: 1.25rem;
   }
 
+  /* An opening paragraph stands apart from the description above it. */
+  .prose > p:first-child {
+    margin-block-start: 1.25rem;
+  }
+
   .prose > p {
     max-inline-size: 38rem;
     text-wrap: pretty;
@@ -28,7 +33,16 @@
     letter-spacing: -0.02em;
   }
 
-  .prose > h2 + * {
+  .prose > h3 {
+    color: var(--foreground);
+    text-wrap: balance;
+    margin-block-start: 2.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .prose > :is(h2, h3) + * {
     margin-block-start: 0.75rem;
   }
 

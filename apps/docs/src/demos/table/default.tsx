@@ -15,12 +15,12 @@ const INVOICES = [
 
 export default function TableDemo() {
   return (
-    <Table>
+    <Table aria-label="Invoices">
       <TableHeader>
         <TableRow>
           <TableHead>Invoice</TableHead>
           <TableHead>Due</TableHead>
-          <TableHead className="text-end">Total</TableHead>
+          <TableHead align="end">Total</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -28,7 +28,7 @@ export default function TableDemo() {
           <TableRow key={invoice.id}>
             <TableCell>{invoice.id}</TableCell>
             <TableCell>{invoice.due}</TableCell>
-            <TableCell className="text-end tabular-nums">{invoice.total}</TableCell>
+            <TableCell align="end">{invoice.total}</TableCell>
           </TableRow>
         ))}
       </TableBody>

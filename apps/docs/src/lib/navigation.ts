@@ -1,4 +1,5 @@
 import { otherLabel, otherView, pageOf } from "./address";
+import { get, set } from "./current";
 import { follow } from "./follow";
 import { change, prepare } from "./morph";
 
@@ -7,32 +8,12 @@ const all = <T extends HTMLElement>(selector: string) => [
 ];
 let stops: (() => void)[] = [];
 
-/** Moves the ticker into the link, then slides it there from where it was on screen, even halfway through a slide. */
-function slide(list: HTMLElement, link: HTMLElement) {
-  const ticker = list.querySelector<HTMLElement>("[data-ticker]");
-  if (!ticker) return;
-  const box = list.getBoundingClientRect();
-  // A link scrolled out of the list sends the ticker in from the nearest edge.
-  const from = Math.min(Math.max(ticker.getBoundingClientRect().top, box.top - 16), box.bottom);
-  ticker.style.transition = "none";
-  ticker.style.translate = "none";
-  link.prepend(ticker);
-  const { bottom, top } = link.getBoundingClientRect();
-  if (top < box.top || bottom > box.bottom) list.scrollTop += top - box.top - box.height / 2;
-  ticker.style.translate = `0 ${from - ticker.getBoundingClientRect().top}px`;
-  // Reading the position makes the browser take it as the start of the slide.
-  ticker.getBoundingClientRect();
-  ticker.style.transition = "";
-  ticker.style.translate = "0 0";
-}
+/** The address as the link has it, such as `/button`, not in full. */
+const hrefOf = (link: HTMLAnchorElement) => link.getAttribute("href")!;
 
-/** Marks one link in the sidebar as current and brings the ticker to it. */
+/** Makes one link in the sidebar the current one. */
 function mark(link: HTMLAnchorElement | undefined) {
-  const list = document.querySelector<HTMLElement>("[data-nav-scroll]");
-  if (!list || !link || link.ariaCurrent) return;
-  for (const old of list.querySelectorAll("[aria-current]")) old.removeAttribute("aria-current");
-  link.setAttribute("aria-current", link.hash === "" ? "page" : "true");
-  slide(list, link);
+  if (link) set(hrefOf(link));
 }
 
 /** Points the sidebar and the Markdown link at an address, before or after its page is on screen. */
@@ -41,7 +22,7 @@ export function point(to: URL | Location): void {
     ({ pathname }) => pageOf(pathname) === pageOf(to.pathname),
   );
   // Without a hash, only the scroll tells which part of the page is on screen, and track() follows that.
-  if (to.hash !== "" || !links.some(({ ariaCurrent }) => ariaCurrent)) {
+  if (to.hash !== "" || !links.some((link) => hrefOf(link) === get())) {
     mark(links.find(({ hash }) => hash === to.hash) ?? links.find(({ hash }) => hash === ""));
   }
 

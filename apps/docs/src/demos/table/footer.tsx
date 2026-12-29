@@ -10,27 +10,27 @@ import {
 
 export default function TableWithFooter() {
   return (
-    <Table>
+    <Table aria-label="Prices">
       <TableHeader>
         <TableRow>
           <TableHead>Item</TableHead>
-          <TableHead className="text-end">Price</TableHead>
+          <TableHead align="end">Price</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow>
           <TableCell>Desk</TableCell>
-          <TableCell className="text-end tabular-nums">€420.00</TableCell>
+          <TableCell align="end">€420.00</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>Lamp</TableCell>
-          <TableCell className="text-end tabular-nums">€85.00</TableCell>
+          <TableCell align="end">€85.00</TableCell>
         </TableRow>
       </TableBody>
       <TableFooter>
         <TableRow>
           <TableCell>Total</TableCell>
-          <TableCell className="text-end tabular-nums">€505.00</TableCell>
+          <TableCell align="end">€505.00</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

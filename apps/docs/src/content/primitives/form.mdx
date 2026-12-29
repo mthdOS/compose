@@ -1,18 +1,62 @@
 ---
 title: Form
-description: Validate fields before submission and focus the first invalid control.
+description: Name, group and validate form controls.
+family: true
 ---
 
-import Default from "@/demos/form/default";
+import FormDefault from "@/demos/form/default";
+import FieldDefault from "@/demos/field/default";
+import FieldsetDefault from "@/demos/fieldset/default";
+import LabelDefault from "@/demos/label/default";
 
-## Default
+These parts wrap a control and never replace it. Form validates on submission, Field connects a control to its messages, Fieldset names a group and Label names a single control.
+
+## Form
+
+Validate fields before submission and focus the first invalid control.
 
 Select **Send invite** with an empty email field. The form displays an error, focuses the invalid field and skips `onSubmit`. Editing the field triggers validation again.
 
 <Demo source="form/default" room="16rem">
-  <Default client:visible />
+  <FormDefault client:visible />
 </Demo>
 
 Set `type="submit"` on the action button. Compose buttons default to `type="button"`. Pass server errors in `errors`, keyed by field `name`.
 
 Use `onFormSubmit` to receive a values object and prevent page navigation. Use `onSubmit` for access to the submit event.
+
+## Field
+
+Associate a control with its label, description and validation errors.
+
+The example requires a project address. A space violates the input’s `pattern`. `Field` associates the active message with the input so assistive technology can announce it.
+
+<Demo source="field/default">
+  <FieldDefault client:visible />
+</Demo>
+
+Set `match` on each `FieldError` to target a validity condition such as `valueMissing`. Omit `match` to display the browser message or the result of `validate`.
+
+Validation starts on submit by default. Set `validationMode` to `onBlur` or `onChange` for earlier feedback.
+
+## Fieldset
+
+Give related form controls a shared accessible name.
+
+Use `FieldsetLegend` to identify the group when focus enters it. Keep individual labels for each part of the shipping address.
+
+<Demo source="fieldset/default">
+  <FieldsetDefault client:visible />
+</Demo>
+
+Set `disabled` on `Fieldset` to disable the group in one place.
+
+## Label
+
+Name a control and expand its clickable area.
+
+Wrap the checkbox in the label or match `htmlFor` to the control’s `id`. Clicking the text then toggles the checkbox. Within a [Field](#field), use `FieldLabel`.
+
+<Demo source="label/default">
+  <LabelDefault client:visible />
+</Demo>

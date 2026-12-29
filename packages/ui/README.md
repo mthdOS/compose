@@ -16,7 +16,7 @@ src/
   hooks/use-<word>.ts      Presentation hooks, two words max @compose/ui/hooks/<name>
   lib/                     Utilities and engines           @compose/ui/lib/utils | motion | squircle | scrubber
   styles/                  globals.css + token modules     @compose/ui/globals.css, @compose/ui/styles/<file>.css
-stageshow/                 Local scenes of real primitives on Stageshow's kit, with a flavour and dark switch, and every icon at /symbols.html (not published)
+stageshow/                 Local scenes of real primitives on Stageshow's kit, with a flavour and dark switch, every icon at /symbols.html, and the sidebar as a whole page at /sidebar.html (not published)
 tests/                     Vitest suites in jsdom (`bun run test`)
 tests/browser/             Keyboard, focus and WCAG AA tests in real engines (`bun run test:browser`)
 ```
@@ -42,21 +42,22 @@ Import `@compose/ui/styles/tokens.css` for plain CSS custom properties and
 palette, spacing, corners, control heights, stroke, focus, opacity, touch target, and motion roles.
 Tailwind apps import `@compose/ui/globals.css` for the Tailwind theme bridge and existing UI CSS.
 
-| Token                                       | Utility                          | Use                                                                            |
-| ------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
-| `--highlight`                               | `bg-highlight`, `text-highlight` | Current-position indicators (scrubber preview tick)                            |
-| `--bar-blur-dim`                            | (`BarBlur` only)                 | Backdrop brightness behind blurred bars; dark mode only                        |
-| `--elevation-toast`                         | `shadow-(--elevation-toast)`     | The lift under a toast                                                         |
-| `--field`, `--field-hover`, `--field-focus` | `bg-field`, `bg-field-focus`     | Text-entry fill and its hovered and focused steps; no outline (`--field-edge`) |
-| `--field-placeholder`                       | `text-field-placeholder`         | Placeholder and other secondary text on a field                                |
-| `--screen`                                  | `h-(--screen)`                   | Full screen height, right behind Safari's toolbar too                          |
-| `--muted-solid`                             | `bg-muted-solid`                 | Opaque muted chrome that floats over content                                   |
-| `--muted-subtle`                            | `text-muted-subtle`              | Decorative icons, disabled days (muted at 72%); too faint for text             |
-| `--tracking-title`                          | `tracking-title`                 | Tight list and article titles (−0.012em)                                       |
-| `--ease-out-quint`                          | `ease-out-quint`                 | Default UI ease-out: control colour changes, popovers, label swaps             |
-| `--ease-in-out-quart`                       | `ease-in-out-quart`              | On-screen movement between two positions                                       |
-| `--ease-standard`                           | `ease-standard`                  | Crossfades and blur reveals                                                    |
-| `--ease-drawer`                             | `ease-drawer`                    | Drawers (iOS curve)                                                            |
+| Token                                                               | Utility                          | Use                                                                               |
+| ------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
+| `--highlight`                                                       | `bg-highlight`, `text-highlight` | Current-position indicators (scrubber preview tick)                               |
+| `--bar-blur-dim`                                                    | (`BarBlur` only)                 | Backdrop brightness behind blurred bars; dark mode only                           |
+| `--elevation-toast`                                                 | `shadow-(--elevation-toast)`     | The lift under a toast                                                            |
+| `--field`, `--field-hover`, `--field-focus`                         | `bg-field`, `bg-field-focus`     | Text-entry fill and its hovered and focused steps; no outline (`--field-edge`)    |
+| `--field-placeholder`                                               | `text-field-placeholder`         | Placeholder and other secondary text on a field                                   |
+| `--sidebar-width`, `--sidebar-width-icon`, `--sidebar-width-mobile` | `w-(--sidebar-width)`            | Width of the sidebar when open, closed to icons, and as a drawer on small screens |
+| `--screen`                                                          | `h-(--screen)`                   | Full screen height, right behind Safari's toolbar too                             |
+| `--muted-solid`                                                     | `bg-muted-solid`                 | Opaque muted chrome that floats over content                                      |
+| `--muted-subtle`                                                    | `text-muted-subtle`              | Decorative icons, disabled days (muted at 72%); too faint for text                |
+| `--tracking-title`                                                  | `tracking-title`                 | Tight list and article titles (−0.012em)                                          |
+| `--ease-out-quint`                                                  | `ease-out-quint`                 | Default UI ease-out: control colour changes, popovers, label swaps                |
+| `--ease-in-out-quart`                                               | `ease-in-out-quart`              | On-screen movement between two positions                                          |
+| `--ease-standard`                                                   | `ease-standard`                  | Crossfades and blur reveals                                                       |
+| `--ease-drawer`                                                     | `ease-drawer`                    | Drawers (iOS curve)                                                               |
 
 ### Focus
 
@@ -290,6 +291,22 @@ layout maths is in `lib/dnd.ts` (pure, no DOM), and the pointer, keyboard and mo
 - Render items in reading order. `reading-flow` keeps Tab in visual order after a move, in browsers that have it.
 - `labels` replaces every string that assistive technology hears.
 - Items cannot be dragged between two grids, or in from outside one.
+
+## Table
+
+`Table` (`components/table.tsx`) is a set of styled table elements. `useTable` (`hooks/use-table.ts`) gives them
+sorting, search, column filters, row selection, hidden columns and pages. It needs no table library: the row maths
+is in `lib/table.ts` (pure, no DOM).
+
+- Rows are filtered, then sorted, then cut into pages. A change to the first two goes back to the first page.
+- The parts take plain props, so they also draw rows from another source, such as TanStack Table. The hook's state
+  has TanStack's shapes for an app that moves there.
+- `selectPage` covers the rows on this page. `selectedIds` covers every page.
+- `manual` skips the steps that a server has done. `rowCount` then sets the number of pages.
+- `stickyHeader` sticks to the table's own scroll area, which needs a height limit in `containerClassName`. With
+  `scroll={false}` there is no scroll area and the header sticks to the page.
+- Lines are drawn on the cells, not on `TableRow`, because a sticky cell leaves the borders of its row behind.
+- Left out on purpose: grouping, totals, pinned and resizable columns, and virtual rows.
 
 ## Scrubber
 

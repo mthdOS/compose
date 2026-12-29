@@ -1,16 +1,34 @@
 ---
 title: Item
-description: Give a list row a primary action and separate controls.
+description: Show the rows of a list, or explain why there are none.
+family: true
 ---
 
-import Default from "@/demos/item/default";
+import ItemDefault from "@/demos/item/default";
+import EmptyDefault from "@/demos/empty/default";
 
-## Default
+Both have parts for media, a title, a description and actions.
+
+## Item
+
+Give a list row a primary action and separate controls.
 
 In this example, `ItemTarget` extends the report button across the row. The delete button in `ItemActions` keeps its own click target.
 
 <Demo source="item/default">
-  <Default client:visible />
+  <ItemDefault client:visible />
 </Demo>
 
 Use `render` to replace the default `div` with a link or button. Use `size="sm"` for dense rows. Set `reveal` on `ItemActions` to dim controls until hover or focus.
+
+## Empty
+
+Explain why a view has no content and how to proceed.
+
+Name the missing content and offer a relevant action, such as creating the first item or clearing a filter.
+
+<Demo source="empty/default">
+  <EmptyDefault client:visible />
+</Demo>
+
+Match `size` to the container. Use `sm` for a sidebar, `md` for a panel and `page` for a full view such as a missing page.

@@ -8,9 +8,10 @@ import type { Group } from "@/lib/pages";
 
 interface Props {
   groups: Group[];
+  path: string;
 }
 
-const { groups } = Astro.props;
+const { groups, path } = Astro.props;
 ---
 
 <header
@@ -27,6 +28,6 @@ const { groups } = Astro.props;
       <SearchIcon />
     </button>
     <View />
-    <Menu client:media="(width < 64rem)" groups={groups} />
+    <Menu client:media="(width < 64rem)" groups={groups} path={path} />
   </div>
 </header>

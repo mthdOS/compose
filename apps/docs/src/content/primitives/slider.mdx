@@ -1,27 +1,45 @@
 ---
 title: Slider
-description: Adjust a numeric value by dragging a thumb along a track.
+description: Set a position by moving along a track.
+family: true
 ---
 
-import Default from "@/demos/slider/default";
-import Disabled from "@/demos/slider/disabled";
+import SliderDefault from "@/demos/slider/default";
+import SliderDisabled from "@/demos/slider/disabled";
+import ScrubberDefault from "@/demos/scrubber/default";
 
-## Default
+Drag, or use the arrow keys and hold Shift for larger steps. Use Slider for a number and Scrubber for a place in a sequence.
+
+## Slider
+
+Adjust a numeric value by dragging a thumb along a track.
 
 Press the track to jump to a value or drag for continuous adjustment. Arrow keys move by `step`. Hold Shift for larger changes.
 
 <Demo source="slider/default">
-  <Default client:visible />
+  <SliderDefault client:visible />
 </Demo>
 
 Store `value` in React state and update it in `onChange` during the drag. The slider has no `defaultValue`. Use `formatValue` to include units in both the visible and announced value.
 
-Use [Number field](/number-field) when users need to type an exact value.
+Use [Number field](/input#number-field) when users need to type an exact value.
 
-## Disabled
+### Disabled
 
 Set `disabled` to prevent changes while keeping the current value visible.
 
 <Demo source="slider/disabled">
-  <Disabled client:visible />
+  <SliderDisabled client:visible />
 </Demo>
+
+## Scrubber
+
+Navigate a sequence by dragging across tick marks.
+
+Drag to a position or step through items with the arrow keys. Hold Shift with an arrow key to jump by a tenth of the sequence.
+
+<Demo source="scrubber/default">
+  <ScrubberDefault client:visible />
+</Demo>
+
+Set `defaultValue` to start anywhere other than the last item. Reserve space above the ticks for the visible label. Return the same label from `getAriaValueText` for assistive technology.

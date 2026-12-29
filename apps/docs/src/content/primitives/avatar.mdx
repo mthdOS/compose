@@ -1,32 +1,52 @@
 ---
 title: Avatar
-description: Display a profile image with a text fallback.
+description: Display a small picture with a fallback.
+family: true
 ---
 
-import Individual from "@/demos/avatar/individual";
-import Group from "@/demos/avatar/group";
-import Sizes from "@/demos/avatar/sizes";
+import AvatarIndividual from "@/demos/avatar/individual";
+import AvatarGroup from "@/demos/avatar/group";
+import AvatarSizes from "@/demos/avatar/sizes";
+import FaviconDefault from "@/demos/favicon/default";
 
-## Individual
+Use Avatar for a person and Favicon for a site. Avatar handles a failed image itself, and Favicon needs your app to report one.
+
+## Avatar
+
+Display a profile image with a text fallback.
+
+### Individual
 
 Place `AvatarImage` before `AvatarFallback`. Supply initials as the fallback content for loading and failed requests.
 
 <Demo source="avatar/individual">
-  <Individual client:visible />
+  <AvatarIndividual client:visible />
 </Demo>
 
-## Group
+### Group
 
 Apply a negative margin to overlap avatars and a background-coloured ring to separate them. Give the group a single accessible name to avoid announcing each set of initials.
 
 <Demo source="avatar/group">
-  <Group client:visible />
+  <AvatarGroup client:visible />
 </Demo>
 
-## Sizes
+### Sizes
 
 The default avatar measures 32px. When resizing it with utility classes, scale the fallback text as well.
 
 <Demo source="avatar/sizes">
-  <Sizes client:visible />
+  <AvatarSizes client:visible />
 </Demo>
+
+## Favicon
+
+Show a site icon or a fallback when the source is missing or loading.
+
+Pass the site name in `title` to form the accessible label, such as “Compose favicon”. Specify dimensions with `className`. The component has no default size.
+
+<Demo source="favicon/default">
+  <FaviconDefault client:visible />
+</Demo>
+
+`fallback` appears when `src` is empty or `loading` is true. To restore it after a failed request, set `src` to `null` in `imageProps.onError`.

@@ -1,6 +1,7 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import { highlight } from "sugar-high";
 import { lang } from "sugar-high/lang";
+import { slugify } from "./headings";
 
 /**
  * Astro's Markdown processor, with every fence coloured by Sugar High. The colours are the `--sh-*` properties in
@@ -8,6 +9,22 @@ import { lang } from "sugar-high/lang";
  */
 export const processor = satteri({
   hastPlugins: [
+    // A `###` gets the name of its `##` first, such as `textarea-sizes`. Several primitives on a page have a "Sizes",
+    // and numbered ids would change when one moves.
+    () => {
+      let parent = "";
+      return {
+        name: "nested-ids",
+        element: {
+          filter: ["h2", "h3"],
+          visit(heading, context) {
+            const slug = slugify(context.textContent(heading));
+            if (heading.tagName === "h2") parent = slug;
+            else context.setProperty(heading, "id", `${parent}-${slug}`);
+          },
+        },
+      };
+    },
     {
       name: "sugar-high",
       element: {

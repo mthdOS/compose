@@ -15,11 +15,14 @@ import Switch from "@/demos/switch/default";
 import Tabs from "@/demos/tabs/pill";
 import { HOME } from "@/lib/home";
 import { homeMarkdown } from "@/lib/markdown";
-import { listPages, slugOf } from "@/lib/pages";
+import { listPrimitives } from "@/lib/pages";
 
-const pages = await listPages("primitives");
+const all = await listPrimitives();
 const { title, lead, primitives, typography, colour, install } = HOME;
 const text = "mt-3 max-w-[34rem] text-ui leading-[1.6] text-pretty text-muted-foreground";
+/** Inline code, as `.prose` draws it in the guides. */
+const code =
+  "bg-(--shade-5) px-[0.3em] py-[0.1em] font-mono text-[0.875em] whitespace-nowrap text-foreground";
 const cell = "relative flex min-h-52 min-w-0 items-center justify-center border-b px-6 pt-8 pb-14";
 const link =
   "text-sm text-muted-foreground transition-colors duration-(--duration-control) hover:text-foreground";
@@ -52,21 +55,21 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
   </div>
 
   <Section id="primitives" tab="Primitives" title={primitives.title}>
-    <p class={text}>Try the examples or choose one of {pages.length} primitives for usage guidance and source code.</p>
+    <p class={text}>Try the examples or choose one of {all.length} primitives for usage guidance and source code.</p>
     <ul class="mt-8 grid border-t sm:grid-cols-2 [&>li:nth-child(odd)]:sm:border-e">
       <li class={cell}><Menu client:visible /><a class={name} href="/menu">Menu</a></li>
       <li class={cell}><Tabs client:visible /><a class={name} href="/tabs">Tabs</a></li>
       <li class={cell}><Select client:visible /><a class={name} href="/select">Select</a></li>
-      <li class={cell}><Switch client:visible /><a class={name} href="/switch">Switch</a></li>
+      <li class={cell}><Switch client:visible /><a class={name} href="/checkbox#switch">Switch</a></li>
       <li class={cell}><Slider client:visible /><a class={name} href="/slider">Slider</a></li>
-      <li class={cell}><NumberField client:visible /><a class={name} href="/number-field">Number field</a></li>
+      <li class={cell}><NumberField client:visible /><a class={name} href="/input#number-field">Number field</a></li>
     </ul>
     <h3 class="mt-10 text-sm font-medium">All primitives</h3>
     <ul class="mt-3 columns-2 gap-6 sm:columns-4">
       {
-        pages.map((page) => (
+        all.map((primitive) => (
           <li class="break-inside-avoid">
-            <a class={`inline-block py-1 ${link}`} href={`/${slugOf(page)}`}>{page.data.title}</a>
+            <a class={`inline-block py-1 ${link}`} href={primitive.href}>{primitive.title}</a>
           </li>
         ))
       }
@@ -98,7 +101,9 @@ const name = `absolute inset-x-0 bottom-0 px-4 py-3 ${link}`;
   </Section>
 
   <Section id="install" tab="Installation" title={install.title}>
-    <p class={text}>{install.lead}</p>
+    <p class={text}>
+      {install.lead.split("`").map((part, index) => (index % 2 ? <code class={code}>{part}</code> : part))}
+    </p>
     <div class="mt-8 flex flex-col gap-3">
       <Install package={install.package} />
       <Snippet code={install.styles} lang="css" />

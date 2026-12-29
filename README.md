@@ -31,20 +31,20 @@ bun run ci
 
 ## Commands
 
-| Command                         | Does                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------- |
-| `bun run build`                 | Build every package and app, in dependency order                                         |
-| `bun run check` / `bun run fix` | Format and lint                                                                          |
-| `bun run check:types`           | TypeScript 7 across packages and apps                                                    |
-| `bun run test`                  | UI tests                                                                                 |
-| `bun run docs`                  | Serve the documentation site                                                             |
-| `bun run docs:stageshow`        | Serve the documentation site in a staged browser and phone                               |
-| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation), and every icon at `/symbols.html` |
-| `bun run validate`              | Icon SVGs and metadata, and that the icon font matches them                              |
-| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                                              |
-| `bun run build:symbols-font`    | Regenerate only the icon font, after an icon changes (seconds)                           |
-| `bun run changeset`             | Record a user-facing change                                                              |
-| `bun run pack`                  | Write the npm packages to `dist/`                                                        |
+| Command                         | Does                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `bun run build`                 | Build every package and app, in dependency order                                                                         |
+| `bun run check` / `bun run fix` | Format and lint                                                                                                          |
+| `bun run check:types`           | TypeScript 7 across packages and apps                                                                                    |
+| `bun run test`                  | UI tests                                                                                                                 |
+| `bun run docs`                  | Serve the documentation site                                                                                             |
+| `bun run docs:stageshow`        | Serve the documentation site in a staged browser and phone                                                               |
+| `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation), every icon at `/symbols.html`, and the sidebar at `/sidebar.html` |
+| `bun run validate`              | Icon SVGs and metadata, and that the icon font matches them                                                              |
+| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                                                                              |
+| `bun run build:symbols-font`    | Regenerate only the icon font, after an icon changes (seconds)                                                           |
+| `bun run changeset`             | Record a user-facing change                                                                                              |
+| `bun run pack`                  | Write the npm packages to `dist/`                                                                                        |
 
 The toolchain is [Vite+](https://viteplus.dev): `vp run` for tasks, Oxfmt and Oxlint for checks,
 tsdown (Rolldown) for the icon build, Vitest for tests. Repo-wide settings are in `vite.config.ts`.

@@ -1,34 +1,78 @@
 ---
 title: Select
-description: Choose one or more options from a popup list.
+description: Choose a value from a list that opens on demand.
+family: true
 ---
 
-import Default from "@/demos/select/default";
-import Sizes from "@/demos/select/sizes";
-import Grouped from "@/demos/select/grouped";
+import SelectDefault from "@/demos/select/default";
+import SelectSizes from "@/demos/select/sizes";
+import SelectGrouped from "@/demos/select/grouped";
+import ComboboxDefault from "@/demos/combobox/default";
+import AutocompleteDefault from "@/demos/autocomplete/default";
+import NativeSelectDefault from "@/demos/native-select/default";
 
-## Default
+Use Select for a short list, Combobox to filter a long one and Autocomplete to accept text outside the list. Native select opens the platform’s own picker.
+
+## Select
+
+Choose one or more options from a popup list.
 
 Pass `items` so the trigger can resolve a stored value such as `fra` to its label, “Frankfurt”. Name the control with `SelectLabel` or `aria-label`.
 
 <Demo source="select/default">
-  <Default client:visible />
+  <SelectDefault client:visible />
 </Demo>
 
-Type to jump to a matching option even when the popup is closed. Enable `multiple` for more than one selection. Use [Combobox](/combobox) to filter the list as the user types.
+Type to jump to a matching option even when the popup is closed. Enable `multiple` for more than one selection. Use [Combobox](#combobox) to filter the list as the user types.
 
-## Sizes
+### Sizes
 
 Set `size` on `SelectTrigger` to align it with an adjacent [Input](/input).
 
 <Demo source="select/sizes">
-  <Sizes client:visible />
+  <SelectSizes client:visible />
 </Demo>
 
-## Grouped
+### Grouped
 
 Wrap related options in `SelectGroup`. Place `SelectGroupLabel` before the options it describes.
 
 <Demo source="select/grouped">
-  <Grouped client:visible />
+  <SelectGrouped client:visible />
 </Demo>
+
+## Combobox
+
+Search a list and select a matching option.
+
+Pass the available options in `items`. Typing filters the list. If the field loses focus without a new selection, the input returns to the last selected value.
+
+<Demo source="combobox/default">
+  <ComboboxDefault client:visible />
+</Demo>
+
+Enable `multiple` and render the selection with `ComboboxChips`. Use [Autocomplete](#autocomplete) for free text or [Select](#select) for a short list.
+
+## Autocomplete
+
+Suggest values while accepting free text.
+
+Typing filters the suggestions. Users can submit their own text or select a match. Use [Combobox](#combobox) to restrict the value to an option.
+
+<Demo source="autocomplete/default">
+  <AutocompleteDefault client:visible />
+</Demo>
+
+By default, Enter preserves typed text until an arrow key highlights a suggestion. Set `autoHighlight` to highlight the first match automatically.
+
+## Native select
+
+Style the browser’s native picker to match Compose fields.
+
+The browser renders the option list, including the native picker on mobile. Choose [Select](#select) for custom option layouts or icons.
+
+<Demo source="native-select/default">
+  <NativeSelectDefault client:visible />
+</Demo>
+
+Associate a `Label` with the select’s `id` using `htmlFor`. A `Field` alone does not supply its accessible name.

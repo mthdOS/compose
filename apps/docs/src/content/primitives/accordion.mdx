@@ -1,25 +1,50 @@
 ---
 title: Accordion
-description: Expand and collapse sections under a list of headings.
+description: Show and hide content under a trigger.
+family: true
 ---
 
-import Default from "@/demos/accordion/default";
-import Multiple from "@/demos/accordion/multiple";
+import AccordionDefault from "@/demos/accordion/default";
+import AccordionMultiple from "@/demos/accordion/multiple";
+import CollapsibleDefault from "@/demos/collapsible/default";
+import CollapsibleOpen from "@/demos/collapsible/open";
 
-## Default
+The trigger announces whether its panel is open. Use Accordion for a list of sections and Collapsible for a single one.
+
+## Accordion
+
+Expand and collapse sections under a list of headings.
 
 Pair an `AccordionTrigger` and `AccordionPanel` inside each `AccordionItem`. Opening a panel closes the previous one. Activate the same trigger again to close it.
 
 <Demo source="accordion/default" room="15.25rem">
-  <Default client:visible />
+  <AccordionDefault client:visible />
 </Demo>
 
 Closed panels unmount by default. Set `hiddenUntilFound` on `AccordionPanel` to let Find in Page reveal matching content in supported browsers.
 
-## Multiple
+### Multiple
 
-Set `multiple` on `Accordion` to keep several panels open for comparison. Pass an array of item values to `defaultValue` to open them initially. For one section, use [Collapsible](/collapsible).
+Set `multiple` on `Accordion` to keep several panels open for comparison. Pass an array of item values to `defaultValue` to open them initially. For one section, use [Collapsible](#collapsible).
 
 <Demo source="accordion/multiple" room="17.5rem">
-  <Multiple client:visible />
+  <AccordionMultiple client:visible />
+</Demo>
+
+## Collapsible
+
+Show or hide a single panel.
+
+Use the trigger’s `render` prop to apply [Button](/button) styling. For a series of expandable sections, use an [Accordion](#accordion).
+
+<Demo source="collapsible/default" room="11rem">
+  <CollapsibleDefault client:visible />
+</Demo>
+
+### Open
+
+Set `defaultOpen` for an initially visible panel. To manage visibility in React state, pass `open` and `onOpenChange`.
+
+<Demo source="collapsible/open" room="11rem">
+  <CollapsibleOpen client:visible />
 </Demo>
