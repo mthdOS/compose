@@ -18,7 +18,7 @@ workflows:
           - packages/fonts/css/**
           - packages/fonts/proof/**
           - packages/fonts/fonts/ComposeSymbols/**
-          - packages/fonts/scripts/check-symbols.mts
+          - packages/fonts/tools/checks/symbols.mts
           - packages/fonts/package.json
           - packages/fonts/README.md
           - .changeset/**

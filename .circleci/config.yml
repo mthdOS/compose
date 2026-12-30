@@ -41,7 +41,7 @@ jobs:
             # What the docs site reads: its own files, and everything the packages give it.
             DOCS='^(apps/docs/|packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
             # What the font build reads. Its output is committed, so a change that only touches the output skips it.
-            FONTS='^packages/fonts/(scripts|sources|package\.json)'
+            FONTS='^packages/fonts/(tools|sources|package\.json|pyproject\.toml|uv\.lock)'
 
             params="$(jq -n \
               --argjson lint "$(pick "$LINT")" --argjson validate "$(pick "$VALIDATE")" \

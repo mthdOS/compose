@@ -7,14 +7,10 @@
     // Load fonts under a new address each time, so the browser never shows an old build.
     const shipped = (name) =>
       ["", "Italic"].map((s) => `../fonts/${name}/webfonts/${name}-Variable${s}.woff2`);
-    const idea = (name) => ["", "-Italic"].map((s) => `../build/try/${name}${s}.woff2`);
     const fonts = {
       KG: shipped("ComposeSans"),
       KGM: shipped("ComposeMono"),
       KGS: shipped("ComposeSerif"),
-      "lift-off": idea("lift-off"),
-      "long-landing": idea("long-landing"),
-      both: idea("both"),
     };
     const faces = document.createElement("style");
     for (const [family, files] of Object.entries(fonts))
@@ -98,11 +94,6 @@
         <option value="KG">Sans</option>
         <option value="KGS">Serif</option>
         <option value="KGM">Mono</option>
-        <optgroup label="Earlier sans ideas">
-          <option value="lift-off">Lift-off</option>
-          <option value="long-landing">Long landing</option>
-          <option value="both">Both</option>
-        </optgroup>
       </select></label
     >
     <label
@@ -113,7 +104,7 @@
     <label><input type="checkbox" id="i" /> Italic</label>
     <a href="./spacing.html">Spacing proof</a>
     <a href="./compare.html">Sans vs Serif</a>
-    <a href="./metrics.html">Metrics</a>
+    <a href="./score.html">Score</a>
   </form>
   <section class="family">
     <small>Sans</small>
@@ -136,7 +127,13 @@
     <pre>
 const total = items.filter(i =&gt; i.qty !== 0)
   .reduce((sum, i) =&gt; sum + i.price, 0); // 0O 1lI| {} [] &lt;= &gt;= ===
-if (total &gt;= 100) return applyDiscount(total);</pre>
+if (total &gt;= 100) return applyDiscount(total);
+
+← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇑ ⇒ ⇓ ⇔ ⇕ ↩ ↰ ↱ ↲ ↳ ↴ ↵ ⇆   - → = ⇒
+packages/        ┌─────┬─────┐  ╔═════╦═════╗  ┏━━━━━┳━━━━━┓  ╭─────╮
+├── fonts/       │ gyp │ → 1 │  ║ gyp ║ ⇒ 1 ║  ┃ gyp ┃ ← 1 ┃  │ gyp │
+│   └── css/     ├─────┼─────┤  ╠═════╬═════╣  ┣━━━━━╋━━━━━┫  ├┄┄┄┄┄┤
+└── ui/          └─────┴─────┘  ╚═════╩═════╝  ┗━━━━━┻━━━━━┛  ╰─────╯</pre>
   </section>
   <section class="weights" id="weights"></section>
   <script>

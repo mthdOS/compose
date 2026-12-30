@@ -41,8 +41,9 @@ bun run ci
 | `bun run docs:stageshow`        | Serve the documentation site in a staged browser and phone                                                               |
 | `bun run stageshow`             | Serve staged scenes of the UI primitives (Agentation), every icon at `/symbols.html`, and the sidebar at `/sidebar.html` |
 | `bun run validate`              | Icon SVGs and metadata, and that the icon font matches them                                                              |
-| `bun run build:fonts`           | Regenerate the fonts from sources (minutes)                                                                              |
+| `bun run build:fonts`           | Regenerate the fonts from sources (an hour)                                                                              |
 | `bun run build:symbols-font`    | Regenerate only the icon font, after an icon changes (seconds)                                                           |
+| `bun run check:fonts`           | List faults in the fonts, and fail on new ones (minutes, or 20 seconds with `--quick`)                                   |
 | `bun run changeset`             | Record a user-facing change                                                                                              |
 | `bun run pack`                  | Write the npm packages to `dist/`                                                                                        |
 

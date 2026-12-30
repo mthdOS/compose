@@ -6,6 +6,8 @@ dist/
 .wrangler/
 build/
 __pycache__/
+.venv/
+packages/fonts/reports/
 *.tsbuildinfo
 *.tgz
 .env
