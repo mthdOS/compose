@@ -1,158 +1,245 @@
 ---
 import { Controls } from "./controls";
-import { FORMATS } from "@/lib/formats";
 import { COUNT, INDEX, SECTIONS } from "@/lib/symbols";
 
 /**
- * Every symbol, drawn as text in the Compose Symbols font. Each has two buttons: the drawing copies the name, and
- * the line below it copies the codepoint. The controls set `--symbol-size` and `--symbol-weight` here, change how the
- * codepoints are written, and put what a search finds in the results, which take the place of the sections.
+ * Every symbol, in a field to pan and zoom. The controls search it and set how symbols are drawn and codes are
+ * written. The bar under it copies the name or the codepoint of one symbol. `lib/field.ts` runs it.
  */
+const symbols = SECTIONS.flatMap(({ title, symbols }) =>
+  symbols.map(({ name, character, hex }) => ({ name, character, hex, group: title })),
+);
 ---
 
-<div data-symbols class="symbols">
+<div data-symbols>
   <div class="z-(--layer-raised) -mx-1 bg-background px-1 py-3 sm:sticky sm:top-(--bar-height) lg:top-0">
     <Controls client:load count={COUNT} index={INDEX} />
   </div>
-  <section data-results aria-label="Results" hidden>
-    <ul></ul>
-  </section>
-  <div data-all>
-  {
-    SECTIONS.map(({ title, symbols }) => (
-      <section aria-label={title} style={`--rows:${Math.ceil(symbols.length / 5)}`}>
-        <h3>{title}</h3>
-        <ul>
-          {symbols.map(({ name, character, hex }) => (
-            <li>
-              <button type="button" data-copy={name} aria-label={`Copy ${name}`}>
-                <span class="tile" aria-hidden="true">{character}</span>
-                <span class="name"><span data-copy-label={name}>{name}</span></span>
-              </button>
-              <button
-                type="button"
-                class="code"
-                data-hex={hex}
-                data-copy={FORMATS.Unicode(hex)}
-                aria-label={`Copy ${FORMATS.Unicode(hex)}, ${name}`}
-              >
-                <span data-copy-label={FORMATS.Unicode(hex)}>{FORMATS.Unicode(hex)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
-  </div>
+
+  <symbol-field>
+    <div class="view">
+      <canvas
+        tabindex="0"
+        role="application"
+        aria-roledescription="symbol field"
+        aria-label="Symbols. Arrow keys move, Enter copies the name, Shift and Enter the code, plus and minus zoom."
+      ></canvas>
+      <p class="empty" hidden>No symbols found.</p>
+    </div>
+    <div class="bar">
+      <span class="group"></span>
+      <button type="button" data-take="name">
+        <span class="name"></span>
+        <span class="state">Copy</span>
+      </button>
+      <button type="button" data-take="code">
+        <span class="code"></span>
+        <span class="state">Copy</span>
+      </button>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="0.8" aria-label="Zoom out">−</button>
+        <button type="button" data-zoom="0">Reset</button>
+        <button type="button" data-zoom="1.25" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-field-status></p>
+    <script is:inline type="application/json" set:html={JSON.stringify(symbols)} />
+  </symbol-field>
 </div>
 
+<script>
+  import "@/lib/field";
+</script>
+
 <style>
-  .symbols {
-    --symbol-size: 24px;
-    --symbol-weight: 400;
+  symbol-field {
+    display: block;
+    margin-block-start: 0.5rem;
+    border: 1px solid var(--border);
   }
 
-  section {
-    margin: 2.25rem -0.25rem 0;
-    /* A section skipped off screen also cuts off what is outside it, so this leaves room for a focus ring. */
-    padding: 0 0.25rem 0.25rem;
+  .view {
+    position: relative;
   }
 
-  /* Sections off screen are skipped until they are scrolled near, because there are over 800 tiles. */
-  [data-all] > section {
-    content-visibility: auto;
-    /* A row with its gap, and what the heading has over a gap. */
-    contain-intrinsic-block-size: auto calc(var(--rows) * 9.3rem + 0.9rem);
+  canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: min(70svh, 36rem);
+    cursor: grab;
+    opacity: 0;
+    /* The field takes drags and pinches. The page scrolls from beside it. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: opacity var(--duration-overlay) var(--ease-standard);
   }
 
-  /* On a phone some names take two lines. A smooth scroll past the sections needs their real heights to end in the right
-     place, and the browser remembers them. */
-  :global([data-gliding]) [data-all] > section {
-    content-visibility: visible;
+  /* On a phone the page has to stay reachable above and below the field. */
+  @media (width < 40rem) {
+    canvas {
+      block-size: min(56svh, 28rem);
+    }
   }
 
-  h3 {
-    margin-block-end: 0.75rem;
-    color: var(--foreground);
-    font-size: var(--text-sm);
-    font-weight: 600;
+  symbol-field[data-ready] canvas {
+    opacity: 1;
   }
 
-  ul {
+  symbol-field[data-dragging] canvas {
+    cursor: grabbing !important;
+  }
+
+  canvas:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .empty {
+    position: absolute;
+    inset: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem 0.75rem;
-    padding: 0 !important;
+    margin: 0;
+    place-items: center;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    pointer-events: none;
+  }
+
+  .empty[hidden] {
+    display: none;
+  }
+
+  /* The buttons without WebGL, made by the script. */
+  symbol-field :global(ul) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+    max-block-size: 36rem;
+    margin: 0 !important;
+    padding: 0.5rem !important;
+    overflow-y: auto;
     list-style: none !important;
   }
 
-  @media (width >= 40rem) {
-    ul {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-  }
-
-  li {
-    min-inline-size: 0;
+  symbol-field :global(li) {
     margin: 0 !important;
   }
 
-  button {
-    display: block;
+  symbol-field :global(li button) {
     inline-size: 100%;
+    block-size: 3rem;
+    color: var(--foreground);
+    font-family: "Compose Symbols";
+    font-size: 1.25rem;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    border-block-start: 1px solid var(--border);
+    font-size: var(--text-xs);
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    padding-inline: 0.75rem;
+    color: var(--muted-foreground);
+    /* The widest category, so that the buttons beside it stay put. */
+    min-inline-size: 7rem;
+  }
+
+  button {
+    min-block-size: 2.75rem;
     cursor: pointer;
+    color: var(--muted-foreground);
+    transition:
+      color var(--duration-control) var(--ease-standard),
+      background-color var(--duration-control) var(--ease-standard),
+      scale var(--duration-control) var(--ease-out-quint);
+  }
+
+  button:active {
+    scale: 0.96;
+  }
+
+  button:focus-visible {
+    outline-offset: -2px !important;
+  }
+
+  [data-take] {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding-inline: 0.75rem;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  [data-take][hidden] {
+    display: none;
+  }
+
+  .name,
+  .code {
+    overflow: hidden;
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Both words are as wide as the longer, so nothing moves when one is copied. */
+  .state {
+    min-inline-size: 6ch;
     text-align: start;
   }
 
-  .tile {
-    display: grid;
-    block-size: 5rem;
-    place-items: center;
-    border: 1px solid var(--border);
-    color: var(--foreground);
-    font-family: "Compose Symbols";
-    /* The font draws a 24-unit grid 1.2em wide, so this makes the grid as large as the size says. */
-    font-size: calc(var(--symbol-size) / 1.2);
-    font-weight: var(--symbol-weight);
-    line-height: 1;
-    transition: border-color var(--duration-control) var(--ease-standard);
+  .zoom {
+    display: flex;
+    margin-inline-start: auto;
   }
 
-  .name {
-    display: block;
-    margin-block-start: 0.5rem;
-    color: var(--foreground);
-    font-size: var(--text-xs);
-    line-height: 1.4;
-    overflow-wrap: anywhere;
+  .zoom[hidden] {
+    display: none;
   }
 
-  .code {
-    /* 24px tall, so it is easy to press. */
-    padding-block: 0.225rem;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    line-height: 1.4;
-    /* Any further out, the focus ring would cross the name above. */
-    outline-offset: 0;
-    transition: color var(--duration-control) var(--ease-standard);
+  .zoom button {
+    min-inline-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-inline-start: 1px solid var(--border);
   }
 
-  [data-copy-label] {
-    display: inline-block;
-    vertical-align: top;
-    white-space: normal !important;
+  @media (width < 40rem) {
+    .group {
+      display: none;
+    }
+
+    [data-take] {
+      flex: 1;
+      border-inline-start: 0;
+    }
+
+    .zoom {
+      flex-basis: 100%;
+      justify-content: flex-end;
+      border-block-start: 1px solid var(--border);
+    }
   }
 
   @media (hover: hover) {
-    button:hover .tile {
-      border-color: var(--shade-55);
-    }
-
-    .code:hover {
+    button:hover {
+      background-color: var(--shade-5);
       color: var(--foreground);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    canvas,
+    button {
+      transition: none;
     }
   }
 </style>
