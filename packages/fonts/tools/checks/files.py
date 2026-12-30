@@ -1,6 +1,7 @@
 """Files: do the font files agree with each other and carry what apps read before they draw a letter?
 
   webfont   The WOFF2 does not hold the same tables as the TTF beside it.
+  bearing   A stored Mono left bearing shifts the outline within its cell.
   lines     The tables that set line height disagree, so lines are spaced differently from one system to the next.
   siblings  The roman and the italic of a family set different line heights, so a line grows where a word is italic.
   naming    The family name, licence or version is missing or not Compose's.
@@ -30,8 +31,23 @@ def differing(ttf, woff2):
     return out
 
 
+def bearings(font):
+    out = []
+    glyf = font["glyf"]
+    for name in font.getGlyphOrder():
+        glyph = glyf[name]
+        if glyph.numberOfContours:
+            glyph.recalcBounds(glyf)
+            stored = font["hmtx"][name][1]
+            if stored != glyph.xMin:
+                out.append(Fault("bearing", name, f"left bearing {stored}, outline starts at {glyph.xMin}"))
+    return out
+
+
 def whole(label, path):
     font, out = TTFont(path), []
+    if label == "Mono":
+        out.extend(bearings(font))
     if webfont(path).exists():
         out += [Fault("webfont", tag, f"differs from {path.name}") for tag in differing(font, TTFont(webfont(path)))]
     else:

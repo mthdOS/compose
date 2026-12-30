@@ -23,6 +23,7 @@ STEPS = (
     "snap",       # align strokes with the baseline and other shared heights
     "accents",    # every accented letter given the body of its finished plain letter
     "harmonize",  # curves kept smooth at the weights between the masters
+    "mono",       # balance the flag of 1, the bowls of 8 and the curves of @
     "arrows",     # draw Mono arrows and box characters after smoothing
     "bearings",   # stored side bearings made to match the outlines
     "overlaps",   # glyphs drawn from overlapping pieces marked as such
