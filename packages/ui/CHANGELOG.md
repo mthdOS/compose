@@ -1,5 +1,22 @@
 # @compose/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- ae1856f: The typefaces are redrawn and respaced so their characters fit together. Text set in them may be a little wider or narrower than before.
+
+  - Compose Serif's figures and symbols now have the letters' contrast and serifs; `1` stands on a wider foot, and `x` is balanced.
+  - Compose Serif Italic's small letters end in pen strokes instead of the roman's slab feet.
+  - Every pair of letters in Sans and Serif is spaced toward what well-made text fonts give it, at every weight and in both styles.
+  - Underlines and strikeouts follow the weight when you set `text-decoration-thickness: from-font`.
+- ae1856f: Compose Mono has arrows (`→`, `↔`, `⇒` and 21 more) and all 128 box-drawing characters, so file trees, tables and arrows in code no longer fall back to another font. Box lines join from one line to the next at line heights up to 1.6.
+
+### Patch Changes
+
+- Updated dependencies [ae1856f]
+  - @compose/symbols@0.5.1
+
 ## 0.6.0
 
 ### Minor Changes
