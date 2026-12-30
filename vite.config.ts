@@ -19,7 +19,8 @@ const generated = [
 
 export default defineConfig({
   fmt: {
-    ignorePatterns: generated,
+    // Formatting Astro adds line breaks inside links, which can change the spacing on a page.
+    ignorePatterns: [...generated, "**/*.astro"],
   },
   lint: {
     ignorePatterns: generated,
