@@ -17,11 +17,7 @@ Search by shape or intent. For example, search for “close” to find the cross
 
 Install `@mthd/symbols` to import icons. For font-based components, load the following CSS once in your global stylesheet. Skip the import if you already load Compose styles.
 
-<Install package="@mthd/symbols" />
-
-```css
-@import "@mthd/symbols/styles.css";
-```
+<Install package="@mthd/symbols" styles='@import "@mthd/symbols/styles.css";' />
 
 Import font components from `@mthd/symbols/unicode`. Convert the symbol name to PascalCase and append `Icon`. For example, `magnifying-glass` becomes `MagnifyingGlassIcon`. The example uses its [Lucide](https://lucide.dev) alias, `SearchIcon`.
 

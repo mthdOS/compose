@@ -1,27 +1,32 @@
 ---
 import { highlight } from "sugar-high";
 import { Managers } from "./managers";
+import Snippet from "./snippet.astro";
 import { MANAGERS } from "@/lib/managers";
 
-/** The command that adds a package from npm, in one block with a switch for the package manager. */
+/** The command that adds a package from npm, in one block with a switch for the package manager, then the CSS to import. */
 interface Props {
   package: string;
+  styles?: string;
 }
 
-const { package: name } = Astro.props;
+const { package: name, styles } = Astro.props;
 ---
 
-<figure
-  class="@container bg-(--shade-5) [&_code]:font-mono [&_pre]:overflow-x-auto [&_pre]:overscroll-x-contain [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[0.8125rem] [&_pre]:leading-[1.6]"
->
-  <Managers client:visible package={name}>
-    {/* The `pre` scrolls, and `tabindex` lets the keyboard scroll it too. */}
-    {
-      MANAGERS.map((manager) => (
-        <Fragment slot={manager.name}>
-          <pre tabindex="0"><code set:html={highlight(`${manager.add} ${name}`, { lang: "shell" })} /></pre>
-        </Fragment>
-      ))
-    }
-  </Managers>
-</figure>
+<div class="flex flex-col gap-3">
+  <figure
+    class="@container bg-(--shade-5) [&_code]:font-mono [&_pre]:overflow-x-auto [&_pre]:overscroll-x-contain [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[0.8125rem] [&_pre]:leading-[1.6]"
+  >
+    <Managers client:visible package={name}>
+      {/* The `pre` scrolls, and `tabindex` lets the keyboard scroll it too. */}
+      {
+        MANAGERS.map((manager) => (
+          <Fragment slot={manager.name}>
+            <pre tabindex="0"><code set:html={highlight(`${manager.add} ${name}`, { lang: "shell" })} /></pre>
+          </Fragment>
+        ))
+      }
+    </Managers>
+  </figure>
+  {styles && <Snippet code={styles} lang="css" />}
+</div>
