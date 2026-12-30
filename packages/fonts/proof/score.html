@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compose scored against fonts of the same type</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #2563eb;
+    }
+    body {
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+      margin: 0 auto;
+      max-width: 1120px;
+      padding: 24px 24px 80px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 40px 0 8px;
+    }
+    p {
+      max-width: 72ch;
+      margin: 0 0 8px;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      font-weight: 500;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #8884;
+      white-space: nowrap;
+    }
+    td,
+    thead th:not(:first-child) {
+      text-align: right;
+    }
+    .checks .check {
+      background: color-mix(in oklab, var(--accent) calc(var(--v) * 0.45%), transparent);
+    }
+    .compose th {
+      font-weight: 700;
+    }
+    summary {
+      cursor: pointer;
+      padding: 8px 0;
+    }
+    .strip {
+      position: relative;
+      width: 280px;
+      height: 16px;
+    }
+    .strip i {
+      position: absolute;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: #8888;
+    }
+    .strip i.mine {
+      top: 2px;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      background: var(--accent);
+    }
+  </style>
+  <h1>Compose scored against fonts of the same type</h1>
+  <p>
+    Each column is one check, from 0 to 100 against the other fonts in the table. Rank is where the
+    font lands when the weights of the checks are drawn again at random: a narrow range does not
+    depend on our choice of weights. Untuned leaves out the numbers Compose was adjusted toward.
+  </p>
+  <p>
+    Measured at Regular. Run <code>bun run --cwd packages/fonts score</code> on a Mac after a build
+    to refresh. <code>tools/score.py</code> says how it stays fair, and each file in
+    <code>tools/checks</code> says what it measures.
+  </p>
+  <main></main>
+  <script type="module">
+    const types = { sans: "Sans", serif: "Serif", mono: "Mono" };
+    const result = await (await fetch(`score.json?${Date.now()}`)).json();
+    const words = (name) => name.replaceAll("_", " ");
+    const isCompose = (family) => family.startsWith("Compose");
+
+    const table = (fonts) => {
+      const checks = Object.keys(Object.values(fonts)[0].checks);
+      const rows = Object.entries(fonts).map(
+        ([family, { score, withoutTuned, rank, checks: got }]) =>
+          `<tr class="${isCompose(family) ? "compose" : ""}"><th scope="row">${family}</th>
+          <td>${score.toFixed(1)}</td><td>${withoutTuned.toFixed(1)}</td><td>${rank.best}–${rank.worst}</td>
+          ${checks.map((c) => `<td class="check" style="--v: ${got[c]}">${got[c]}</td>`).join("")}</tr>`,
+      );
+      return `<div class="scroll"><table class="checks"><thead><tr><th scope="col">Font</th>
+        <th scope="col">Score</th><th scope="col">Untuned</th><th scope="col">Rank</th>
+        ${checks.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    };
+
+    const measures = (fonts) => {
+      const mine = Object.entries(fonts).find(([family]) => isCompose(family))[1].measures;
+      const rows = Object.keys(mine).map((name) => {
+        const all = Object.entries(fonts).map(([family, font]) => [family, font.measures[name]]);
+        const values = all.map(([, value]) => value);
+        const low = Math.min(...values);
+        const span = Math.max(...values) - low || 1;
+        const dots = all
+          .sort(([family]) => (isCompose(family) ? 1 : -1))
+          .map(
+            ([family, value]) =>
+              `<i class="${isCompose(family) ? "mine" : ""}" title="${family}: ${value}" style="left: ${((value - low) / span) * 100}%"></i>`,
+          );
+        return `<tr><th scope="row">${words(name)}</th><td>${mine[name]}</td><td>${low}</td>
+          <td><div class="strip">${dots.join("")}</div></td><td>${Math.max(...values)}</td></tr>`;
+      });
+      return `<details><summary>What was measured</summary><div class="scroll"><table><thead><tr><th scope="col">Measure</th>
+        <th scope="col">Compose</th><th scope="col">Lowest</th><th scope="col">Where each font falls</th><th scope="col">Highest</th></tr></thead>
+        <tbody>${rows.join("")}</tbody></table></div></details>`;
+    };
+
+    document.querySelector("main").innerHTML = Object.entries(types)
+      .map(([type, title]) => `<h2>${title}</h2>${table(result[type])}${measures(result[type])}`)
+      .join("");
+  </script>
+</html>

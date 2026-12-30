@@ -6,7 +6,7 @@ version: 2.1
 # the underlying commands and reuse one symbols build instead.
 #
 # Cached:
-#   - bun's and uv's download caches, keyed on the lockfile and the font scripts' inputs
+#   - bun's and uv's download caches, keyed on the lockfile and the font tools' inputs
 #   - Playwright's browsers, keyed on the Playwright version and the engine
 #   - the symbols build, keyed on everything it reads; the jobs that need it get it from the workspace
 #   - the font build, keyed on everything it reads: a hit means this exact build already passed, so the job stops
@@ -68,7 +68,7 @@ commands:
       - run:
           name: Hash what the font build reads
           command: |
-            git ls-files packages/fonts/scripts packages/fonts/sources packages/fonts/package.json | sort | xargs sha256sum > /tmp/fonts-inputs
+            git ls-files packages/fonts/tools packages/fonts/sources packages/fonts/package.json packages/fonts/pyproject.toml packages/fonts/uv.lock | sort | xargs sha256sum > /tmp/fonts-inputs
 
 jobs:
   lint:
