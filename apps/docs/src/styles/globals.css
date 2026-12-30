@@ -57,6 +57,16 @@
   }
 }
 
+/*
+ * iOS Safari doesn't let the menu's drawer paint under its status bar and toolbar. It fills them with the colour of the
+ * sticky bar and the page instead, so both take the drawer's colour while it is open.
+ */
+@media (width < 64rem) {
+  :root:has([data-slot="drawer-popup"]) :is(body, body > header) {
+    background-color: var(--popover);
+  }
+}
+
 /* The two hairlines that hold the reading column. They fade at both ends, so the page reads as open. */
 .rails::before,
 .rails::after {
