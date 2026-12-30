@@ -1,11 +1,11 @@
 """Draw Compose Mono's arrows and its box-drawing characters (U+2500 to U+257F). The base mono has neither.
 
-Stroke and height come from the font's own hyphen: every line is as thick as the hyphen and runs through its middle,
+Stroke and height come from the font's own hyphen: single shafts match its thickness and centre,
 so `-`, `─` and `→` sit on one line. Heavy box lines are two strokes thick; double ones are two strokes with a
 one-stroke gap.
 
-Arrows follow Compose Sans: a plain shaft, a solid triangular head and the same small fillet on every corner that
-soften.py gives the letters. They cover every arrow Compose Sans has, plus the two-headed and double-shafted ones.
+Arrows have open chevrons with slightly lighter diagonals. The returns have square corners throughout.
+Other arrows use the same small fillet as soften.py.
 
 Box-drawing characters are assembled from their Unicode names ("DOWN LIGHT AND RIGHT HEAVY"), which say what each of
 the four arms looks like. Their corners stay square and they reach past the cell, because they have to join:
@@ -37,7 +37,7 @@ LEADING = 1600   # units: the loosest line height, 1.6, at which box lines still
 DASH = 2 / 3     # share of each dash's period that is ink
 RADIUS = 12      # the fillet on arrow corners, the same as soften.py's
 SHARE = 0.34     # a fillet never takes more than this share of an edge, as in soften.py
-HEAD = 1.2       # an arrowhead's length over half its height, as in Compose Sans; other heads say so
+WING = 0.8       # stroke relative to the shaft, to keep the small chevrons open
 TUCK = 4         # units a shaft runs into its head, so the two merge
 
 BOX = range(0x2500, 0x2580)
@@ -188,10 +188,12 @@ class Box:
 
 # ---------------------------------------------------------------- arrows
 
-def arrow(points, t, head, ratio=HEAD, shafts=1, both=False):
+def arrow(points, t, head, shafts=1, both=False):
     """An arrow along a centreline that ends at its tip, `head` units long at the head. Returns its pieces."""
     pieces = []
-    offsets = [0] if shafts == 1 else [-t, t]
+    # Keep the gap between paired shafts as wide as either stroke.
+    stroke = t if shafts == 1 else t * WING
+    offsets = [0] if shafts == 1 else [-stroke, stroke]
     for i, (a, b) in enumerate(zip(points, points[1:])):
         length = math.dist(a, b)
         ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
@@ -199,32 +201,45 @@ def arrow(points, t, head, ratio=HEAD, shafts=1, both=False):
         def at(along, off):
             return a[0] + ux * along - uy * off, a[1] + uy * along + ux * off
 
-        start, end = 0 if i == 0 else -t / 2, length + t / 2  # a bend's two strokes both cover its corner
-        if i == len(points) - 2:
-            end = length - head + TUCK
-            pieces.append(polygon(at(length, 0), at(length - head, -head / ratio), at(length - head, head / ratio)))
-        if both and i == 0:
-            start = head - TUCK
-            pieces.append(polygon(at(0, 0), at(head, head / ratio), at(head, -head / ratio)))
+        def chevron(tip, direction):
+            # A 90-degree join with square-cut ends. The inner corner is one projected stroke behind the tip.
+            inset = t * WING / math.sqrt(2)
+
+            def point(back, side):
+                return at(tip - direction * back, side)
+
+            return polygon(point(0, 0), point(head, head), point(head + inset, head - inset),
+                           point(2 * inset, 0), point(head + inset, inset - head), point(head, -head))
+
+        first, last = i == 0, i == len(points) - 2
+        if last:
+            pieces.append(chevron(length, 1))
+        if both and first:
+            pieces.append(chevron(0, -1))
         for off in offsets:
-            pieces.append(polygon(at(start, off - t / 2), at(start, off + t / 2),
-                                  at(end, off + t / 2), at(end, off - t / 2)))
+            # Stop inside the wing at the shaft's outer edge. Extend through bends to cover the corner.
+            stop = abs(off) + stroke / 2 + TUCK
+            start = (stop if both else 0) if first else -t / 2
+            end = length - stop if last else length + stroke / 2
+            pieces.append(polygon(at(start, off - stroke / 2), at(start, off + stroke / 2),
+                                  at(end, off + stroke / 2), at(end, off - stroke / 2)))
     return pieces
 
 
-def hook(cx, cy, t):
-    """The leftwards arrow whose tail turns back over it."""
-    rise, bend, tail = 130, 400, 190
-    path = pathops.Path()
-    pen = path.getPen()
-    pen.moveTo((bend, cy - rise - t / 2))
-    arc(pen, (bend, cy), rise + t / 2, -90, 90, 6)
-    pen.lineTo((tail, cy + rise + t / 2))
-    pen.lineTo((tail, cy + rise - t / 2))
-    pen.lineTo((bend, cy + rise - t / 2))
-    arc(pen, (bend, cy), rise - t / 2, 90, -90, 6)
-    pen.closePath()
-    return [path, *arrow([(bend + 1, cy - rise), (50, cy - rise)], t, 190)]
+def returns(cx, cy, t):
+    """Short hooks and full U-turns. Rotate the latter clockwise in Unicode order, starting with a bend on the right."""
+    def turn(points):
+        return arrow([(cx + x, cy + y) for x, y in points], t, 160)
+
+    hooks = {code: turn([(side * 75, 135), (-side * 210, 135), (-side * 210, -135), (side * 250, -135)])
+             for code, side in ((0x21A9, -1), (0x21AA, 1))}
+    points = [(-245, -135), (210, -135), (210, 135), (-245, 135)]
+    for code in range(0x2B8C, 0x2B90):
+        # Centre the vertical returns by their ink, including the wing that projects past the shaft.
+        shift = {0x2B8D: -60, 0x2B8F: 60}.get(code, 0)
+        hooks[code] = turn([(x + shift, y) for x, y in points])
+        points = [(y, -x) for x, y in points]
+    return hooks
 
 
 def arrows(cx, cy, t):
@@ -237,27 +252,26 @@ def arrows(cx, cy, t):
         return [(cx - dx * half, cy - dy * half), (cx + dx * half, cy + dy * half)]
 
     for code, way in zip(range(0x2190, 0x2194), turns):
-        drawn[code] = arrow(line(way, 250 if way in ("left", "right") else 320), t, 210)
+        drawn[code] = arrow(line(way, 250 if way in ("left", "right") else 320), t, 185)
     for code, way in zip(range(0x21D0, 0x21D4), turns):
-        drawn[code] = arrow(line(way, 260 if way in ("left", "right") else 320), t, 250, shafts=2)
-    drawn[0x2194] = arrow(line("right", 270), t, 180, both=True)
-    drawn[0x2195] = arrow(line("up", 320), t, 180, both=True)
-    drawn[0x21D4] = arrow(line("right", 290), t, 185, ratio=1.1, shafts=2, both=True)
-    drawn[0x21D5] = arrow(line("up", 340), t, 185, ratio=1.1, shafts=2, both=True)
+        drawn[code] = arrow(line(way, 260 if way in ("left", "right") else 320), t, 215, shafts=2)
+    drawn[0x2194] = arrow(line("right", 270), t, 155, both=True)
+    drawn[0x2195] = arrow(line("up", 320), t, 155, both=True)
+    drawn[0x21D4] = arrow(line("right", 265), t, 205, shafts=2, both=True)
+    drawn[0x21D5] = arrow(line("up", 340), t, 205, shafts=2, both=True)
     for code, (dx, dy) in zip(range(0x2196, 0x219A), ((-1, 1), (1, 1), (1, -1), (-1, -1))):
         # a right-angled head, so its two outer edges run level and upright
-        drawn[code] = arrow([(cx - dx * 215, cy - dy * 215), (cx + dx * 215, cy + dy * 215)], t, 190, ratio=1)
+        drawn[code] = arrow([(cx - dx * 215, cy - dy * 215), (cx + dx * 215, cy + dy * 215)], t, 190)
 
     top, bottom = cy + 320, cy - 320
     for up, down, side in ((0x21B0, 0x21B2, 1), (0x21B1, 0x21B3, -1)):  # up or down, then sideways to the tip
         stem, tip = cx + side * 200, cx - side * 250
-        drawn[up] = arrow([(stem, bottom), (stem, top - 150), (tip, top - 150)], t, 180)
-        drawn[down] = arrow([(stem, top), (stem, bottom + 150), (tip, bottom + 150)], t, 180)
-    drawn[0x21B4] = arrow([(cx - 250, top - 100), (cx + 100, top - 100), (cx + 100, bottom)], t, 180)
+        drawn[up] = arrow([(stem, bottom), (stem, top - 150), (tip, top - 150)], t, 165)
+        drawn[down] = arrow([(stem, top), (stem, bottom + 150), (tip, bottom + 150)], t, 165)
+    drawn[0x21B4] = arrow([(cx - 250, top - 100), (cx + 100, top - 100), (cx + 100, bottom)], t, 165)
     drawn[0x21B5] = arrow([(cx + 220, cy + 220), (cx + 220, cy - 80), (cx - 250, cy - 80)], t, 190)
-    drawn[0x21A9] = hook(cx, cy, t)
-    drawn[0x21C6] = (arrow([(cx + 250, cy + 130), (cx - 250, cy + 130)], t, 145)
-                     + arrow([(cx - 250, cy - 130), (cx + 250, cy - 130)], t, 145))
+    drawn[0x21C6] = (arrow([(cx + 250, cy + 130), (cx - 250, cy + 130)], t, 165)
+                     + arrow([(cx - 250, cy - 130), (cx + 250, cy - 130)], t, 165))
     return drawn
 
 
@@ -323,6 +337,9 @@ def main():
     cell = font["hmtx"]["hyphen"][0]
     t, cy = hyphen.yMax - hyphen.yMin, (hyphen.yMax + hyphen.yMin) / 2
     drawn = arrows(cell / 2, cy, t)
+    turns = returns(cell / 2, cy, t)
+    for code, pieces in turns.items():
+        add(font, code, outline(contours(merge(pieces))), cell)
     for code, pieces in drawn.items():
         add(font, code, outline([rounded(c) for c in contours(merge(pieces))]), cell)
     box = Box(cell, cy, t, hhea.ascent, hhea.descent)
@@ -331,7 +348,7 @@ def main():
     font.setGlyphOrder(font["glyf"].glyphOrder)
     font["OS/2"].setUnicodeRanges(font["OS/2"].getUnicodeRanges() | UNICODE_RANGES)
     save(font, PATH)
-    print(f"{PATH.relative_to(ROOT)}: drew {len(drawn)} arrows and {len(BOX)} box-drawing characters")
+    print(f"{PATH.relative_to(ROOT)}: drew {len(drawn) + len(turns)} arrows and {len(BOX)} box-drawing characters")
 
 
 if __name__ == "__main__":

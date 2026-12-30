@@ -10,13 +10,14 @@ import numpy as np
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-from tools.checks import consistency, curvature, features, figures, files, kerning, mask, spacing
+from tools.checks import consistency, curvature, features, figures, files, kerning, legibility, mask, spacing
 from tools.lib import dots, soundness
 from tools.lib.checks import Scored
 from tools.lib.face import compose_face, face_of
 from tools.lib.fonts import FILES
 from tools.lib.pairs import closest, kern_gap
 from tools.score import points
+from tools.steps.arrows import LAP
 
 
 sound = lru_cache(compose_face)
@@ -130,6 +131,17 @@ class Checks(unittest.TestCase):
                 table.cmap.pop(ord("é"), None)
         self.assertEqual({"é"}, found(features, broken("Sans", drop), "missing"))
 
+    def test_mono_bearings(self):
+        from tools.steps.mono import refine
+
+        font = TTFont(FILES["Mono"])
+        self.assertEqual([], files.bearings(font))
+        advance, _ = font["hmtx"]["one"]
+        font["hmtx"]["one"] = (advance, 53)
+        self.assertEqual(["one"], [fault.glyph for fault in files.bearings(font)])
+        refine(font)
+        self.assertEqual([], files.bearings(font))
+
     def test_files(self):
         self.assertEqual([], files.whole("Sans", FILES["Sans"]))
 
@@ -183,12 +195,47 @@ class BuiltFonts(unittest.TestCase):
         font = TTFont(FILES["Mono"])
         cmap = font.getBestCmap()
         cell = font["hmtx"][cmap[ord("M")]][0]
-        arrows = [*range(0x2190, 0x219A), *range(0x21D0, 0x21D6), *range(0x21B0, 0x21B6), 0x21A9, 0x21C6]
+        arrows = [*range(0x2190, 0x219A), *range(0x21D0, 0x21D6), *range(0x21B0, 0x21B6), 0x21A9, 0x21AA, 0x21C6,
+                  *range(0x2B8C, 0x2B90)]
         for code in [*arrows, *range(0x2500, 0x2580)]:
             with self.subTest(char=chr(code)):
                 glyph = cmap[code]
                 self.assertEqual(font["hmtx"][glyph][0], cell)
                 self.assertGreater(font["glyf"][glyph].numberOfContours, 0)
+
+    def test_mono_figures(self):
+        face = sound("Mono")
+        for pair in ("08", "8B", "68", "I1", "l1"):
+            with self.subTest(pair=pair):
+                self.assertGreaterEqual(legibility.apart(face, *pair), legibility.ALIKE)
+        one = face.name("1")
+        flag = face.runs(one, 540)[0]
+        foot = face.runs(one, 40)[0]
+        self.assertGreaterEqual(flag[0], foot[0])
+        self.assertLess(flag[1] - flag[0], foot[1] - foot[0])
+
+    def test_mono_arrows_clear_box_overhang(self):
+        face = sound("Mono")
+        for char in "←↑→↓↔↕↖↗↘↙↩↪↰↱↲↳↴↵⇆⇐⇑⇒⇓⇔⇕⮌⮍⮎⮏":
+            with self.subTest(char=char):
+                glyph = face.name(char)
+                left, _, right, _ = face.bounds(glyph)
+                self.assertGreater(min(left, face.adv(glyph) - right), LAP)
+
+    def test_mono_returns_have_square_bends(self):
+        font = TTFont(FILES["Mono"])
+        for char in "↩↪⮌⮍⮎⮏":
+            with self.subTest(char=char):
+                glyph = font["glyf"][font.getBestCmap()[ord(char)]]
+                self.assertEqual(1, glyph.numberOfContours)
+                self.assertTrue(all(flag & 1 for flag in glyph.flags))
+
+    def test_mono_arrowheads_leave_space_between_wings_and_shaft(self):
+        face = sound("Mono")
+        # A slice just inside the wings crosses each wing and the shaft separately.
+        for char, x in (("→", 380), ("←", 220)):
+            with self.subTest(char=char):
+                self.assertEqual(3, len(face.runs(face.name(char), x, vertical=True)))
 
     def test_accented_capitals_keep_the_plain_letter(self):
         for label in ("Sans", "Serif", "SerifItalic"):

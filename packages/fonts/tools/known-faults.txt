@@ -1,6 +1,3 @@
-Mono 400 curvature hitch @
-Mono 400 features missing →
-Mono 400 legibility lookalike 8B
 Mono 400 legibility lookalike O0
 Mono all consistency family x-height
 Sans 100 curvature hitch a
