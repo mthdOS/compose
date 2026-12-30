@@ -32,7 +32,13 @@ const RULES: [RegExp, string | ((...match: string[]) => string)][] = [
   [/<Shades \/>/g, shades],
   [/<Shadows \/>/g, shadows],
   [/<Symbols \/>/g, symbols],
-  [/<Install package="([^"]+)" \/>/g, (_, name) => fence("bash", `npm install ${name}`)],
+  [
+    /<Install package="([^"]+)"(?: styles='([^']+)')? \/>/g,
+    (_, name, styles) => {
+      const command = fence("bash", `npm install ${name}`);
+      return styles ? `${command}\n\n${fence("css", styles)}` : command;
+    },
+  ],
   [/<Brand(?: mark)? \/>/g, ""],
   [/^<\/?div>\n/gm, ""],
 ];
