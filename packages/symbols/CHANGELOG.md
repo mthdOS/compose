@@ -1,5 +1,11 @@
 # @compose/symbols
 
+## 0.5.1
+
+### Patch Changes
+
+- ae1856f: Compose Symbols follows the updated stroke width of Compose Sans above weight 400. The stroke at weight 950 is now 187 units wide, down from 191.
+
 ## 0.5.0
 
 On npm as `@mthd/symbols`: 693 line icons and 142 filled ones, one for each need, all drawn with the same pen on the same grid.
