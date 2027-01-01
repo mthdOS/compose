@@ -33,7 +33,7 @@ jobs:
       docs: ${{ steps.paths.outputs.docs }}
       fonts: ${{ steps.paths.outputs.fonts }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Work out what changed
         id: paths
         env:
@@ -74,7 +74,7 @@ jobs:
     runs-on: avrea-ubuntu-24.04-4-vcpu
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
         with:
           icons: "false"
@@ -89,7 +89,7 @@ jobs:
     runs-on: avrea-ubuntu-24.04-4-vcpu
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
       - run: bun run vp run --filter './packages/*' check:types
 
@@ -99,7 +99,7 @@ jobs:
     runs-on: avrea-ubuntu-24.04-8-vcpu
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
       - run: bun run --cwd packages/ui test
 
@@ -116,7 +116,7 @@ jobs:
       matrix:
         engine: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
       - name: Install ${{ matrix.engine }}
         working-directory: packages/ui
@@ -129,7 +129,7 @@ jobs:
     runs-on: avrea-ubuntu-24.04-4-vcpu
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
       - run: bun run --cwd apps/docs check:types
       - run: bun run --cwd apps/docs build
@@ -140,8 +140,8 @@ jobs:
     runs-on: avrea-ubuntu-24.04-4-vcpu
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin

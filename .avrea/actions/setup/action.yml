@@ -9,13 +9,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: oven-sh/setup-bun@v2
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       with:
         bun-version-file: .bun-version
         no-cache: true
-    - name: Check that the runner's Node is the version in .nvmrc
-      shell: bash
-      run: test "$(node -p 'process.versions.node.split(".")[0]')" = "$(tr -d 'v \n' < .nvmrc | cut -d. -f1)"
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
     # Packages come from Avrea's npm mirror beside the runner, so there is no download cache to restore.
     - name: Install packages
       shell: bash
@@ -23,7 +24,7 @@ runs:
 
     # Keyed on everything the icon build reads. Every job that needs the icons restores them, or builds them itself
     # when they changed, so no job waits for another.
-    - uses: avrea-com/cache@v1
+    - uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1.0.0
       id: icons
       if: inputs.icons == 'true'
       with:
