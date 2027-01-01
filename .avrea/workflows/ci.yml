@@ -33,10 +33,7 @@ jobs:
       docs: ${{ steps.paths.outputs.docs }}
       fonts: ${{ steps.paths.outputs.fonts }}
     steps:
-      # A pull request is checked out merged into its base, so the first parent is the base.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
       - name: Work out what changed
         id: paths
         env:
@@ -45,8 +42,11 @@ jobs:
           set -euo pipefail
           all=false
           files=""
-          if [ "$EVENT" = pull_request ]; then
-            files="$(git diff --name-only HEAD^1 HEAD)"
+          # A pull request is checked out merged into its base, so the first parent is the base. If it can't be
+          # fetched, everything runs.
+          base="$(git cat-file commit HEAD | awk '/^parent/ { print $2; exit }')"
+          if [ "$EVENT" = pull_request ] && git fetch --quiet --no-tags --depth=1 origin "$base"; then
+            files="$(git diff --name-only "$base" HEAD)"
             printf '%s\n' "$files"
           else
             all=true
