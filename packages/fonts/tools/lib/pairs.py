@@ -88,10 +88,10 @@ def pair_sequence(pairs):
 
 def pair_ratios(face, pairs):
     """Each pair's kern_ratio, from one shaping run (ligatures off, so every letter keeps its own glyph)."""
-    text = pair_sequence(pairs)
+    text = pair_sequence(pairs)  # passed on stdin: Linux takes at most 128 KB in one argument
     cmd = ["hb-shape", f"--font-file={face.path}", "--output-format=json", "--no-glyph-names",
-           "--features=-liga,-clig,-dlig,-calt,-rlig", f"--text={text}"]
-    out = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+           "--features=-liga,-clig,-dlig,-calt,-rlig"]
+    out = json.loads(subprocess.run(cmd, input=text, capture_output=True, text=True, check=True).stdout)
     if len(out) != len(text):
         raise ValueError(f"{face.label}: shaping merged glyphs, so the pairs cannot be read off")
     found = {}
@@ -191,8 +191,8 @@ def shaped_advances(face, chars):
             stack.append(todo[stack[-1]].pop())
         else:
             walk.append(stack.pop())
-    text = "".join(reversed(walk))
+    text = "".join(reversed(walk))  # passed on stdin: Linux takes at most 128 KB in one argument
     cmd = ["hb-shape", f"--font-file={face.path}", "--output-format=json", "--no-glyph-names",
-           "--features=-liga,-clig,-dlig,-calt", f"--text={text}"]
-    out = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+           "--features=-liga,-clig,-dlig,-calt"]
+    out = json.loads(subprocess.run(cmd, input=text, capture_output=True, text=True, check=True).stdout)
     return {(text[i], text[i + 1]): out[i]["ax"] * face.k for i in range(len(text) - 1)}
