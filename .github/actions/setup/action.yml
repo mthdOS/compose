@@ -17,14 +17,13 @@ runs:
       with:
         node-version-file: .nvmrc
         package-manager-cache: false
-    # Packages come from Avrea's npm mirror beside the runner, so there is no download cache to restore.
     - name: Install packages
       shell: bash
       run: bun install --frozen-lockfile
 
     # Keyed on everything the icon build reads. Every job that needs the icons restores them, or builds them itself
     # when they changed, so no job waits for another.
-    - uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1.0.0
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       id: icons
       if: inputs.icons == 'true'
       with:

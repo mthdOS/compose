@@ -1,5 +1,4 @@
-# Runs on Avrea CI (https://docs.avrea.com/avrea-ci/), not GitHub Actions. Avrea reports the whole workflow as one
-# check on GitHub, named "ci"; open it for the jobs and their logs.
+# The job "ci" at the end is the one required check: it passes when every job that ran has passed.
 #
 # `changes` decides which jobs a pull request needs. A push to main runs all of them, which also fills the icon cache
 # that pull requests read.
@@ -24,7 +23,7 @@ env:
 
 jobs:
   changes:
-    runs-on: avrea-ubuntu-24.04-2-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 1
     outputs:
       lint: ${{ steps.paths.outputs.lint }}
@@ -54,7 +53,7 @@ jobs:
           touches() { grep -Eq "$1" <<< "$files"; }
 
           # Tooling, dependencies and CI itself run everything.
-          if touches '^(bun\.lock|package\.json|vite\.config\.ts|\.bun-version|\.nvmrc|\.avrea/)'; then all=true; fi
+          if touches '^(bun\.lock|package\.json|vite\.config\.ts|\.bun-version|\.nvmrc|\.github/(workflows/ci\.yml|actions/))'; then all=true; fi
           flag() { if [ "$all" = true ] || touches "$2"; then echo "$1=true"; else echo "$1=false"; fi | tee -a "$GITHUB_OUTPUT"; }
 
           # Files vp check formats and lints.
@@ -74,11 +73,11 @@ jobs:
     if: >-
       needs.changes.outputs.lint == 'true' || needs.changes.outputs.validate == 'true' ||
       needs.changes.outputs.code == 'true' || needs.changes.outputs.docs == 'true'
-    runs-on: avrea-ubuntu-24.04-4-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.avrea/actions/setup
+      - uses: ./.github/actions/setup
         id: setup
         with:
           icons: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.docs == 'true' }}
@@ -101,11 +100,11 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: avrea-ubuntu-24.04-4-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.avrea/actions/setup
+      - uses: ./.github/actions/setup
       - run: bun run --cwd packages/ui test
 
   # One job per engine, so a failure names the browser. The browser comes from the installed Playwright, so upgrading
@@ -116,7 +115,7 @@ jobs:
     name: test-${{ matrix.engine }}
     # More CPUs don't shorten WebKit, the slowest: it waits for tests/browser/sidebar.test.tsx, and the tests in a file
     # take turns.
-    runs-on: avrea-ubuntu-24.04-4-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     strategy:
       fail-fast: false
@@ -124,7 +123,7 @@ jobs:
         engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.avrea/actions/setup
+      - uses: ./.github/actions/setup
       - name: Install ${{ matrix.engine }}
         working-directory: packages/ui
         # The runner has the libraries Chromium and Firefox need, but not WebKit's.
@@ -135,7 +134,7 @@ jobs:
   fonts:
     needs: changes
     if: needs.changes.outputs.fonts == 'true'
-    runs-on: avrea-ubuntu-24.04-2-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -145,3 +144,16 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin
       - run: uv run python -m tools.tests
         working-directory: packages/fonts
+
+  # The one required check. A skipped job was not needed; anything else that did not pass fails it.
+  ci:
+    if: always()
+    needs: [changes, checks, test, test-browser, fonts]
+    runs-on: ubuntu-slim
+    timeout-minutes: 1
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case "$RESULTS" in *failure* | *cancelled*) exit 1 ;; esac
