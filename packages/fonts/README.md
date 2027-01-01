@@ -70,7 +70,8 @@ tools/
 ```
 
 `score` and `targets` measure fonts that come with macOS, so they only run on a Mac. `check:fonts` and `score` are not
-part of `bun run ci`.
+part of `bun run ci`. CI runs `test:fonts` on pull requests that change the fonts or their tools, and `build` once the
+change is on `main`.
 
 ### Build
 

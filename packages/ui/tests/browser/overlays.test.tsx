@@ -94,6 +94,8 @@ test("menu items follow the arrow keys and typed letters, and a submenu opens to
   await waitFor(() => expect(document.activeElement?.textContent).toBe("Submenu"));
   await userEvent.keyboard("{ArrowRight}");
   await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
+  // The submenu shows before it takes focus, and only closes on a key pressed inside it.
+  await waitFor(() => expect(document.activeElement?.textContent).toBe("Item 1"));
   await userEvent.keyboard("{ArrowLeft}");
   await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(1));
 });

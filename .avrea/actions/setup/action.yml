@@ -1,0 +1,38 @@
+name: Set up compose
+description: Installs Bun and the packages, and with `icons` also provides the built icons (packages/symbols src and dist).
+
+inputs:
+  icons:
+    description: Whether the job reads the built icons
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version-file: .bun-version
+        no-cache: true
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
+    # Packages come from Avrea's npm mirror beside the runner, so there is no download cache to restore.
+    - name: Install packages
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    # Keyed on everything the icon build reads. Every job that needs the icons restores them, or builds them itself
+    # when they changed, so no job waits for another.
+    - uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1.0.0
+      id: icons
+      if: inputs.icons == 'true'
+      with:
+        path: |
+          packages/symbols/src
+          packages/symbols/dist
+        key: icons-v1-${{ hashFiles('packages/symbols/icons-svg/**', 'packages/symbols/icons-data/**', 'packages/symbols/scripts/**', 'packages/symbols/*.json', 'packages/symbols/vite.config.ts', 'packages/tsconfig/**', 'bun.lock', '.bun-version', '.nvmrc') }}
+    - name: Build the icons
+      if: inputs.icons == 'true' && steps.icons.outputs.cache-hit != 'true'
+      shell: bash
+      run: bun run build:symbols
