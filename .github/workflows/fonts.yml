@@ -1,0 +1,36 @@
+# Builds every font from its sources, to show that the build still runs. It takes up to an hour, so it runs on GitHub's
+# free runners after a change reaches main, not on pull requests. Every other check runs on Avrea CI: see
+# .avrea/workflows/ci.yml, which tests the font tools on pull requests.
+#
+# The fonts it builds are not compared with the committed ones or kept.
+name: fonts
+
+on:
+  push:
+    branches: [main, ci/avrea]
+    paths:
+      - packages/fonts/tools/**
+      - packages/fonts/sources/**
+      - packages/fonts/package.json
+      - packages/fonts/pyproject.toml
+      - packages/fonts/uv.lock
+      - .github/workflows/fonts.yml
+  workflow_dispatch:
+
+concurrency:
+  group: fonts-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin
+      - run: uv run python -m tools.build
+        working-directory: packages/fonts

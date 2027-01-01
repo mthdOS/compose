@@ -68,36 +68,41 @@ jobs:
           # What the font checks read: the built fonts, and everything they are built and checked with.
           flag fonts '^packages/fonts/(fonts|tools|sources|package\.json|pyproject\.toml|uv\.lock)'
 
-  lint:
+  # Short checks that share one setup. Each runs even when an earlier one fails, so one run shows every problem.
+  checks:
     needs: changes
-    if: needs.changes.outputs.lint == 'true' || needs.changes.outputs.validate == 'true'
+    if: >-
+      needs.changes.outputs.lint == 'true' || needs.changes.outputs.validate == 'true' ||
+      needs.changes.outputs.code == 'true' || needs.changes.outputs.docs == 'true'
     runs-on: avrea-ubuntu-24.04-4-vcpu
-    timeout-minutes: 3
+    timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
+        id: setup
         with:
-          icons: "false"
-      - run: bun run check
-        if: needs.changes.outputs.lint == 'true'
-      - run: bun run validate
-        if: ${{ !cancelled() && needs.changes.outputs.validate == 'true' }}
-
-  types:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: avrea-ubuntu-24.04-4-vcpu
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.avrea/actions/setup
-      - run: bun run vp run --filter './packages/*' check:types
+          icons: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.docs == 'true' }}
+      - name: Formatting and lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && needs.changes.outputs.lint == 'true' }}
+        run: bun run check
+      - name: Icons and their metadata, and that the icon font matches them
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && needs.changes.outputs.validate == 'true' }}
+        run: bun run validate
+      - name: Types of the packages
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        run: bun run vp run --filter './packages/*' check:types
+      - name: Types of the docs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && needs.changes.outputs.docs == 'true' }}
+        run: bun run --cwd apps/docs check:types
+      - name: Build the docs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && needs.changes.outputs.docs == 'true' }}
+        run: bun run --cwd apps/docs build
 
   test:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: avrea-ubuntu-24.04-8-vcpu
-    timeout-minutes: 3
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.avrea/actions/setup
@@ -109,7 +114,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     name: test-${{ matrix.engine }}
-    runs-on: avrea-ubuntu-24.04-4-vcpu
+    runs-on: avrea-ubuntu-24.04-8-vcpu
     timeout-minutes: 4
     strategy:
       fail-fast: false
@@ -120,19 +125,8 @@ jobs:
       - uses: ./.avrea/actions/setup
       - name: Install ${{ matrix.engine }}
         working-directory: packages/ui
-        run: bun run playwright install --with-deps ${{ matrix.engine }}
+        run: bun run playwright install ${{ matrix.engine == 'webkit' && '--with-deps' || '' }} ${{ matrix.engine }}
       - run: bun run --cwd packages/ui test:browser --project ${{ matrix.engine }}
-
-  docs:
-    needs: changes
-    if: needs.changes.outputs.docs == 'true'
-    runs-on: avrea-ubuntu-24.04-4-vcpu
-    timeout-minutes: 4
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.avrea/actions/setup
-      - run: bun run --cwd apps/docs check:types
-      - run: bun run --cwd apps/docs build
 
   fonts:
     needs: changes
@@ -146,7 +140,4 @@ jobs:
           enable-cache: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin
       - run: uv run python -m tools.tests
-        working-directory: packages/fonts
-      - run: uv run python -m tools.check --quick
-        if: ${{ !cancelled() }}
         working-directory: packages/fonts

@@ -89,7 +89,10 @@ describe("Textarea", () => {
     render(<Textarea aria-label="Notes" />);
     await userEvent.fill(field(), LONG);
     await userEvent.type(field(), "{End}{Enter}Last");
-    expect(field().scrollTop + field().clientHeight).toBeGreaterThan(field().scrollHeight - 12);
+    // Firefox scrolls to the caret in a later frame than the one that adds the text.
+    await expect
+      .poll(() => field().scrollHeight - field().scrollTop - field().clientHeight)
+      .toBeLessThan(12);
   });
 
   test.each(THEMES)("is accessible while it scrolls in the %s theme", async (theme) => {
