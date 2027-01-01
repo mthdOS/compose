@@ -51,6 +51,7 @@ jobs:
           else
             all=true
           fi
+          files=README.md # TEMPORARY: measures a pull request that only changes the README
           touches() { grep -Eq "$1" <<< "$files"; }
 
           # Tooling, dependencies and CI itself run everything.
