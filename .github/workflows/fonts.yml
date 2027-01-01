@@ -7,7 +7,7 @@ name: fonts
 
 on:
   push:
-    branches: [main, ci/avrea]
+    branches: [main]
     paths:
       - packages/fonts/tools/**
       - packages/fonts/sources/**
