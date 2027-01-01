@@ -31,7 +31,7 @@ runs:
         path: |
           packages/symbols/src
           packages/symbols/dist
-        key: icons-v2-${{ hashFiles('packages/symbols/icons-svg/**', 'packages/symbols/icons-data/**', 'packages/symbols/scripts/**', 'packages/symbols/*.json', 'packages/symbols/vite.config.ts', 'packages/tsconfig/**', 'bun.lock', '.bun-version', '.nvmrc') }}
+        key: icons-v1-${{ hashFiles('packages/symbols/icons-svg/**', 'packages/symbols/icons-data/**', 'packages/symbols/scripts/**', 'packages/symbols/*.json', 'packages/symbols/vite.config.ts', 'packages/tsconfig/**', 'bun.lock', '.bun-version', '.nvmrc') }}
     - name: Build the icons
       if: inputs.icons == 'true' && steps.icons.outputs.cache-hit != 'true'
       shell: bash

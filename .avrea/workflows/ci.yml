@@ -114,7 +114,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     name: test-${{ matrix.engine }}
-    # More CPUs don't help: most of the time is tests/browser/sidebar.test.tsx, and the tests in a file take turns.
+    # More CPUs don't shorten WebKit, the slowest: it waits for tests/browser/sidebar.test.tsx, and the tests in a file
+    # take turns.
     runs-on: avrea-ubuntu-24.04-4-vcpu
     timeout-minutes: 2
     strategy:
