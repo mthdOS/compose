@@ -1,0 +1,152 @@
+# Runs on Avrea CI (https://docs.avrea.com/avrea-ci/), not GitHub Actions. Avrea reports the whole workflow as one
+# check on GitHub, named "ci"; open it for the jobs and their logs.
+#
+# `changes` decides which jobs a pull request needs. A push to main runs all of them, which also fills the icon cache
+# that pull requests read.
+#
+# timeout-minutes is a hard limit in every job. Make the job faster instead of raising it; only a maintainer may.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  changes:
+    runs-on: avrea-ubuntu-24.04-2-vcpu
+    timeout-minutes: 1
+    outputs:
+      lint: ${{ steps.paths.outputs.lint }}
+      validate: ${{ steps.paths.outputs.validate }}
+      code: ${{ steps.paths.outputs.code }}
+      docs: ${{ steps.paths.outputs.docs }}
+      fonts: ${{ steps.paths.outputs.fonts }}
+    steps:
+      # A pull request is checked out merged into its base, so the first parent is the base.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Work out what changed
+        id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          all=false
+          files=""
+          if [ "$EVENT" = pull_request ]; then
+            files="$(git diff --name-only HEAD^1 HEAD)"
+            printf '%s\n' "$files"
+          else
+            all=true
+          fi
+          touches() { grep -Eq "$1" <<< "$files"; }
+
+          # Tooling, dependencies and CI itself run everything.
+          if touches '^(bun\.lock|package\.json|vite\.config\.ts|\.bun-version|\.nvmrc|\.avrea/)'; then all=true; fi
+          flag() { if [ "$all" = true ] || touches "$2"; then echo "$1=true"; else echo "$1=false"; fi | tee -a "$GITHUB_OUTPUT"; }
+
+          # Files vp check formats and lints.
+          flag lint '^(apps/|packages/(ui|symbols|tsconfig)/|packages/fonts/(proof|css)/|packages/fonts/(package\.json|README\.md)|\.changeset/|README\.md)'
+          # What the icon validation reads: the icons, and the icon font that has to match them.
+          flag validate '^(packages/symbols/|packages/fonts/(fonts/ComposeSymbols/|tools/checks/symbols\.mts))'
+          # What the icon build, type checks and UI tests read, including the committed font files the UI imports.
+          flag code '^(packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
+          # What the docs site reads: its own files, and everything the packages give it.
+          flag docs '^(apps/docs/|packages/(ui|symbols|tsconfig)/|packages/fonts/(css|fonts|package\.json))'
+          # What the font checks read: the built fonts, and everything they are built and checked with.
+          flag fonts '^packages/fonts/(fonts|tools|sources|package\.json|pyproject\.toml|uv\.lock)'
+
+  lint:
+    needs: changes
+    if: needs.changes.outputs.lint == 'true' || needs.changes.outputs.validate == 'true'
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.avrea/actions/setup
+        with:
+          icons: "false"
+      - run: bun run check
+        if: needs.changes.outputs.lint == 'true'
+      - run: bun run validate
+        if: ${{ !cancelled() && needs.changes.outputs.validate == 'true' }}
+
+  types:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.avrea/actions/setup
+      - run: bun run vp run --filter './packages/*' check:types
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: avrea-ubuntu-24.04-8-vcpu
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.avrea/actions/setup
+      - run: bun run --cwd packages/ui test
+
+  # One job per engine, so a failure names the browser. The browser comes from the installed Playwright, so upgrading
+  # the package upgrades it too.
+  test-browser:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: test-${{ matrix.engine }}
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.avrea/actions/setup
+      - name: Install ${{ matrix.engine }}
+        working-directory: packages/ui
+        run: bun run playwright install --with-deps ${{ matrix.engine }}
+      - run: bun run --cwd packages/ui test:browser --project ${{ matrix.engine }}
+
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.avrea/actions/setup
+      - run: bun run --cwd apps/docs check:types
+      - run: bun run --cwd apps/docs build
+
+  fonts:
+    needs: changes
+    if: needs.changes.outputs.fonts == 'true'
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libharfbuzz-bin
+      - run: uv run python -m tools.tests
+        working-directory: packages/fonts
+      - run: uv run python -m tools.check --quick
+        if: ${{ !cancelled() }}
+        working-directory: packages/fonts
