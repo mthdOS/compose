@@ -30,6 +30,8 @@
     "vite-plus": "1.12.0"
   },
   "overrides": {
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vitest": "5.1.2"
   },
