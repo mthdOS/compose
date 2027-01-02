@@ -1,0 +1,17 @@
+# Looks up the packages in bun.lock in npm's list of known vulnerabilities. New ones are published without any change
+# here, so it also runs every day. README.md says what to do when it fails.
+when:
+  - event: [push, pull_request, manual]
+    branch: main
+    paths:
+      - bun.lock
+      - .tangled/workflows/audit.yml
+  - event: schedule
+    schedule:
+      - cron: "H 13 * * *"
+engine: microvm
+image: nixos
+dependencies: ["unstable#bun"]
+steps:
+  - name: Look for vulnerable packages
+    command: bun audit
