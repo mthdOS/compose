@@ -17,8 +17,8 @@
  * adds findings and reads as a regression; the only available response is to run
  * --update, which teaches nothing and costs a commit. A gate that fires on every
  * PR and is always answered the same way is worse than no gate. It would also put
- * a published copy of icon-forge on the critical path of every build, for a
- * measurement nobody is blocked on.
+ * icon-forge on the critical path of every build, for a measurement nobody is
+ * blocked on.
  *
  * So this is a tool you run when you want to know: before and after a
  * normalisation pass, or when a family starts looking wrong. The baseline is
@@ -26,13 +26,14 @@
  * to compare per-icon rates rather than totals, so that adding an average icon is
  * neutral.
  *
- * Usage:
+ * Usage, with FORGE set to the command that runs a local icon-forge checkout:
+ *   export FORGE="npx tsx <path to icon-forge>/src/cli.ts"
  *   node scripts/icons/audit.mts              compare against the baseline
  *   node scripts/icons/audit.mts --update     rewrite the baseline
  *   node scripts/icons/audit.mts --json       machine-readable summary
  *
- * FORGE overrides the binary, for running against a local icon-forge checkout:
- *   FORGE="npx tsx ../../../icon-forge/src/cli.ts" node scripts/icons/audit.mts
+ * FORGE has no default, because icon-forge only comes as a local checkout. Don't fetch it
+ * from npm by name: that runs whatever anyone publishes there under that name.
  */
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -77,7 +78,13 @@ const BASELINE = path.join(ROOT, "audit-baseline.json");
 // findings of which an unknown share are meaningless. With it, 284 — every one
 // a family that genuinely swaps in a UI slot.
 const COHORTS = path.join(ROOT, "icons-data", "_cohorts.json");
-const FORGE = process.env.FORGE ?? "npx --yes --package=icon-forge forge";
+const { FORGE } = process.env;
+if (!FORGE) {
+  throw new Error(
+    "Set FORGE to the command that runs your icon-forge checkout, such as\n" +
+      '  FORGE="npx tsx <path to icon-forge>/src/cli.ts" bun run audit',
+  );
+}
 
 // The census only counts an element as recurring past this many icons. Fixed
 // here rather than left to the default so the baseline stays comparable when
@@ -105,7 +112,7 @@ const forge = <T,>(args: string): T => {
     if (!stdout?.trim()) {
       throw new Error(
         `forge ${args} produced no output.\n${failure.stderr ?? failure.message}\n\n` +
-          `Is icon-forge installed? Set FORGE to point at a local checkout.`,
+          `FORGE is "${FORGE}". Check that it runs icon-forge.`,
         { cause: error },
       );
     }

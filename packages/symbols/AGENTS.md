@@ -10,7 +10,7 @@ React icon components generated from `icons-svg/` and `icons-data/`. Run these f
 - `bun run codepoints`: gives new icons their Unicode characters
 - `node scripts/lucide/generate.mts`: pairs Lucide names with icons, from the hand-picked `CURATED` table, then equal names. Run it after adding or renaming an icon, then the next command with `--apply`
 - `bun run verify:lucide-mapping`: dry-run scoring of those pairs against `scripts/lucide/mapping.ts`; `--apply` rewrites it
-- `bun run audit`: needs a sibling checkout of `mblode/iconsmith-internal`
+- `bun run audit`: needs a sibling checkout of `mblode/iconsmith-internal`, and `FORGE` set to the command that runs it
 
 ## Boundary
 
