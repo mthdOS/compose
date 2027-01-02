@@ -1,0 +1,31 @@
+# Looks up the packages in bun.lock in npm's list of known vulnerabilities. Dependabot alerts don't cover that file.
+# New vulnerabilities are published without any change here, so it also runs every day. README.md says what to do when
+# it fails.
+#
+# It is not part of the required check, "ci" in ci.yml, so a new vulnerability can't block a pull request.
+name: audit
+
+on:
+  push:
+    branches: [main]
+    paths: [bun.lock, .github/workflows/audit.yml]
+  pull_request:
+    paths: [bun.lock, .github/workflows/audit.yml]
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+          no-cache: true
+      - run: bun audit

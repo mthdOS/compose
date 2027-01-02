@@ -49,3 +49,27 @@ bun run ci
 
 The toolchain is [Vite+](https://viteplus.dev): `vp run` for tasks, Oxfmt and Oxlint for checks,
 tsdown (Rolldown) for the icon build, Vitest for tests. Repo-wide settings are in `vite.config.ts`.
+
+## Vulnerable packages
+
+CI runs `bun audit` every day, and whenever `bun.lock` changes. It looks up the packages in that file in npm's list of
+known vulnerabilities. Dependabot alerts don't cover `bun.lock`, so they only report the packages named in a
+`package.json`. When the audit fails:
+
+1. Run `bun audit fix`. It updates what it can, and lists the rest under `blocked by a dependent's range`, with what
+   asks for the vulnerable version.
+2. If a `package.json` in this repository asks for it, run `bun audit fix --latest`, which raises the version there.
+   Don't use an override: it wouldn't reach people who install the npm packages.
+3. If another package asks for it, use `overrides` in `package.json` to pick a fixed version, or a newer version of the
+   package that asks for it, and run `bun install`. Remove the override once that package has updated.
+4. If `vite-plus` changed, set the `vite` override to what `bun info vite-plus@<version> dependencies.vite` prints, and
+   run `bun install`. The icon build needs the two to match.
+5. If nothing fixes it yet, add `--ignore=<GHSA ID>` to the command in `.github/workflows/audit.yml` and
+   `.tangled/workflows/audit.yml`, with a comment that says why.
+
+Then open a pull request, because a new version can break something. CI runs every check except the font build.
+
+The audit has two gaps:
+
+- It can't see Vite and tsdown, which come bundled inside `vite-plus`. Their fixes come with its releases.
+- GitHub stops the daily run after 60 days without activity in the repository. Turn it back on in the Actions tab.
